@@ -1,3 +1,8 @@
+import {rafTraffic,isQuayStreet} from './raf'
+import {flotilla} from './river'
+import {platformLife} from './platforms'
+import {traffic,transportLane} from './mobility'
+import {excavate} from './dig'
 import {service} from './railway'
 import * as T from 'three'
 import {Kit,person,animal,car,cart,bird,PI,hash,mod} from './figures'
@@ -26,7 +31,7 @@ export function streets(rend,D,sky,water){
     let x=a[j-2],z=a[j-1],dx=a[j]-x,dz=a[j+1]-z,len=Math.hypot(dx,dz)
     if(len<(w<6?28:40))continue
     let az=Math.atan2(-dz,dx),central=x===225&&z===41&&dx===210
-    let rail=(y>=1975&&!!street)||onTrack(x+dx*.5,z+dz*.5,1.5)
+    let rail=((y===1985||y===1987)&&isQuayStreet(a,D))||(y>=1975&&!!street)||onTrack(x+dx*.5,z+dz*.5,1.5)
     let vehicle=y>=1975||y>=1862&&y<=1925&&['Соборная','Никольская','Екатерининская','Полицейская','Большие Исады'].includes(street)
     if(y===1925&&street==='Соборная')vehicle=false
     roads.push({vehicle,x,z,len,dx:dx/len,dz:dz/len,az,w:w*(y<1817?.52:1),walk:w<6||surface==="wood",rail,central,seed:roads.length+1})
@@ -65,7 +70,7 @@ export function streets(rend,D,sky,water){
     if(onTrack(px,pz,vehicle?1.31:.19))return false
     k.push(px,.008,pz,az+(dir<0?PI:0),scale);count++;return true
    }
-   if(!walk&&!rail&&vehicle){
+   if(!walk&&!rail&&vehicle&&!transportLane(year,x+dx*len*.5,z+dz*len*.5)){
     const modern=year>=1975
     for(let dir of w>=6.8?[1,-1]:[1]){
      const per=modern?(year>=1970?31:65):54
@@ -97,15 +102,15 @@ export function streets(rend,D,sky,water){
    }
    if(count>158)break
   }
-  for(const line of lines)service(k,line,t,(x,z)=>field.intersectsSphere(bound.set(bound.center.set(x,2,z),19)),cp,ride)
-  // The waiting passengers on both sides of Pobedy on 18 July 1991.
-  if(year===1991&&Math.hypot(cx-2008,cz+620)<146){
-   for(let n=1;n<17;n++){
-    const side=n%3===0?1:-1,z=-629+hash(n)*17.2
-    k.push(2008.2+(z+620)*.032+side*(4.03+hash(n*34)*.8),.117,z,side*1.52+hash(n)*.442)
-    person(k,n+451,year,t,null,'',true);k.pop()
-   }
+  const visible=(x,z)=>field.intersectsSphere(bound.set(bound.center.set(x,2,z),50))
+  for(const line of lines){
+   service(k,line,t,visible,cp,ride)
+   if(line.row.anchors&&!line.row.staticOnly)platformLife(k,line,t,cp,visible)
   }
+  traffic(k,year,t,cp,visible,D)
+  rafTraffic(k,D,year,t,cp,visible)
+  excavate(k,year,t,cp,visible)
+  flotilla(k,year,t,cp,visible,D)
   // Visitors on the pedestrian paths inside the walls.
   const lanes=[[12,140,151,140],[-162,152,-29,150],[108,27,178,32],[44,56,94,58]]
   for(let [i,[x,z,X,Z]] of lanes.entries()){
@@ -124,7 +129,7 @@ export function streets(rend,D,sky,water){
   k.end()
  }
  function render(city,camera,view,now,run,moon){
-  const key=[view.x,view.z,view.angle,view.d,view.h,view.yaw,view.walk,view.map,moon,innerWidth,innerHeight].join('|')
+  const key=[view.x,view.z,view.angle,view.d,view.h,view.yaw,view.walk,view.map,view.rect?.x,view.rect?.w,view.rect?.h,moon,innerWidth,innerHeight].join('|')
   if(view.map||view.d>850){
    lastKey='';rend.render(city,camera);return
   }
@@ -147,9 +152,10 @@ export function streets(rend,D,sky,water){
    sun.intensity=moon?.9:2.68;ambient.intensity=moon?1.12:1.75
    moving.fog=city.fog;lastKey=view.ride?'':key
   }
-  animate(camera,now,run,view.ride)
+  if(view.elapsed!=null)seconds=view.elapsed
+  animate(camera,now,run&&view.elapsed==null,view.ride)
   if(!view.ride)rend.render(base,using)
   rend.autoClear=false;rend.render(moving,camera);rend.autoClear=true
  }
- return {set,render,invalidate:()=>{lastKey='';previous=0}}
+ return {set,render,restart:()=>{seconds=previous=0;lastKey=''},invalidate:()=>{lastKey='';previous=0}}
 }

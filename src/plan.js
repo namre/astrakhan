@@ -18,7 +18,7 @@ export function flatScene(c,D){
   for(const [w,a] of D.w)if(isWater(current,w,a)){g.fillStyle=night?'#143144':'#5e999f';g.beginPath();a.forEach(k=>path(k));g.fill('evenodd')}
   if(current<1817)for(let water of banks.slice(0,current<1744?3:1))paint(water,night?'#143144':'#5e999f')
   if(['cut','blocked','works'].includes(canalAt(current))){
-   g.beginPath();path(current===1744?channelPath.slice(0,6):channelPath,false);g.strokeStyle='#62949c';g.lineWidth=current===1744?7:16;g.stroke()
+   g.beginPath();path(current===1744?channelPath.slice(0,8):channelPath,false);g.strokeStyle='#62949c';g.lineWidth=current===1744?7:16;g.stroke()
   }
   const streets=roadsAt(current,D)
   paint([-335,209,-258,95,4,-63,222,-136,182,195,-70,208],night?'#437663':'#c6b588')

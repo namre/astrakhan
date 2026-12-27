@@ -139,3 +139,59 @@ for(const car of fleet){
 }
 assert.equal(placements.size,6)
 console.log({trams:fleet.length,poses:samples,suspensionTypes:placements.size})
+
+// Validate the same paths used by the on-screen stop buttons and camera.
+const {timetable}=load('journey')
+const {places,groups,followPlace}=load('cityLife')
+const {riversideRoute}=load('raf')
+const {platformBounds,stopsFor}=load('platforms')
+assert.equal(new Set(places.map(r=>r.id)).size,places.length)
+for(const r of places){
+ assert(r.text&&r.title&&r.source.startsWith('https://'),r.id)
+ if(r.story)assert(stories.some(s=>s.id===r.story))
+ if(r.archive)assert(ids.has(r.archive))
+ assert([r.h,r.d,r.yaw,r.angle,r.year,r.x,r.z].every(Number.isFinite))
+ const off=followPlace(r.id,0)
+ if(off)assert(Math.hypot(off.x,off.z)<.01)
+}
+const route=riversideRoute(D)
+assert.deepEqual([...new Set(route.parts.map(p=>p.i))],[1727,1008,1740])
+assert(route.length>1500&&route.length<1900)
+for(let t=0;t<route.duration;t+=.25){
+ const p=route.current(t),q=route.current(t+.25)
+ assert(Math.hypot(q.x-p.x,q.z-p.z)<3.1)
+}
+let haltCount=0,requestCount=0,landmarks=0
+for(const row of fleet){
+ const line=lineFor(row),card=timetable(line)
+ const {duration,stops,sample,start,timeAt}=card
+ assert(Number.isFinite(duration)&&duration>0)
+ assert(Math.abs(start+sample(timeAt(row.start))-row.start)<.01)
+ for(const p of stops){
+  const at=timeAt(p.d)
+  assert(p.name&&p.source&&at>=0&&at<=duration)
+  assert(Math.abs(sample(at)-p.f)<.001,p.name)
+  if(p.request)requestCount++
+  else if(p.landmark)landmarks++
+  else{haltCount++;assert(Math.abs(sample(at+3)-p.f)<.003)}
+ }
+ assert.equal(stopsFor(line).length,stops.length)
+ assert.equal(stops.length===0,row.id==='ural')
+ for(const b of platformBounds(line))assert([b.x,b.z,b.h,b.w,b.a,b.depth].every(Number.isFinite))
+ for(let i=0;i<duration;i+=.57)assert(sample(i+.57)>=sample(i)-.00001)
+}
+const contexts={}
+for(const y of [1896,1900,1918,1958,1965,1967,1970,1975,1985,1991,2003,2026]){
+ let all=buildingsAt(y,D),seen=new Set()
+ for(const b of all){
+  assert(!seen.has(b.key),'repeat geometry '+b.key+' in '+y)
+  seen.add(b.key)
+  if(b.kind==='context'&&b.key>=0)assert.equal(b.a,D.b[b.key][2])
+ }
+ if(y>=1918)assert(seen.has(23221))
+ if(y>=1896)assert(seen.has(1821))
+ contexts[y]=all.filter(b=>b.kind==='context').length
+}
+assert(contexts[1985]>9000)
+assert.equal(contexts[2026],0)
+console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})

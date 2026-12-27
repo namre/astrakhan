@@ -2,19 +2,64 @@
 // Coordinates are always in the shared city grid. Dates are scene bounds,
 // not dates of construction or a claim that the modern structures are identical.
 export const frontViews=new Map([
+ [1821,[1893,9.43,0xe5c088]],     // seminary, Esplanadnaya
+ [23221,[1918,4.76,0xd49765]],   // Dogadin, on the Kutum
  [3610,[1958,8.35,0xe6d6af]],     // Sverdlova, two storeys, trees and cornices
- [10550,[1965,3.54,0x76513b]],    // Volzhskaya, low timber frontage
+ [10550,[1965,6.66,0xbb7857]],    // Volzhskaya, low timber frontage
  [3550,[1970,7.85,0xedc6ac]],     // office beside the approach to the depot
  [271,[2003,14.4,0xd7a478]]       // flats beside Barbyusa
 ])
 export function details(k,key,a,h,year){
- if(year>=2011||!frontViews.has(key))return
+ if(!frontViews.has(key)&&key!==3890&&key!==-200001)return
  const trim=0xf2e5c7
- let [i,j]=key===3610?[2,4]:key===3550?[6,0]:key===271?[2,4]:[6,0]
+ let [i,j]=key===1821||key===23221?[0,6]:key===-200001?[2,0]:key===3890?[20,22]:key===3610?[2,4]:key===3550?[6,0]:key===271?[2,4]:[6,0]
  const x=a[i],z=a[i+1],dx=a[j]-x,dz=a[j+1]-z,w=Math.hypot(dx,dz)
  k.push(x,0,z,Math.atan2(-dz,dx))
  const s=key===3610||key===3550?-1:1
- if(key===10550){
+ if(key===23221||key===1821){
+  const n=key===23221?5:12
+  for(let edge of [.33,w-.33]){
+   k.box(edge,h*.5,.135,.656,h,.336,trim)
+   for(let j=0;j<h-.8;j+=.55)k.box(edge,.45+j,.31,.71,.383,.158,0xffefcf)
+  }
+  for(const [y,b] of [[.27,.53],[h,.244],[h-.331,.12],[h-.729,.11]])k.box(w/2,y,.15,w+.624,b,.473,trim)
+  for(let j=0;j<n;j++)for(let y of key===1821?[2.48,6.786]:[2.26]){
+   let u=.652+(w-1.304)/n*(j+.5)
+   k.box(u,y,.122,1.747,2.733,.186,trim)
+   k.box(u,y,.236,1.432,2.449,.067,0x263e47)
+   k.box(u,y,.275,.081,2.49,.051,trim)
+   k.box(u,y+.537,.275,1.434,.088,.051,trim)
+   for(let q of [-1,1])k.box(u,y+q*1.35,.17,2.026,.196,.454,trim)
+  }
+ }else if(key===3890){
+  // Fioletova side. The two upper-storey arches are divided by a light mullion.
+  const pink=0xd49179
+  for(let y of [.5,5.2,5.52,h-.62,h-.21,h])k.box(w/2,y,0,w+.42,.23,.69,trim)
+  for(let j=0;j<12;j++)k.box(w/2,.83+.366*j,0,w,.27,.25,pink)
+  const n=Math.round(w/4.7)
+  for(let j=0;j<n;j++){
+   const u=(j+.5)*w/n
+   for(const y of [2.83,7.88]){
+    k.box(u,y,-.134,2.52,3.54,.1,trim)
+    k.box(u,y,-.199,2.14,3.37,.07,0x284754)
+    if(y>6){
+     k.part('c',u,y+1.605,-.14,2.52,.144,2.52,trim,0,0,Math.PI/2)
+     k.part('c',u,y+1.605,-.212,2.12,.096,2.12,0x284754,0,0,Math.PI/2)
+    }
+    for(let edge of [-1,1])k.box(u+edge*1.16,y,-.197,.13,3.57,.273,trim)
+    k.box(u,y+(y>6?.44:0),-.27,.1,y>6?4.44:3.37,.08,trim)
+    k.box(u,y+1.03,-.27,2.12,.1,.08,trim)
+    k.box(u,y-1.83,-.27,2.83,.24,.55,trim)
+   }
+   for(let f of [-1,1])k.box(u+f*(w/n/2-.23),8.56,-.075,.311,5.91,.427,trim)
+  }
+ }else if(key===10550||key===-200001){
+  const upper=key===10550
+  if(upper){
+   k.box(w/2,3.33,.115,w+.28,.23,.33,trim)
+   k.box(w/2,4.92,0,w,3.31,.1,0x583f30)
+   k.push(0,3.29,0)
+  }
   for(let j=0;j<20;j++)k.box(w/2,.132+j*.173,.019,w,.145,.081,0x73503e)
   k.box(w/2,.255,.08,w,.488,.123,0x564738)
   for(let i=0;i<3;i++){
@@ -24,6 +69,17 @@ export function details(k,key,a,h,year){
    k.box(u,1.828,.228,.081,1.86,.064,trim)
    k.box(u,2.22,.228,1.41,.089,.057,trim)
    for(let q of [-1,1])k.box(u+q*.449,3.019,.15,1.027,.179,.241,trim,-q*.353)
+  }
+  if(upper){
+    k.pop()
+    for(let j=0;j<3;j++){
+     let u=w*(j+.5)/3
+     k.box(u,1.81,.131,1.61,1.95,.16,trim)
+     k.box(u,1.81,.236,1.37,1.73,.059,0x304855)
+     k.box(u,1.81,.28,.078,1.78,.07,trim)
+     k.box(u,2.17,.28,1.39,.09,.07,trim)
+     k.box(u,6.03,.22,1.98,.124,.23,0x648f9b)
+    }
   }
   for(let j=0;j<10;j++)k.box(w+.175+j*.258,.875,.111,.23,1.657,.123,0x71533e)
  }else{
@@ -69,8 +125,7 @@ export function lineSide(k,year,tree){
   k.pop()
  }
  if(year>=1991&&year<=2007){
-  for(let i=0;i<17;i++)tree(2024+Math.sin(i*3),-683+i*6.7,5.9+1.45*Math.cos(i*2))
-  for(const s of [-1,1])k.box(2008.2+4.141*s,.042,-620.01,1.809,.144,25.2,0xbdaa8a,.0,.032)
+  for(let i=0;i<17;i++)tree(2029+Math.sin(i*3),-512+i*6.7,5.9+1.45*Math.cos(i*2))
  }
  if(year>=2003&&year<=2007){
   // Low roadside barrier at the fork, behind the running line.

@@ -1,3 +1,9 @@
+import {depot} from './depot'
+import {avenue} from './raf'
+import {riverbank} from './river'
+import {addPlatforms,surfaceAt} from './platforms'
+import {roadside} from './mobility'
+import {canalWorks} from './dig'
 import {frontViews,details,lineSide} from './stops'
 import {core,belt,fortified,banks,lanes,lineDistance,oldLots,isWater} from './fortifications'
 import {Kit} from './figures'
@@ -25,7 +31,40 @@ facade.onBeforeCompile=s=>{
  s.fragmentShader='varying vec2 worldXZ; uniform vec4 tramSide;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
   vec2 rel=worldXZ-tramSide.xy;
   if(dot(rel,tramSide.zw)>1.9 && length(rel)<length(cameraPosition.xz-tramSide.xy)+11.)discard;`)
- s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vUv.y>0.){vec2 f=fract(vUv);float w=smoothstep(.04,.0,max(abs(f.x-.5)-.20,abs(f.y-.52)-.28));float line=step(abs(f.x-.5),.016)+step(abs(f.y-.60),.023);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.047,.094,.119),w*(1.-.6*min(1.,line))*.91);diffuseColor.rgb*=.72+.28*smoothstep(.01,.17,f.y);float surround=(1.-smoothstep(.012,.037,max(abs(f.x-.5)-.235,abs(f.y-.52)-.319)))*(1.-w);float sill=(1.-smoothstep(.005,.016,abs(f.y-.172)))*step(abs(f.x-.5),.27);float band=1.-smoothstep(.008,.033,abs(f.y-.91));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.91,.758,.53),max(.7*surround,max(sill,.55*band)));}')
+ s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ if(vUv.y>0.){
+  float kind=floor(vUv.x/128.);
+  vec2 f=fract(vUv);
+  vec2 cell=floor(vUv);
+  float unit=fract(sin(dot(mod(cell,100.),vec2(23.12,78.95)))*4834.15);
+  float u=abs(f.x-.5);
+  bool block=kind>2.5;
+  float width=block?.267:kind==1.?.166:.199;
+  float a=max(.003,min(.06,fwidth(f.x)*.5));
+  float b=max(.003,min(.06,fwidth(f.y)*.5));
+  float detailFactor=1.-smoothstep(65.,240.,distance(worldXZ,cameraPosition.xz));
+  float pane=max(u-width,abs(f.y-.52)-.258);
+  float glass=1.-smoothstep(-a,a,pane);
+  float bars=max(1.-smoothstep(.007,.012+a,u),1.-smoothstep(.008,.015+b,abs(f.y-.623)));
+  vec3 trim=vec3(.88,.77,.56);
+  vec3 wall=diffuseColor.rgb;
+  if(kind==1.)wall*=1.-detailFactor*.28*(1.-smoothstep(0.,.135,fract(f.y*19.)));
+  if(kind==2.){
+   vec2 courses=vec2(f.x*13.+.5*mod(floor(35.*f.y),2.),35.*f.y);
+   wall+=detailFactor*.046*(1.-smoothstep(.03,.13,min(fract(courses.x),fract(courses.y))));
+  }
+  if(block)wall*=1.-detailFactor*.28*max(step(.985,f.x),step(.979,f.y));
+  wall*=.72+.28*smoothstep(.01,.17,f.y);
+  vec3 reflection=mix(vec3(.026,.050,.069),vec3(.145,.246,.29),unit*.47+f.y*.51);
+  float edge=(1.-smoothstep(.023,.037+a,pane))*(1.-glass);
+  float sill=(1.-smoothstep(.013,.023+b,abs(f.y-.21)))*step(u,width+.064);
+  float band=block?0.:1.-smoothstep(.008,.033+b,abs(f.y-.91));
+  wall=mix(wall,trim,max(.76*edge,max(sill,.49*band)));
+  wall=mix(wall,mix(reflection,trim,.65*bars*detailFactor),glass);
+  if(block&&mod(cell.x,4.)==2.&&cell.y>0.&&u<.394&&f.y<.34)
+    wall=mix(vec3(.091,.10,.118),mix(wall,vec3(.52,.38,.24),.32),step(.038,f.y)*step(f.y,.312));
+  diffuseColor.rgb=wall;
+ }`)
 }
 facade.defines={USE_UV:1}
 class Batch{
@@ -301,16 +340,21 @@ function flat(batch,ar,y,k){
  for(let i=0;i<ix.length;i+=3)batch.tri(v(ix[i]),v(ix[i+1]),v(ix[i+2]),k)
 }
 const fac=[0xefd2a6,0xc38261,0xf2dfa8,0xe3aa7a,0xf2e5cb,0xeaac86,0xe9c291,0xf6e3bc,0xc6cead,0xe4c3a9],tops=[0x97513e,0x804940,0xa26046,0x657876,0x617575,0x873f32,0xc07d58,0x80544a,0x49736c]
-function house(b,outline,h,r,k,top,holes){
+function house(b,outline,h,r,k,top,holes,type){
  for(const points of [outline,...holes]){
  const n=points.length
  for(let i=0;i<n;i+=2){
   const x=points[i],z=points[i+1],X=points[(i+2)%n],Z=points[(i+3)%n],u=Math.max(1,Math.round(Math.hypot(x-X,z-Z)/3.6)),v=Math.max(1,Math.round(h/3.6))
   const a=[x,0,z],c=[X,0,Z],d=[X,h,Z],e=[x,h,z]
-  b.tri(a,c,d,k,[0,0,u,0,u,v]);b.tri(d,e,a,k,[u,v,0,v,0,0])
+  const q=type*128
+  b.tri(a,c,d,k,[q,0,q+u,0,q+u,v]);b.tri(d,e,a,k,[q+u,v,q,v,q,0])
  }
  }
- if(holes.length)return flat(b,[outline,...holes],h,top)
+ if(holes.length){
+  flat(b,[outline,...holes],h,top)
+  while(b.u.length<b.p.length/3*2)b.u.push(0,0)
+  return
+ }
  const points=outline,n=points.length
  const ix=earcut(points),at=j=>[points[j*2],h,points[j*2+1]]
  if(n===8&&h<15){
@@ -363,14 +407,14 @@ export function buildScene(canvas,D){
  gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);}
  `})
  const life=streets(rend,D,sky,waterMat)
- let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[],boats=new T.Group()
- scene.add(city,boats)
+ let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[]
+ scene.add(city)
  let variant=''
  function setYear(year,route=null){
   if(year===era&&variant===(route?.id||''))return
   variant=route?.id||''
   era=year;seed=248134
-  city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[];boats.traverse(m=>m.geometry?.dispose());boats.clear()
+  city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[]
   const put=(batch,m,cast=false)=>{let item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
   const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch()
   for(let x=-9200;x<9200;x+=400)for(let z=-9200;z<9200;z+=400){
@@ -382,7 +426,7 @@ export function buildScene(canvas,D){
   if(['cut','blocked','works'].includes(canalAt(year))){
    const channel=channelPath
    for(let j=2;j<channel.length;j+=2){
-    if(year===1744&&j>=6)break
+    if(year===1744&&j>=8)break
     const [x,z,X,Z]=channel.slice(j-2,j+2)
     strip(gr,x,z,X,Z,34,-.082,0xa8815b)
     strip(sea,x,z,X,Z,year===1744?7:16,.11,0xffffff)
@@ -417,7 +461,7 @@ export function buildScene(canvas,D){
     let tone=surfaceColours[surface]
     if(w>5)strip(st,x,z,X,Z,wid+(year>=1975?4:2.25),y-.008,year>=1975?0xd3c4b1:0xd2b389)
     strip(st,x,z,X,Z,wid,y,tone)
-    if(w>=10&&year>=1975)strip(st,x,z,X,Z,.22,y+.032,0xf7ecc9)
+    if(w>=10&&year>=1975&&a!==D.r[1727][2])strip(st,x,z,X,Z,.22,y+.032,0xf7ecc9)
     if((surface==='stone'||surface==='wood')&&bridge&&year<1975){
      let L=Math.hypot(X-x,Z-z)
      period.push(x,y,z,-Math.atan2(Z-z,X-x))
@@ -441,7 +485,7 @@ export function buildScene(canvas,D){
    const chunks=[]
    const batch=d=>chunks[Math.floor(d/280)]??=new Kit(city,true)
    layTrack(batch,line,(p,w,bed,y)=>{
-    const tone=bed?0x998570:year<1926?0xa38b70:year<1966?0x998775:0x807b76
+    const tone=surfaceAt(line,p.at)??(bed?0x998570:year<1926?0xa38b70:year<1966?0x998775:0x807b76)
     if(year<1975&&line.row.anchors)strip(st,p.x,p.z,p.X,p.Z,w+4.4,y-.06,0xbfa482)
     strip(st,p.x,p.z,p.X,p.Z,w,y,tone)
     if(bed)for(let f=.3;f<p.len;f+=.721){
@@ -451,6 +495,7 @@ export function buildScene(canvas,D){
      }
     }
    },buildings)
+   if(line.row.anchors&&!line.row.staticOnly)addPlatforms(period,line,buildings)
    for(const chunk of chunks)if(chunk){
     chunk.end()
     for(const obj of Object.values(chunk.parts)){obj.computeBoundingSphere();obj.frustumCulled=true}
@@ -480,8 +525,13 @@ export function buildScene(canvas,D){
    let hue=kind==='timber'?[0xb78252,0xb78761,0x97623e,0xce9a64][v%4]:kind==='front'?[0xccac85,0xc09770,0xd4ab81,0xdcb996][v%4]:fac[v]
 
    if(style==='photo'){hue=frontViews.get(key)[2];details(period,key,a,h,year)}
-   if(style==='bank')hue=0xcf846f
-   tiles.get(k).arr.push([a,h,1.71+(seed%19)*.087,hue,tops[u],yards(key)])
+   if(style==='bank'||key===-200001)details(period,key,a,h,year)
+   if(style==='bank')hue=0xcc8269
+   const type=style==='timber'||kind==='timber'?1:style==='brick'?2:style==='slab'||h>=15?3:0
+   if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
+   if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
+   if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
+   tiles.get(k).arr.push([a,h,1.71+(seed%19)*.087,hue,type===3?0x797875:tops[u],yards(key),type])
   }
   grid=[...tiles.values()]
   city.add(kremlin(year))
@@ -492,15 +542,26 @@ export function buildScene(canvas,D){
    if(onTrack(x,z,1.65)||restored(x,z)||year<1900&&lineDistance(x,z,core)<32)return
    let [lo,hi]=choose(trees),h=size||5+rand()*7,w=h*(.24+rand()*.21)
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
-   if(Math.abs(x)+Math.abs(z)<840)cyl(x,z,0,.24,h*.51,0x564738,5)
-   lathe(x,z,0,[[h*.13,.19],[h*.44,w*.91],[h*.68,w,hi],[h*.92,w*.61,hi],[h*1.04,.01,hi]],lo,6,rand(),.72+rand()*.34)
+   cyl(x,z,0,.24,h*.51,0x564738,5)
+   if(z<-2140&&x>880&&x<1540){
+    lathe(x,z,0,[[h*.29,.22],[h*.38,w*.415],[h*.55,w*.624,hi],[h*.797,w*.45,hi],[h*.94,w*.265,hi],[h,.052,hi]],lo,7,rand(),.87)
+    return
+   }
+   lathe(x,z,0,[[h*.23,.19],[h*.44,w*.91],[h*.68,w,hi],[h*.92,w*.61,hi],[h*1.04,.01,hi]],lo,6,rand(),.72+rand()*.34)
   }
-  lineSide(period,year,tree);period.end()
+  lineSide(period,year,tree)
+  depot(period,year,tree)
+  avenue(period,D,year,tree)
+  roadside(period,year,D,tree)
+  canalWorks(period,year)
+  riverbank(period,year,D)
+  period.end()
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
   for(let i=0;i<670;i++){
    let x=-2250+rand()*3000,z=-2930-.76*x+rand()*955
    tree(x,z,7+rand()*10)
   }
+  if(year>=1838&&year<=1864)for(let j=0;j<42;j++)for(let side of [-1,1])tree(-95+6*j,645-1.69*j+side*31,year===1838?2.75:6.4)
   if(year>=1900&&year<=1925){
    for(let j=0;j<3;j++)for(let i=0;i<32;i++)tree(-253+i*12.35,237+j*19-i*.43,5+rand()*4.5)
   }
@@ -518,20 +579,6 @@ export function buildScene(canvas,D){
    }
   }
   put(M,mat,true)
-  for(let [x,z] of [[-650,-315],[-510,-590],[-1050,-105],[-311,-632],[15,-874],[-837,-290],[-710,-488],[-1145,101]]){
-   M=new Batch()
-   let a=-.64,w=rand()>.52?1:-1
-   box(0,0,.14,43,9,2.45,0x383e41,a);box(0,0,2.6,40,9.3,.57,trim,a)
-   if(year>=1858){
-    box(0,0,3.15,31,7.4,2.4,wall,a);box(0,0,5.55,32,8.3,.35,trim,a)
-    box(0,0,5.94,14,5,2.8,wall,a);cyl(4,-3,8.7,1.4,3.4,0x983f2e)
-    for(let j=-13;j<14;j+=2.3)box(j*cos(a),j*sin(a),3.7,1.5,7.55,1.2,blue,a)
-   }else{
-    cyl(0,0,2.6,.4,23,shade,6)
-    M.tri([0,24,0],[0,6,0],[-13,6,9],trim)
-   }
-   let m=M.mesh();m.position.set(x,0,z);boats.add(m)
-  }
   rend.shadowMap.needsUpdate=true
  }
  function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
@@ -575,5 +622,5 @@ export function buildScene(canvas,D){
   if(v.z>1||v.z<-1)return null
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
- return {setYear,light,render,resize,pos,rend,invalidate:life.invalidate}
+ return {setYear,light,render,resize,pos,rend,restart:life.restart,invalidate:life.invalidate}
 }

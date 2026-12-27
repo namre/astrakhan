@@ -143,6 +143,27 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
  .riding .bar{gap:5px}.riding #seconds{min-width:0;font-size:10px}.riding #leave{font-size:0;gap:0;width:26px}
  .riding #rate,.riding #rideView{width:26px}.riding #caption{font-size:14px}
 }
+#go{white-space:nowrap}#explore svg{color:var(--gold)}
+.life-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:17px 0 9px}
+.life-tabs button{font-weight:750;border:1px solid #163a4033;border-radius:12px;padding:12px 9px;font-size:13px;justify-content:flex-start}
+.life-tabs [aria-pressed=true],.life-link{background:#1a4146;color:#fff}
+.life-tabs [aria-pressed=true] svg,.life-link svg{color:#ffd198}
+.life-link{border-radius:24px;padding:9px 16px;font-size:13px;margin:0 0 13px;font-weight:730}
+.life-tools{margin:14px 0}
+.life-sources{margin-top:16px}
+blockquote{border-left:3px solid #bd8846;padding-left:13px;margin:16px 0;font:italic 17px/1.49 Lora,serif}
+blockquote small{font:500 12px/1.45 Manrope,sans-serif;display:block;margin-top:8px;color:#516160}
+.stop-list button{display:flex;width:100%;text-align:left;justify-content:flex-start;gap:12px;padding:7px 3px;border-top:1px solid #163a4021;font-size:13px;font-weight:670}
+.stop-list button:hover,.life-tabs button:hover:not([aria-pressed=true]){background:#1b444711}
+.stop-list svg{color:#966626;flex:none}.stop-list small{display:block;color:#546968;margin-top:1px}
+@media(min-width:801px) and (max-width:1080px){#go{flex-wrap:wrap;justify-content:end;max-width:336px}#go #swap{margin-left:auto}#go #walls{left:auto;right:0}}
+@media(max-width:800px){#go #swap{width:34px;padding:0;gap:0;font-size:0;letter-spacing:0}#go #swap svg{flex-shrink:0}#go{gap:6px}#go button{padding:0 10px}}
+@media(max-width:365px){#go #read svg,#go #explore svg{display:none}#go #read,#go #explore{font-size:11px;padding:0 8px}#go #swap{width:30px}}
+@media(max-height:550px){#go #swap{display:none}#go button{padding:0 8px}}
+.quay{padding:10px 11px 12px;border-radius:12px;background:#e8e5d7}
+.quay label{display:flex;justify-content:space-between;font-size:12px}
+#content #quayTime{padding:0;margin:6px 0;width:100%;accent-color:#196761;cursor:pointer}
+.quay .options button{padding:6px 9px}
 </style></head>
 <body>
 <canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><div class="vignette"></div>
@@ -162,7 +183,7 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 <footer>
 <section id="era">
 <div id="intro"><div class="label" id="eyebrow"></div><h1></h1><p id="subtitle"></p></div>
-<div id="go"><button id="walls" class="glass" hidden><i data-i="Castle"></i>Вся крепость</button><button id="read" class="glass"></button><button id="swap" class="glass" title="Сравнить с сегодняшним видом"></button></div>
+<div id="go"><button id="walls" class="glass" hidden><i data-i="Castle"></i>Вся крепость</button><button id="read" class="glass"></button><button id="explore" class="glass"><i data-i="MapPin"></i>Жизнь города</button><button id="swap" class="glass" title="Сравнить с сегодняшним видом"></button></div>
 </section>
 <div id="timeline" class="glass">
 <button id="play" title="Смотреть смену эпох" aria-label="Смотреть смену эпох"><i data-i="Play"></i></button>
@@ -186,6 +207,6 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=bb55e3d05782';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=9690c0a1e6b2';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>
 </body></html>

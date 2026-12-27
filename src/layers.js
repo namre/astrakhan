@@ -1,3 +1,4 @@
+import {blocksAt,streetsAt} from './blocks'
 import {frontViews} from './stops'
 // Reuse one immutable outline per site in every time slice and on both maps.
 // An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
@@ -17,6 +18,8 @@ const contemporary={ground:'earth',unpaved:'earth',earth:'earth',sand:'sand',gra
 export function roadsAt(y,D){
  if(y>=1975)return D.r.map(([w,b,p],i)=>{
   const name=corridors(y).find(c=>A.railsOn[c].includes(i))||''
+  if(i===1727)w=13
+  if(i===1727||i===1008||i===1740)return [w,b,p,'asphalt',name,i]
   if(name==='tatishcheva'&&y<2007)w=Math.min(w,8)
   return [w,b,p,y>=2011?contemporary[A.surfaces[i]]||'plain':y>=2005&&name.startsWith('volga')?'earth':'plain',name,i]
  })
@@ -25,7 +28,7 @@ export function roadsAt(y,D){
   if(y>=1805)r.push([5,true,[916,-391,906,-331],'wood','Сапожниковский мост'])
   return r
  }
- const routes=[]
+ const routes=streetsAt(y,D)
  for(let [i,[label,...p]] of A.roads.entries()){
   const isBridge=label.endsWith('мост'),avenue=label.includes('набережная')
   if(y<1871&&A.early.length&&!A.early.includes(i)&&!avenue&&![0,4,31].includes(i))continue
@@ -35,6 +38,10 @@ export function roadsAt(y,D){
   if(y>=1852&&y<=1864&&label==='Варвациевская набережная')surface='wood'
   const width=surface==='wood'&&avenue?3.7:isBridge?6:avenue?6:i===4?7.5:i===22?9:[0,1,3,34].includes(i)?10:7
   routes.push([width,+isBridge,p,surface,label,i])
+ }
+ if(y>=1893){
+  routes.push([6,0,[928,-392,953,-381,1151,-336,1214,-332,1262,-317,1458,-242,1621,-165],'unclassified','Красная набережная'])
+  routes.push([5,0,[1170,-335,1136,-476],'unclassified','Марфинская'])
  }
  if(y===1925){
   const spans=[[-617,593],[364,-578],[491,531],[1698,721],[1440,-186],[1788,32]]
@@ -89,14 +96,14 @@ function overlaps(x,z,r){
 }
 // Only the centre of the station is an anchor. The long modern wings are later.
 const stationCore=[2135,-1201,2145,-1204,2153,-1171,2143,-1168]
-export const channelPath=[-408,722,-111,646,178,565,735,502,1335,437,1547,622]
+export const channelPath=[-609,602,-408,722,-111,646,178,565,735,502,1335,437,1547,606,1766,783]
 export function buildingsAt(year,D,roads=roadsAt(year,D)){
  let out=[],blocking=[],special=year<1817
  for(let [i,[h,start,a]] of D.b.entries()){
   if(skip.has(i))continue
   let ref=recordByIndex.get(i),yr=ref?.[3]||start
   if(i===3576)yr=1909
-  if(!yr&&year<2011&&frontViews.has(i)){
+  if(!yr&&frontViews.has(i)){
    const [first,height]=frontViews.get(i)
    if(year>=first)out.push(lot(i,footprint(D,i),height,'front','photo'))
    continue
@@ -121,9 +128,14 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  }else if(year<2011){
   const active=new Set(roads.map(a=>a[5]))
   for(let [i,[corridor,a]] of A.fronts.entries()){
+   if((i===197||i===198)&&year>=1893)continue
    if(!active.has(corridor)||year<1852&&a[1]<-155)continue
    out.push(lot(-i-1,a,year<=1858?4.07:6.45,'front'))
   }
+ }
+ for(const site of blocksAt(year,D,roads,out)){
+  if(year>=1893&&(site.key===-200735||site.key===-200736))continue
+  out.push(site)
  }
  return out
 }

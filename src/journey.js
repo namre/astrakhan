@@ -1,3 +1,4 @@
+import {stopsFor} from './platforms'
 import {kinds} from './rolling'
 import {isWater} from './fortifications'
 
@@ -21,7 +22,7 @@ function guide(D,line){
  g.stroke();g.lineJoin=g.lineCap='round'
  g.beginPath();pathTo(path);g.lineWidth=5/scale;g.stroke()
  g.lineWidth=2.7/scale;g.strokeStyle='#235657';g.stroke()
- if(!line.loop)for(const d of [0,line.length]){
+ for(const d of [...(line.loop?[]:[0,line.length]),...stopsFor(line).map(p=>p.d)]){
   const p=line.along(d)
   g.beginPath();g.arc(p.x,p.z,3/scale,0,2*Math.PI);g.fillStyle='#fff9eb';g.fill();g.lineWidth=1.6/scale;g.stroke()
  }
@@ -31,17 +32,51 @@ const hints=[
  [364,-578,'Коммерческий мост'],[-617,593,'Таможенный мост'],[1698,721,'Ивановский мост'],[1903,257,'Красный мост'],
  [2020,-352,'У трамвайного парка'],[1797,-1149,'Вокзальная площадь'],[2135,-1023,'У вокзала'],[200,130,'У кремля']
 ]
-export function journey(scene,line,D,flat){
+// A triangular acceleration profile near a halt and constant speed between
+// stops. Each position has a stable inverse for stop links and the photo button.
+export function timetable(line){
  const {row,margin,loop,length}=line
+ const start=loop?row.start:margin,span=loop?length:length-margin-kinds[row.id][0]/2-.65
+ const speed=row.year<=1903?3.5:row.id==='ural'?2.9:5.25
+ const offset=d=>Math.min(span,Math.max(0,loop?line.wrap(d-start):d-start))
+ const stops=stopsFor(line).map(p=>({...p,f:offset(p.d)})).sort((a,b)=>a.f-b.f)
+ const legs=[]
+ let prev=0,end=0
+ for(const p of [...stops.filter(s=>!s.request&&!s.landmark),{f:span}]){
+  const n=p.f-prev
+  const ramp=Math.min(3,n/speed),travel=n/speed+ramp
+  const arrival=end+travel
+  legs.push({from:prev,to:p.f,begin:end,arrival,ramp})
+  end=arrival+(p.name?4:0)
+  prev=p.f
+ }
+ function sample(t){
+  const l=legs.find(l=>l.arrival>=t)
+  if(!l)return span
+  const u=t-l.begin,v=l.arrival-t
+  if(u<=0)return l.from
+  if(u<l.ramp)return l.from+speed*u*u/(2*l.ramp)
+  if(v<l.ramp)return l.to-speed*v*v/(2*l.ramp)
+  return l.from+speed*(u-l.ramp/2)
+ }
+ function timeAt(d){
+  const f=offset(d),l=legs.find(l=>l.to>=f)
+  const u=(f-l.from)/speed,v=(l.to-f)/speed
+  if(u<l.ramp/2)return l.begin+Math.sqrt(2*u*l.ramp)
+  if(v<l.ramp/2)return l.arrival-Math.sqrt(2*v*l.ramp)
+  return l.begin+u+l.ramp/2
+ }
+ return {start,span,stops,sample,timeAt,duration:end}
+}
+export function journey(scene,line,D,flat){
+ const {row,loop,length}=line
  const [size,,,,gap]=kinds[row.id]
- const start=loop?row.start:margin,span=loop?length:length-margin-size/2-.65
- const nominal=row.year<=1903?3.5:row.id==='ural'?2.9:5.25
- const duration=Math.round(100*span/nominal)/100,speed=span/duration
+ const {start,span,stops,sample,timeAt,duration}=timetable(line)
  const mark=guide(D,line)
  const result={
-  duration,initial:loop?0:(row.start-margin)/speed,rate:1,mode:0,dispose(){},
+  duration,timeAt,initial:timeAt(row.start),rate:1,mode:0,dispose(){},
   render(t,rect,orbit){
-   const f=Math.min(span,t*speed),d=line.wrap(start+f)
+   const f=sample(t),d=line.wrap(start+f)
    const {motor:m,trailer:b}=line.pose(d)
    const center=line.along(d-(gap||0)/2,row.double?1.564:0)
    let x=b?(m.x+b.x)/2:m.x,z=b?(m.z+b.z)/2:m.z,h=2.21
@@ -57,7 +92,8 @@ export function journey(scene,line,D,flat){
    scene.render({x,z,h,angle:Math.min(1.558,angle+orbit.height),yaw:yaw+orbit.yaw,d:dist*orbit.zoom,rect,ride:{d,time:t,cut:result.mode===0?dir:null}},t*1000,false)
    result.position=center
    const nearby=hints.find(([x,z])=>Math.hypot(center.x-x,center.z-z)<108)
-   result.caption=nearby?.[2]||row.label
+   const stop=stops.find(s=>Math.abs(s.f-f)<32)
+   result.caption=stop?(stop.request?'По требованию · ':stop.landmark?'':'Остановка · ')+stop.name:nearby?.[2]||row.label
    if(t>=result.duration-.001)result.caption=loop?'Кольцо пройдено':row.to
    result.counter=distance(f*length/span)+' / '+distance(length)
    mark(center)
