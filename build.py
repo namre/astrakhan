@@ -34,9 +34,12 @@ if __name__=='__main__':
  else:
   library={'rows':json.loads(Path('catalog.json').read_text()),'photos':{p.stem:'img/'+p.name for p in (dst/'img').glob('*.webp')}}
 
+ library.update(rows=json.loads(Path('catalog.json').read_text()))
  for key,photo in library['photos'].items():
   if not original:continue
   name='img/'+key+'.webp';(dst/name).write_bytes(base64.b64decode(photo.split(',')[1]));library['photos'][key]=name
+ for img in (dst/'img').glob('*.webp'):
+  library['photos'][img.stem]='img/'+img.name
  library['photos']=dict(sorted(library['photos'].items()))
  rows={r['id']:r for r in library['rows']}
  assert not set(links)-set(rows),set(links)-set(rows)

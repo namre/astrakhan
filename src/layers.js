@@ -1,0 +1,123 @@
+// Reuse one immutable outline per site in every time slice and on both maps.
+// An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
+import A from './atlas.json'
+import {lanes,oldLots} from './fortifications'
+export const catalogue=A.houses
+export const recordByIndex=new Map(catalogue.map(a=>[a[0],a]))
+export const modernSource=i=>A.lists[i]
+export const footprint=(D,i)=>A.corrected[i]||D.b[i][2]
+export const yards=i=>A.holes[i]||[]
+const skip=new Set(A.skip)
+export const GATE=[200,36], CATHEDRAL=[159,67], LIBRARY=[335,-19], THEATRE=[4,-366]
+const stone=0x988779,plank=0xac8055,earth=0xc0a176
+export const surfaceColours={asphalt:0x66666a,concrete:0x9d998f,gravel:0xbba888,earth,sand:0xd5b588,stone,wood:plank,tiles:0xc6aea0,unclassified:0xb39b80,plain:0x9c9082}
+const contemporary={ground:'earth',unpaved:'earth',earth:'earth',sand:'sand',gravel:'gravel',compacted:'earth',paving_stones:'tiles',paving_tile:'tiles',unhewn_cobblestone:'stone',concrete:'concrete',asphalt:'asphalt',wood:'wood'}
+// Maps establish corridors. A street colour with unknown material is intentionally neutral.
+export function roadsAt(y,D){
+ if(y>=1975)return D.r.map(([w,b,p],i)=>{
+  const name=corridors(y).find(c=>A.railsOn[c].includes(i))||''
+  if(name==='tatishcheva'&&y<2007)w=Math.min(w,8)
+  return [w,b,p,y>=2011?contemporary[A.surfaces[i]]||'plain':y>=2005&&name.startsWith('volga')?'earth':'plain',name,i]
+ })
+ if(y<1817){
+  let r=lanes(y,D).map(([w,b,a])=>[w,b,a,y===1722?'sand':'earth'])
+  if(y>=1805)r.push([5,true,[916,-391,906,-331],'wood','Сапожниковский мост'])
+  return r
+ }
+ const routes=[]
+ for(let [i,[label,...p]] of A.roads.entries()){
+  const isBridge=label.endsWith('мост'),avenue=label.includes('набережная')
+  if(y<1871&&A.early.length&&!A.early.includes(i)&&!avenue&&![0,4,31].includes(i))continue
+  if(y<1852&&i>=34&&i<=40)continue
+  let surface='unclassified'
+  if(label==='Сапожниковский мост')surface=y>=1896&&y<=1909?'stone':y===1817?'wood':surface
+  if(y>=1852&&y<=1864&&label==='Варвациевская набережная')surface='wood'
+  const width=surface==='wood'&&avenue?3.7:isBridge?6:avenue?6:i===4?7.5:i===22?9:[0,1,3,34].includes(i)?10:7
+  routes.push([width,+isBridge,p,surface,label,i])
+ }
+ if(y===1925){
+  const spans=[[-617,593],[364,-578],[491,531],[1698,721],[1440,-186],[1788,32]]
+  for(let p of A.tram25)for(let i=2;i<p.length;i+=2){
+   const [x,z,X,Z]=p.slice(i-2,i+2)
+   const b=spans.some(([u,v])=>Math.hypot((x+X)/2-u,(z+Z)/2-v)<32)
+   routes.push([7,+b,[x,z,X,Z],'unclassified',''])
+  }
+ }
+ // The street to the market and its crossing have different characters.
+ if(y>=1896){
+  routes.push([8,0,[1123,128,1343,166,1654,242,1746,321,1856,275,1874,268],'unclassified','Большие Исады'])
+  routes.push([7,1,[1874,268,1925,249],'unclassified','Красный мост'])
+ }
+ // The photo and the 1896 guide locate the asphalt at the school entrance.
+ if(y>=1896&&y<=1900){
+  routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
+ }
+ return routes
+}
+export function corridors(y){
+ if(y>=1975&&y<2005)return ['center','volga','tatishcheva','pobedy']
+ if(y===2005||y===2006)return ['volga','tatishcheva','pobedy']
+ if(y===2007)return ['volgaSouth','pobedy'] // The dated scene is in April.
+ return []
+}
+export const anchors=key=>A.poles[key]
+export const doubleTrack=k=>k==='pobedy'||k==='volga'||k==='volgaSouth'
+export const onRails=(y,i)=>corridors(y).some(c=>A.railsOn[c].includes(i))
+export function tracksAt(y){
+ if(y>=1975)return corridors(y).map(key=>A.late[key])
+ if(y===1900)return [[-322,319,-156,309,146,293,157,257,207,205,215,124,225,41,251,-146]]
+ if(y>=1903&&y<=1912)return A.tram
+ if(y===1925)return A.tram25
+ return []
+}
+export function canalAt(y){
+ return y<1744?'lowland':y===1744?'cut':y<1810?'blocked':y<1817?'works':y<1838?'quay':y<=1864?'walk':y<=1925?'bank':'modern'
+}
+export const heritageId=i=>'h'+i
+export function phase(i,year){
+ if(i===3890)return year<1900?'':year<1912?'shops':'bank'
+ if(i===3178)return year<1793?'':year<1864?'court':'rebuilt'
+ if(i===3576)return year<1909?'':year<1942?'station':'terminal'
+ return ''
+}
+function lot(key,a,h,kind,style=''){
+ return {key,a,h,kind,style}
+}
+function overlaps(x,z,r){
+ return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]
+}
+// Only the centre of the station is an anchor. The long modern wings are later.
+const stationCore=[2135,-1201,2145,-1204,2153,-1171,2143,-1168]
+export const channelPath=[-408,722,-111,646,178,565,735,502,1335,437,1547,622]
+export function buildingsAt(year,D,roads=roadsAt(year,D)){
+ let out=[],blocking=[],special=year<1817
+ for(let [i,[h,start,a]] of D.b.entries()){
+  if(skip.has(i))continue
+  let ref=recordByIndex.get(i),yr=ref?.[3]||start
+  if(i===3576)yr=1909
+  if(yr?year<yr:year<2011)continue
+  const style=phase(i,year)
+  let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:h
+  if(i===2685&&year<=1925)height=16.1
+  if(style==='court')height=4.3
+  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref?'heritage':'building',style))
+  if(special){
+   let xs=a.filter((v,j)=>j%2===0),zs=a.filter((v,j)=>j%2===1)
+   blocking.push([Math.min(...xs)-9,Math.min(...zs)-8,Math.max(...xs)+9,Math.max(...zs)+8])
+  }
+ }
+ if(special){
+  for(let [x,z,n] of oldLots(year,roads)){
+   if([[653,-35],[304,-24],[665,9]].some(([u,v])=>Math.abs(x-u)<40&&Math.abs(z-v)<35)||blocking.some(r=>overlaps(x,z,r)))continue
+   let w=5+Math.sin(n)*1.34,d=4.22+Math.cos(n)*.724
+   out.push(lot(-100000-n,[x-w,z-d,x+w,z-d,x+w,z+d,x-w,z+d],3.87,'timber'))
+  }
+ }else if(year<2011){
+  const active=new Set(roads.map(a=>a[5]))
+  for(let [i,[corridor,a]] of A.fronts.entries()){
+   if(!active.has(corridor)||year<1852&&a[1]<-155)continue
+   out.push(lot(-i-1,a,year<=1858?4.07:6.45,'front'))
+  }
+ }
+ return out
+}

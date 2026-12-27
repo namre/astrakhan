@@ -109,6 +109,18 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 @media(max-width:600px){#marks .tower{width:7px;height:7px;border-width:1px}#marks .district{padding:3px 6px;font-size:10px}}
 @media(min-width:801px) and (max-height:740px){.tools{top:40%}}
 @media(min-width:801px) and (max-height:560px){.tools{top:42%;right:12px}.tools button{height:32px;width:32px}}
+
+#timeline{gap:4px}#scroller{position:relative}
+#scale{min-width:1140px}#scale button{font-variant-numeric:tabular-nums}
+#scale span{left:0}.yearStep{height:44px;width:32px;color:#ffdc97;flex:none}.yearStep:disabled{opacity:.26;cursor:default}
+.sections{display:flex;align-items:center;border-radius:16px;padding:4px;margin:0 0 18px;background:#ece7d9}
+.sections button{color:#25484c;flex:1;border-radius:13px;font-size:13px;font-weight:700;height:35px}
+.sections [aria-pressed=true]{color:#fff;background:#1a4146}
+.origins{display:flex;align-items:flex-start;flex-direction:column;gap:8px;font-size:13px}
+.origins a{text-decoration:underline;text-underline-offset:3px}
+.pin.pointName{pointer-events:none;font-size:13px;font-weight:800}
+#content .item span{min-width:0;overflow-wrap:anywhere}#content .item svg{flex-shrink:0}
+@media(max-width:800px){#scale{min-width:1080px}#timeline{gap:0}.yearStep{width:27px}.sections button{font-size:12px}}
 </style></head>
 <body>
 <canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><div class="vignette"></div>
@@ -132,7 +144,7 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 </section>
 <div id="timeline" class="glass">
 <button id="play" title="Смотреть смену эпох" aria-label="Смотреть смену эпох"><i data-i="Play"></i></button>
-<div id="scroller"><div id="scale" role="group" aria-label="Шкала времени"></div></div></div>
+<button class="yearStep" id="earlier" aria-label="Предыдущая эпоха"><i data-i="ChevronLeft"></i></button><div id="scroller"><div id="scale" role="group" aria-label="Шкала времени"></div></div><button class="yearStep" id="later" aria-label="Следующая эпоха"><i data-i="ChevronRight"></i></button></div>
 <div id="credit"><button id="accuracy">О проекте</button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
 </footer>
 <aside id="panel" hidden><div class="panel-top"><button id="backList"></button><button id="close" aria-label="Закрыть"><i data-i="X"></i></button></div><div id="content"></div></aside>
@@ -152,6 +164,6 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=5dc7433df4a9';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=0cc9003a064f';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>
 </body></html>

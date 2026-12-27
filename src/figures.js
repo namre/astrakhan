@@ -206,7 +206,7 @@ export function animal(k,id,type,t,distance=null,detail=true){
  k.rod([-1.16,h+(dog?.42:-.04),0],tail,.173,mane,'t')
  if(dog)k.pop()
 }
-function wheel(k,x,y,z,r,spin,spokes=false){
+export function wheel(k,x,y,z,r,spin,spokes=false){
  const side=z<0?-1:1
  k.push(x,y,z,0,1,-spin)
  if(spokes){
@@ -282,31 +282,6 @@ export function car(k,id,year,dist,bus=false){
  }
  for(let x of [-2.17,2.17])k.box(x,.512,0,.213,.096,1.797,modern?black:0xd9d3be)
  k.box(2.219,.821,0,.052,.281,.756,glass);k.box(2.251,.613,0,.046,.143,.402,cream)
-}
-export function tram(k,year,dist){
- const red=year>1950?0xc64e2a:0x922f25,roof=0x3a4941
- k.shade(0,0,8.885,2.77);k.box(0,.616,0,8.194,.384,2.022,black)
- k.part('r',0,1.258,0,8.53,1.032,2.26,red)
- k.box(0,2.37,0,8.453,1.236,2.22,cream)
- k.box(0,2.389,0,8.479,1.061,2.25,glass)
- k.part('r',0,3.044,0,8.827,.257,2.482,roof);k.box(0,3.239,0,5.997,.276,1.298,0x745538)
- k.box(0,3.394,0,6.226,.095,1.501,roof)
- for(let i=-5;i<=5;i++)k.box(i*.824,2.37,0,.086,1.259,2.303,cream)
- for(let s of sides){
-  k.box(0,1.68,1.139*s,8.46,.133,.036,gold)
-  k.box(0,.968,1.139*s,8.46,.066,.036,gold)
-  k.box(4.246*s,2.33,0,.057,1.24,.085,cream)
-  k.part('c',4.26*s,1.31,0,.361,.132,.361,gold,PI/2)
-  k.part('lit',4.344*s,1.31,0,.08,.23,.234,0xffebb2)
-  k.rod([-.934,3.4,.51*s],[-2.81,5.188,.51*s],.056,black)
-  for(let a of sides){
-   wheel(k,1.971*a,.393,.876*s,.394,dist/.394)
-   k.box(3.289*a,1.801,1.143*s,.916,2.24,.05,leather)
-   k.box(3.289*a,2.218,1.176*s,.694,1.115,.057,glass)
-   k.box(3.289*a,.651,1.166*s,1.098,.114,.327,black)
-  }
- }
- k.box(-2.81,5.19,0,.065,.057,1.66,black)
 }
 export function bird(k,t,white=true){
  for(let s of sides){

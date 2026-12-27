@@ -16,7 +16,7 @@ dialog{background:#f9f5ee;color:inherit;border:0;border-radius:11px;width:min(10
 const local=@LOCAL@, embedded=window.parent!==window, $=s=>document.querySelector(s),esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),norm=x=>x.toLowerCase().replaceAll('ё','е').replaceAll('ѣ','е').replaceAll('і','и').replaceAll('ѳ','ф'),q=$('#query'),mode=$('#mode'),sort=$('#sort'),grid=$('#grid'),dlg=$('#detail')
 const linked=@LINKED@;let records,photos,books,page=0,kind='Все',hits=[],corpus=[],selected='',pending=decodeURIComponent(location.hash.slice(1)),timer
 function fmt(y){return parseInt(y.match(/\d{4}/)?.[0]||({'XVI':1550,'XVII':1650,'XVIII':1750,'XIX':1850,'XX':1900}[y.match(/[XVI]+/)?.[0]]||2000))}
-const kinds=['Все','Фотографии','Открытки','Карты','Листы альбома','Графика','Живопись','Свидетельства','Книги','Кино','Документы','Справки','Указатели']
+const kinds=['Все','Фотографии','Открытки','Карты','Листы альбома','Графика','Живопись','Свидетельства','Книги','Кино','Документы','Справки','Трамвай','Указатели']
 function idRec(id){return records.find(t=>t.id===id)}
 function showMode(){
  const words=mode.value==='ocr';sort.hidden=words;$('.has').hidden=words

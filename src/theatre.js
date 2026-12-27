@@ -1,5 +1,10 @@
+import {lineSet,lineAction,schoolSet} from './streetViews'
+import {marketSet,marketAction} from './marketScene'
+import {hydro,hydroSet,hydroAction} from './hydro'
+import {railSet,railAction} from './rail'
+import {grigoriev} from './architecture'
 import * as T from 'three'
-import {Kit,person,animal,cart,car,tram,bird,PI,TAU,sin,cos,ease,hash,mod} from './figures'
+import {Kit,person,cart,car,bird,PI,TAU,sin,cos,ease,hash,mod} from './figures'
 import {house,fort,tree,market,lamp,crate,words,square,bridge,arcade,waterfront,ivory,white,wood,umber,coal,red,gold,glass,green,sand,sides} from './architecture'
 import {landmark} from './model'
 
@@ -15,6 +20,13 @@ export const captions={
  white:['Пречистенские ворота ведут в Белый город','Стена охватывает торговые дворы и слободы','Семь ворот соединяют посад с окрестностями'],
  india:['Купцы из Мултана собираются к вечеру','В комнате зажигают светильники','У алтаря начинается служба'],
  river:['Протоки огибают город с севера','С мелководья лодка выходит на простор','Паллас различает Старый и Новый Кутум'],
+ drain:['1744 год. Низина к югу от кремля','Горожане начинают рыть канал','Весенние разливы ещё будут угрожать городу'],
+ canalwork:['Вода застаивается в старом русле','В 1810 году работы возобновляются','Иван Варваци взял расходы на себя'],
+ promenade:['Можно идти по доскам вдоль самой воды','На обоих берегах разбиты аллеи','Канал стал местом для прогулок'],
+ water:['Стрелка между Волгой и Кутумом','10 июля 1880 года запускают насос','Заработал городской водопровод'],
+ market:['Летом на рынке людно с раннего утра','Из Черепах везут продукты на продажу','В рядах торгуют чуреком, зеленью и сыром'],
+ rail:['Путь до Астрахани преграждал Бузан','В декабре 1909 года движение открыто','Теперь поезд идёт до самого города'],
+ bank:['Угол Никольской и Скаржинской','В 1910–1912 годах меняется облик дома','На фасадах банка появляется лепнина'],
  canal:['Семь лет работ в низине к югу от кремля','Вдоль нового канала укрепляют берега','Открылся путь от Волги к Кутуму'],
  square:['Плац-парадная площадь в 1838 году','В центре разбит небольшой сад','На краю площади виднеются торговые ряды'],
  bees:['К четырём часам жара спадает','Открываются лавки и ставни','Дома напоминают Дюма пчелиные ульи'],
@@ -23,6 +35,9 @@ export const captions={
  pier:['Пассажиры собираются на пристани','Пароход подходит к берегу','Носильщики спешат с багажом'],
  kutum1894:['Рыбацкие суда у берега Кутума','Лодочник выходит на середину реки','За мачтами видны городские крыши'],
  nik:['Никольская выходит на Эспланадную','На перекрёстке расходятся экипажи','Под окнами второго этажа тянутся лавки'],
+ school:['На углу стоит Реальное училище','Внизу книжная лавка с бесплатной библиотекой','Перед зданием уже положили асфальт'],
+ tram85:['Фиолетова, у улицы Розы Люксембург','На линии четырёхосный КТМ-5М3','Над крышей поднимается ромб пантографа'],
+ tram07:['Победы, апрель 2007 года','По улице ещё ходит третий маршрут','В июле трамваи уйдут с городских улиц'],
  tram:['На Соборной ждут электрический вагон','Трамвай останавливается у кремля','В первый год на линии вышло пятнадцать вагонов'],
  clock:['Пречистенские ворота в начале XX века','Горожане сверяют время по новым часам','Часы изготовила фабрика Ф. Винтера'],
  nansen:['Июль 1925 года. Улица у кремля','За стенами домов видна колокольня','У ворот ещё лежат обломки кладки'],
@@ -32,7 +47,7 @@ export const captions={
  lapshin:['Астрахань на съёмках «Моего друга Ивана Лапшина»','Для камеры улица возвращается в 1930-е','В кино этот город назовут Унчанском'],
  opera:['Вечер 27 октября 2011 года','Публика поднимается ко входу','В новом здании театра дают первый концерт']
 }
-const rivers=['salute','trade','river','moon','canal','pier','kutum1894','bridge']
+const rivers=['salute','trade','river','moon','pier','kutum1894','bridge']
 const soil=0xd4ad7e
 function scaffold(k,x,z,width,height){
  for(let side of sides){
@@ -135,7 +150,7 @@ function landing(k,id,y,sign,add){
  waterfront(k)
  k.box(0,-.988,-21,360,1.04,164,id==='moon'?0x375979:0x42838c)
  k.box(0,-.42,14,140,.809,20,soil)
- const near=id==='bridge'||id==='kutum1894'||id==='canal',back=near?-27:-49
+ const near=id==='bridge'||id==='kutum1894',back=near?-27:-49
  k.box(0,-.867,back-12,175,2.076,27,0xae9966)
  if(id==='bridge'){
   for(let a of sides){
@@ -147,7 +162,7 @@ function landing(k,id,y,sign,add){
     k.box(x,h+1,-8.84,.746,.077,.071,coal,-a*.0187*u)
    }
   }
- }else if(id==='canal')bridge(k,-4,-16)
+ }
  if(id==='river')for(let j=0;j<18;j++)tree(k,j*4-37,back,4+hash(j)*4,true)
  else if(y>=1817){
   for(let j=-6;j<=6;j++)house(k,j*12,back,0,5,j%3===0?'low':'plain',j+7)
@@ -165,7 +180,7 @@ function landing(k,id,y,sign,add){
  if(id!=='river'&&id!=='moon'){
   for(let i=0;i<7;i++)crate(k,i*.808-6.2,1.407+(i%2)*.69,0,.87+hash(i)*.27,i%3===0)
  }
- if(id==='river'||id==='canal'||id==='bridge'){
+ if(id==='river'||id==='bridge'){
   for(let j=0;j<90;j++){
    let x=hash(j)*4-8,z=-1.118-hash(j*5)*3
    k.rod([x,-.48,z],[x+.26*hash(j*7),.472+hash(j),z],.029,0x7d843b)
@@ -173,7 +188,7 @@ function landing(k,id,y,sign,add){
  }
 }
 function riverLife(k,id,y,t,actor){
- const near=id==='bridge'||id==='kutum1894'||id==='canal',moon=id==='moon'
+ const near=id==='bridge'||id==='kutum1894',moon=id==='moon'
  for(let i=0;i<320;i++){
   const z=-.12-hash(i*4.53)*(near?25:44),x=hash(i)*66-33
   let bright=moon?Math.abs(x-3)<1.9+hash(i+6)*3:hash(i)>.73
@@ -228,10 +243,7 @@ function riverLife(k,id,y,t,actor){
    k.egg(...dest,.254,.138,.755,umber)
   }
   k.pop()
-  if(id==='canal'){
-   actor(9,1,0,1.41,1.16,'work')
-   actor(11,-1,0,1.19,.114,'carry');scaffold(k,6,.962,4.2,2.38)
-  }else if(id==='bridge')actor(3,t-9,2.76-((t-9)/12)**2*1.29,-10,0,'',t)
+if(id==='bridge')actor(3,t-9,2.76-((t-9)/12)**2*1.29,-10,0,'',t)
   else if(!moon){actor(10,3.37,0,1.447,1.8,'wave');actor(3,-2.721,0,1.26,.981,'trade')}
  }
 }
@@ -283,22 +295,26 @@ function avenue(k,id,sign,add){
   for(let i=-3;i<=3;i++)k.part('lit',i*3.09,1.879,-8.589,1.869,3.21,.114,0xffd98b)
   k.box(0,.014,-3.899,5.89,.038,9,0x9c2021)
   sign('ТЕАТР ОПЕРЫ И БАЛЕТА',0,5.248,-8.31,9.419,1.02)
- }else if(id==='tram'){
-  k.push(3.91,0,-4,0,.875);fort(k);k.pop()
-  add('church',-5,-23,.291)
-  for(let i of sides){
-   k.box(0,.028,-1.7+i*.774,95,.044,.08,coal)
-   k.box(i*6,2.624,-4.71,.126,5.287,.127,coal)
-   k.box(i*6,5.247,-2.8,.086,.117,4.66,coal)
-  }
-  k.box(0,5.2,-1.7,99,.036,.034,coal)
+ }else if(id==='bank'||id==='film'){
+  k.push(1.69,0,-5.89,-.14,.71)
+  k.push(4,0,335);grigoriev(k,1912);k.pop()
+  k.pop()
+  house(k,-17,-13,.05,7,'shop',2)
+  house(k,18,-21,0,8,'plain',1)
+  if(id==='film')tripod(k,-1.129,1.466,true)
+ }else if(id.startsWith('tram')){
+  lineSet(k,id,id==='tram'?1900:id==='tram85'?1985:2007,add)
+  return
+ }else if(id==='school'){
+  schoolSet(k)
+  return
  }else if(id==='clock'||id==='nansen'){
   add('bell',0,-32,.388);add('church',-9.77,-37,.317)
   k.box(0,1.72,-33,87,3.4,1,ivory)
   for(let i=-30;i<30;i++)k.box(i,3.61,-33,.524,.489,1,white)
   for(let a of sides){
    for(let j=0;j<3;j++)house(k,a*8.371,-3-j*10,-a*PI/2,5,j%2?'plain':'shop',j+1)
-   if(id==='nansen')for(let j=0;j<57;j++)k.part('l',a*(4.1+hash(j)*4),hash(j+3)*.391,-10+hash(j+10)*11,.67,.67,.61,j%2?sand:ivory,j)
+   if(id==='nansen')for(let j=0;j<29;j++)k.part('l',a*(4.1+hash(j)*4),hash(j+3)*.391,-29+hash(j+10)*4,.67,.67,.61,j%2?sand:ivory,j)
   }
  }else{
   house(k,-11.92,-6,.004,7,id==='lapshin'?'plain':'corner',id==='lapshin'?5:0)
@@ -309,10 +325,16 @@ function avenue(k,id,sign,add){
   for(let a of sides)house(k,a*25,-6,0,5,'shop',3)
   if(id==='nik'||id==='advert')sign(id==='nik'?'НИКОЛЬСКАЯ':'ул. РОЗЫ ЛЮКСЕМБУРГ',5.51,3.19,-5.67,3.413,.51)
   if(id==='advert')market(k,7.877,-3.625,green)
-  if(id==='film'||id==='lapshin')tripod(k,-1.129,1.466,true)
+  if(id==='lapshin')tripod(k,-1.129,1.466,true)
  }
  for(let s of sides){
-  if(id!=='tram')tree(k,s*(theatre?11:7.23),id==='nansen'?-13:-3.24,5.69)
+  if(theatre)tree(k,s*11,-3.24,5.69)
+  if(id==='nansen'&&s===1){
+   tree(k,6.29,-12,7.19)
+   k.box(-6.61,.054,-11,3.224,.116,39,0xbbae95)
+   for(let i=0;i<14;i++)k.part('c',-4.933,.274,5-i*2.34,.154,.565,.154,coal)
+  }
+  if(!theatre&&id!=='nansen')continue
   lamp(k,s*5.58,id==='nansen'?-4.87:.766)
  }
 }
@@ -331,8 +353,7 @@ function director(k,id,t,actor){
  }
  const move=ease(4,16,t)*24
  k.push((id==='film'?-1:1)*(11-move),0,-2.85,id==='film'?0:PI)
- if(id==='film')cart(k,3,1925,t,move||null,false)
- else car(k,3,1935,move)
+ if(id==='lapshin')car(k,3,1935,move)
  k.pop()
  actor(10,-10+1.008*t,0,-4.745,0,'',t)
 }
@@ -372,11 +393,14 @@ export function theatre(rend,{id,y}){
    scene.add(warm)
   }
  }
- if(!river&&!inside){
+ if(!river&&!inside&&!hydro.includes(id)){
   b.box(0,-.441,0,180,.871,160,y>=1970&&id!=='lapshin'?0xada18d:soil)
   for(let i=0;i<280;i++)b.part('s',hash(i)*35-18,.002,hash(i+75)*24-17,.042+hash(i+12)*.294,.04,.067,0x775342)
  }
- if(river)landing(b,id,y,sign,add)
+ if(hydro.includes(id))hydroSet(b,id)
+ else if(id==='market')marketSet(b,sign)
+ else if(id==='rail')railSet(b,sign)
+ else if(river)landing(b,id,y,sign,add)
  else if(inside)prayer(b)
  else if(id==='wood'||id==='stone'||id==='razin'){
   fort(b,id==='wood')
@@ -406,7 +430,22 @@ export function theatre(rend,{id,y}){
   }
   // Focus position and size, desired camera elevation over the ground.
   let tx=0,ty=1.94,tz=-1,dist=10.4,eye=2.57,yaw=.211
-  if(river){
+  if(hydro.includes(id)){
+   hydroAction(k,id,t,actor,boat)
+   ty=1.12;tz=-3.07;dist=13.63;eye=4.09;yaw=.391
+   if(id==='promenade'){yaw=.942;dist=12.51;eye=3.42}
+   if(id==='water'){tx=-.39;ty=1.646;tz=.6;dist=8.882;eye=2.967;yaw=.287}
+  }else if(id==='market'){
+   marketAction(k,t,actor);ty=1.55;tz=-.65;dist=8.95;eye=3.37;yaw=.26
+  }else if(id==='rail'){
+   railAction(k,t,actor);ty=3.7;tz=-3.3;dist=19.8;eye=3.9;yaw=.245
+  }else if(id==='bank'){
+   ty=3.43+ease(2,13,t)*1.45;tz=-6.39;dist=16.18;eye=2.21;yaw=-.24+.28*ease(0,18,t)
+   actor(5,-2.51,0,-3.41,.932,'trade')
+   actor(6,-1.641,0,-4.12,-2.015,'trade')
+   actor(10,9-t*1.094,0,-1,PI,'',t*1.094)
+   actor(14,-14+t*1.138,0,-.332,0,'carry',t*1.138)
+  }else if(river){
    riverLife(k,id,y,t,actor)
    tx=0;tz=-3.471;dist=13.12;eye=3.186;ty=1.631
    if(id==='salute'){eye=4.026;ty=3.58;dist=16}
@@ -449,13 +488,10 @@ export function theatre(rend,{id,y}){
   }else if(squareView){
    const photo=id==='photo'
    eye=photo?5.07:4.29;ty=3.013;tz=-5.74;dist=photo?14.21:16.98;yaw=photo?-.12:.34
-   k.push(t*1.729-15,0,-6.257);cart(k,8,y,t,t*1.729,false);k.pop()
+   if(photo){k.push(t*1.729-15,0,-6.257);cart(k,8,y,t,t*1.729,false);k.pop()}
    if(photo)actor(3,-2.944,0,.162,1.44,'film')
    actor(5,2.13,0,-.982,.352,'trade');actor(10,3.37,0,-.737,PI,'trade')
   }else if(id==='bees'){
-   for(let j=0;j<4;j++){
-    k.push(5.446+j*3.944-t*1.177,0,-1.38,PI);animal(k,4+j,'camel',t,t*1.177);k.pop()
-   }
    for(let a of sides){
     let x=a===1?3.57:-6.63
     actor(3,x,0,-5.51,-1.23,'trade');actor(7,x+1,0,-3.217,1.68,'trade')
@@ -467,15 +503,18 @@ export function theatre(rend,{id,y}){
    actor(16,-4.362,3.986,-7.347,-1.44,'wave')
    actor(2,2.181,0,1.434,PI,'trade')
    ty=2.23;dist=11.66
-  }else if(id==='tram'){
-   const x=-12+11.15*ease(-2,7,t)+16*ease(11,20,t)
-   k.push(x,0,-1.7);tram(k,y,x);k.pop()
-   actor(1,3.026,0,1.348-.64*ease(6,10,t),2.262,'wave')
-   actor(5,4.093,0,1.83,2.163,'trade')
-   actor(3,-2.814,0,1.567,1.45)
-   eye=1.713;dist=11.523;ty=1.95;yaw=.517
+  }else if(id.startsWith('tram')){
+   lineAction(k,id,y,t,actor)
+   if(id==='tram'){eye=2.061;dist=12.626;ty=2.36;yaw=.448}
+   else{eye=3.608;dist=19.719;ty=2.747;yaw=.721;tz=-.82}
+  }else if(id==='school'){
+   eye=2.06;ty=3.179;tz=-3.446;dist=14.641;yaw=-.526
+   actor(8,1.943,.163,-3.521,PI,'trade')
+   actor(10,.813,.163,-3.445,.087,'trade')
+   actor(2,9-1.12*t,0,1.72,PI,'',1.12*t)
   }else if(id==='film'||id==='lapshin'){
    director(k,id,t,actor);yaw=.473;dist=8.23;eye=2.041;ty=1.564;tz=.198
+   if(id==='film'){ty=2.57;dist=11.318;tz=-1.48;yaw=-.19}
   }else if(id==='opera'){
    for(let i=0;i<23;i++)actor(i,hash(i)*5-2.5,0,8-mod(i*2.282+t*.876,16),PI/2,'',t*.876)
    ty=3.149;eye=2.317;dist=12.4
@@ -483,8 +522,8 @@ export function theatre(rend,{id,y}){
    const clock=id==='clock'
    ty=clock?3.63+3.426*ease(2,13,t):3.972;dist=clock?12.243:11.807;eye=1.987;tz=-2;yaw=-.019
    actor(7,-2.457,0,-1.016,1.25,'wave');actor(6,-1.45,0,-.51,1.63)
-   if(clock){k.push(3.09,0,10-1.833*t,1.57);cart(k,8,y,t,t*1.833,false);k.pop()}
-   else actor(8,.162,0,3.89-1.23*t,1.606,'carry',1.23*t)
+   if(!clock){k.push(3.09,0,10-1.833*t,1.57);cart(k,8,y,t,t*1.833,false);k.pop()}
+   actor(8,.162,0,3.89-1.23*t,1.606,'carry',1.23*t)
   }else if(id==='advert'){
    actor(14,3.69,0,-2.446,-2.141,'trade');actor(4,2.57,0,-1.4,.613,'trade')
    k.box(3.2,1.346,-2.16,.41,.534,.029,ivory,0,-.476,-.532)
@@ -500,7 +539,7 @@ export function theatre(rend,{id,y}){
     if(id==='tram'&&z<0)continue
     actor(10+j,(mod(12.261*j+t*1.171,24)-12)*dir,0,z,dir===1?0:PI,'',t*1.171)
    }
-   k.push(7-t*1.576,0,2.236,PI);animal(k,3,'dog',t,t*1.576);k.pop()
+
   }
   if(!inside&&!dark)for(let j=0;j<7;j++){
    k.push(-26+j*2.75+t*3.531,7+2.31*cos(j*.823+t*.512),-14-j*.743,.16,.751)

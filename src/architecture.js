@@ -213,11 +213,105 @@ export function fort(k,palisade=false){
   k.pop()
  }
 }
-export function quarter(k,year){
- if(year>=1838&&year<1900){
-  k.push(370,0,10,-.086,3.16);square(k,year>=1864);k.pop()
+// The Grigoryev house. Both exposed façades are fixed to the two exterior
+// segments of the original parcel. The courtyard is in the base extrusion.
+export function bankFront(k,year,long=false){
+ const rich=year>=1912, bays=long?19:6, width=long?Math.hypot(31,46):Math.hypot(14,10)
+ const step=width/bays, peach=rich?0xd88b72:0xe7b685, H=rich?12.2:9
+ k.box(0,H/2,-.08,width,H,.22,peach)
+ for(let [h,d,w,c] of [[.34,.68,.45,0xaa795d],[1.018,.13,.36,ivory],[3.913,.19,.45,white],[4.22,.34,.315,ivory],[4.53,.092,.372,white],[H-.306,.25,.41,white],[H,.237,.74,ivory],[H+.141,.102,.85,umber]]){
+  k.box(0,h,.051,width+.052,d,w,c)
  }
- if(year>=1896&&year<=1925){
-  k.push(0,0,-385,-.58,1.444);house(k,0,0,0,7,'corner',3);k.pop()
+ for(let n=0;n<bays;n++){
+  let u=(n-(bays-1)/2)*step
+  const entry=n===2||long&&n===10
+  k.box(u,entry?1.71:2.041,.094,1.867,entry?3.36:2.583,.142,umber)
+  k.box(u,entry?1.71:2.041,.176,1.667,entry?3.25:2.427,.077,glass)
+  k.box(u,2.92,.225,1.71,.083,.085,umber)
+  k.box(u,1.962,.231,.081,entry?3.42:2.393,.078,umber)
+  for(let a of sides){
+   k.box(u+a*.966,2,.189,.204,3.529,.31,ivory)
+   for(let j=0;j<7;j++)k.box(u+a*1.192,.611+.474*j,.156,.334,.387,.294,white)
+   k.box(u+a*.96,3.48,.189,.407,.266,.422,white)
+  }
+  k.box(u,6.357,.091,1.351,2.81,.177,umber)
+  k.box(u,6.36,.208,1.211,2.699,.095,glass)
+  k.box(u,6.391,.257,.054,2.731,.076,umber)
+  k.box(u,7.021,.272,1.254,.065,.086,umber)
+  k.box(u,4.955,.242,2.013,.149,.498,white)
+  if(!rich)continue
+  k.box(u,10.336,.16,1.178,1.132,.263,white)
+  k.box(u,10.346,.338,.945,.934,.096,glass)
+  k.box(u,10.346,.398,.049,.907,.058,umber)
+  k.box(u,11.106,.259,1.733,.174,.516,ivory)
+  k.box(u,7.861,.257,1.766,.167,.437,white)
+  for(let a of sides){
+   k.box(u+a*.874,6.192,.203,.266,2.294,.408,white)
+   k.box(u+a*.849,7.38,.249,.511,.327,.554,ivory)
+   k.box(u+a*.88,5.066,.244,.398,.4,.512,ivory)
+   k.box(u+a*.484,8.341,.331,1.119,.154,.447,white,-a*.335)
+   k.part('c',u+a*.337,8.557,.431,.442,.24,.442,ivory,0,0,PI/2)
+   k.box(u+a*1.294,9.2,.083,.11,4.781,.192,ivory)
+  }
+  k.part('t',u,8.103,.302,.572,.522,.528,white)
+  k.egg(u,8.672,.49,.603,.676,.327,ivory)
+  k.box(u,9.21,.144,1.556,.31,.224,white)
+  k.box(u,11.652,.168,.258,.389,.492,white)
+ }
+ if(!rich)return
+ let C=long?-width*.256:0
+ k.box(0,H+.429,.017,width,.545,.34,peach)
+ for(let i=-1;i<=1;i++)k.box(C,H+.95-.307*Math.abs(i),.11,5+2*Math.abs(i),1.41,.492,peach)
+ for(let a of sides){
+  k.box(C+a*2.938,H+1.27,.137,1.979,.182,.633,white,-a*.371)
+  for(let u of [C+a*3.993,a*(width/2-.41)]){
+   k.box(u,H+.806,.032,.765,1.197,.644,white)
+   k.part('w',u,H+1.646,.021,.712,.632,.618,ivory)
+   k.egg(u,H+2.084,.033,.448,.391,.487,ivory)
+  }
+ }
+ // Shallow rounded attic over the principal bay as seen from Nikolskaya.
+ for(let i=0;i<24;i++){
+  let a=i*PI/24
+  k.rod([C+3.99*cos(a),12.93+2.842*sin(a),-2.33],[C+3.99*cos(a+PI/24),12.93+2.842*sin(a+PI/24),-2.33],.143,0x504f53)
+ }
+ k.egg(C,12.472,-2.603,8.058,6.412,5.19,0x435460)
+ k.box(C,13.823,.144,5.076,.226,.724,ivory)
+ k.part('c',C,14.03,0,1.37,.433,1.374,peach,0,0,PI/2)
+ k.part('t',C,14.314,.287,.607,.876,.432,ivory)
+}
+export function grigoriev(k,year){
+ k.push(-11,0,-340,-Math.atan2(10,14));bankFront(k,year);k.pop()
+ k.push(11.5,0,-358,Math.atan2(46,31));bankFront(k,year,true);k.pop()
+}
+export function quarter(k,year){
+ if(year>=1838&&year<=1912){
+  // Western edge of the square. The main frontage faces east.
+  k.push(335,0,-19,PI/2,1.9)
+  house(k,0,0,0,13,'library',1)
+  house(k,22.074,0,0,6,'arcade',4)
+  house(k,-21.666,0,0,6,'plain',2)
+  k.pop()
+  for(let i=-3;i<=3;i++)for(let side of sides)tree(k,391+side*17,-16+i*10.74,year>=1864?6:3.2)
+  for(let x of [366,417])k.box(x,.361,-16,.171,.72,79,umber)
+ }
+ if(year>=1900)grigoriev(k,year)
+}
+export function quay(k,path,wooden,greenery=false){
+ for(let j=2;j<path.length;j+=2){
+  let dx=path[j]-path[j-2],dz=path[j+1]-path[j-1],L=Math.hypot(dx,dz),ang=-Math.atan2(dz,dx)
+  k.push(path[j-2],0,path[j-1],ang)
+  k.box(L/2,.041,0,L,.132,3.16,wooden?0xbd8756:0xbaa68a)
+  if(wooden){
+   const n=Math.ceil(L/2.85)
+   for(let i=0;i<n;i++){
+    k.box(i*L/n,.108,0,.063,.009,3.162,umber)
+    k.part('c',i*L/n,.124,1.28,.219,.93,.218,wood)
+   }
+   k.box(L/2,.488,1.276,L,.107,.125,umber)
+   for(let y of [-.013,.152])k.box(L/2,y,1.452,L,.154,.142,wood)
+  }
+  if(greenery)for(let i=4;i<L;i+=14)tree(k,i,-3.671,6)
+  k.pop()
  }
 }
