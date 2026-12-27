@@ -28,8 +28,6 @@ if __name__=='__main__':
  (dst/'img').mkdir(exist_ok=True)
  def data_files(name):
   return sorted((dst/'data').glob(name+'*.bin'),key=lambda f:int(f.stem[len(name):]))
- def decode(name):
-  return json.loads(gzip.decompress(b''.join(p.read_bytes() for p in data_files(name))))
  original=(s/'library.b64').exists()
  if original:
   library=json.loads(gzip.decompress(base64.b64decode((s/'library.b64').read_text())))
@@ -39,6 +37,7 @@ if __name__=='__main__':
  for key,photo in library['photos'].items():
   if not original:continue
   name='img/'+key+'.webp';(dst/name).write_bytes(base64.b64decode(photo.split(',')[1]));library['photos'][key]=name
+ library['photos']=dict(sorted(library['photos'].items()))
  rows={r['id']:r for r in library['rows']}
  assert not set(links)-set(rows),set(links)-set(rows)
  mini={k:[r['title'],r['author'],r['page'],library['photos'].get(k,'')] for k,r in rows.items() if k in links or k in {t.get('pic') for t in stories}}
@@ -58,9 +57,10 @@ if __name__=='__main__':
  unpack("""+geo+""").then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>"""
  (dst/'index.html').write_text(template('index.html').replace('<script src="app.js"></script>',bootstrap))
- modules=Path(os.environ.get('NODE_PATH','node_modules'))
+ modules=Path('node_modules')
+ if not (modules/'.bin'/'esbuild').exists():
+  modules=next((Path(d) for d in os.environ.get('NODE_PATH','').split(os.pathsep) if (Path(d)/'.bin'/'esbuild').exists()),modules)
  subprocess.run([str((modules/'.bin'/'esbuild').resolve()),'app.js','--bundle','--minify','--outfile='+str((dst/'app.js').resolve())],check=True,cwd=s,env={**os.environ,'NODE_PATH':str(modules.resolve())})
- (dst/'CNAME').write_text('astrakhan.namre.app\n')
  (dst/'.nojekyll').write_text('')
  (dst/'licenses.txt').write_text('\n\n'.join(f.read_text() for f in sorted((s/'fonts').glob('*.txt'))))
  for f in (dst/'data').glob('*.bin'):
