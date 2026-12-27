@@ -1,0 +1,8 @@
+{
+  "name":"astrakhan",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"python3 build.py","start":"python3 -m http.server 3000 --directory docs"},
+  "dependencies":{"three":"0.180.0","earcut":"3.3.0","lucide":"1.96.0"},
+  "devDependencies":{"esbuild":"0.28.2"}
+}

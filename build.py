@@ -1,0 +1,68 @@
+"""Build the portable library and static GitHub Pages directory."""
+from pathlib import Path
+import base64,gzip,subprocess,re,os,json,shutil
+os.chdir(Path(__file__).parent)
+s=Path('src');dst=Path(os.environ.get('OUTPUT','docs'))
+dst.mkdir(exist_ok=True)
+fonts=''
+for f in sorted((s/'fonts').glob('*.woff2')):
+ name,kind,weight,_=f.stem.split('-')
+ fonts+='@font-face{font-display:swap;font-family:'+name.title()+';font-weight:'+('200 800' if weight=='wght' else weight)+';src:url(data:font/woff2;base64,'+base64.b64encode(f.read_bytes()).decode()+') format("woff2");'+('unicode-range:U+0400-052F,U+2116;' if kind=='cyrillic' else 'unicode-range:U+0000-03FF,U+1E00-20FF,U+2117-FFFF;')+'}\n'
+def parse(s):
+ return json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {stories} from './src/stories.js';console.log(JSON.stringify(stories))"]))
+stories=parse(s)
+links={}
+for st in stories:
+ for r in st['refs']:links.setdefault(r,st['id'])
+def template(t,local=False,full=True):
+ return (s/t).read_text().replace('@FONTS@',fonts).replace('@LOCAL@',str(local).lower()).replace('@LINKED@',json.dumps(links)).replace('@DATA@',(s/'library.b64').read_text() if full and 'archive' in t else '').replace('@STYLE@',(s/'style.css').read_text())
+def store(data,name):
+ data=gzip.compress(json.dumps(data,ensure_ascii=False,separators=(',',':')).encode(),compresslevel=7,mtime=0)
+ ns=[]
+ for i in range(0,len(data),524288):
+  path='data/'+name+str(i//524288)+'.bin'
+  (dst/path).write_bytes(data[i:i+524288]);ns.append(path)
+ return json.dumps(ns)
+if __name__=='__main__':
+ (dst/'data').mkdir(exist_ok=True)
+ (dst/'img').mkdir(exist_ok=True)
+ def data_files(name):
+  return sorted((dst/'data').glob(name+'*.bin'),key=lambda f:int(f.stem[len(name):]))
+ def decode(name):
+  return json.loads(gzip.decompress(b''.join(p.read_bytes() for p in data_files(name))))
+ original=(s/'library.b64').exists()
+ if original:
+  library=json.loads(gzip.decompress(base64.b64decode((s/'library.b64').read_text())))
+ else:
+  library={'rows':json.loads(Path('catalog.json').read_text()),'photos':{p.stem:'img/'+p.name for p in (dst/'img').glob('*.webp')}}
+
+ for key,photo in library['photos'].items():
+  if not original:continue
+  name='img/'+key+'.webp';(dst/name).write_bytes(base64.b64decode(photo.split(',')[1]));library['photos'][key]=name
+ rows={r['id']:r for r in library['rows']}
+ assert not set(links)-set(rows),set(links)-set(rows)
+ mini={k:[r['title'],r['author'],r['page'],library['photos'].get(k,'')] for k,r in rows.items() if k in links or k in {t.get('pic') for t in stories}}
+ (s/'small.json').write_text(json.dumps(mini,ensure_ascii=False))
+ loader="""async function unpack(parts){
+ let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
+ return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+}"""
+ books=store(library.pop('books'),'text') if original else json.dumps(['data/'+p.name for p in data_files('text')])
+ assert json.loads(Path('catalog.json').read_text())==library['rows']
+ arc=template('archive.html',full=False)
+ arc=arc[:arc.index('let data=Uint8Array.from')]+'let library='+json.dumps(library,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';'+arc[arc.index('records=library.rows;'):]
+ arc=arc.replace('const local=',loader+'\nfunction loadBooks(){return unpack('+books+')}\nconst local=')
+ (dst/'archive.html').write_text(arc)
+ geo=store(json.loads((s/'geo.json').read_text()),'geo') if (s/'geo.json').exists() else json.dumps(['data/'+p.name for p in data_files('geo')])
+ bootstrap="""<script>"""+loader+"""
+ unpack("""+geo+""").then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ </script>"""
+ (dst/'index.html').write_text(template('index.html').replace('<script src="app.js"></script>',bootstrap))
+ modules=Path(os.environ.get('NODE_PATH','node_modules'))
+ subprocess.run([str((modules/'.bin'/'esbuild').resolve()),'app.js','--bundle','--minify','--outfile='+str((dst/'app.js').resolve())],check=True,cwd=s,env={**os.environ,'NODE_PATH':str(modules.resolve())})
+ (dst/'CNAME').write_text('astrakhan.namre.app\n')
+ (dst/'.nojekyll').write_text('')
+ (dst/'licenses.txt').write_text('\n\n'.join(f.read_text() for f in sorted((s/'fonts').glob('*.txt'))))
+ for f in (dst/'data').glob('*.bin'):
+  if 'data/'+f.name not in geo+books:f.unlink()
+ print(len(stories),'stories,',len(rows),'archive records,',len(library['photos']),'images')

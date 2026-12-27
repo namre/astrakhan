@@ -1,0 +1,279 @@
+import {buildScene} from './model'
+import {flatScene} from './plan'
+import {eras,stories} from './stories'
+const D=window.cityData
+import lib from './small.json'
+import {Send,Footprints,Map as MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd} from 'lucide'
+const icons={Send,Footprints,Map:MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd}
+function icon(n,w=18){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n].map(([tag,attr])=>'<'+tag+' '+Object.entries(attr).map(([k,v])=>k+'="'+v+'"').join(' ')+' />').join('')+'</svg>'}
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)], put=(q,t)=>$(q).innerHTML=t
+const limit=(n,min,max)=>Math.max(min,Math.min(max,n)),find=id=>stories.find(t=>t.id===id)
+const mobile=()=>innerWidth<=800,debounceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+for(const i of all('[data-i]'))i.outerHTML=icon(i.dataset.i)
+let canvas=$('#city'),scene,flat=false
+try{scene=buildScene(canvas,D)}catch(e){
+ flat=true
+ let c=canvas.cloneNode();canvas.replaceWith(c);canvas=c;scene=flatScene(canvas,D)
+ for(const i of all('[data-mode]:not([data-mode="map"]),#compass'))i.hidden=true
+}
+const homeView=()=>flat?{x:0,z:30,yaw:0,angle:1.5707,d:1280,h:0,map:true}:{x:mobile()?151:134,z:mobile()?25:39,yaw:.71,angle:.238,d:Math.max(260,185*innerHeight/innerWidth),h:28,walk:false,map:false}
+let view=homeView(),year=2026,selected=null,previous=1858,night=false,tour=null,ticker=null,tab='Все',panel=$('#panel'),body=$('#content'),state='',pinFilter=true,keep=null
+let panning=false,move=0,frame=0,last=0,keys=new Set(),motion=null,pt=new Map(),badgeTimer
+const label=y=>y===2026?'Сегодня':y
+const colorPin={wood:'Castle',stone:'Castle',salute:'Ship',trade:'Ship',razin:'ScrollText',domes:'Church',india:'Landmark',bees:'Feather',river:'Feather',canal:'Ship',square:'Landmark',moon:'Feather',photo:'Camera',pier:'Ship',nik:'BookOpen',tram:'TramFront',clock:'Clock3',nansen:'Camera',bridge:'Camera',advert:'ScrollText',film:'Film',opera:'Landmark'}
+const shortTitle={razin:'Разинцы · 1670',film:'«Не может быть!»',domes:'Успенский собор',bees:'Дюма · 1858',nansen:'Фото · 1925',salute:'Олеарий · 1636',india:'Паллас · 1793',clock:'Часы · 1912',stone:'Красные ворота',tram:'Трамвай · 1900',pier:'Пристань · 1890',photo:'Площадь · 1864',wood:'Крепость · 1558',moon:'На Волге · 1858',bridge:'Кутум · 1925',nik:'Никольская · 1896'}
+const pins=stories.filter(s=>s.x!=null).map(s=>{
+ let b=document.createElement('button');b.title=s.title+' · '+s.y;b.className='pin';b.setAttribute('aria-label',b.title)
+ b.innerHTML=icon(colorPin[s.id]||'MapPin',17)+'<span></span>';b.lastChild.textContent=shortTitle[s.id]||s.title
+ b.onclick=()=>story(s);$('#points').append(b);return {s,b}
+})
+function positionPins(){
+ let taken=[],w=innerWidth,h=innerHeight,sm=mobile(),ptop=sm&&h>550?140:110
+ let order=[selected?.id,eras.find(t=>t[0]===year)?.[3], 'razin','film','bees','nansen','stone','pier','clock','tram','domes','india','bridge','moon']
+ const rank=s=>order.includes(s.id)?order.indexOf(s.id):100
+ for(let {s,b} of pins.sort((a,b)=>rank(a.s)-rank(b.s))){
+  let pos=scene.pos(s.x,s.z,view.map?0:s.h)
+  const focus=selected===s
+  if(!pos||s.y>year||taken.length>=(sm?3:view.map?14:7)||(!pinFilter&&!focus)){b.hidden=true;continue}
+  let x=pos[0],y=pos[1]-45
+  if(!focus&&!sm&&!view.map&&s.id==='film'&&Math.abs(x/w-.68)<.06&&Math.abs(view.d-260)<40){x+=w*.105;b.style.setProperty('--shift',(-w*.105)+'px')}else b.style.removeProperty('--shift')
+  let wide=focus||((!sm||taken.length===0)&&taken.length<(view.map?6:3)&&shortTitle[s.id])
+  let space=wide?b.lastChild.textContent.length*3.4+29:20
+  let maxY=panel.hidden?$('#era').getBoundingClientRect().top-54:sm?panel.offsetTop-49:h-180
+  if(!focus&&!view.map&&Math.abs(x/w-.53)<.108&&y/h>.27&&y/h<.66&&view.d<410&&year>=1710)continueHide()
+  else if(x<space+9||x>w-space-(y>h*.25&&y<h*.6?70:12)||y<ptop||y>maxY||taken.some(([a,c,d])=>Math.abs(a-x)<d+space+24&&Math.abs(y-c)<76))continueHide()
+  else{
+   b.hidden=false;b.classList.toggle('chosen',focus);b.classList.toggle('wide',!!wide);b.lastChild.hidden=!wide
+   b.style.left=x+'px';b.style.top=pos[1]+'px';taken.push([x,y,space])
+  }
+  function continueHide(){b.hidden=true}
+ }
+ $('#compass svg').style.transform='rotate('+-view.yaw+'rad)'
+}
+function toast(text,ms=3300){clearTimeout(badgeTimer);$('#hint').textContent=text;$('#hint').hidden=false;badgeTimer=setTimeout(()=>$('#hint').hidden=true,ms)}
+function draw(){if(!frame)frame=requestAnimationFrame(tick)}
+function tick(t){
+ frame=0;let dt=Math.min(.09,(t-last)/1000);last=t
+ if(motion){
+  let a=limit((t-motion.t)/motion.duration,0,1);a=a*a*(3-2*a)
+  for(const k of ['x','z','yaw','angle','d','h'])view[k]=motion.from[k]*(1-a)+motion.to[k]*a
+  if(a<1)draw();else motion=null
+ }
+ if(keys.size||move){
+  let held=(...a)=>+a.some(k=>keys.has(k))
+  const step=dt*(view.walk?12:view.d*.57),f=move+held('KeyW','ArrowUp')-held('KeyS','ArrowDown'),dx=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
+  view.x+=(Math.cos(view.yaw)*dx-Math.sin(view.yaw)*f)*step
+  view.z-=(Math.sin(view.yaw)*dx+Math.cos(view.yaw)*f)*step;draw()
+ }
+ view.x=limit(view.x,-4900,5500);view.z=limit(view.z,-5300,5900)
+ scene.render(view);positionPins()
+}
+function fly(target,animate=true){
+ let to={...view,...target},from={...view}
+ to.yaw=from.yaw+Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw))
+ if(!animate||view.map!==to.map||view.walk!==to.walk||debounceMotion||flat){view=to;motion=null}
+ else motion={to,from,t:performance.now(),duration:580}
+ modeUI();draw()
+}
+function modeUI(){
+ const type=view.map?'map':view.walk?'walk':'fly'
+ all('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.mode===type);b.setAttribute('aria-pressed',String(b.dataset.mode===type))})
+ $('#steps').hidden=!view.walk;move=0
+}
+function mode(type){
+ stop();motion=null
+ if(type==='map')fly({...view,map:true,walk:false,angle:1.57078,h:0,d:Math.max(view.d,1570),yaw:0},false)
+ if(type==='fly')fly({...view,map:false,walk:false,h:16,angle:.39,d:limit(view.d*.46,260,850),yaw:.75},false)
+ if(type==='walk'){
+  let start=Math.hypot(view.x-130,view.z-39)<145?{x:298,z:48,yaw:1.45}:{x:view.x+Math.sin(view.yaw)*45,z:view.z+Math.cos(view.yaw)*45,yaw:view.yaw}
+  fly({...start,angle:-.305,d:0,h:0,map:false,walk:true},false);toast('Смотрите вокруг пальцем или мышью. Шагайте стрелками или WASD.')
+ }
+}
+function zoom(f){
+ motion=null;stop()
+ if(view.walk){view.x+=Math.sin(view.yaw)*(f>1?6:-6);view.z+=Math.cos(view.yaw)*(f>1?6:-6)}
+ else view.d=limit(view.d*f,view.map?170:55,view.map?8200:4400)
+ draw()
+}
+function stop(){if(tour){clearInterval(tour);tour=null;put('#play',icon('Play'));$('#play').title='Смотреть смену эпох';$('#play').setAttribute('aria-label',$('#play').title)}}
+function changeYear(y,scroll=true){
+ const now=year;year=y;scene.setYear(y)
+ if(y!==2026)previous=y
+ const era=eras.find(t=>t[0]===y)
+ const i=eras.findLastIndex(t=>t[0]<=y)
+ put('#eyebrow',y===2026?'Сегодня · Астрахань':y+' год · '+(selected?.tag||'История города'))
+ $('h1').textContent=era?.[1]||selected?.title||'Астрахань'
+ $('#subtitle').textContent=era?.[2]||selected?.where||''
+ let pct=era?i:i+.5;$('#scale').dataset.middle=era?'':String(y)
+ $('#scale').style.setProperty('--pct',(pct*100/(eras.length-1))+'%')
+ all('#scale button').forEach((b,j)=>{
+  b.dataset.current=String(y);b.className=j===i&&era?'active':j<=i?'past':''
+  b.setAttribute('aria-pressed',String(b.className==='active'))
+  if(scroll&&j===i){let r=$('#scroller');r.scrollTo({left:b.offsetLeft+46-r.clientWidth/2,behavior:now===y||debounceMotion?'instant':'smooth'})}
+ })
+ put('#read',(y===2026?'Начать прогулку':'Читать историю')+icon('ArrowRight',17))
+ put('#swap',icon('Layers2',16)+(y===2026?'Сравнить с '+previous:'Показать сегодня'))
+ draw()
+}
+function syncHash(v){try{history.replaceState(null,'',location.pathname+location.search+(v?'#'+v:''))}catch{}}
+function pick(y,auto=false){
+ if(!auto)stop()
+ closePanel(false);changeYear(y);syncHash(y===2026?'':y)
+}
+for(const [y,title] of eras){
+ let b=document.createElement('button');b.innerHTML='<span>'+label(y)+'</span>';b.title=title;b.setAttribute('aria-label',label(y)+' · '+title);b.onclick=()=>pick(y);$('#scale').append(b)
+}
+$('#play').onclick=()=>{
+ if(tour){stop();return}
+ let i=eras.findLastIndex(t=>t[0]<=year)
+ function next(){i=(i+1)%eras.length;pick(eras[i][0],true);if(i===eras.length-1)stop()}
+ tour=setInterval(next,4700);put('#play',icon('Pause'));$('#play').title='Остановить показ';$('#play').setAttribute('aria-label',$('#play').title);next()
+}
+$('#swap').onclick=()=>pick(year===2026?previous:2026)
+$('#read').onclick=()=>{tab='Все';story(year===2026?stories[0]:find(eras.find(a=>a[0]===year)?.[3])||stories.find(s=>s.y===year))}
+for(const b of all('[data-mode]'))b.onclick=()=>mode(b.dataset.mode)
+$('#home').onclick=()=>{stop();closePanel();fly(homeView())}
+$('#brand').onclick=()=>{pick(2026);fly(homeView())}
+$('#night').onclick=()=>{night=!night;put('#night',icon(night?'Sun':'Moon'));scene.light(night);draw()}
+$('#zoomIn').onclick=()=>zoom(.75);$('#zoomOut').onclick=()=>zoom(1.33);$('#compass').onclick=()=>fly({yaw:0})
+function closePanel(reset=true){
+ if(selected||state==='list')syncHash(year===2026?'':year)
+ panel.hidden=true;document.body.classList.remove('panel-open');selected=null;state='';pinFilter=true
+ if(reset&&keep&&keep.y===year){let v=keep.view;keep=null;fly(v)}
+ keep=null;draw()
+}
+function sheet(page,label,html){
+ stop();state=page;panel.hidden=false;panel.classList.toggle('tall',page!=='story')
+ document.body.classList.add('panel-open');put('#backList',label);body.innerHTML=html;body.scrollTop=0;draw()
+}
+const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(s)=>'<button class="item" data-story="'+s.id+'"><b>'+s.y+'</b><span>'+s.title+'<small>'+s.place+' · '+s.tag+'</small></span>'+icon('ChevronRight',16)+'</button>'
+const filtered=()=>stories.filter(s=>tab==='Все'||s.tag===tab)
+function list(){
+ syncHash('stories');selected=null;pinFilter=true
+ sheet('list',icon('BookOpen')+' Истории города','<h2>Прогулка во времени</h2><p class="minor">Выберите тему или откройте любой год. У каждой истории есть место и ссылка на источник.</p><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино','Живопись'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
+}
+function focusSpot(s){
+ const map=view.map,sm=mobile(),d=map?limit(view.d,640,2460):s.x==null?2350:s.id==='wood'||s.id==='stone'?680:s.place==='Волга'?580:sm?340:311
+ let yaw=map?0:s.place==='Волга'?-2.13:.76
+ let angle=map?1.57077:s.h>35?.25:.47
+ let offset=sm?0:(panel.offsetWidth*.53/innerHeight)*d*.913
+ let down=sm?d*(map?.16:.33):0
+ let x=(s.x??0)-Math.cos(yaw)*offset+Math.sin(yaw)*down
+ let z=(s.z??0)+Math.sin(yaw)*offset+Math.cos(yaw)*down
+ fly({x,z,yaw,angle,d,h:map?0:s.h*.56,map,walk:false})
+}
+function story(s){
+ if(!s)return
+ if(tab!=='Все'&&tab!==s.tag)tab='Все'
+ selected=s;pinFilter=false;syncHash(s.id)
+ let route=filtered(),i=route.indexOf(s),same=stories.filter(t=>t.place===s.place)
+ let jumps=same.length>1&&s.x!=null?'<h3>Здесь в другие годы</h3><div class="options">'+same.map(o=>'<button title="'+o.title+'" data-story="'+o.id+'" class="'+(o===s?'active':'')+'">'+o.y+'</button>').join('')+'</div>':''
+ const ref=r=>{let [name,author,p]=lib[r];return '<button class="item ref" data-lib="'+r+'">'+icon('BookOpen',16)+'<span>'+escape(name)+'<small>'+escape(author)+(p?' · лист '+p:'')+'</small></span>'+icon('ChevronRight',16)+'</button>'}
+ const f=s.pic&&lib[s.pic]?.[3]?'<figure><button data-lib="'+s.pic+'"><img alt="'+s.legend+'" src="'+lib[s.pic][3]+'"></button><figcaption>'+s.legend+'</figcaption></figure>':''
+ const next='<div class="next"><button data-story="'+route[(i+route.length-1)%route.length].id+'">'+icon('ArrowLeft',15)+' Назад</button><button data-story="'+route[(i+1)%route.length].id+'">'+(i===route.length-1?'С начала':'Дальше')+' '+icon('ArrowRight',15)+'</button></div>'
+ sheet('story',icon('ChevronLeft',15)+(tab==='Все'?'Все истории':tab)+' · '+(i+1)+' из '+route.length,'<div class="label">'+s.y+' · '+s.tag+'</div><h2>'+s.title+'</h2><div class="minor">'+icon('MapPin',14)+' '+s.where+' · '+s.precision+'</div><p>'+s.text+'</p><button class="source" data-lib="'+s.refs[0]+'">'+icon('BookOpen',15)+' '+escape(lib[s.refs[0]][0])+'</button>'+next+jumps+f+'<h3>Откуда мы это знаем</h3>'+s.refs.map(ref).join('')+(s.pic&&!lib[s.pic]?.[3]&&!s.refs.includes(s.pic)?ref(s.pic):'')+'<button class="cta" id="compare">'+icon('Layers2',15)+' Сравнить с сегодняшним видом</button>')
+ changeYear(s.y);focusSpot(s)
+ $('#compare').onclick=()=>{pick(2026);toast('Сегодня · '+s.where)}
+}
+$('#backList').onclick=()=>state==='story'?list():closePanel()
+$('#stories').onclick=()=>{if(state==='list')closePanel();else {tab='Все';list()}}
+$('#close').onclick=()=>closePanel()
+body.addEventListener('click',e=>{
+ if(e.target.id==='geo-save'){
+  e.preventDefault();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='Astrakhan-OSM-ODbL.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return
+ }
+ let item=e.target.closest('button')?.dataset;if(!item)return
+ if(item.story)story(find(item.story))
+ else if(item.tag){tab=item.tag;list()}
+ else if('lib' in item)library(item.lib)
+ else if(item.pos){let [x,z]=item.pos.split(',').map(Number);pick(2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64});toast(item.label,4600)}
+})
+function library(id=''){
+ stop();let div=$('#library');div.hidden=false
+ let frame=div.querySelector('iframe')
+ if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html#'+encodeURIComponent(id)}
+ else frame.contentWindow.postMessage({openRecord:id},'*')
+ frame.focus()
+}
+$('#archive').onclick=()=>library()
+window.addEventListener('message',e=>{
+ if(e.source!==$('#library iframe')?.contentWindow)return
+ if(e.data==='close-archive'){$('#library').hidden=true;canvas.focus()}
+ if(e.data?.goStory){$('#library').hidden=true;story(find(e.data.goStory))}
+})
+const norm=t=>t.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').replace(/\b(улица|ул)\b/g,'').trim()
+const address=[...D.n,...D.s,...D.a.map(([i,num,x,z])=>[D.q[i]+' '+num,x,z])].map(([n,x,z])=>[n,x,z,norm(n)])
+function search(){
+ if(state==='search'){closePanel();return}
+ sheet('search',icon('Search')+' Найти в городе','<input type="search" aria-label="Адрес, место или событие" id="term" placeholder="Например, Никольская, 7"><div id="results"></div>')
+ let q=$('#term')
+ q.oninput=()=>{
+  let t=norm(q.value),parts=t.split(' ').filter(a=>!['улица','ул','дом','д'].includes(a))
+  let events=t?stories.filter(s=>parts.every(b=>norm(s.title+' '+s.where+' '+s.place+' '+s.text+' '+s.y).includes(b))):['razin','india','bees','film'].map(find)
+  let hit=[],seen=new Set()
+  if(t.length>1)for(let [n,x,z,plain] of address)if(!seen.has(n)&&parts.every(p=>/^\d+$/.test(p)?plain.split(' ').includes(p):plain.includes(p))){hit.push([n,x,z]);seen.add(n)}
+  hit.sort((a,b)=>a[0].length-b[0].length)
+  put('#results',(events.length?'<h3>'+(t?'Истории':'Популярные истории')+'</h3>'+events.slice(0,6).map(btn).join(''):'')+(hit.length?'<h3>На современной карте</h3>'+hit.slice(0,30).map(([n,x,z])=>'<button class="item" data-label="'+escape(n)+'" data-pos="'+x+','+z+'">'+icon('MapPin')+escape(n)+'</button>').join(''):'')+(!hit.length&&!events.length?'<p>Совпадений нет. Можно проверить старое название в книгах.</p>':'')+'<button class="cta" data-lib="">Поиск в архиве '+icon('ArrowRight',16)+'</button>')
+ }
+ q.oninput();q.focus()
+}
+$('#search').onclick=search
+$('#help').onclick=$('#accuracy').onclick=()=>{
+ if(state==='help'){closePanel();return}
+ sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или список историй. Переключайтесь между датами одного места или следуйте по порядку. Внизу каждой истории есть источники. Для части снимков и событий известен только район, это указано в карточке.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. В режиме «Пешком» можно проходить сквозь здания. Кнопка с прицелом вернёт к кремлю.</p><h3>Точность реконструкции</h3><p>Это иллюстрация развития исторического центра. Современные контуры домов и улицы взяты из OpenStreetMap. Размеры, облик построек, растительность, линии берегов и границы застройки в прошлом показаны условно. Форма отдельных зданий и дата появления каждого дома не установлены. Сверяйте изображение с планами в архиве.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
+}
+canvas.onpointerdown=e=>{
+ if(mobile()&&!panel.hidden&&state!=='story')closePanel()
+ stop();motion=null;canvas.setPointerCapture(e.pointerId)
+ pt.set(e.pointerId,[e.clientX,e.clientY]);panning=e.shiftKey||e.button!==0
+}
+canvas.onpointermove=e=>{
+ const prev=pt.get(e.pointerId);if(!prev)return
+ const dx=e.clientX-prev[0],dy=e.clientY-prev[1];pt.set(e.pointerId,[e.clientX,e.clientY])
+ if(pt.size>1){
+  let [x,z]=[...pt].find(([k])=>k!==e.pointerId)[1]
+  let d1=Math.hypot(x-prev[0],z-prev[1]),d2=Math.hypot(x-e.clientX,z-e.clientY)
+  if(d1>5&&d2>5&&!view.walk)zoom(d1/d2)
+ }
+ if(panning||view.map||pt.size>1){
+  const k=(view.walk?26:view.d)*.9/innerHeight/pt.size,v=dy/Math.max(.4,Math.sin(view.angle))
+  view.x-=(dx*Math.cos(view.yaw)+v*Math.sin(view.yaw))*k
+  view.z-=(-dx*Math.sin(view.yaw)+v*Math.cos(view.yaw))*k
+ }else{
+  view.yaw+=dx*(view.walk?.005:-.005)
+  view.angle=limit(view.angle+dy*(view.walk?-.004:.004),view.walk?-1.15:.048,1.42)
+ }
+ draw()
+}
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>pt.delete(e.pointerId)
+canvas.oncontextmenu=e=>e.preventDefault()
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(limit(e.deltaY*.00125,-.48,.48)))},{passive:false})
+canvas.ondblclick=()=>zoom(.67)
+for(const b of all('[data-dir]')){
+ b.onpointerdown=e=>{motion=null;b.setPointerCapture(e.pointerId);move=+b.dataset.dir;draw()}
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>move=0
+}
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(!$('#library').hidden)$('#library').hidden=true
+  else closePanel()
+  return
+ }
+ if(e.target.tagName==='INPUT'||!$('#library').hidden)return
+ if(e.code==='Slash'){e.preventDefault();search();return}
+ if(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code)){
+  e.preventDefault();motion=null;keys.add(e.code);draw()
+ }
+})
+window.addEventListener('keyup',e=>keys.delete(e.code))
+window.onblur=()=>{move=0;keys.clear();pt.clear()}
+window.addEventListener('resize',()=>{scene.resize();draw()})
+modeUI();changeYear(2026)
+if(flat)toast('WebGL 2 недоступен. Открыта плоская карта.',5100)
+let target=decodeURIComponent(location.hash.slice(1))
+if(find(target))story(find(target))
+else if(eras.some(a=>a[0]===+target)||stories.some(a=>a.y===+target))pick(+target)
+else if(target==='stories')list()
+
+window.addEventListener('hashchange',()=>{let id=decodeURIComponent(location.hash.slice(1));if(find(id))story(find(id));else if(id==='stories')list();else if(eras.some(a=>a[0]===+id)||stories.some(a=>a.y===+id))pick(+id);else pick(2026)})
