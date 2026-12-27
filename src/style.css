@@ -156,3 +156,35 @@ blockquote small{font:500 12px/1.45 Manrope,sans-serif;display:block;margin-top:
 .quay label{display:flex;justify-content:space-between;font-size:12px}
 #content #quayTime{padding:0;margin:6px 0;width:100%;accent-color:#196761;cursor:pointer}
 .quay .options button{padding:6px 9px}
+/* People */
+.likeness{display:block;object-fit:cover;background:#e6dfce}
+.pin.sitter{padding:0;width:48px;height:48px;outline:2px solid #ffda92;z-index:3;transform:translate(-50%,calc(-100% - 25px))}
+.pin.sitter img,.item .likeness{border-radius:50%;width:46px;height:46px;flex-shrink:0}
+.biography{display:flex;align-items:center;gap:15px}
+.biography #enlarge{flex-shrink:0;position:relative}
+.biography .likeness{width:93px;height:114px;border-radius:48px 48px 10px 10px}
+#enlarge svg{position:absolute;bottom:4px;right:4px;border-radius:50%;background:#102830bb;color:white;width:26px;height:26px;padding:6px}
+.biography h2{margin:5px 0 7px;font-size:clamp(22px,2.1vw,28px)}
+.byline{font-weight:750;color:#8a591a;font-size:12px}
+.biography .minor svg{vertical-align:-2px}
+.soundtrack{display:flex;align-items:center;gap:10px;border-radius:36px;background:#1a4146;color:#fffcf4;margin-top:16px;padding:4px 14px 4px 4px}
+#narrate{flex:none;padding:0 12px;border-radius:30px;font-weight:800;font-size:13px;min-width:103px;height:39px;background:#ffda92;color:#172e35}
+#speechPos{flex:1;min-width:20px;margin:0;accent-color:#ffda92;height:32px;cursor:pointer}
+#speechPos:focus-visible{outline:2px solid var(--gold)}
+#speechTime{font-weight:650;font-size:12px;font-variant-numeric:tabular-nums}
+.narrative{font-size:11px;color:#536969;font-weight:680;letter-spacing:.3px;margin-top:13px}
+#content .narrative+p{margin-top:5px;font:400 16px/1.53 Lora,serif}
+dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:center;background:#faf7ed;color:var(--ink);width:min(92vw,540px);max-height:92dvh}
+.portrait::backdrop{background:#0b1c22cc;backdrop-filter:blur(5px)}
+.portrait .likeness{max-width:100%;max-height:65dvh;margin:auto;border-radius:9px}
+.portrait p{max-width:400px;margin:12px auto;font:400 16px/1.5 Lora,serif}
+.portrait a{font-size:12px;font-weight:750;color:#20585c}
+.portrait button{background:#152d34;color:white;position:absolute;right:13px;top:13px;border-radius:50%;width:38px;height:38px}
+@media(max-width:800px),(max-height:660px){
+ .biography{gap:12px}.biography .likeness{width:73px;height:90px}
+ .biography h2{margin:3px 0 4px;font-size:21px}.soundtrack{margin-top:10px}
+ .soundtrack+.life-tools{margin:9px 0}.item .likeness{height:39px;width:39px}
+}
+.visit{width:100%;margin:12px 0 2px;background:#efe8d8;border-radius:32px;text-align:left;padding:5px 16px 5px 5px;gap:12px}
+.visit .likeness{width:45px;height:45px;border-radius:50%}
+.visit span{flex:1;font-weight:800}.visit small{display:block;color:#426061;font-weight:600;margin-top:3px}

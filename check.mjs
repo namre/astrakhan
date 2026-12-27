@@ -195,3 +195,30 @@ for(const y of [1896,1900,1918,1958,1965,1967,1970,1975,1985,1991,2003,2026]){
 assert(contexts[1985]>9000)
 assert.equal(contexts[2026],0)
 console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})
+
+const {portraits,atYear,historicFigure}=load('portraits')
+const people=groups.find(g=>g.id==='people').rows
+assert.deepEqual(Object.keys(portraits).sort(),people.map(r=>r.id).sort())
+assert.equal(Object.keys(atYear).length,people.length)
+const sounds=new Set()
+for(const r of people){
+ const p=atYear[r.year]
+ assert.equal(p.id,r.id)
+ assert(p.file&&p.credit&&p.role)
+ assert([p.x,p.z,p.yaw,p.y??0].every(Number.isFinite))
+ assert(Math.hypot(p.x-r.x,p.z-r.z)<30,r.id)
+ const base='docs/people/'+r.id
+ const image=fs.readFileSync(base+'.jpg'),mp3=fs.readFileSync(base+'.mp3')
+ assert(image.readUInt16BE()===0xffd8&&image.length>15000,r.id)
+ assert(mp3.length>120000&&(mp3.toString('ascii',0,3)==='ID3'||mp3[0]===255),r.id)
+ sounds.add(mp3.toString('base64'))
+ let depth=0,parts=0
+ const part=(...args)=>{assert(args.flat().every(a=>typeof a==='string'||Number.isFinite(a)));parts++}
+ const kit={push(){depth++},pop(){assert(--depth>=0)},part,egg:part,box:part,rod:part,shade:part}
+ historicFigure(kit,r.year)
+ assert.equal(depth,0)
+ assert(parts>40)
+}
+assert.equal(sounds.size,people.length)
+assert(!read('src/app.js').includes('speechSynthesis'))
+assert(!atYear[2026])

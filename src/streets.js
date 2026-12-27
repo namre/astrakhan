@@ -1,3 +1,4 @@
+import {atYear} from './portraits'
 import {rafTraffic,isQuayStreet} from './raf'
 import {flotilla} from './river'
 import {platformLife} from './platforms'
@@ -64,6 +65,8 @@ export function streets(rend,D,sky,water){
    const on=(u,side,dir=1,scale=1,vehicle=false)=>{
     if(u<1||u>len-1)return false
     const px=x+dx*u-dz*side,pz=z+dz*u+dx*side
+    const anchor=atYear[year]
+    if(anchor&&Math.hypot(anchor.x-px,anchor.z-pz)<(vehicle?3.4:1.55))return false
     if(!field.intersectsSphere(bound.set(bound.center.set(px,1.44,pz),4.9)))return false
     if(year<1817&&(pz<-.67*px-110||year<1710&&pz>341))return false
     if(Math.hypot(px-cx,pz-cz)<(cp.y<3?.74:0))return false

@@ -1,3 +1,4 @@
+import {portraits,atYear} from './portraits'
 import {riversideRoute} from './raf'
 import {groups,places,placeById,followPlace} from './cityLife'
 import {timetable} from './journey'
@@ -126,6 +127,16 @@ const pins=stories.filter(s=>s.x!=null).map(s=>{
 })
 const marker=document.createElement('div')
 marker.className='pin chosen wide pointName';$('#points').append(marker)
+const portraitPin=document.createElement('button')
+portraitPin.className='pin sitter'
+portraitPin.onclick=()=>{
+ const id=atYear[year].id
+ if(selected?.point===id){
+  if(view.map&&flat)$('#enlarge').click()
+  else focusPerson(placeById(id))
+ }else openPlace(placeById(id))
+}
+$('#points').append(portraitPin)
 function positionPins(){
  marker.hidden=true
  if((state==='house'||state==='moment')&&selected?.x!=null){
@@ -138,6 +149,21 @@ function positionPins(){
  let walls=$('#walls'),action=overFortress()?'Семь ворот':'Вся крепость'
  if(!walls.hidden&&walls.dataset.action!==action){walls.dataset.action=action;walls.innerHTML=icon('Castle',17)+action}
  let taken=[],w=innerWidth,h=innerHeight,sm=mobile(),ptop=sm&&h>550?140:110
+ const sitter=atYear[year],current=sitter&&selected?.point===sitter.id
+ portraitPin.hidden=true
+ if(sitter&&(current||pinFilter&&!selected)&&(view.map||!view.walk&&view.d>=7)){
+  const pos=scene.pos(sitter.x,sitter.z,view.map?0:(sitter.y||0)+1.85)
+  if(pos&&pos[0]>35&&pos[0]<w-46&&pos[1]>106&&pos[1]<(sm&&!panel.hidden?panel.offsetTop:h-80)){
+   if(portraitPin.dataset.who!==sitter.id){
+    portraitPin.dataset.who=sitter.id
+    portraitPin.title=placeById(sitter.id).title
+    portraitPin.innerHTML=face(sitter.id,portraitPin.title)
+   }
+   portraitPin.hidden=false
+   portraitPin.style.left=pos[0]+'px';portraitPin.style.top=pos[1]+'px'
+   taken.push([pos[0],pos[1]-45,28])
+  }
+ }
  let order=[selected?.id,eras.find(t=>t[0]===year)?.[3], 'razin','film','bees','nansen','stone','pier','clock','tram','domes','india','bridge','moon']
  const rank=s=>order.includes(s.id)?order.indexOf(s.id):100
  for(let {s,b} of pins.sort((a,b)=>rank(a.s)-rank(b.s))){
@@ -268,7 +294,10 @@ function closePanel(reset=true){
  stopReading()
  if(show)toggleStage(false)
  if(selected?.id==='white'&&reset)fly(fortressView(),false)
- if(state==='place'&&selected?.point==='raf'&&!view.map){
+ if(state==='place'&&portraits[selected?.point]&&!view.map&&!view.walk&&view.d<7){
+  const r=placeById(selected.point)
+  view={...view,x:r.x,z:r.z,h:r.h,d:r.d,yaw:r.yaw,angle:r.angle}
+ }else if(state==='place'&&selected?.point==='raf'&&!view.map){
   const pos=riversideRoute(D).current(age)
   view.x=pos.x;view.z=pos.z;view.yaw=pos.a+1.09
  }else if(state==='place'&&selected?.point&&!view.map){
@@ -280,6 +309,7 @@ function closePanel(reset=true){
  keep=null;draw()
 }
 function sheet(page,label,html){
+ if(state==='place'&&reading&&page!=='place'&&view.d<7&&!view.walk)focusPerson(placeById(reading.dataset.person),false)
  stopReading()
  if(show)toggleStage(false)
  stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place'].includes(page))
@@ -294,7 +324,7 @@ function sections(active){
 const linkOut=(url,title)=>'<a href="'+escape(url)+'" rel="noopener noreferrer" target="_blank">'+escape(title)+' ↗</a>'
 const vehicleName=r=>r.id==='xm'?'Х № 6 с прицепом М':r.name+(r.number?' № '+r.number:'')
 let lifeGroup=groups[0],age=0,reading=null,quayMode=0
-const placeButton=r=>'<button class="item" data-place="'+r.id+'"><b>'+(r.date||r.year)+'</b><span>'+escape(r.title)+(r.place?'<small>'+escape(r.place)+'</small>':'')+'</span>'+icon('ChevronRight',16)+'</button>'
+const placeButton=r=>'<button class="item" data-place="'+r.id+'">'+(portraits[r.id]?face(r.id):'')+'<b>'+(r.date||r.year)+'</b><span>'+escape(r.title)+(r.place?'<small>'+escape(r.place)+'</small>':'')+'</span>'+icon('ChevronRight',16)+'</button>'
 function lifeMenu(key){
  lifeGroup=groups.find(g=>g.id===key)||lifeGroup
  const options=groups.map(g=>'<button data-group="'+g.id+'" aria-pressed="'+(lifeGroup===g)+'">'+icon(g.icon,16)+g.title+'</button>').join('')
@@ -302,20 +332,86 @@ function lifeMenu(key){
  sheet('life',icon('MapPin')+' Жизнь города','<h2>Астрахань вблизи</h2><div class="life-tabs">'+options+'</div>'+lifeGroup.rows.map(placeButton).join('')+addon)
  syncHash(lifeGroup===groups[0]?'life':'life-'+lifeGroup.id);selected=null;pinFilter=true
 }
-function stopReading(){
- if(reading){speechSynthesis.cancel();reading=null}
+const face=(id,alt='')=>'<img class="likeness" style="object-position:'+portraits[id].focus+'" alt="'+escape(alt)+'" src="people/'+id+'.jpg">'
+function enlarge(r){
+ const p=portraits[r.id],dialog=document.createElement('dialog')
+ dialog.className='portrait';dialog.setAttribute('aria-label',r.title)
+ dialog.innerHTML='<button autofocus aria-label="Закрыть портрет">'+icon('X',20)+'</button>'+face(r.id,r.title)+'<p>'+escape(p.credit)+'</p>'+
+ linkOut('https://commons.wikimedia.org/wiki/File:'+p.file,'Оригинал на Wikimedia Commons')+
+ (p.license?' · '+linkOut('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0'):'')
+ dialog.onclick=e=>{if(e.target===dialog||e.target.closest('button'))dialog.close()}
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog);dialog.showModal()
 }
-function listen(r){
- const b=$('#narrate')
- if(!b)return
- const reset=()=>{b.innerHTML=icon('Play',13)+' Слушать';reading=null}
- if(reading){stopReading();reset();return}
- const line=new SpeechSynthesisUtterance(r.text)
- line.lang='ru-RU';line.rate=.94
- line.onend=()=>{if(reading===line)reset()}
- line.onerror=()=>{if(reading===line){reset();toast('Браузер не смог прочитать текст по-русски')}}
- reading=line;b.innerHTML=icon('Pause',13)+' Остановить чтение'
- speechSynthesis.speak(line)
+function heading(r){
+ const p=portraits[r.id]
+ return '<div class="biography"><button id="enlarge" aria-label="Увеличить портрет · '+escape(r.title)+'">'+face(r.id,r.title)+icon('Maximize',15)+'</button><div>'+
+  '<div class="byline">'+r.year+' · '+p.role+'</div><h2>'+escape(r.title)+'</h2>'+
+  '<div class="minor">'+icon('MapPin',13)+' '+escape(r.place)+'</div></div></div>'+
+  '<div class="soundtrack"><button id="narrate">'+icon('Play',15)+' Слушать</button>'+
+  '<input type="range" min="0" max="1" value="0" step=".1" disabled aria-label="Позиция в рассказе" id="speechPos"><output id="speechTime">0:00</output>'+
+  '<audio preload="metadata"></audio></div>'
+}
+function stopReading(){
+ if(!reading)return
+ const a=reading;reading=null
+ a.pause()
+ if(a.src.startsWith('blob:'))URL.revokeObjectURL(a.src)
+ a.removeAttribute('src');a.load()
+}
+function prepareReading(r){
+ const a=reading=$('.soundtrack audio'),btn=$('#narrate'),pos=$('#speechPos')
+ const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n)%60).padStart(2,'0')
+ const progress=()=>{
+  if(a!==reading||!Number.isFinite(a.duration))return
+  pos.disabled=false;pos.max=a.duration;pos.value=a.currentTime
+  pos.setAttribute('aria-valuetext',clock(a.currentTime)+' из '+clock(a.duration))
+  $('#speechTime').textContent=clock(!a.currentTime||a.ended?a.duration:a.currentTime)
+ }
+ function update(){
+  if(a!==reading)return
+  btn.innerHTML=a.error?icon('RotateCcw',14)+' Повторить':a.ended?icon('RotateCcw',14)+' Ещё раз':
+   !a.paused?icon('Pause',14)+' Пауза':icon('Play',14)+(a.currentTime?' Продолжить':' Слушать')
+  progress()
+ }
+ a.ontimeupdate=a.onloadedmetadata=progress
+ a.onpause=a.onplaying=a.onended=a.onerror=a.onseeked=update
+ a.dataset.person=r.id
+ // Loading only the open story as a small Blob makes seeking work on a
+ // portable server without HTTP byte ranges. Discard a late response on exit.
+ let pending
+ async function loadClip(){
+  if(pending)return pending
+  pending=(async()=>{
+   try{
+    const response=await fetch('people/'+r.id+'.mp3')
+    if(!response.ok)throw Error('audio')
+    const data=await response.blob()
+    if(reading!==a)return
+    if(a.src.startsWith('blob:'))URL.revokeObjectURL(a.src)
+    a.src=URL.createObjectURL(data)
+   }catch{
+    if(reading===a)btn.innerHTML=icon('RotateCcw',14)+' Повторить'
+   }finally{pending=null}
+  })()
+  return pending
+ }
+ loadClip()
+ btn.onclick=async()=>{
+  if(!a.paused){a.pause();return}
+  if(a.error||!a.hasAttribute('src')){btn.innerHTML='Загрузка…';await loadClip()}
+  if(a!==reading||!a.hasAttribute('src'))return
+  if(a.ended)a.currentTime=0
+  try{const playing=a.play();update();await playing}
+  catch(e){if(reading===a&&e.name!=='AbortError'){update();toast('Запись не загрузилась. Нажмите ещё раз.')}}
+ }
+ pos.oninput=()=>{a.currentTime=+pos.value;progress()}
+ $('#enlarge').onclick=()=>enlarge(r)
+}
+function focusPerson(r,close=true){
+ const p=portraits[r.id]
+ const target=close?{x:p.x,z:p.z,h:(p.y||0)+.985,yaw:p.yaw,angle:.105,d:3.34}:r
+ fly({x:target.x,z:target.z,h:target.h,yaw:flat?0:target.yaw,d:flat?450:target.d,angle:flat?1.5707:target.angle,map:flat,walk:false},false)
 }
 function openPlace(r){
  if(!r)return
@@ -323,14 +419,15 @@ function openPlace(r){
  const {rows,title}=lifeGroup,i=rows.indexOf(r),voice=lifeGroup.id==='people'
  const jump=(n,label)=>'<button data-place="'+rows[(i+n+rows.length)%rows.length].id+'">'+label+'</button>'
  const more=(r.story?'<button data-story="'+r.story+'">'+icon('BookOpen',14)+' К истории</button>':'')+(r.archive?'<button data-lib="'+r.archive+'">'+icon('Library',14)+' Архив</button>':'')
- const audio=voice&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?'<button id="narrate">'+icon('Play',13)+' Слушать</button>':''
+ const placeSwitch=voice&&!flat?'<button id="framePerson"></button>':''
  const controls=!voice&&!flat?'<button id="lifePlay"></button><button data-place="'+r.id+'">'+icon('RotateCcw',13)+' Сначала</button>':''
  const ride=r.id==='raf'&&!flat
  const browse=ride?'<div class="quay"><label for="quayTime"><span>Савушкина</span><strong id="quayDist"></strong><span>Стадион</span></label><input id="quayTime" type="range" min="0" max="'+riversideRoute(D).duration+'" step=".1" value="0"><div class="options"><button data-quay="0">Бульвар</button><button data-quay="95">У Волги</button><button data-quay="999">Стадион</button><button id="quayView">Дорога впереди</button></div></div>':''
  sheet('place',icon('ChevronLeft',15)+title+' · '+(i+1)+' из '+rows.length,
-  '<div class="label">'+(r.date||r.year)+' · '+(voice?'Авторский пересказ':title)+'</div><h2>'+escape(r.title)+'</h2>'+
-  (r.place?'<div class="minor">'+icon('MapPin',14)+' '+escape(r.place)+'</div>':'')+
-  '<div class="options life-tools">'+controls+audio+more+'</div>'+browse+'<p>'+escape(r.text)+'</p>'+
+  (voice?heading(r):'<div class="label">'+(r.date||r.year)+' · '+title+'</div><h2>'+escape(r.title)+'</h2>'+
+  (r.place?'<div class="minor">'+icon('MapPin',14)+' '+escape(r.place)+'</div>':''))+
+  '<div class="options life-tools">'+controls+placeSwitch+more+'</div>'+browse+
+  (voice?'<div class="narrative">Авторский пересказ · ИИ-озвучка</div>':'')+'<p>'+escape(r.text)+'</p>'+
   (r.quote?'<blockquote>«'+escape(r.quote)+'»<small>'+escape(r.credit)+'</small></blockquote>':'')+
   '<div class="next">'+jump(-1,icon('ArrowLeft',15)+' Назад')+jump(1,'Дальше '+icon('ArrowRight',15))+'</div>'+
   '<div class="origins life-sources">'+linkOut(r.source,'Источник · '+new URL(r.source).hostname)+(r.also?linkOut(r.also,'См. также · '+new URL(r.also).hostname):'')+(r.map?linkOut(r.map,'Снимок со спутника · 1979'):'')+'</div>')
@@ -342,12 +439,23 @@ function openPlace(r){
   $('#quayTime').oninput=e=>{age=+e.target.value;running=false;refreshLive();draw()}
   for(const b of all('[data-quay]'))b.onclick=()=>{age=Math.min(+b.dataset.quay,riversideRoute(D).duration);draw()}
  }
- if(audio)$('#narrate').onclick=()=>listen(r)
+ if(voice){
+  prepareReading(r)
+  if(!flat)$('#framePerson').onclick=()=>focusPerson(r,view.map||view.walk||view.d>=7)
+ }
  if(controls)$('#lifePlay').onclick=()=>$('#live').click()
  age=0;scene.restart?.();refreshLive();changeYear(r.year);syncHash(selected.id)
+ if(voice)return focusPerson(r)
  fly({x:r.x,z:r.z,h:r.h,angle:flat?1.5707:r.angle,yaw:flat?0:r.yaw,d:flat?450:r.d,map:flat,walk:false},false)
 }
 function placeCamera(t,dt){
+ if(!flat&&portraits[selected.point]){
+  const close=!view.map&&!view.walk&&view.d<7,b=$('#framePerson')
+  if(b&&b.dataset.close!==String(close)){
+   b.dataset.close=close
+   b.innerHTML=icon(close?'MapPin':'Camera',14)+(close?' Показать место':' К герою')
+  }
+ }
  const rect=panel.getBoundingClientRect(),portrait=mobile()&&innerHeight>550
  const x=portrait?0:rect.right+9,y=portrait?102:69
  const w=innerWidth-x-(portrait?0:54),h=Math.max(90,(portrait?rect.top:innerHeight-94)-y)
@@ -377,7 +485,7 @@ function placeCamera(t,dt){
  }
  const p=view.map||view.walk?null:followPlace(selected.point,age)
  return {...view,x:view.x+(p?.x||0),z:view.z+(p?.z||0),elapsed:age,rect:{x,y,w,h},
-  d:view.d*(flat?innerHeight/h:view.walk||view.map?1:Math.max(1,1.26*h/w))}
+  d:view.d*(flat?innerHeight/h:view.walk||view.map||portraits[selected.point]&&view.d<7?1:Math.max(1,1.26*h/w))}
 }
 $('#explore').onclick=()=>state==='life'?closePanel():lifeMenu()
 
@@ -532,8 +640,10 @@ function story(s){
  if(s.id.startsWith('tram'))jumps='<h3>Трамвай в разные годы</h3><div class="options">'+stories.filter(t=>t.id.startsWith('tram')).map(t=>'<button data-story="'+t.id+'" class="'+(t.id===s.id?'active':'')+'">'+t.y+'</button>').join('')+'</div><button class="cta" data-fleet="1">Поездки на трамвае</button>'+tramLink
  const ref=r=>{let [name,author,p]=lib[r];return '<button class="item ref" data-lib="'+r+'">'+icon('BookOpen',16)+'<span>'+escape(name)+'<small>'+escape(author)+(p?' · лист '+p:'')+'</small></span>'+icon('ChevronRight',16)+'</button>'}
  const f=s.pic&&lib[s.pic]?.[3]?'<figure><button data-lib="'+s.pic+'"><img alt="'+s.legend+'" src="'+lib[s.pic][3]+'"></button><figcaption>'+s.legend+'</figcaption></figure>':''
+ const narrator=groups[0].rows.find(r=>r.story===s.id)
+ const meeting=narrator?'<button class="visit" data-place="'+narrator.id+'">'+face(narrator.id)+'<span>'+narrator.title+'<small>Слушать рассказ</small></span>'+icon('Play',17)+'</button>':''
  const next='<div class="next"><button data-story="'+route[(i+route.length-1)%route.length].id+'">'+icon('ArrowLeft',15)+' Назад</button><button data-story="'+route[(i+1)%route.length].id+'">'+(i===route.length-1?'С начала':'Дальше')+' '+icon('ArrowRight',15)+'</button></div>'
- sheet('story',icon('ChevronLeft',15)+(tab==='Все'?'Все истории':tab)+' · '+(i+1)+' из '+route.length,'<div class="label">'+s.y+' · '+s.tag+(flat?'':' · Реконструкция')+'</div><h2>'+s.title+'</h2><div class="minor">'+icon('MapPin',14)+' '+s.where+'</div>'+(flat?'':'<button id="watchAgain" class="cta">'+icon('Play',14)+' Смотреть сцену</button>')+'<p>'+s.text+'</p><button class="source" data-lib="'+s.refs[0]+'">'+icon('BookOpen',15)+' '+escape(lib[s.refs[0]][0])+'</button>'+next+jumps+f+'<h3>Откуда мы это знаем</h3>'+s.refs.map(ref).join('')+(s.pic&&!lib[s.pic]?.[3]&&!s.refs.includes(s.pic)?ref(s.pic):'')+'<button class="cta" id="compare">'+icon('Layers2',15)+' Сравнить с сегодняшним видом</button>')
+ sheet('story',icon('ChevronLeft',15)+(tab==='Все'?'Все истории':tab)+' · '+(i+1)+' из '+route.length,'<div class="label">'+s.y+' · '+s.tag+(flat?'':' · Реконструкция')+'</div><h2>'+s.title+'</h2><div class="minor">'+icon('MapPin',14)+' '+s.where+'</div>'+(flat?'':'<button id="watchAgain" class="cta">'+icon('Play',14)+' Смотреть сцену</button>')+meeting+'<p>'+s.text+'</p><button class="source" data-lib="'+s.refs[0]+'">'+icon('BookOpen',15)+' '+escape(lib[s.refs[0]][0])+'</button>'+next+jumps+f+'<h3>Откуда мы это знаем</h3>'+s.refs.map(ref).join('')+(s.pic&&!lib[s.pic]?.[3]&&!s.refs.includes(s.pic)?ref(s.pic):'')+'<button class="cta" id="compare">'+icon('Layers2',15)+' Сравнить с сегодняшним видом</button>')
  changeYear(s.y);focusSpot(s)
  if(!flat){
   $('#watchAgain').onclick=()=>toggleStage(true)
@@ -566,6 +676,7 @@ body.addEventListener('click',e=>{
  else if(item.pos){let [x,z]=item.pos.split(',').map(Number);pick(2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64});toast(item.label,4600)}
 })
 function library(id=''){
+ reading?.pause()
  stop();then=0;let div=$('#library');div.hidden=false
  let frame=div.querySelector('iframe')
  if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html#'+encodeURIComponent(id)}
@@ -639,6 +750,7 @@ for(const b of all('[data-dir]')){
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>move=0
 }
 window.addEventListener('keydown',e=>{
+ if($('dialog[open]'))return
  if(e.key==='Escape'){
   if(!$('#library').hidden){$('#library').hidden=true;draw()}
   else if(show)toggleStage(false)

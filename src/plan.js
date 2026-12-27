@@ -5,7 +5,7 @@ export function flatScene(c,D){
  let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false
  function resize(){c.width=innerWidth;c.height=innerHeight}
  resize()
- function pos(x,z){return [innerWidth/2+(x-v.x)*ratio,innerHeight/2+(z-v.z)*ratio]}
+ function pos(x,z){const r=v.rect;return [(r?r.x+r.w/2:innerWidth/2)+(x-v.x)*ratio,(r?r.y+r.h/2:innerHeight/2)+(z-v.z)*ratio]}
  function path(a,close=true){
   for(let i=0;i<a.length;i+=2){if(i)g.lineTo(a[i],a[i+1]);else g.moveTo(a[i],a[i+1])}
   if(close)g.closePath()
