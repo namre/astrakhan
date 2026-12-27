@@ -1,3 +1,4 @@
+import catalog from './encounters.json'
 // Fixed points on the city model, distinct from the area framed by the overview.
 // The paintings often postdate the narrated incident. Dates belong to the image.
 export const portraits={
@@ -9,12 +10,24 @@ export const portraits={
  // Main deck of the Friedrich. Local (3.7, 2.58, -1.6) at yaw .596.
  olearius:{year:1636,x:-362.836,z:-142.4,y:2.67,yaw:.596,role:'Секретарь посольства',file:'Adam-Olearius.jpg',credit:'Юрген Овенс. Портрет Адама Олеария, придворного библиотекаря в Готторпе. Частное собрание.',focus:'50% 20%'}
 }
-export const atYear=Object.fromEntries(Object.entries(portraits).map(([id,p])=>[p.year,{id,...p}]))
+// A likeness, a scene and a known address are independent pieces of evidence.
+export const likenesses={...portraits}
+for(const r of catalog.people){
+ const {id,year,role,pose,image}=r
+ if(image)likenesses[id]=image
+ if(!pose)continue
+ const [x,z,yaw,y]=pose
+ portraits[id]={...image,x,z,yaw,y,year,role}
+}
+export const atYear={}
+for(const [id,p] of Object.entries(portraits))(atYear[p.year]??=[]).push({id,...p})
 const ivory=0xfff0d7,ink=0x291e21,brass=0xc79045,leather=0x743923
 // A static miniature in the period mesh. Local +X is the face, +Z the right hand.
 export function historicFigure(k,year){
- const p=atYear[year]
- if(!p)return
+ for(const p of atYear[year]||[])miniature(k,p)
+}
+function miniature(k,p){
+ if(suits[p.id])return guest(k,p)
  const {id}=p,artist=id==='kustodiev',owner=id==='dogadin',traveller=id==='olearius',
   merchant=id==='varvatsi',writer=id==='dumas',scholar=id==='pallas'
  const coat=artist?0x303f54:writer?0x392c37:owner?0x2a3743:scholar?0x304c47:merchant?0x173446:0x322930
@@ -125,6 +138,143 @@ export function historicFigure(k,year){
    k.rod([x-.02,y-.046,z],[x+.062,y+.166,z+.04],.012,leather)
    k.egg(x+.059,y+.15,z+.036,.05,.148,.023,ivory,-.39)
   }
+ }
+ k.pop()
+}
+
+// Stationary street miniatures, with scale, palette, silhouette and attributes per sitter.
+const suits={
+ fleming:[0x512d35,0x542a1b,.98,'quill','locks'],
+ myakishev:[0x95523d,0x5d3925,1.02,'rule','beard'],
+ sampson:[0x2d2330,0x9c9382,1.04,'cross','robe'],
+ chernetsov:[0x20404b,0x794329,.99,'sketch','sideburns'],
+ shevchenko:[0x49453f,0x50342b,1,'sketch','cap'],
+ palmov:[0x292a2c,0x593321,1.02,'cross','robe'],
+ tetyushinov:[0x303936,0x867869,1.04,'watch','beard'],
+ shalyapin:[0x252731,0x9a6037,1.1,'hat','wave'],
+ velimir:[0x59644d,0x755537,1.02,'page','student'],
+ vera:[0x3b6874,0x70442f,.96,'palette','bun'],
+ vladimir:[0x6a4834,0x868481,1,'field','silver'],
+ nansen:[0x544d46,0xb7ac94,1.04,'camera','silver'],
+ menshov:[0x585167,0x49301d,1,'script','wave'],
+ gaidai:[0x705038,0x343032,1.05,'script','glasses']
+}
+function guest(k,p){
+ const [coat,hair,size,prop,style]=suits[p.id],skin=0xe5a476,dark=0x33262a
+ const woman=style==='bun',priest=style==='robe',early=p.year<1800
+ const robe=woman||priest||early&&style!=='locks',S=woman?.91:prop==='watch'?1.13:1
+ const collar=early?0xdec29c:woman?0xe7d6a9:ivory
+ k.push(p.x,p.y??.028,p.z,p.yaw-Math.PI/2-.23,size)
+ k.shade(-.06,0,.78,.62,.016)
+ for(const s of [-1,1]){
+  const x=.047*s,z=.112*s
+  k.part('r',x+.047,.058,z,.288,.11,.134,ink,0,-s*.12)
+  k.rod([0,.92,z*.8],[x,.104,z],.157,style==='student'?coat:ink)
+  if(early||style==='student')k.part('c',x,.265,z,.175,.397,.17,dark)
+ }
+ if(robe){
+  const cloth=woman?0x263e50:coat
+  k.part('t',-.031,.582,0,.618,.856,.737,cloth)
+  k.part('t',-.031,.179,0,.623,.054,.744,woman?0x132937:priest?ink:leather)
+  for(const z of [-.172,0,.172]){
+   const x=z?.197:.255
+   k.rod([x,.189,z],[x*.65,.949,z*.66],.028,cloth)
+  }
+ }else k.part('t',-.015,.822,0,.368,.406,.51*S,coat)
+ k.part('w',0,1.17,0,.364,.572,.505*S,coat)
+ k.egg(.051,1.205,0,.251,.477,.383*S,coat)
+ k.part('c',.014,1.495,0,.169,.195,.16,skin)
+ k.part('c',.02,1.456,0,style==='locks'?.465:.284,.083,style==='locks'?.54:.279,collar)
+ for(const s of [-1,1]){
+  k.rod([.14,1.446,s*.136],[.19,1.121,s*.025],woman?.052:.067,priest?brass:early?0xc99758:dark)
+  k.egg(.14,1.419,s*.074,.132,.096,.137,collar)
+ }
+ k.part('c',0,1.003,0,.39,.066,.512*S,priest?coat:woman?0x9d522a:leather)
+ for(let j=0;j<5;j++)k.egg(.184,1.325-j*.073,0,.023,.023,.023,brass)
+ if(prop==='hat'||prop==='sketch'||prop==='script')k.egg(.198,1.393,0,.043,.125,.061,prop==='hat'?0x832930:0x193443)
+ k.push(.019,1.638,0,.144)
+ k.egg(-.013,.018,0,.293,.344,.284,skin)
+ k.egg(.055,-.036,0,.191,.221,.229,skin)
+ k.egg(.149,-.017,0,.062,.088,.054,skin,.17)
+ k.egg(.144,-.083,0,.019,.016,.072,0x943f38)
+ k.egg(-.068,.056,0,.226,.301,.304,hair)
+ if(style!=='silver')k.egg(.009,.141,0,.292,.122,.289,hair)
+ if(woman)k.egg(-.171,.087,0,.148,.154,.174,hair)
+ const beard=priest||style==='beard'||p.id==='vladimir'
+ if(beard)k.part('t',.075,-.164,0,.178,priest?.264:.167,.202,hair,.22)
+ for(const s of [-1,1]){
+  k.egg(-.001,-.017,s*.143,.055,.091,.032,skin)
+  k.egg(.128,.009,s*.054,.026,.021,.019,ink)
+  k.egg(.124,.044,s*.053,.023,.016,.066,style==='silver'?dark:hair,0,s*.28,-.087*s)
+  k.egg(.015,.071,s*.127,.112,.12,.052,hair)
+  if(beard||style==='cap'||p.id==='nansen'||style==='locks')k.egg(.147,-.058,s*.041,.037,.039,.103,hair,0,s*.21,s*.34)
+  if(style==='locks'||style==='sideburns'||beard||woman)for(let j=0;j<3;j++)
+   k.egg(-.067+.036*j,.037-.047*j,s*.131,style==='locks'?.201:.109,style==='locks'?.253:.121,.076,hair,.35)
+  if(woman||style==='wave'||style==='student')for(let j=0;j<3;j++)k.egg(.078,.149-j*.012,s*(.033+.038*j),.137,.113,.115,hair)
+  if(style==='glasses'||p.id==='vladimir'){
+   k.part('r',.139,.008,s*.065,.029,.084,.114,ink)
+   k.part('r',.154,.008,s*.065,.012,.061,.092,0x718283)
+   k.rod([.14,.033,s*.126],[-.008,.041,s*.151],.012,ink)
+  }
+ }
+ if(style==='student'||style==='cap'||priest){
+  const high=priest?.266:style==='cap'?.187:.089
+  k.part('c',0,.159+high*.46,0,.35,high,.332,style==='cap'?dark:priest?ink:coat)
+  k.part('c',0,.162,0,.354,.028,.339,priest?brass:ink)
+  if(style==='student')k.egg(.134,.147,0,.205,.034,.261,ink)
+ }
+ k.pop()
+ const camera=prop==='camera'||prop==='field'
+ const low=prop==='hat'||prop==='palette'||prop==='watch'
+ const hands=[[.28,low?.915:1.078,-.193],[.31,low?1.082:1.166,.152]]
+ for(const s of [-1,1]){
+  const elbow=[.041,1.079,s*.283*S],shoulder=[0,1.375,.207*s*S],hand=hands[s===1?1:0]
+  k.egg(...shoulder,.166,.167,.171,coat)
+  k.rod(shoulder,elbow,.158,coat)
+  k.egg(...elbow,.146,.147,.147,coat)
+  k.rod(elbow,hand,.137,coat)
+  k.rod(hand.map((v,i)=>.85*v+.15*elbow[i]),hand,.123,collar)
+  k.egg(...hand,.108,.103,.096,skin)
+ }
+ if(camera){
+  for(const s of [-1,1])k.rod([0,1.48,s*.121],[.314,1.12,s*.121],.019,leather)
+  k.part('r',.315,1.125,-.018,.157,.189,.3,dark)
+  for(const s of prop==='field'?[-.094,.064]:[-.018]){
+   k.part('c',.43,1.133,s,.119,.133,.119,ink,Math.PI/2)
+   k.egg(.499,1.133,s,.021,.096,.096,0x527080)
+  }
+ }else if(prop==='palette'){
+  k.egg(.323,.937,-.201,.296,.033,.41,0xb87e44)
+  ;[0xb91d29,0xf4c654,0x296a7b,ivory].forEach((c,j)=>k.egg(.4,.96,-.308+.066*j,.05,.024,.054,c))
+  k.rod([.29,.96,.177],[.36,1.38,.074],.014,leather)
+  k.egg(.36,1.38,.074,.027,.077,.028,0xa02531)
+ }else if(prop==='hat'){
+  k.part('c',.314,.87,-.223,.43,.031,.351,ink)
+  k.part('c',.314,.778,-.223,.272,.174,.26,ink)
+ }else if(prop==='watch'){
+  k.rod([.177,1.27,.099],[.208,1.13,.028],.014,brass)
+  k.rod([.208,1.13,.028],[.327,1.087,.152],.014,brass)
+  k.egg(.35,1.126,.149,.046,.109,.111,brass)
+  k.egg(.372,1.126,.149,.015,.082,.084,ivory)
+  k.rod([.224,.022,-.23],[.28,.97,-.196],.031,leather)
+  k.egg(.28,.976,-.196,.061,.057,.091,brass)
+ }else if(prop==='cross'){
+  k.rod([.174,1.394,0],[.202,1.197,0],.014,brass)
+  k.rod([.202,1.196,0],[.211,1.064,0],.027,brass)
+  k.rod([.21,1.157,-.049],[.21,1.157,.049],.024,brass)
+  k.box(.302,1.086,-.091,.084,.284,.22,leather)
+  k.box(.35,1.086,-.091,.014,.242,.185,0x854020)
+  k.rod([.362,1.163,-.09],[.362,1.009,-.09],.019,brass)
+  k.rod([.362,1.115,-.146],[.362,1.115,-.034],.019,brass)
+ }else{
+  k.push(.307,1.128,-.048,0,1,-.44)
+  k.box(0,0,0,.039,.317,.377,prop==='script'?0x7d3439:leather)
+  k.box(.022,0,0,.011,.281,.34,ivory)
+  for(let j=0;j<5;j++)k.box(.031,.085-j*.037,-.015,.009,.009,.243,0x946549)
+  k.pop()
+  k.rod([.274,1.065,.104],[.392,1.335,.207],.016,leather)
+  if(prop==='quill')k.egg(.397,1.382,.224,.042,.174,.071,ivory,-.45)
+  if(prop==='rule')k.rod([.281,1.019,-.204],[.344,1.263,.328],.046,0xcb9849)
  }
  k.pop()
 }

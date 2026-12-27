@@ -188,3 +188,41 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 .visit{width:100%;margin:12px 0 2px;background:#efe8d8;border-radius:32px;text-align:left;padding:5px 16px 5px 5px;gap:12px}
 .visit .likeness{width:45px;height:45px;border-radius:50%}
 .visit span{flex:1;font-weight:800}.visit small{display:block;color:#426061;font-weight:600;margin-top:3px}
+/* People directory and historic photographs */
+.directory{margin-top:14px}
+.directory input[type=search],.pickers select{min-width:0;width:100%;border:1px solid #163a4033;border-radius:12px;background:#fffdf6;padding:10px 11px;font-size:14px;color:var(--ink);outline-offset:2px}
+.pickers{display:grid;grid-template-columns:1fr 1.15fr;gap:7px;margin:7px 0}
+.pickers select{padding:9px 5px;font-weight:650;font-size:13px}
+.who-meta{font-size:12px;color:#425b5f;display:flex;align-items:center;justify-content:space-between;font-weight:700;min-height:31px}
+.who-meta button,.transcript summary,.phonogram a{font-size:13px;font-weight:750;color:#20585c;cursor:pointer}
+.featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 16px}
+.featured button{display:flex;flex-direction:column;gap:3px;padding:8px 3px;border-radius:13px;background:#efe9d9;font-size:12px;font-weight:800}
+.featured button:hover,.visit:hover{background:#e2d6bc}
+.featured .likeness{width:63px;height:68px;border-radius:38px 38px 10px 10px;margin-bottom:3px}
+.featured span{max-width:100%;overflow-wrap:anywhere}
+.featured small{color:#825622;font-weight:700;font-size:11px}
+.initials{display:inline-flex!important;justify-content:center;align-items:center;color:#fff4db;background:#375659;font:400 18px Lora,serif;flex:none!important;border-radius:50%;width:46px;height:46px}
+.visit .likeness{flex:none}
+.byline{line-height:1.55}
+.guide-name{font-size:12px;font-weight:700;line-height:1.4;margin-top:12px;color:#365354}
+.guide-name+.soundtrack{margin-top:6px}
+.people-album{display:flex;overflow-x:auto;gap:10px;margin:13px 0;scroll-snap-type:x proximity}
+.people-album button{display:flex;flex-direction:column;color:#365354;font-size:12px;flex-shrink:0;scroll-snap-align:start}
+.people-album img{height:123px;max-width:240px;object-fit:contain;border-radius:10px}
+#content .life-sources a{overflow-wrap:anywhere}
+#content .biography>div{min-width:0}
+#content .biography h2{overflow-wrap:anywhere}
+.transcript{margin:12px 0}
+#content .transcript p{font-size:14px}
+#content .item[data-place] b{max-width:67px}
+@media(max-width:450px){.featured button{font-size:11px}.directory input[type=search]{font-size:16px}.featured .likeness{height:60px;width:57px}}
+
+.walk-steps{margin:18px 0}
+.walk-steps button{display:flex;width:100%;text-align:left;gap:10px;padding:8px 10px;border-radius:12px}
+.walk-steps button[aria-current]{background:#1a4146;color:#ffdf9e;cursor:default}
+.walk-steps button:enabled:hover{background:#efe8d8}
+.walk-steps .likeness{border-radius:50%;width:37px;height:37px;object-fit:cover}
+.walk-steps span:not(.likeness){flex:1;font-size:14px;font-weight:750}
+.walk-steps small{display:block;margin-top:3px;font-size:12px;font-weight:600;opacity:.85}
+.walk-steps b{font:400 18px Lora,serif}
+#content .walk{gap:12px}

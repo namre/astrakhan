@@ -196,29 +196,70 @@ assert(contexts[1985]>9000)
 assert.equal(contexts[2026],0)
 console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})
 
-const {portraits,atYear,historicFigure}=load('portraits')
-const people=groups.find(g=>g.id==='people').rows
-assert.deepEqual(Object.keys(portraits).sort(),people.map(r=>r.id).sort())
-assert.equal(Object.keys(atYear).length,people.length)
+const {portraits,atYear,historicFigure,likenesses}=load('portraits')
+const {people,guides,walks,buildingsByPerson}=load('cityLife')
+assert.equal(walks.length,3)
+for(const walk of walks){
+ assert.equal(new Set(walk.ids).size,3)
+ for(const id of walk.ids)assert(people.some(r=>r.id===id&&r.role),id)
+}
+assert.equal(people.filter(p=>!p.guide).length,14)
+assert.equal(Object.keys(guides).length,20)
+assert.equal(Object.keys(likenesses).length,49)
+assert.equal(Object.keys(portraits).length,20)
+for(const [id,key] of Object.entries(buildingsByPerson)){
+ const r=people.find(p=>p.id===id)
+ const a=A.houses.find(row=>row[0]===key)
+ assert(a&&r.year>=a[3]&&Math.hypot(r.x-a[7],r.z-a[8])<40,id)
+}
+for(const [id,g] of Object.entries(guides)){
+ assert(g.text&&g.title)
+ assert.deepEqual(g.ids.slice().sort(),people.filter(p=>p.guide===id).map(r=>r.id).sort())
+}
+assert.equal(people.length,70)
+assert.equal(people.filter(r=>r.site==='home').length,3)
+assert.equal(new Set(people.filter(r=>r.site==='home').map(r=>[r.year,r.x,r.z].join())).size,1)
+assert.equal(people.filter(r=>r.outside).length,2)
+assert.deepEqual(atYear[1918].map(p=>p.id).sort(),['dogadin','velimir','vera','vladimir'])
+assert.equal(Object.values(atYear).flat().length,Object.keys(portraits).length)
+assert(!atYear[2026])
 const sounds=new Set()
 for(const r of people){
- const p=atYear[r.year]
- assert.equal(p.id,r.id)
- assert(p.file&&p.credit&&p.role)
- assert([p.x,p.z,p.yaw,p.y??0].every(Number.isFinite))
- assert(Math.hypot(p.x-r.x,p.z-r.z)<30,r.id)
- const base='docs/people/'+r.id
- const image=fs.readFileSync(base+'.jpg'),mp3=fs.readFileSync(base+'.mp3')
- assert(image.readUInt16BE()===0xffd8&&image.length>15000,r.id)
+ const p=portraits[r.id],img=likenesses[r.id]
+ if(r.guide)assert(guides[r.guide].ids.includes(r.id))
+ for(const id of r.related)assert(people.some(t=>t.id===id&&id!==r.id),id)
+ assert(!r.panorama||!p)
+ if(img){
+  const photo=fs.readFileSync('docs/people/'+r.id+'.jpg')
+  assert(photo.readUInt16BE()===0xffd8&&photo.length>3000&&img.file&&img.credit,r.id)
+ }
+ if(p){
+  assert(atYear[r.year].some(q=>q.id===r.id))
+  assert([p.x,p.z,p.yaw,p.y??0].every(Number.isFinite))
+  // Keep the sitter within the area framed by the overview, including large sites.
+  const distance=Math.hypot(p.x-r.x,p.z-r.z)
+  assert(distance<Math.min(50,r.d*.55),r.id)
+  assert(distance<30||r.site==='theatre'||r.site==='temple',r.id)
+ }
+ const mp3=fs.readFileSync('docs/people/'+(r.guide||r.id)+'.mp3')
  assert(mp3.length>120000&&(mp3.toString('ascii',0,3)==='ID3'||mp3[0]===255),r.id)
  sounds.add(mp3.toString('base64'))
+}
+for(const [year,sitters] of Object.entries(atYear)){
  let depth=0,parts=0
  const part=(...args)=>{assert(args.flat().every(a=>typeof a==='string'||Number.isFinite(a)));parts++}
- const kit={push(){depth++},pop(){assert(--depth>=0)},part,egg:part,box:part,rod:part,shade:part}
- historicFigure(kit,r.year)
+ const kit={push(...args){part(...args);depth++},pop(){assert(--depth>=0)},part,egg:part,box:part,rod:part,shade:part}
+ historicFigure(kit,+year)
  assert.equal(depth,0)
- assert(parts>40)
+ assert(parts>40*sitters.length)
 }
-assert.equal(sounds.size,people.length)
+assert.equal(sounds.size,34)
 assert(!read('src/app.js').includes('speechSynthesis'))
-assert(!atYear[2026])
+for(const [key,first] of [[3618,1909],[16536,1885],[3673,1919]]){
+ for(const y of [first,1924,1985,2026]){
+  const home=buildingsAt(y,D).filter(b=>b.key===key)
+  assert.equal(home.length,1)
+  assert.equal(home[0].a,footprint(D,key))
+ }
+}
+console.log({people:people.length,figures:Object.keys(portraits).length,images:Object.keys(likenesses).length,audio:sounds.size})

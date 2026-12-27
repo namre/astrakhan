@@ -8,6 +8,10 @@
 
 | Маршрут | Что посмотреть |
 |---|---|
+| [Люди Астрахани](https://astrakhan.namre.app/#life) | Поиск по имени, занятию, году и улице. В карточках можно слушать рассказы, рассматривать портреты и открывать связанные истории |
+| [В гостях у Хлебниковых](https://astrakhan.namre.app/#life-velimir) | Велимир, Вера и Владимир Хлебниковы у дома Полякова, Свердлова, 53 |
+| [Кто построил Успенский собор?](https://astrakhan.namre.app/#life-shevchenko) | Шевченко, ключарь Пальмов и зодчий Мякишев |
+| [Триста лет спустя](https://astrakhan.namre.app/#life-razin) | Разин, свидетель штурма Фабрициус и замысел фильма Шукшина |
 | [Кремль и Белый город](https://astrakhan.namre.app/#white) | Семь ворот и панорама укреплений к приезду Петра I |
 | [Кремль в 1670 году](https://astrakhan.namre.app/#razin) | Записки Людвига Фабрициуса и более поздние гравюры |
 | [Индийское подворье](https://astrakhan.namre.app/#india) | Паллас в 1793 году, описание алтаря и две таблицы |
@@ -75,7 +79,11 @@
 
 В разделе [«Люди»](https://astrakhan.namre.app/#life) кнопка «Показать место» открывает общий вид. Щелчок по портрету в карточке показывает изображение целиком, атрибуцию и ссылку на его источник. [Координаты фигур](src/portraits.js) привязаны к зданию, участку улицы или судну в конкретном году. Место, где человек стоял, его поза и детали костюма условны. В режиме плоской карты остаётся портретная метка.
 
-Для каждого героя записана отдельная русская роль в Sound. В изученных источниках нет надёжных данных, позволяющих восстановить точный тембр. Возраст, регистр, ритм и паузы — решения для постановки. В записях нет имитации иностранного акцента. В [docs/people](docs/people) хранятся только публичные портреты и итоговые MP3, без приватных профилей голоса.
+В [дополнении к каталогу](src/encounters.json) собраны 64 астраханских эпизода. Поле `year` задаёт год для показа города, `date` уточняет время эпизода, которое может охватывать несколько лет. У каждого героя есть ссылка на источник. Художественные реплики от первого лица не следует цитировать как слова персонажа. В карточках Толстого и Горького есть отдельные ссылки на подлинные фонограммы 1908 и 1934 годов, записанные намного позже астраханских эпизодов.
+
+На карте доступны 20 статичных фигур. Координаты `pose` задают постановку у известного здания или на судне. Обзор района может относиться к событию без точного адреса. У общего вида города `panorama` отсутствует точечная метка. Два сюжета за пределами модели отмечены `outside`. Контур дома Полякова взят из OSM для всех срезов с 1909 года, усадьбы Джанумова с 1885 года и дома на Бабушкина, 62 с 1919 года. В двух последних случаях дата означает подтверждённое использование дома.
+
+Для 14 героев записаны отдельные русские роли в Sound. Восемь новых монологов читают пять мужских и три женских голоса. Для других 56 карточек два экскурсовода ведут 20 тематических рассказов. Герои одной экскурсии делят аудиозапись и расшифровку, у каждого свой биографический текст. Все записи на кнопке «Слушать» синтезированы. В изученных источниках нет надёжных данных, позволяющих восстановить точный тембр. Возраст, регистр, ритм и паузы — решения для постановки. В записях нет имитации иностранного акцента. В [docs/people](docs/people) хранятся только публичные портреты и итоговые MP3, без приватных профилей голоса.
 
 | Герой | Что дают источники | Как это звучит в постановке |
 |---|---|---|
@@ -88,6 +96,56 @@
 
 [Автопортрет Кустодиева 1912 года](https://commons.wikimedia.org/wiki/File:Kustodiev_self_portrait.jpg), [фотография Догадина](https://commons.wikimedia.org/wiki/File:Dogadin_PV.jpg), [карточка Дюма](https://commons.wikimedia.org/wiki/File:CFP_Dumas,_Alexandre_(père)_(2)_(cropped).jpg), [портрет Варваци](https://commons.wikimedia.org/wiki/File:Ioannis_varvakis.jpg) и [портрет Олеария](https://commons.wikimedia.org/wiki/File:Adam-Olearius.jpg) отмечены в Wikimedia Commons как общественное достояние. [Портрет Палласа](https://commons.wikimedia.org/wiki/File:Peter_Simon_Pallas._Stipple_engraving_by_A._Tardieu_after_hi_Wellcome_V0004437.jpg) — гравюра Амбруаза Тардьё, Wellcome Collection, V0004437, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Размер и сжатие веб-копии изменены.
 
+### Изображения в новых карточках
+
+Веб-копии уменьшены и сохранены в JPEG. В каталоге виден фрагмент, по нажатию открывается полное изображение с подписью и ссылкой на оригинал. Иллюстрация или марка может быть создана гораздо позже показанных событий. Подробные сведения о происхождении и правах указаны на странице каждого файла. Фотография Марии Максаковой для просмотра открывается на сайте источника.
+
+| Изображение и авторство | Условия на странице файла |
+|---|---|
+| [Иван Выродков. Миниатюра Лицевого летописного свода](https://commons.wikimedia.org/wiki/File:%D0%98%D0%B2%D0%B0%D0%BD_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87_%D0%92%D1%8B%D1%80%D0%BE%D0%B4%D0%BA%D0%BE%D0%B2.png) | См. оригинал |
+| [Марина Мнишек. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Round_Portrait_of_Marina_Mnishek.jpg) | См. оригинал |
+| [Пауль Флеминг. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Paul_Fleming.jpg) | См. оригинал |
+| [Степан Разин. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Razin.jpg) | См. оригинал |
+| [Иосиф Астраханский. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Metropolitan_Joseph_1597_-_1671.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Митрополит Сампсон. Автор неизвестен](https://commons.wikimedia.org/wiki/File:Sampson%2C_Metropolitan_of_Astrakhan_and_Terek_%281697_-_1714%29.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Борис Шереметев. Иван Аргунов, 1768](https://commons.wikimedia.org/wiki/File:Boris_Sheremetyev_by_I.Argunov_%281768%2C_Kuskovo%29.jpg) | См. оригинал |
+| [Василий Тредиаковский. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Trediak2.jpg) | См. оригинал |
+| [Пётр I. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Inconnu_d%27apr%C3%A8s_J.-M._Nattier%2C_Portrait_de_Pierre_Ier_%28mus%C3%A9e_de_l%E2%80%99Ermitage%29.jpg) | См. оригинал |
+| [Василий Татищев. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tatishchev.png) | См. оригинал |
+| [Александр Суворов. Портрет работы Йозефа Крейцингера](https://commons.wikimedia.org/wiki/File:Joseph_Kreutzinger_-_Portrait_of_Count_Alexander_Suvorov_-_WGA12281.jpg) | См. оригинал |
+| [Илья Ульянов. Б. Р. Бик](https://commons.wikimedia.org/wiki/File:I_N_Ulyanov_%28cropped%29_%28cropped%29.jpg) | См. оригинал |
+| [Лев Толстой. Фотография в возрасте около 20 лет](https://commons.wikimedia.org/wiki/File:Leo_Nikolaevich_Tolstoy_poses_for_a_portrait_at_the_age_of_20.jpg) | См. оригинал |
+| [Тарас Шевченко. Андрей Деньер, апрель 1859 года](https://commons.wikimedia.org/wiki/File:%D0%A2._%D0%93._%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%BE._%D0%9A%D0%B2%D1%96%D1%82%D0%B5%D0%BD%D1%8C_1859.jpg) | См. оригинал |
+| [Максим Горький. Фотография 1927 года](https://commons.wikimedia.org/wiki/File:Maxim_Gorky_1927_%28cropped%29.png) | См. оригинал |
+| [Владимир Гиляровский. Портрет работы Сергея Малютина](https://commons.wikimedia.org/wiki/File:Vladimir_Gilyarovsky_by_Sergey_Malyutin.jpg) | См. оригинал |
+| [Василий Немирович-Данченко. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vasily_Nemirovich_Danchenko.jpg) | См. оригинал |
+| [Станислава Климашевская. Карл Фишер, около 1896 года](https://commons.wikimedia.org/wiki/File:%D0%A7%D0%BB%D0%B5%D0%BD%D1%8B_%D1%81%D1%8A%D0%B5%D0%B7%D0%B4%D0%B01_%D0%A1%D1%82%D0%B0%D0%BD%D0%B8%D1%81%D0%BB%D0%B0%D0%B2%D0%B0_%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D0%BD%D0%B0_%D0%9A%D0%BB%D0%B5%D0%BC%D0%B0%D1%88%D0%B5%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%28%27%D0%90%D0%BB%D1%8C%D0%B1._1%D0%A1%D1%8A%D0%B5%D0%B7%D0%B4%D0%B0_%D1%80%D1%83%D1%81.%D0%B4%D0%B5%D1%8F%D1%82%D0%B5%D0%BB%D0%B5%D0%B9_%D0%BF%D0%BE_%D1%84%D0%BE%D1%82%D0%BE.%D0%B4%D0%B5%D0%BB%D1%83%27.1896_%D0%93%D0%98%D0%9C_e1.jpg) | См. оригинал |
+| [Николай Чернышевский. Фотография ателье Климашевской, 1888](https://commons.wikimedia.org/wiki/File:Nikolaj_G._%C4%8Cerny%C5%A1evskij_1888.jpg) | См. оригинал |
+| [Павел Власов. Рисунок Бориса Кустодиева, 1903](https://commons.wikimedia.org/wiki/File:Boris_Kustodiev%2C_Pavel_Alekseyevich_Vlasov%2C_1903%2C_Dogadin_Gallery%2C_Astrakhan_%D0%93-297%3B_from_goskatalog.ru.jpg) | См. оригинал |
+| [Валерия Барсова. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Barsova_V.V.jpg) | См. оригинал |
+| [Артур Капп. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Artur_kapp.jpg) | См. оригинал |
+| [Фёдор Шаляпин. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Feodor_Chaliapin_signed.jpg) | См. оригинал |
+| [Габдулла Тукай. Ателье С. И. Иванова, 1908](https://commons.wikimedia.org/wiki/File:Gabdulla_Tukay%2C_1908.jpg) | См. оригинал |
+| [Нариман Нариманов. Ателье Станиславы Климашевской, начало 1910-х годов](https://commons.wikimedia.org/wiki/File:Nariman_Narimanov_in_1913.jpg) | См. оригинал |
+| [Велимир Хлебников. Фотография 1916 года](https://commons.wikimedia.org/wiki/File:%D0%A5%D0%BB%D0%B5%D0%B1%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2_1916.JPG) | См. оригинал |
+| [Вера Хлебникова. Автопортрет](https://commons.wikimedia.org/wiki/File:Vera_Hlebnikova_self.jpg) | См. оригинал |
+| [Владимир Хлебников. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%A5%D0%BB%D0%B5%D0%B1%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2_%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%B8%D1%87.jpg) | См. оригинал |
+| [Сергей Киров. Михаил Калашников](https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B8%D1%80%D0%BE%D0%B2_%D0%A1%D0%B5%D1%80%D0%B3%D0%B5%D0%B9_%D0%9C%D0%B8%D1%80%D0%BE%D0%BD%D0%BE%D0%B2%D0%B8%D1%87_%28%D1%84%D0%BE%D1%82%D0%BE_%D0%9C._%D0%9A%D0%B0%D0%BB%D0%B0%D1%88%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%D0%B0%29.jpg) | См. оригинал |
+| [Фритьоф Нансен. Фотография около 1900 года](https://commons.wikimedia.org/wiki/File:Fridtjof_Nansen.jpg) | См. оригинал |
+| [Константин Паустовский. Василий Егоров и Владимир Савостьянов / ТАСС, 1954](https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD_%D0%9F%D0%B0%D1%83%D1%81%D1%82%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%281954%29.jpg) | См. оригинал |
+| [Муса Джалиль. Почтовая марка СССР, 1959](https://commons.wikimedia.org/wiki/File:1959_CPA_2334.jpg) | См. оригинал |
+| [Тамара Милашкина и Виктор Нечипайло. Михаил Озерский / РИА Новости, № 855343](https://commons.wikimedia.org/wiki/File:RIAN_archive_855343_Viktor_Nechipaylo_and_Tamara_Milashkina_in_Giuseppe_Verdi%27s_Falstaff_opera.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Владимир Меньшов. Пресс-служба Президента Российской Федерации, 2019](https://commons.wikimedia.org/wiki/File:%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80_%D0%9C%D0%B5%D0%BD%D1%8C%D1%88%D0%BE%D0%B2_%282019-10-17%29.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Борис Невзоров. Zimin.V.G.](https://commons.wikimedia.org/wiki/File:Maly_Theatre_foto_22_%D0%91%D0%BE%D1%80%D0%B8%D1%81_%D0%9D%D0%B5%D0%B2%D0%B7%D0%BE%D1%80%D0%BE%D0%B2.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Василий Шукшин. Игорь Гневашев, 1972 / Правительство Москвы](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D0%B9_%D0%A8%D1%83%D0%BA%D1%88%D0%B8%D0%BD_%281972%29.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Леонид Гайдай. Н. В. Гнисюк / Главархив Москвы, 1974](https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B5%D0%BE%D0%BD%D0%B8%D0%B4_%D0%93%D0%B0%D0%B9%D0%B4%D0%B0%D0%B9_%281974%29_%28cropped%29.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Наталья Крачковская. Телекомпания «Енисей», 2015](https://commons.wikimedia.org/wiki/File:Natalya_Krachkovskaya.jpg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Анастасия Заворотнюк. Екатерина Малиновская](https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D0%B2%D0%BE%D1%80%D0%BE%D1%82%D0%BD%D1%8E%D0%BA_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D1%8F.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Алексей Герман. Голос Америки](https://commons.wikimedia.org/wiki/File:Aleksei_German_%28Russian_VOA%29_%28cropped%29.jpg) | См. оригинал |
+| [Курмангазы Сагырбайулы. Марка Казпочты, 2018](https://commons.wikimedia.org/wiki/File:Kurmangazy_Sagyrbayuly_2018_stamp_of_Kazakhstan.jpg) | См. оригинал |
+| [Иоанн Кронштадтский. Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%98%D0%BE%D0%B0%D0%BD%D0%BD_%D0%9A%D1%80%D0%BE%D0%BD%D1%88%D1%82%D0%B0%D0%B4%D1%82%D1%81%D0%BA%D0%B8%D0%B9._%D0%A4%D0%BE%D1%82%D0%BE%D0%BF%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82.jpg) | См. оригинал |
+| [Эммануил Виторган. Одесский международный кинофестиваль](https://commons.wikimedia.org/wiki/File:Emanuel_Vitorgan.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
 ### Проверка при обновлении
 
-Команда `npm test` проверяет даты, отсутствие повторных идентификаторов домов, сохранение контуров, геометрию десяти трамвайных поездок, соответствие времени остановок положению вагонов, непрерывность пути РАФа, ссылки между карточками, привязку шести фигур, наличие портретов и отдельных записей. Вручную полезно проверить первый и последний кадры, пассажиров у цирка, ворота депо и смену вида на Комсомольской набережной.
+Команда `npm test` проверяет даты, отсутствие повторных идентификаторов домов, сохранение контуров, геометрию десяти трамвайных поездок, соответствие времени остановок положению вагонов, непрерывность пути РАФа, ссылки между карточками, три прогулки по городу, привязку фигур и домов, 49 изображений, 34 уникальные записи и соответствие экскурсий карточкам. Вручную полезно проверить первый и последний кадры, пассажиров у цирка, ворота депо и смену вида на Комсомольской набережной.

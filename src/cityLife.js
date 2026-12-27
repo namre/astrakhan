@@ -1,3 +1,4 @@
+import catalog from './encounters.json'
 import {riverViews,riverOffset} from './river'
 import {canalViews,museum} from './dig'
 import {trafficViews,vehicleOffset} from './mobility'
@@ -23,8 +24,17 @@ const voices=[
   text:'С голштинским посольством я держал путь в Персию. К полудню, при попутном ветре, мы подошли к Астрахани. Корабль наш остановился посреди Волги. Мы дали салют из всех пушек. А на берегу, по моему счёту, стояло больше тысячи человек!',
   source:'https://www.vostlit.info/Texts/rus7/Olearij/text11.phtml?id=1036',archive:'ol11',story:'salute'}
 ]
+export const {guides,walks,sourceLabels}=catalog
+export const buildingsByPerson={
+ shevchenko:15396,tetyushinov:1425,pallas:3178,gaidai:3890,
+ plotnikov:3310,folrat:3310,shalyapin:3310,menshov:3310
+}
+export const people=[...voices,...catalog.people].sort((a,b)=>a.year-b.year)
+for(const person of voices){
+ person.related=catalog.people.filter(r=>r.related.includes(person.id)).map(r=>r.id)
+}
 export const groups=[
- {id:'people',title:'Люди',icon:'Feather',rows:voices},
+ {id:'people',title:'Люди',icon:'Feather',rows:people},
  {id:'water',title:'На воде',icon:'Ship',rows:riverViews},
  {id:'street',title:'Транспорт',icon:'MapPin',rows:trafficViews},
  {id:'channel',title:'Каналы',icon:'Landmark',rows:canalViews}

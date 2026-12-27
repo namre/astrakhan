@@ -1,0 +1,2256 @@
+{
+ "people": [
+  {
+   "id": "battuta",
+   "title": "Ибн Баттута",
+   "year": 1333,
+   "role": "Путешественник",
+   "place": "Хаджи-Тархан",
+   "site": "region",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Путешествуя со ставкой хана Узбека, Ибн Баттута добрался до Хаджи-Тархана. В своём рассказе он объясняет название города. Городище Шареный Бугор находится на правом берегу, примерно в двенадцати километрах выше нынешнего центра.",
+   "source": "https://ru.wikipedia.org/wiki/Хаджи-Тархан",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Шареный_бугор"
+   ],
+   "date": "1330-е",
+   "panorama": true,
+   "outside": true,
+   "guide": "oldtown",
+   "related": [
+    "kurmangazy"
+   ]
+  },
+  {
+   "id": "vyrodkov",
+   "title": "Иван Выродков",
+   "year": 1558,
+   "role": "Инженер",
+   "place": "Кремлёвский холм",
+   "site": "hill",
+   "x": -115,
+   "z": 117,
+   "d": 470,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.63,
+   "text": "На высоком холме между водой и болотами Выродков заложил деревянную крепость. Стены засыпали землёй. Изгибы холма определили, где пройдут и будущие каменные стены.",
+   "source": "https://astmuseum.ru/ru/museums/istoriko-arkhitekturnyy-kompleks-astrakhanskiy-kreml-J6ns/",
+   "refs": [],
+   "guide": "fort",
+   "related": [
+    "velyaminov"
+   ],
+   "story": "wood",
+   "image": {
+    "file": "Иван_Григорьевич_Выродков.png",
+    "credit": "Иван Выродков. Миниатюра Лицевого летописного свода",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "velyaminov",
+   "title": "Михаил Вельяминов",
+   "year": 1582,
+   "role": "Строитель",
+   "place": "Стены кремля",
+   "site": "stone",
+   "x": -254,
+   "z": 98,
+   "d": 220,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.61,
+   "text": "Каменные стены кремля возводили под руководством Михаила Вельяминова, Григория Овцына и Дея Губастого. Среди кирпичей в кладке оказалась старая татарская плинфа. Плоский кирпич из более ранних построек пошёл в дело ещё раз.",
+   "source": "https://astmuseum.ru/ru/museums/istoriko-arkhitekturnyy-kompleks-astrakhanskiy-kreml-J6ns/",
+   "refs": [],
+   "date": "1580-е",
+   "guide": "fort",
+   "related": [
+    "vyrodkov"
+   ],
+   "story": "stone"
+  },
+  {
+   "id": "marina",
+   "title": "Марина Мнишек",
+   "year": 1613,
+   "role": "Царица",
+   "place": "Астрахань в Смутное время",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "На пути к Яику Марина Мнишек укрывалась в Астрахани. Ещё в конце XIX века возле Троицкого собора показывали дом, где она якобы жила. Подпись к фотографии 1894 года сохранила это предание.",
+   "source": "https://ru.wikipedia.org/wiki/Мнишек,_Марина",
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Троицкий_собор_в_Астрахани_и_дом,_где_жила_Мария_Мнишек._1894.jpg"
+   ],
+   "date": "1610-е",
+   "panorama": true,
+   "guide": "trouble",
+   "related": [
+    "kirov"
+   ],
+   "image": {
+    "file": "Round_Portrait_of_Marina_Mnishek.jpg",
+    "credit": "Марина Мнишек. Wikimedia Commons",
+    "focus": "50% 18%"
+   }
+  },
+  {
+   "id": "fleming",
+   "title": "Пауль Флеминг",
+   "year": 1636,
+   "role": "Поэт",
+   "place": "Волга у Астрахани",
+   "site": "ship",
+   "x": -365,
+   "z": -139,
+   "d": 71,
+   "yaw": -2.38,
+   "h": 10,
+   "angle": 0.265,
+   "text": "На борту «Фридриха» был ещё один литератор. Пока Адам Олеарий записывал подробности приёма посольства, Флеминг нашёл темы для стихов в здешних садах. Астрахани он посвятил стихи о персиках, винограде и приветственном залпе.",
+   "source": "https://astrakult.ru/poety_i_pisateli_v_astrakhani/",
+   "refs": [],
+   "date": "1636 и 1638",
+   "guide": "words",
+   "related": [
+    "olearius",
+    "streys",
+    "trediakovsky"
+   ],
+   "story": "salute",
+   "image": {
+    "file": "Paul_Fleming.jpg",
+    "credit": "Пауль Флеминг. Wikimedia Commons",
+    "focus": "50% 30%"
+   },
+   "pose": [
+    -364.22,
+    -141.22,
+    -2.46,
+    2.67
+   ]
+  },
+  {
+   "id": "streys",
+   "title": "Ян Стрейс",
+   "year": 1669,
+   "role": "Путешественник",
+   "place": "Торговый путь по Волге",
+   "site": "river",
+   "x": -355,
+   "z": -144,
+   "d": 830,
+   "yaw": -2.44,
+   "h": 3.2,
+   "angle": 0.553,
+   "text": "Голландец Ян Стрейс добирался до города вниз по Волге. В его путевых записках Астрахань предстаёт воротами в Персию. Главным товаром на местном торгу путешественник считал шёлк.",
+   "source": "https://www.vostlit.info/Texts/rus13/Strejs2/text2.phtml",
+   "refs": [],
+   "guide": "words",
+   "related": [
+    "pallas",
+    "fleming",
+    "trediakovsky"
+   ],
+   "story": "trade"
+  },
+  {
+   "id": "razin",
+   "title": "Степан Разин",
+   "year": 1670,
+   "role": "Атаман",
+   "place": "Стены кремля",
+   "site": "wall",
+   "x": -105,
+   "z": 3,
+   "d": 452,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.74,
+   "text": "Астраханцы видели разинцев дважды. В 1669 году казаки торговали добычей, возвращаясь с Каспия. Год спустя, в ночь на 22 июня по старому стилю, они поднялись на городские стены. На их сторону перешла часть стрельцов.",
+   "source": "https://www.vostlit.info/Texts/rus5/Fabricius/text.phtml",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Восстание_Разина",
+    "https://commons.wikimedia.org/wiki/File:Россия._Астрахань._Взятие_Астрахани_Разиным_в_1670(6)_году._Грав.ок.1719г_ГИМ_e1.jpg"
+   ],
+   "date": "1669 и 1670",
+   "guide": "storm",
+   "related": [
+    "shukshin",
+    "fabricius",
+    "prozorovsky",
+    "us",
+    "iosif"
+   ],
+   "story": "razin",
+   "image": {
+    "file": "Razin.jpg",
+    "credit": "Степан Разин. Wikimedia Commons",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "fabricius",
+   "title": "Людвиг Фабрициус",
+   "year": 1670,
+   "role": "Офицер и мемуарист",
+   "place": "Штурм кремля",
+   "site": "kremlin",
+   "x": 0,
+   "z": 35,
+   "d": 590,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "В плен к разинцам попал офицер Людвиг Фабрициус. Его записки передают тревогу тех дней. Он рассказывает о купцах, укрывшихся в одной из башен. Когда у защитников кончились пули, по его словам, в ход пошли монеты.",
+   "source": "https://www.vostlit.info/Texts/rus5/Fabricius/text.phtml",
+   "refs": [],
+   "date": "Июнь 1670",
+   "guide": "storm",
+   "related": [
+    "razin",
+    "shukshin",
+    "prozorovsky",
+    "us",
+    "iosif"
+   ],
+   "story": "razin"
+  },
+  {
+   "id": "prozorovsky",
+   "title": "Иван Прозоровский",
+   "year": 1670,
+   "role": "Воевода",
+   "place": "Кремль",
+   "site": "kremlin",
+   "x": 0,
+   "z": 35,
+   "d": 590,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "Прозоровский отвечал за оборону Астрахани. После штурма разинцы сбросили его с высокой кремлёвской башни. Фабрициус записал, что башня возвышалась посреди кремля. Её названия он не привёл.",
+   "source": "https://www.vostlit.info/Texts/rus5/Fabricius/text.phtml",
+   "refs": [],
+   "date": "Июнь 1670",
+   "guide": "storm",
+   "related": [
+    "razin",
+    "shukshin",
+    "fabricius",
+    "us",
+    "iosif"
+   ],
+   "story": "razin"
+  },
+  {
+   "id": "us",
+   "title": "Василий Ус",
+   "year": 1671,
+   "role": "Атаман",
+   "place": "Астрахань после штурма",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Разин двинулся вверх по Волге, а город остался в руках его соратников. Атаманом в Астрахани стал Василий Ус. Вместе с ним делами города занимались Фёдор Шелудяк и Иван Терской.",
+   "source": "https://ru.wikipedia.org/wiki/Ус,_Василий_Родионович",
+   "refs": [],
+   "date": "1670–1671",
+   "panorama": true,
+   "guide": "rebels",
+   "related": [
+    "razin",
+    "shukshin",
+    "fabricius",
+    "prozorovsky",
+    "iosif",
+    "sheremetev"
+   ],
+   "story": "razin"
+  },
+  {
+   "id": "iosif",
+   "title": "Иосиф Астраханский",
+   "year": 1671,
+   "role": "Митрополит",
+   "place": "Астраханская митрополия",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В Астрахань пришли царские грамоты с призывом сложить оружие. Митрополит Иосиф велел переписать их и прочесть перед собравшимися. Разинцы искали спрятанные списки, схватили ключаря. В 1671 году казнили и самого Иосифа.",
+   "source": "https://ru.wikipedia.org/wiki/Иосиф_(митрополит_Астраханский)",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Ус,_Василий_Родионович"
+   ],
+   "date": "1670–1671",
+   "panorama": true,
+   "guide": "rebels",
+   "related": [
+    "razin",
+    "shukshin",
+    "fabricius",
+    "prozorovsky",
+    "us",
+    "sheremetev"
+   ],
+   "story": "razin",
+   "image": {
+    "file": "Metropolitan_Joseph_1597_-_1671.jpg",
+    "credit": "Иосиф Астраханский. Wikimedia Commons",
+    "focus": "50% 32%",
+    "cc": "by-sa/4.0"
+   }
+  },
+  {
+   "id": "myakishev",
+   "title": "Дорофей Мякишев",
+   "year": 1710,
+   "role": "Зодчий",
+   "place": "Успенский собор",
+   "site": "temple",
+   "x": 159,
+   "z": 67,
+   "d": 153,
+   "yaw": -1.8,
+   "h": 10,
+   "angle": 0.47,
+   "text": "Мякишев, мастер из крепостных крестьян, руководил строительством Успенского собора. Почти полтора века спустя Тарас Шевченко спросил о зодчем у соборного ключаря. Тот ответил всего тремя словами.",
+   "source": "https://astmuseum.ru/ru/museums/istoriko-arkhitekturnyy-kompleks-astrakhanskiy-kreml-J6ns/",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Успенский_собор_(Астрахань)"
+   ],
+   "guide": "temple",
+   "related": [
+    "shevchenko",
+    "palmov",
+    "sampson"
+   ],
+   "story": "domes",
+   "pose": [
+    134,
+    54,
+    -0.74
+   ]
+  },
+  {
+   "id": "sampson",
+   "title": "Митрополит Сампсон",
+   "year": 1710,
+   "role": "Митрополит",
+   "place": "Успенский собор",
+   "site": "temple",
+   "x": 159,
+   "z": 67,
+   "d": 153,
+   "yaw": -1.8,
+   "h": 10,
+   "angle": 0.47,
+   "text": "При Сампсоне над кремлём поднялись пять глав нового собора. Митрополит курировал стройку, которой руководил Дорофей Мякишев. Во времена разинцев на этом месте стоял ещё прежний храм.",
+   "source": "https://ru.wikipedia.org/wiki/Успенский_собор_(Астрахань)",
+   "refs": [
+    "https://astmuseum.ru/ru/museums/istoriko-arkhitekturnyy-kompleks-astrakhanskiy-kreml-J6ns/"
+   ],
+   "guide": "temple",
+   "related": [
+    "shevchenko",
+    "palmov",
+    "myakishev"
+   ],
+   "story": "domes",
+   "image": {
+    "file": "Sampson,_Metropolitan_of_Astrakhan_and_Terek_(1697_-_1714).jpg",
+    "credit": "Митрополит Сампсон. Автор неизвестен",
+    "focus": "50% 32%",
+    "cc": "by-sa/4.0"
+   },
+   "pose": [
+    130,
+    54,
+    -0.74
+   ]
+  },
+  {
+   "id": "sheremetev",
+   "title": "Борис Шереметев",
+   "year": 1706,
+   "role": "Фельдмаршал",
+   "place": "Подступы к кремлю",
+   "site": "kremlin",
+   "x": 0,
+   "z": 35,
+   "d": 590,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "В марте 1706 года к Астрахани подошли войска Бориса Шереметева. Восставшие отступили в кремль. Спустя несколько дней он пал. От штурма разинцев эти события отделяют тридцать шесть лет.",
+   "source": "https://ru.wikipedia.org/wiki/Астраханское_восстание",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Шереметев,_Борис_Петрович"
+   ],
+   "date": "Март 1706",
+   "guide": "rebels",
+   "related": [
+    "us",
+    "iosif"
+   ],
+   "story": "white",
+   "image": {
+    "file": "Boris_Sheremetyev_by_I.Argunov_(1768,_Kuskovo).jpg",
+    "credit": "Борис Шереметев. Иван Аргунов, 1768",
+    "focus": "50% 6%"
+   }
+  },
+  {
+   "id": "trediakovsky",
+   "title": "Василий Тредиаковский",
+   "year": 1722,
+   "role": "Поэт",
+   "place": "Троицкая церковь",
+   "site": "kremlin",
+   "x": 0,
+   "z": 35,
+   "d": 590,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "Сын священника Троицкой церкви начал учиться в Астрахани. Латынь будущий переводчик осваивал у католических монахов-капуцинов. Позже путь Тредиаковского пролёг через Москву в Голландию и Париж.",
+   "source": "https://ru.wikipedia.org/wiki/Тредиаковский,_Василий_Кириллович",
+   "refs": [],
+   "date": "Начало XVIII века",
+   "guide": "words",
+   "related": [
+    "fleming",
+    "streys"
+   ],
+   "story": "white",
+   "image": {
+    "file": "Trediak2.jpg",
+    "credit": "Василий Тредиаковский. Wikimedia Commons",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "peter",
+   "title": "Пётр I",
+   "year": 1722,
+   "role": "Император",
+   "place": "Волга, выход на Каспий",
+   "site": "river",
+   "x": -355,
+   "z": -144,
+   "d": 830,
+   "yaw": -2.44,
+   "h": 3.2,
+   "angle": 0.553,
+   "text": "В июле 1722 года суда с десантом под командованием Петра вышли из Астрахани в Каспийское море. С Петром связывают и замысел канала от Волги к Кутуму. К земляным работам приступили только в 1744 году.",
+   "source": "https://ru.wikipedia.org/wiki/Каспийская_флотилия",
+   "refs": [
+    "https://ru.wikisource.org/wiki/ЭСБЕ/Варвациев_канал"
+   ],
+   "date": "Июль 1722",
+   "guide": "caspy",
+   "related": [
+    "tatishchev",
+    "suvorov"
+   ],
+   "story": "white",
+   "image": {
+    "file": "Inconnu_d'après_J.-M._Nattier,_Portrait_de_Pierre_Ier_(musée_de_l’Ermitage).jpg",
+    "credit": "Пётр I. Wikimedia Commons",
+    "focus": "50% 8%"
+   }
+  },
+  {
+   "id": "tatishchev",
+   "title": "Василий Татищев",
+   "year": 1744,
+   "role": "Губернатор",
+   "place": "Кремлёвские укрепления",
+   "site": "kremlin",
+   "x": 0,
+   "z": 35,
+   "d": 590,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "Василий Татищев управлял Астраханской губернией в 1741–1745 годах. В числе его забот были обветшавшие стены кремля. В те же годы южнее крепости начались работы над каналом.",
+   "source": "https://ru.wikipedia.org/wiki/Татищев,_Василий_Никитич",
+   "refs": [
+    "https://ru.wikisource.org/wiki/ЭСБЕ/Варвациев_канал"
+   ],
+   "date": "1741–1745",
+   "guide": "caspy",
+   "related": [
+    "peter",
+    "suvorov"
+   ],
+   "story": "drain",
+   "image": {
+    "file": "Tatishchev.png",
+    "credit": "Василий Татищев. Wikimedia Commons",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "suvorov",
+   "title": "Александр Суворов",
+   "year": 1780,
+   "role": "Полководец",
+   "place": "Астрахань",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Почти два года Суворов провёл в Астрахани, командуя войсками и готовя поход в Иран. Поход отменили. Название города появилось в его послужном списке гораздо раньше, когда он командовал Астраханским полком в Петербурге.",
+   "source": "https://ru.wikipedia.org/wiki/Суворов,_Александр_Васильевич",
+   "refs": [],
+   "date": "1780–1781",
+   "panorama": true,
+   "guide": "caspy",
+   "related": [
+    "peter",
+    "tatishchev"
+   ],
+   "image": {
+    "file": "Joseph_Kreutzinger_-_Portrait_of_Count_Alexander_Suvorov_-_WGA12281.jpg",
+    "credit": "Александр Суворов. Портрет работы Йозефа Крейцингера",
+    "focus": "55% 8%"
+   }
+  },
+  {
+   "id": "gruzinov",
+   "title": "Андрей Грузинов",
+   "year": 1810,
+   "role": "Основатель театра",
+   "place": "Помещение купца Токарева",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "12 декабря 1810 года в помещении купца Токарева сыграли первый спектакль профессионального театра, устроенного отставным подпоручиком Андреем Грузиновым. До появления каменного зимнего театра на Советской оставалось больше семидесяти лет.",
+   "source": "https://astradram.ru/istoriya-teatra/",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Астраханский_драматический_театр"
+   ],
+   "date": "12 декабря 1810",
+   "panorama": true,
+   "guide": "scene",
+   "related": [
+    "plotnikov",
+    "folrat",
+    "shalyapin",
+    "menshov"
+   ]
+  },
+  {
+   "id": "ulyanov",
+   "title": "Илья Ульянов",
+   "year": 1831,
+   "role": "Педагог",
+   "place": "Ульяновых, 9",
+   "site": "ulyanov",
+   "x": 52,
+   "z": -230,
+   "d": 86,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.74,
+   "text": "Здесь родился будущий педагог Илья Ульянов, отец Владимира Ленина. Семья владела домом с 1828 по 1881 год. Много позже при восстановлении здания пригодилась фотография 1934 года.",
+   "source": "https://astmuseum.ru/ru/museums/muzey-istorii-gorodaT3dZ/",
+   "refs": [],
+   "guide": "school",
+   "related": [
+    "vlasov",
+    "keneman",
+    "kapp"
+   ],
+   "image": {
+    "file": "I_N_Ulyanov_(cropped)_(cropped).jpg",
+    "credit": "Илья Ульянов. Б. Р. Бик",
+    "focus": "50% 32%"
+   },
+   "date": "1831 · рождение"
+  },
+  {
+   "id": "chernetsov",
+   "title": "Григорий Чернецов",
+   "year": 1838,
+   "role": "Художник",
+   "place": "Плац-парадная площадь · ныне Братский сад",
+   "site": "square",
+   "x": 389,
+   "z": -16,
+   "d": 212,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.61,
+   "text": "Вместе с братом Никанором Григорий Чернецов написал акварель Плац-парадной площади. Справа под одной крышей разместились княжеский дом и общественная библиотека. Через 26 лет на эту же площадь пришёл фотограф.",
+   "source": "https://commons.wikimedia.org/wiki/File:Плац-парадная_площадь_Астрахань.jpg",
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Плац-парадная_площадь_Астрахань_1864.jpg"
+   ],
+   "guide": "photos",
+   "related": [
+    "shtylko"
+   ],
+   "story": "square",
+   "pose": [
+    401,
+    6,
+    -0.6
+   ]
+  },
+  {
+   "id": "tolstoy",
+   "title": "Лев Толстой",
+   "year": 1851,
+   "role": "Писатель",
+   "place": "Волга, путь из Саратова в Кизляр",
+   "site": "river",
+   "x": -355,
+   "z": -144,
+   "d": 830,
+   "yaw": -2.44,
+   "h": 3.2,
+   "angle": 0.553,
+   "text": "Толстому двадцать два. Два дня подряд он пишет из Астрахани родным. В письме тётушке Татьяне Ергольской он вспоминает плавание из Саратова. А впереди его ждут примерно четыреста вёрст дороги до Кизляра.",
+   "source": "https://tolstoy.ru/online/90/59/",
+   "refs": [
+    "https://tolstoy.ru/online/90/46/"
+   ],
+   "date": "26–27 мая 1851",
+   "phonogram": "https://commons.wikimedia.org/wiki/File:Tolstoy_-_Letter_to_Davydov.ogg",
+   "monologue": "Дорогая тётенька! Мы в Астрахани и отправляемся в Кизляр. До Астрахани мы плыли в маленькой лодке. Это было и поэтично, и очаровательно. Для меня всё было ново. И местность, и самый способ путешествия.",
+   "related": [
+    "dumas",
+    "shevchenko",
+    "gilyarovsky",
+    "gorky"
+   ],
+   "image": {
+    "file": "Leo_Nikolaevich_Tolstoy_poses_for_a_portrait_at_the_age_of_20.jpg",
+    "credit": "Лев Толстой. Фотография в возрасте около 20 лет",
+    "focus": "50% 13%"
+   }
+  },
+  {
+   "id": "sapozhnikov",
+   "title": "А. П. Сапожников",
+   "year": 1860,
+   "role": "Купец",
+   "place": "Берега в половодье",
+   "site": "river",
+   "x": -355,
+   "z": -144,
+   "d": 830,
+   "yaw": -2.44,
+   "h": 3.2,
+   "angle": 0.553,
+   "text": "Когда вода угрожала городу, берега укрепляли мешками с мукой со складов Сапожниковых. В благодарность за помощь купцу вручили серебряное блюдо с хлебом-солью и надписью «За спасение Астрахани».",
+   "source": "https://astmuseum.ru/ru/interest/astrakhanskie-traditsii-blagotvoritelnosti-na-primere-kupechestva-i-predprinimateley79Wd/",
+   "refs": [],
+   "date": "1856–1867",
+   "guide": "river",
+   "related": [
+    "tetyushinov",
+    "kurakin"
+   ]
+  },
+  {
+   "id": "shevchenko",
+   "title": "Тарас Шевченко",
+   "year": 1857,
+   "role": "Поэт и художник",
+   "place": "Губернаторский дом · Советская, 5",
+   "site": "governor",
+   "x": 470,
+   "z": 31,
+   "d": 135,
+   "yaw": -1.42,
+   "h": 3.2,
+   "angle": 0.57,
+   "text": "8 августа Шевченко увидел голубые с золотом вывески. Особенно удивил его кумыс в лавках под аркадой губернаторского дома. За сквером он свернул и по деревянному мосту перешёл Кутум.",
+   "source": "https://ru.wikisource.org/wiki/Дневник_(Шевченко)",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Братский_сад"
+   ],
+   "date": "7–11 августа 1857",
+   "monologue": "Ай да Астрахань! Ай да портовый город! Зашёл я на Косе в гостиницу. Спрашиваю, чем накормят. Чем угодно, говорят, только чаю нет. А оказалось, кроме чаю, ничего и нет. Даже ухи! И это в Астрахани!",
+   "related": [
+    "palmov",
+    "myakishev",
+    "sampson",
+    "dumas",
+    "tolstoy",
+    "gilyarovsky"
+   ],
+   "story": "square",
+   "image": {
+    "file": "Т._Г._Шевченко._Квітень_1859.jpg",
+    "credit": "Тарас Шевченко. Андрей Деньер, апрель 1859 года",
+    "focus": "50% 16%"
+   },
+   "pose": [
+    444,
+    35,
+    -1.62
+   ]
+  },
+  {
+   "id": "palmov",
+   "title": "Гавриил Пальмов",
+   "year": 1857,
+   "role": "Соборный ключарь",
+   "place": "Успенский собор",
+   "site": "temple",
+   "x": 159,
+   "z": 67,
+   "d": 153,
+   "yaw": -1.8,
+   "h": 10,
+   "angle": 0.47,
+   "text": "В пятницу ключарь был занят и предложил Шевченко прийти после воскресной обедни. 11 августа Пальмов показал ему шитую шёлком и золотом плащаницу. На вопрос об архитекторе собора ответил «простой русский мужичок». Звали мастера Дорофей Мякишев.",
+   "source": "https://ru.wikisource.org/wiki/Дневник_(Шевченко)",
+   "refs": [],
+   "date": "11 августа 1857",
+   "guide": "temple",
+   "related": [
+    "shevchenko",
+    "myakishev",
+    "sampson"
+   ],
+   "story": "domes",
+   "pose": [
+    134,
+    54,
+    -0.74
+   ]
+  },
+  {
+   "id": "gorky",
+   "title": "Максим Горький",
+   "year": 1871,
+   "role": "Писатель",
+   "place": "Отплытие вверх по Волге",
+   "site": "river",
+   "x": -355,
+   "z": -144,
+   "d": 830,
+   "yaw": -2.44,
+   "h": 3.2,
+   "angle": 0.553,
+   "text": "После смерти отца маленький Алёша Пешков уезжает из Астрахани с матерью и бабушкой. В первой главе «Детства» он снова на палубе. Пароход шлёпает по воде плицами, мимо тянутся осенние берега Волги. Так взрослый Горький вспоминал эту поездку.",
+   "source": "https://ru.wikisource.org/wiki/Детство_(Горький)/I",
+   "refs": [
+    "https://astrakult.ru/poety_i_pisateli_v_astrakhani/"
+   ],
+   "date": "Около 1871",
+   "phonogram": "https://commons.wikimedia.org/wiki/File:Maxim_Gorkiy_Vstupitelnoe_slovo.ogg",
+   "guide": "volga",
+   "related": [
+    "tolstoy",
+    "nemirovich",
+    "paustovsky"
+   ],
+   "image": {
+    "file": "Maxim_Gorky_1927_(cropped).png",
+    "credit": "Максим Горький. Фотография 1927 года",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "tetyushinov",
+   "title": "Григорий Тетюшинов",
+   "year": 1872,
+   "role": "Судостроитель",
+   "place": "Коммунистическая, 26",
+   "site": "tet",
+   "x": 984,
+   "z": -558,
+   "d": 87,
+   "yaw": -0.21,
+   "h": 3.2,
+   "angle": 0.66,
+   "text": "На верфи Тетюшинова строили пароходы и баржи с железными корпусами. А свой дом купец заказал местным плотникам. На Коммунистической можно увидеть резные фасады и широкие веранды на дубовых колоннах.",
+   "source": "https://domtetushinova.ru/история-музея/",
+   "refs": [
+    "https://domtetushinova.ru/"
+   ],
+   "guide": "river",
+   "related": [
+    "nansen",
+    "kurakin",
+    "sapozhnikov"
+   ],
+   "pose": [
+    980,
+    -545,
+    -0.32
+   ]
+  },
+  {
+   "id": "gilyarovsky",
+   "title": "Владимир Гиляровский",
+   "year": 1874,
+   "role": "Репортёр",
+   "place": "От пристани к торговой площади",
+   "site": "dust",
+   "x": -260,
+   "z": -304,
+   "d": 497,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.61,
+   "text": "Таким город увидел молодой Гиляровский. Второй раз он приехал в Астрахань с театральной труппой. Тогда на маленьком пароходике отправился на промысел и увидел, как из садка достали огромного осетра.",
+   "source": "https://ru.wikisource.org/wiki/Мои_скитания_(Гиляровский)",
+   "refs": [
+    "https://astrakult.ru/poety_i_pisateli_v_astrakhani/"
+   ],
+   "date": "1874 и 1883",
+   "monologue": "Астрахань. Пристань забита народом. Солнце пекло смертно. Пылища какая-то белая, мелкая, как мука, слепит глаза по пустым немощёным улицам, где на заборах и крышах сидят вороны. Никогошеньки. Окна от жары завешены.",
+   "related": [
+    "dumas",
+    "shevchenko",
+    "tolstoy"
+   ],
+   "story": "pier",
+   "image": {
+    "file": "Vladimir_Gilyarovsky_by_Sergey_Malyutin.jpg",
+    "credit": "Владимир Гиляровский. Портрет работы Сергея Малютина",
+    "focus": "50% 10%"
+   }
+  },
+  {
+   "id": "nemirovich",
+   "title": "Василий Немирович-Данченко",
+   "year": 1877,
+   "role": "Журналист",
+   "place": "Волга и промыслы",
+   "site": "river",
+   "x": -355,
+   "z": -144,
+   "d": 830,
+   "yaw": -2.44,
+   "h": 3.2,
+   "angle": 0.553,
+   "text": "Василий, брат театрального режиссёра Владимира Немировича-Данченко, побывал на Нижней Волге в 1877 году. В очерках «У голубого моря» за пёстрым торгом и движением судов он разглядел тяжёлый повседневный труд рыбаков.",
+   "source": "https://astrakult.ru/poety_i_pisateli_v_astrakhani/",
+   "refs": [],
+   "guide": "volga",
+   "related": [
+    "gorky",
+    "paustovsky"
+   ],
+   "story": "pier",
+   "image": {
+    "file": "Vasily_Nemirovich_Danchenko.jpg",
+    "credit": "Василий Немирович-Данченко. Wikimedia Commons",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "plotnikov",
+   "title": "Николай Плотников",
+   "year": 1883,
+   "role": "Меценат",
+   "place": "Зимний театр · Советская, 28",
+   "site": "theatre",
+   "x": 1030,
+   "z": 161,
+   "d": 123,
+   "yaw": 3.14,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "В декабре 1877 года Плотников предложил Думе построить за свой счёт каменный зимний театр «для удовольствия жителей города». На этой сцене позднее выступали Вера Комиссаржевская, Мария Ермолова и Фёдор Шаляпин.",
+   "source": "https://astradram.ru/istoriya-teatra/",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Астраханский_драматический_театр"
+   ],
+   "date": "1877–1883",
+   "guide": "scene",
+   "related": [
+    "folrat",
+    "shalyapin",
+    "menshov",
+    "gruzinov"
+   ]
+  },
+  {
+   "id": "klimashevskaya",
+   "title": "Станислава Климашевская",
+   "year": 1896,
+   "role": "Фотограф",
+   "place": "Ателье Климашевских",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Свидетельство на ателье Климашевская получила 16 мая 1883 года. Только в местном музее хранится свыше 350 снимков её мастерской. По ним можно изучать школьную форму, свадебные наряды и лица нескольких поколений астраханцев.",
+   "source": "https://astmuseum.ru/ru/about/fund/kollektsiya-fotodokumentov-i-filatelisticheskikh-materialovAv27/",
+   "refs": [
+    "https://astrakult.ru/pogruzhenie-v-istoriyu-cherez-obektiv/",
+    "https://commons.wikimedia.org/wiki/File:Nariman_Narimanov_in_1913.jpg"
+   ],
+   "date": "С 1883 года",
+   "panorama": true,
+   "monologue": "В мае восемьдесят третьего года я приняла у мужа нашу фотографическую мастерскую. Ко мне приходят целыми семьями. Вот гимназисты, вот молодожёны, а вот посмотрите… Узнаёте? Сам Николай Гаврилович Чернышевский!",
+   "related": [
+    "chernyshevsky",
+    "narimanov",
+    "ioann",
+    "werkmeister"
+   ],
+   "story": "photo",
+   "image": {
+    "file": "Члены_съезда1_Станислава_Ивановна_Клемашевская_('Альб._1Съезда_рус.деятелей_по_фото.делу'.1896_ГИМ_e1.jpg",
+    "credit": "Станислава Климашевская. Карл Фишер, около 1896 года",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "chernyshevsky",
+   "title": "Николай Чернышевский",
+   "year": 1885,
+   "role": "Писатель",
+   "place": "Набережная 1 Мая, 145",
+   "site": "janumov",
+   "x": 1620,
+   "z": 587,
+   "d": 119,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.7,
+   "text": "В Астрахани Чернышевский провёл шесть лет под надзором. С 15 июня 1885 года до 20 февраля 1886-го он жил в усадьбе Джанумова на канале. Угловой дом выходит и на Бабушкина, 102. Другое жильё писателя, на бывшей Почтовой, стало Музеем культуры.",
+   "source": "https://astmuseum.ru/ru/museums/muzey-kultury-astrakhanih5LV/",
+   "refs": [
+    "https://kaspyinfo.ru/news/novosti/57373",
+    "https://astmuseum.ru/ru/about/fund/kollektsiya-fotodokumentov-i-filatelisticheskikh-materialovAv27/"
+   ],
+   "date": "1883–1889",
+   "guide": "focus",
+   "related": [
+    "klimashevskaya",
+    "narimanov",
+    "ioann",
+    "werkmeister"
+   ],
+   "image": {
+    "file": "Nikolaj_G._Černyševskij_1888.jpg",
+    "credit": "Николай Чернышевский. Фотография ателье Климашевской, 1888",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "papayan",
+   "title": "Надежда Папаян",
+   "year": 1884,
+   "role": "Оперная певица",
+   "place": "Мариинская гимназия",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Надежда окончила Мариинскую женскую гимназию с золотой медалью. В 1884 году приехавший на гастроли тенор Книпсе посоветовал ей получить музыкальное образование. Впереди у астраханки были сцены Милана, Неаполя и Парижа.",
+   "source": "https://astrakult.ru/maksakova-barsova-i-milashkina-opernye-divy-iz-astrahani/",
+   "refs": [],
+   "panorama": true,
+   "guide": "singers",
+   "related": [
+    "barsova",
+    "maksakova",
+    "milashkina"
+   ]
+  },
+  {
+   "id": "vlasov",
+   "title": "Павел Власов",
+   "year": 1896,
+   "role": "Педагог",
+   "place": "Художественный кружок",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Частные уроки у Власова брал Борис Кустодиев. А под оценкой «отлично» по рисованию у Павла Догадина стоит подпись того же учителя. В 1896 году Власов собрал в Астрахани художественный кружок.",
+   "source": "https://dogadinka.ru/dogadin/",
+   "refs": [
+    "https://domkustodieva.ru/биография-художника/",
+    "https://ru.wikipedia.org/wiki/Власов,_Павел_Алексеевич"
+   ],
+   "panorama": true,
+   "guide": "school",
+   "related": [
+    "kustodiev",
+    "dogadin",
+    "ulyanov",
+    "keneman",
+    "kapp"
+   ],
+   "story": "school",
+   "image": {
+    "file": "Boris_Kustodiev,_Pavel_Alekseyevich_Vlasov,_1903,_Dogadin_Gallery,_Astrakhan_Г-297;_from_goskatalog.ru.jpg",
+    "credit": "Павел Власов. Рисунок Бориса Кустодиева, 1903",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "shtylko",
+   "title": "А. Н. Штылько",
+   "year": 1896,
+   "role": "Краевед",
+   "place": "Большие Исады",
+   "site": "market",
+   "x": 1841,
+   "z": 274,
+   "d": 239,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.58,
+   "text": "От шумных Больших Исад до водопровода у Стрелки можно пройти с книгой Штылько «Иллюстрированная Астрахань». В ней город остался таким, каким его видели в 1896 году, за четыре года до первого трамвая.",
+   "source": "https://commons.wikimedia.org/wiki/File:Штылько_А.Н._Иллюстрированная_Астрахань._(1896).pdf",
+   "refs": [],
+   "guide": "photos",
+   "related": [
+    "chernetsov"
+   ],
+   "story": "market"
+  },
+  {
+   "id": "keneman",
+   "title": "Фёдор Кенеман",
+   "year": 1898,
+   "role": "Пианист",
+   "place": "Музыкальные классы",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Выпускника Московской консерватории направили в Астрахань заведовать музыкальными классами. Позднее он стал профессором консерватории и аккомпаниатором Шаляпина.",
+   "source": "https://astrmc.info/istoriya-kolledzha/",
+   "refs": [],
+   "date": "1897–1899",
+   "panorama": true,
+   "guide": "school",
+   "related": [
+    "ulyanov",
+    "vlasov",
+    "kapp"
+   ]
+  },
+  {
+   "id": "barsova",
+   "title": "Валерия Барсова",
+   "year": 1909,
+   "role": "Оперная певица",
+   "place": "Музыкальное училище",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Валерия совмещала гимназию с занятиями в музыкальном училище. Её старшая сестра Мария Владимирова тоже училась здесь, окончила Московскую консерваторию и готовила к сцене будущих певцов. Среди её учениц оказалась и Валерия.",
+   "source": "https://astrakult.ru/maksakova-barsova-i-milashkina-opernye-divy-iz-astrahani/",
+   "refs": [
+    "https://astrmc.info/istoriya-kolledzha/"
+   ],
+   "date": "Начало XX века",
+   "panorama": true,
+   "guide": "singers",
+   "related": [
+    "papayan",
+    "maksakova",
+    "milashkina"
+   ],
+   "image": {
+    "file": "Barsova_V.V.jpg",
+    "credit": "Валерия Барсова. Wikimedia Commons",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "kapp",
+   "title": "Артур Капп",
+   "year": 1904,
+   "role": "Композитор",
+   "place": "Музыкальное училище",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В 1904 году музыкальное училище возглавил эстонский композитор Артур Капп. Одной из его первых забот стало обновление учебных программ. В Астрахани он руководил училищем шестнадцать лет.",
+   "source": "https://astrmc.info/istoriya-kolledzha/",
+   "refs": [],
+   "date": "1904–1920",
+   "panorama": true,
+   "guide": "school",
+   "related": [
+    "ulyanov",
+    "vlasov",
+    "keneman"
+   ],
+   "image": {
+    "file": "Artur_kapp.jpg",
+    "credit": "Артур Капп. Wikimedia Commons",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "shalyapin",
+   "title": "Фёдор Шаляпин",
+   "year": 1909,
+   "role": "Оперный певец",
+   "place": "Зимний театр · Советская, 28",
+   "site": "theatre",
+   "x": 1030,
+   "z": 161,
+   "d": 123,
+   "yaw": 3.14,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "С судна «Грибоедов» Шаляпин пересел в экипаж и отправился в Большую Московскую гостиницу. На концерт в театре наследников Плотникова собралось столько народу, что люди сидели в проходах и на лестницах. К театру пришлось вызвать полицию.",
+   "source": "https://astrakult.ru/fedor-shalyapin-interesnye-fakty-i-astrahanskij-sled/",
+   "refs": [
+    "https://astradram.ru/istoriya-teatra/"
+   ],
+   "date": "Сентябрь 1909",
+   "guide": "scene",
+   "related": [
+    "plotnikov",
+    "folrat",
+    "menshov",
+    "gruzinov"
+   ],
+   "image": {
+    "file": "Feodor_Chaliapin_signed.jpg",
+    "credit": "Фёдор Шаляпин. Wikimedia Commons",
+    "focus": "50% 32%"
+   },
+   "pose": [
+    1027,
+    119,
+    3.04
+   ]
+  },
+  {
+   "id": "tukay",
+   "title": "Габдулла Тукай",
+   "year": 1911,
+   "role": "Поэт",
+   "place": "Район улиц Нахимова и Александрова",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Тукай приехал в Астрахань на лечение. Встречался с читателями, литераторами и журналистами, советовался с доктором Наримановым. Сегодня в районе, где останавливался поэт, стоит его памятник.",
+   "source": "https://astrakult.ru/natsionalnyj-kolorit-astrahani-pamyatniki-mavzolei-i-drugie-obekty/",
+   "refs": [
+    "https://astrakult.ru/poety_i_pisateli_v_astrakhani/"
+   ],
+   "date": "Весна 1911",
+   "panorama": true,
+   "guide": "thepoet",
+   "related": [
+    "narimanov",
+    "jalil"
+   ],
+   "image": {
+    "file": "Gabdulla_Tukay,_1908.jpg",
+    "credit": "Габдулла Тукай. Ателье С. И. Иванова, 1908",
+    "focus": "50% 18%"
+   }
+  },
+  {
+   "id": "narimanov",
+   "title": "Нариман Нариманов",
+   "year": 1911,
+   "role": "Врач и писатель",
+   "place": "Астрахань",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В ссылке Нариманов продолжал врачебную практику. Весной 1911 года к нему обратился татарский поэт Габдулла Тукай. Сохранилась ещё одна астраханская встреча этих лет, на этот раз с фотографом. Портрет врача сделан в мастерской Климашевской.",
+   "source": "https://astrakult.ru/natsionalnyj-kolorit-astrahani-pamyatniki-mavzolei-i-drugie-obekty/",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Нариманов,_Нариман_Наджаф_оглы",
+    "https://commons.wikimedia.org/wiki/File:Nariman_Narimanov_in_1913.jpg"
+   ],
+   "panorama": true,
+   "guide": "thepoet",
+   "related": [
+    "klimashevskaya",
+    "chernyshevsky",
+    "ioann",
+    "werkmeister",
+    "tukay",
+    "jalil"
+   ],
+   "image": {
+    "file": "Nariman_Narimanov_in_1913.jpg",
+    "credit": "Нариман Нариманов. Ателье Станиславы Климашевской, начало 1910-х годов",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "velimir",
+   "title": "Велимир Хлебников",
+   "year": 1918,
+   "role": "Поэт",
+   "place": "Свердлова, 53",
+   "site": "home",
+   "x": 1124,
+   "z": -154,
+   "d": 76,
+   "yaw": -0.24,
+   "h": 3.2,
+   "angle": 0.72,
+   "text": "Хлебников приезжал к родителям с 1911 по 1919 год. В квартире доходного дома Полякова он написал «Хаджи-Тархан» и «Астраханскую Джиоконду». На веранде возник замысел школы поэтов.",
+   "source": "https://domvelimira.ru/museum_guide/general_info/index.php",
+   "refs": [
+    "https://ru.wikisource.org/wiki/Хаджи-Тархан_(Хлебников)",
+    "https://domvelimira.ru/visitors/contacts/index.php"
+   ],
+   "date": "1911–1919",
+   "monologue": "Когда я приезжаю в Астрахань, я живу здесь, у родителей. Именно здесь, на нашей веранде, я задумал открыть первую кузницу слова. Что за кузница такая? Школа поэтов. А в этой квартире я написал «Хаджи-Тархан».",
+   "related": [
+    "vera",
+    "vladimir",
+    "podyapolsky"
+   ],
+   "image": {
+    "file": "Хлебников_1916.JPG",
+    "credit": "Велимир Хлебников. Фотография 1916 года",
+    "focus": "50% 32%"
+   },
+   "pose": [
+    1117,
+    -141,
+    -0.22
+   ]
+  },
+  {
+   "id": "maksakova",
+   "title": "Мария Максакова",
+   "year": 1918,
+   "role": "Оперная певица",
+   "place": "Улицы города и музыкальное училище",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В детстве Мария Сидорова пела в церковном хоре. После революции поступила в музыкальное училище по классу рояля. Много лет спустя, уже знаменитой певицей, она вернулась в Астрахань и услышала юную Тамару Милашкину.",
+   "source": "https://www.belcanto.ru/maksakova.html",
+   "refs": [
+    "https://astrakult.ru/maksakova-barsova-i-milashkina-opernye-divy-iz-astrahani/",
+    "https://astrmc.info/istoriya-kolledzha/"
+   ],
+   "date": "1910-е и 1954",
+   "panorama": true,
+   "monologue": "В Астрахани я ещё девочкой пела в церковном хоре. Музыку я очень любила. Бывало, услышу, идя по улице, как кто-то играет гаммы, останавливаюсь под окном… И часами слушаю, пока меня не прогонят.",
+   "related": [
+    "papayan",
+    "barsova",
+    "milashkina"
+   ],
+   "externalPortrait": "https://ru.wikipedia.org/wiki/Файл:Maksakova_MP.jpg"
+  },
+  {
+   "id": "vera",
+   "title": "Вера Хлебникова",
+   "year": 1918,
+   "role": "Художница",
+   "place": "Свердлова, 53",
+   "site": "home",
+   "x": 1124,
+   "z": -154,
+   "d": 76,
+   "yaw": -0.24,
+   "h": 3.2,
+   "angle": 0.72,
+   "text": "Вера провела в родительской квартире восемь лет, с 1916 по 1924 год. В музее хранятся её картины и графика. Среди них рисунок «Орфей в аду», выполненный по просьбе Велимира.",
+   "source": "https://domvelimira.ru/museum_guide/guidebook/index.php",
+   "refs": [
+    "https://domvelimira.ru/visitors/contacts/index.php"
+   ],
+   "date": "1916–1924",
+   "monologue": "В эту астраханскую квартиру я вернулась уже художницей. За плечами и Москва, и Петербург, и Париж. А знаете, кто попросил меня нарисовать Орфея в аду? Мой брат Велимир. Порой мы с ним об одном и том же. Только он стихами, а я карандашом.",
+   "related": [
+    "velimir",
+    "vladimir",
+    "podyapolsky"
+   ],
+   "image": {
+    "file": "Vera_Hlebnikova_self.jpg",
+    "credit": "Вера Хлебникова. Автопортрет",
+    "focus": "50% 32%"
+   },
+   "pose": [
+    1119,
+    -140.6,
+    -0.23
+   ]
+  },
+  {
+   "id": "vladimir",
+   "title": "Владимир Хлебников",
+   "year": 1918,
+   "role": "Орнитолог",
+   "place": "Свердлова, 53",
+   "site": "home",
+   "x": 1124,
+   "z": -154,
+   "d": 76,
+   "yaw": -0.24,
+   "h": 3.2,
+   "angle": 0.72,
+   "text": "Отец Велимира и Веры был знатоком птиц. Год за годом он добивался учреждения заповедника в дельте Волги. В 1918 году к делу подключилась университетская комиссия. Весной 1919 года заповедник стал реальностью.",
+   "source": "https://domvelimira.ru/museum_guide/guidebook/index.php",
+   "refs": [
+    "https://domvelimira.ru/visitors/contacts/index.php",
+    "https://astrakhanzapoved.ru/about-us/istorya/"
+   ],
+   "date": "1918–1919",
+   "guide": "delta",
+   "related": [
+    "velimir",
+    "vera",
+    "podyapolsky"
+   ],
+   "image": {
+    "file": "Хлебников_Владимир_Алексеевич.jpg",
+    "credit": "Владимир Хлебников. Wikimedia Commons",
+    "focus": "50% 32%"
+   },
+   "pose": [
+    1121,
+    -140,
+    -0.29
+   ]
+  },
+  {
+   "id": "kirov",
+   "title": "Сергей Киров",
+   "year": 1919,
+   "role": "Политический деятель",
+   "place": "Бабушкина, 62",
+   "site": "kirov",
+   "x": 1020,
+   "z": 308,
+   "d": 94,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.67,
+   "text": "С 15 января по 15 февраля 1919 года Киров жил на бывшей Католической, ныне улице Бабушкина. Позднее возглавил временный ревком. С Кировым связано подавление мартовских выступлений в городе. Среди его астраханских адресов был также дом на Эспланадной, 45.",
+   "source": "https://ru.wikipedia.org/wiki/Киров,_Сергей_Миронович",
+   "refs": [],
+   "date": "1919–1920",
+   "guide": "trouble",
+   "related": [
+    "marina"
+   ],
+   "image": {
+    "file": "Киров_Сергей_Миронович_(фото_М._Калашникова).jpg",
+    "credit": "Сергей Киров. Михаил Калашников",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "nansen",
+   "title": "Фритьоф Нансен",
+   "year": 1925,
+   "role": "Исследователь",
+   "place": "У входа в кремль",
+   "site": "gate",
+   "x": 257,
+   "z": 33,
+   "d": 153,
+   "yaw": 1.54,
+   "h": 3.2,
+   "angle": 0.43,
+   "text": "На фотографии из архива Нансена слева от башни виден Успенский собор, а впереди — развалины торговых рядов. На соседних снимках Астрахань живёт своими делами. На рынке толпятся покупатели, в порту разгружают рыбу.",
+   "source": "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d224.jpg",
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d226.jpg",
+    "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d227.jpg",
+    "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d236.jpg"
+   ],
+   "date": "Июль 1925",
+   "monologue": "В Астрахани я снимал и кремль, и развалины торговых рядов перед ним. Но вот, посмотрите, другой снимок. Рабочие с тачками в порту. А дальше — лодки на реке, рыбаки за работой и огромные осетры на барже.",
+   "related": [
+    "kurakin",
+    "tetyushinov"
+   ],
+   "story": "nansen",
+   "image": {
+    "file": "Fridtjof_Nansen.jpg",
+    "credit": "Фритьоф Нансен. Фотография около 1900 года",
+    "focus": "50% 32%"
+   },
+   "pose": [
+    257,
+    47,
+    1.5
+   ]
+  },
+  {
+   "id": "paustovsky",
+   "title": "Константин Паустовский",
+   "year": 1931,
+   "role": "Писатель",
+   "place": "Берег Варвациева канала",
+   "site": "channel",
+   "x": 250,
+   "z": 550,
+   "d": 353,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.62,
+   "text": "Собирая материал для «Кара-Бугаза», Паустовский остановился у сотрудника астраханской газеты. На берегу канала цвела настурция. В саду стояла крошечная беседка, где едва помещался один человек. Там писатель работал и там же ночевал.",
+   "source": "https://www.lib.ru/PROZA/PAUSTOWSKIJ/roza.txt",
+   "refs": [
+    "https://astrakult.ru/poety_i_pisateli_v_astrakhani/"
+   ],
+   "guide": "volga",
+   "related": [
+    "varvatsi",
+    "werkmeister",
+    "gorky",
+    "nemirovich"
+   ],
+   "story": "canal",
+   "image": {
+    "file": "Константин_Паустовский_(1954).jpg",
+    "credit": "Константин Паустовский. Василий Егоров и Владимир Савостьянов / ТАСС, 1954",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "jalil",
+   "title": "Муса Джалиль",
+   "year": 1933,
+   "role": "Поэт и журналист",
+   "place": "Астрахань и дельта",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В 1933 году Муса Джалиль приехал с выездной редакцией татарской газеты «Коммунист». Его интересовали овощеводы и рабочие корреспонденты. Из города он ездил в Килинчи и Дурное, нынешний Рассвет.",
+   "source": "https://astrakult.ru/poety_i_pisateli_v_astrakhani/",
+   "refs": [],
+   "panorama": true,
+   "guide": "thepoet",
+   "related": [
+    "tukay",
+    "narimanov"
+   ],
+   "image": {
+    "file": "1959_CPA_2334.jpg",
+    "credit": "Муса Джалиль. Почтовая марка СССР, 1959",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "milashkina",
+   "title": "Тамара Милашкина",
+   "year": 1954,
+   "role": "Оперная певица",
+   "place": "Музыкальное училище",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Когда Максакова приехала в родную Астрахань, ей довелось услышать студентку музыкального училища Тамару Милашкину. Она посоветовала девушке ехать в Москву. В 1954 году Тамару приняли в консерваторию.",
+   "source": "https://astrakult.ru/maksakova-barsova-i-milashkina-opernye-divy-iz-astrahani/",
+   "refs": [
+    "https://astrmc.info/istoriya-kolledzha/"
+   ],
+   "panorama": true,
+   "guide": "singers",
+   "related": [
+    "papayan",
+    "barsova",
+    "maksakova"
+   ],
+   "image": {
+    "file": "RIAN_archive_855343_Viktor_Nechipaylo_and_Tamara_Milashkina_in_Giuseppe_Verdi's_Falstaff_opera.jpg",
+    "credit": "Тамара Милашкина и Виктор Нечипайло. Михаил Озерский / РИА Новости, № 855343",
+    "focus": "9% 50%",
+    "cc": "by-sa/3.0"
+   }
+  },
+  {
+   "id": "menshov",
+   "title": "Владимир Меньшов",
+   "year": 1958,
+   "role": "Режиссёр",
+   "place": "Драмтеатр · Советская, 28",
+   "site": "theatre",
+   "x": 1030,
+   "z": 161,
+   "d": 123,
+   "yaw": 3.14,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "Улица детства Меньшова тогда называлась Спартаковской, сегодня она Казанская. После неудачного поступления во ВГИК он вернулся в Астрахань и работал токарем на заводе имени Карла Маркса. В 1958 году его приняли во вспомогательный состав драмтеатра.",
+   "source": "https://astrakult.ru/46800-2/",
+   "refs": [
+    "https://lotosgtrk.ru/news/v-astrakhani-otkryli-memorialnuyu-dosku-pamyati-vladimira-menshova/",
+    "https://astradram.ru/istoriya-teatra/"
+   ],
+   "date": "1957–1958",
+   "guide": "backstage",
+   "related": [
+    "plotnikov",
+    "folrat",
+    "shalyapin",
+    "gruzinov",
+    "zavorotnyuk",
+    "nevzorov",
+    "vitorgan"
+   ],
+   "image": {
+    "file": "Владимир_Меньшов_(2019-10-17).jpg",
+    "credit": "Владимир Меньшов. Пресс-служба Президента Российской Федерации, 2019",
+    "focus": "50% 32%",
+    "cc": "by/4.0"
+   },
+   "pose": [
+    1027,
+    119,
+    3.04
+   ]
+  },
+  {
+   "id": "nevzorov",
+   "title": "Борис Невзоров",
+   "year": 1958,
+   "role": "Актёр",
+   "place": "Астраханский ТЮЗ",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В младших классах Борис увидел в астраханском ТЮЗе «Кота в сапогах». Дома он стал разыгрывать сценки из спектакля, а потом записался в драмкружок. Из зрительного зала началась его дорога на сцену.",
+   "source": "https://astrakult.ru/menshov-vitorgan-nevzorov-10-zvezd-kotorye-nachinali-svoyu-zhizn-i-kareru-v-astrahani/",
+   "refs": [],
+   "date": "Школьные годы",
+   "panorama": true,
+   "guide": "backstage",
+   "related": [
+    "zavorotnyuk",
+    "vitorgan",
+    "menshov"
+   ],
+   "image": {
+    "file": "Maly_Theatre_foto_22_Борис_Невзоров.jpg",
+    "credit": "Борис Невзоров. Zimin.V.G.",
+    "focus": "50% 32%",
+    "cc": "by-sa/3.0"
+   }
+  },
+  {
+   "id": "shukshin",
+   "title": "Василий Шукшин",
+   "year": 1970,
+   "role": "Писатель и режиссёр",
+   "place": "Библиотека имени Крупской",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Через триста лет после взятия кремля разинцами Шукшин приехал подбирать натуру для фильма о Разине. В библиотеке имени Крупской работал в хранилище редких книг, искал сведения о патриархе Никоне и староверах. Снять задуманную картину ему не довелось.",
+   "source": "https://astrakult.ru/poety_i_pisateli_v_astrakhani/",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Я_пришёл_дать_вам_волю"
+   ],
+   "date": "Лето 1970",
+   "panorama": true,
+   "guide": "library",
+   "related": [
+    "razin",
+    "fabricius",
+    "prozorovsky",
+    "us",
+    "iosif"
+   ],
+   "story": "razin",
+   "image": {
+    "file": "Василий_Шукшин_(1972).jpg",
+    "credit": "Василий Шукшин. Игорь Гневашев, 1972 / Правительство Москвы",
+    "focus": "50% 32%",
+    "cc": "by/4.0"
+   }
+  },
+  {
+   "id": "gaidai",
+   "title": "Леонид Гайдай",
+   "year": 1975,
+   "role": "Кинорежиссёр",
+   "place": "Розы Люксембург · ныне Никольская",
+   "site": "film",
+   "x": 4,
+   "z": -366,
+   "d": 133,
+   "yaw": 1,
+   "h": 3.2,
+   "angle": 0.5,
+   "text": "В комедии «Не может быть!» улица Розы Люксембург, нынешняя Никольская, сыграла город 1920-х годов. Съёмочной группе пригодились и старые фасады, и уцелевшая брусчатка. В 1975 году картина вышла на экраны.",
+   "source": "https://ast-news.ru/node/ne-mozhet-byt-no-gayday-snimal-v-astrakhani-kino-posmotrim-na-zhivye-dekoratsii-segodnya/",
+   "refs": [
+    "https://www.mosfilm.ru/cinema/films/ne-mozhet-byt/",
+    "https://astpupp.ru/o-teatre/istoriy_zdaniy/"
+   ],
+   "date": "Фильм 1975 года",
+   "guide": "filmset",
+   "related": [
+    "krachkovskaya",
+    "german"
+   ],
+   "story": "film",
+   "image": {
+    "file": "Леонид_Гайдай_(1974)_(cropped).jpg",
+    "credit": "Леонид Гайдай. Н. В. Гнисюк / Главархив Москвы, 1974",
+    "focus": "50% 32%",
+    "cc": "by/4.0"
+   },
+   "pose": [
+    14.9,
+    -355.9,
+    1.14
+   ]
+  },
+  {
+   "id": "krachkovskaya",
+   "title": "Наталья Крачковская",
+   "year": 1975,
+   "role": "Актриса",
+   "place": "Съёмки «Не может быть!»",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Во время работы над комедией «Не может быть!» актрису угостили астраханскими раками. Крачковская вспоминала, как вкусный ужин едва не сорвал съёмки. Из-за аллергии у неё распухли губы.",
+   "source": "https://ast-news.ru/node/ne-mozhet-byt-no-gayday-snimal-v-astrakhani-kino-posmotrim-na-zhivye-dekoratsii-segodnya/",
+   "refs": [
+    "https://www.mosfilm.ru/cinema/films/ne-mozhet-byt/"
+   ],
+   "date": "Фильм 1975 года",
+   "panorama": true,
+   "guide": "filmset",
+   "related": [
+    "gaidai",
+    "german"
+   ],
+   "story": "film",
+   "image": {
+    "file": "Natalya_Krachkovskaya.jpg",
+    "credit": "Наталья Крачковская. Телекомпания «Енисей», 2015",
+    "focus": "50% 32%",
+    "cc": "by/3.0"
+   }
+  },
+  {
+   "id": "zavorotnyuk",
+   "title": "Анастасия Заворотнюк",
+   "year": 1985,
+   "role": "Актриса",
+   "place": "За кулисами ТЮЗа",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "Валентина Заворотнюк играла в астраханском театре юного зрителя. Её дочь Настя росла за кулисами и с детства знала, как выглядит спектакль со стороны актёров. В Астрахани она окончила школу № 37.",
+   "source": "https://astrakult.ru/menshov-vitorgan-nevzorov-10-zvezd-kotorye-nachinali-svoyu-zhizn-i-kareru-v-astrahani/",
+   "refs": [],
+   "date": "1970–1980-е",
+   "panorama": true,
+   "guide": "backstage",
+   "related": [
+    "nevzorov",
+    "vitorgan",
+    "menshov"
+   ],
+   "image": {
+    "file": "Заворотнюк_Анастасия.jpg",
+    "credit": "Анастасия Заворотнюк. Екатерина Малиновская",
+    "focus": "50% 32%",
+    "cc": "by-sa/3.0"
+   }
+  },
+  {
+   "id": "german",
+   "title": "Алексей Герман",
+   "year": 1984,
+   "role": "Режиссёр",
+   "place": "Съёмки «Моего друга Ивана Лапшина»",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В архиве Герман наткнулся на газетную вырезку. На снимках были деревянная арка и гипсовые пионеры у фонтана. Большую часть фильма «Мой друг Иван Лапшин» о вымышленном Унчанске сняли в Астрахани.",
+   "source": "https://ru.wikipedia.org/wiki/Мой_друг_Иван_Лапшин",
+   "refs": [],
+   "panorama": true,
+   "guide": "filmset",
+   "related": [
+    "gaidai",
+    "krachkovskaya"
+   ],
+   "story": "lapshin",
+   "image": {
+    "file": "Aleksei_German_(Russian_VOA)_(cropped).jpg",
+    "credit": "Алексей Герман. Голос Америки",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "werkmeister",
+   "title": "Викентий Веркмейстер",
+   "year": 1866,
+   "role": "Фотограф",
+   "place": "Табачный ряд и Варвациев канал",
+   "site": "channel",
+   "x": 250,
+   "z": 550,
+   "d": 353,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.62,
+   "text": "Баварец Викентий Веркмейстер приехал в город в 1863 году. Первое ателье открыл в Табачном ряду, на нынешней улице Кирова. В 1866 году перенёс мастерскую в собственный дом на Варвациевом канале. В музее сохранились семь снимков его ателье.",
+   "source": "https://astmuseum.ru/ru/about/fund/kollektsiya-fotodokumentov-i-filatelisticheskikh-materialovAv27/",
+   "refs": [],
+   "guide": "focus",
+   "related": [
+    "klimashevskaya",
+    "chernyshevsky",
+    "narimanov",
+    "ioann",
+    "varvatsi",
+    "paustovsky"
+   ],
+   "story": "photo"
+  },
+  {
+   "id": "folrat",
+   "title": "Эрнст Фольрат",
+   "year": 1883,
+   "role": "Архитектор",
+   "place": "Зимний театр · Советская, 28",
+   "site": "theatre",
+   "x": 1030,
+   "z": 161,
+   "d": 123,
+   "yaw": 3.14,
+   "h": 3.2,
+   "angle": 0.71,
+   "text": "Эрнст Фольрат спроектировал зимний театр по заказу Николая Плотникова. За ходом работ наблюдал архитектор Л. В. Макаров. На сцену этого театра выходили Мария Ермолова, Вера Комиссаржевская и Леонид Собинов.",
+   "source": "https://astradram.ru/istoriya-teatra/",
+   "refs": [
+    "https://ru.wikipedia.org/wiki/Фольрат,_Эрнст_Иванович"
+   ],
+   "date": "1870–1880-е",
+   "guide": "scene",
+   "related": [
+    "plotnikov",
+    "shalyapin",
+    "menshov",
+    "gruzinov"
+   ]
+  },
+  {
+   "id": "kurmangazy",
+   "title": "Курмангазы Сагырбайулы",
+   "year": 1880,
+   "role": "Композитор",
+   "place": "Сахма и Алтынжар",
+   "site": "region",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В конце XIX века Курмангазы поселился в Сахме под Астраханью. Здесь вокруг домбриста собирались ученики. В Алтынжаре, на месте его погребения, в 1996 году построили мавзолей.",
+   "source": "https://ru.wikipedia.org/wiki/Курмангазы_Сагырбайулы",
+   "refs": [
+    "https://astrakult.ru/natsionalnyj-kolorit-astrahani-pamyatniki-mavzolei-i-drugie-obekty/"
+   ],
+   "date": "1880-е",
+   "panorama": true,
+   "outside": true,
+   "guide": "oldtown",
+   "related": [
+    "battuta"
+   ],
+   "image": {
+    "file": "Kurmangazy_Sagyrbayuly_2018_stamp_of_Kazakhstan.jpg",
+    "credit": "Курмангазы Сагырбайулы. Марка Казпочты, 2018",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "ioann",
+   "title": "Иоанн Кронштадтский",
+   "year": 1902,
+   "role": "Священник",
+   "place": "Групповой снимок в Астрахани",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "На групповой фотографии 1902 года рядом с Иоанном Кронштадтским собрались астраханские священнослужители, чиновники и купцы. Снимок сохранился среди работ ателье Станиславы Климашевской.",
+   "source": "https://astrakult.ru/pogruzhenie-v-istoriyu-cherez-obektiv/",
+   "refs": [
+    "https://astmuseum.ru/ru/about/fund/kollektsiya-fotodokumentov-i-filatelisticheskikh-materialovAv27/"
+   ],
+   "panorama": true,
+   "guide": "focus",
+   "related": [
+    "klimashevskaya",
+    "chernyshevsky",
+    "narimanov",
+    "werkmeister"
+   ],
+   "image": {
+    "file": "Иоанн_Кронштадтский._Фотопортрет.jpg",
+    "credit": "Иоанн Кронштадтский. Wikimedia Commons",
+    "focus": "50% 32%"
+   }
+  },
+  {
+   "id": "podyapolsky",
+   "title": "Николай Подъяпольский",
+   "year": 1919,
+   "role": "Организатор заповедника",
+   "place": "Астраханский университет",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В январе 1919 года учёная комиссия Астраханского университета поручила Подъяпольскому добиться утверждения плана заповедника. С этим поручением он отправился в Москву, где встретился с Лениным.",
+   "source": "https://astrakhanzapoved.ru/about-us/istorya/",
+   "refs": [],
+   "date": "Январь 1919",
+   "panorama": true,
+   "guide": "delta",
+   "related": [
+    "velimir",
+    "vera",
+    "vladimir"
+   ]
+  },
+  {
+   "id": "kurakin",
+   "title": "Фёдор Куракин",
+   "year": 1925,
+   "role": "Заведующий садком",
+   "place": "Садки на набережной Волги",
+   "site": "cages",
+   "x": -200,
+   "z": -407,
+   "d": 45,
+   "yaw": -2.88,
+   "h": 3.2,
+   "angle": 0.4,
+   "text": "На Волге между садками Перворосрыба и Центросоюза стоял садок «Живая рыба». Справочник 1925 года называет заведующего Фёдора Куракина и даже приводит номер телефона садка — 4-46.",
+   "source": "https://archive.org/details/01006806619/page/n237/mode/1up",
+   "refs": [],
+   "guide": "river",
+   "related": [
+    "nansen",
+    "tetyushinov",
+    "sapozhnikov"
+   ]
+  },
+  {
+   "id": "vitorgan",
+   "title": "Эммануил Виторган",
+   "year": 1957,
+   "role": "Актёр",
+   "place": "Драмкружок Дома пионеров",
+   "site": "city",
+   "x": 320,
+   "z": 30,
+   "d": 1720,
+   "yaw": 0.18,
+   "h": 3.2,
+   "angle": 0.68,
+   "text": "В Астрахани Виторган окончил школу. В семье его школьного друга Юрия Кочеткова оба родителя были актёрами. Будущий артист часто бывал у них, а свои первые роли сыграл в драматическом кружке Дома пионеров.",
+   "source": "https://astrakult.ru/menshov-vitorgan-nevzorov-10-zvezd-kotorye-nachinali-svoyu-zhizn-i-kareru-v-astrahani/",
+   "refs": [],
+   "date": "1950-е",
+   "panorama": true,
+   "guide": "backstage",
+   "related": [
+    "zavorotnyuk",
+    "nevzorov",
+    "menshov"
+   ],
+   "image": {
+    "file": "Emanuel_Vitorgan.jpg",
+    "credit": "Эммануил Виторган. Одесский международный кинофестиваль",
+    "focus": "50% 32%",
+    "cc": "by-sa/3.0"
+   }
+  }
+ ],
+ "guides": {
+  "fort": {
+   "title": "Крепость на холме",
+   "ids": [
+    "vyrodkov",
+    "velyaminov"
+   ],
+   "text": "В середине шестнадцатого века Иван Выродков заложил на этом холме деревянную крепость. Через три десятка лет за дело взялись Михаил Вельяминов и его товарищи. Стены стали каменными. А очертания холма вы и сейчас узнаете по их изгибам."
+  },
+  "storm": {
+   "title": "Штурм кремля",
+   "ids": [
+    "razin",
+    "prozorovsky",
+    "fabricius"
+   ],
+   "text": "На берегу торговали добычей. Кто мог подумать, что через год те же казаки пойдут на штурм? В июне тысяча шестьсот семидесятого года разинцы взяли кремль. О гибели воеводы Прозоровского мы знаем из записок пленного офицера, Людвига Фабрициуса."
+  },
+  "rebels": {
+   "title": "Два восстания",
+   "ids": [
+    "us",
+    "iosif",
+    "sheremetev"
+   ],
+   "text": "Разин ушёл вверх по Волге. В городе остался атаман Василий Ус. Митрополит Иосиф получил царские грамоты и призвал горожан сложить оружие. А тридцать шесть лет спустя здесь подавлял уже другое восстание Борис Шереметев."
+  },
+  "temple": {
+   "title": "Кто построил собор",
+   "ids": [
+    "myakishev",
+    "sampson",
+    "palmov"
+   ],
+   "text": "Когда Шевченко спросил ключаря Гавриила Пальмова, кто построил этот собор, тот ответил удивительно просто. Простой русский мужичок. А имя мастера мы знаем. Дорофей Мякишев. За строительством следил сам астраханский митрополит Сампсон."
+  },
+  "caspy": {
+   "title": "Каспийские походы",
+   "ids": [
+    "peter",
+    "tatishchev",
+    "suvorov"
+   ],
+   "text": "Отсюда Пётр Первый повёл корабли в Персидский поход. Через два десятилетия губернатор Василий Татищев занялся укреплением старых стен кремля. А при Суворове в городе снова готовили поход в Персию. На этот раз войска так и не выступили."
+  },
+  "scene": {
+   "title": "Зимний театр",
+   "ids": [
+    "gruzinov",
+    "plotnikov",
+    "folrat",
+    "shalyapin"
+   ],
+   "text": "Первый спектакль Андрей Грузинов устроил в помещении, которое принадлежало купцу Токареву. Позже Николай Плотников дал деньги на каменный театр по проекту Эрнста Фольрата. Когда сюда приехал Шаляпин, публика сидела даже на лестницах!"
+  },
+  "river": {
+   "title": "Люди на Волге",
+   "ids": [
+    "sapozhnikov",
+    "tetyushinov",
+    "kurakin"
+   ],
+   "text": "Чем укрепить берег в половодье? Астраханцы пустили в ход мешки с мукой со складов Сапожниковых. Купец Тетюшинов строил пароходы и баржи с железными корпусами. А в двадцатых годах у Фёдора Куракина на Волге был садок с живой рыбой. Даже со своим телефоном!"
+  },
+  "volga": {
+   "title": "Река в книгах",
+   "ids": [
+    "gorky",
+    "nemirovich",
+    "paustovsky"
+   ],
+   "text": "В «Детстве» Горького Волга начинается за окном пароходной каюты. Василий Немирович-Данченко писал о тяжёлом труде рыбаков. А Паустовский вспоминал домик на канале, сад в цвету и беседку, где едва помещался один человек."
+  },
+  "focus": {
+   "title": "Город в объективе",
+   "ids": [
+    "werkmeister",
+    "chernyshevsky",
+    "ioann"
+   ],
+   "text": "Викентий Веркмейстер открыл в Астрахани одну из первых фотографических мастерских. А позже, в ателье Станиславы Климашевской, снимали и школьников, и знаменитостей. Среди её клиентов были писатель Чернышевский и отец Иоанн Кронштадтский."
+  },
+  "thepoet": {
+   "title": "Два поэта и врач",
+   "ids": [
+    "tukay",
+    "narimanov",
+    "jalil"
+   ],
+   "text": "Весной тысяча девятьсот одиннадцатого года в Астрахань приехал Габдулла Тукай. Татарский поэт искал помощи у врача Наримана Нариманова. А через двадцать два года здесь работал другой поэт, Муса Джалиль. Он приехал с редакцией газеты."
+  },
+  "delta": {
+   "title": "Заповедная дельта",
+   "ids": [
+    "vladimir",
+    "podyapolsky"
+   ],
+   "text": "Отцу поэта Велимира Хлебникова, орнитологу Владимиру Алексеевичу, пришлось проявить завидное упорство. Он годами добивался создания заповедника в дельте Волги. Наконец, в январе тысяча девятьсот девятнадцатого года, Николай Подъяпольский повёз план заповедника в Москву."
+  },
+  "singers": {
+   "title": "Первые партии",
+   "ids": [
+    "papayan",
+    "barsova",
+    "milashkina"
+   ],
+   "text": "Будущая оперная звезда Надежда Папаян училась в Мариинской гимназии. Валерии Барсовой с музыкой помогала старшая сестра. А юную Тамару Милашкину услышала в Астрахани сама Мария Максакова. И посоветовала ехать учиться в Москву."
+  },
+  "school": {
+   "title": "Наставники",
+   "ids": [
+    "ulyanov",
+    "vlasov",
+    "keneman",
+    "kapp"
+   ],
+   "text": "В этом городе родился педагог Илья Ульянов. Здесь же художник Павел Власов учил рисовать Кустодиева и Догадина. Музыкальными классами заведовал Фёдор Кенеман. А позднее во главе училища встал эстонский композитор Артур Капп."
+  },
+  "filmset": {
+   "title": "Город в кадре",
+   "ids": [
+    "gaidai",
+    "krachkovskaya",
+    "german"
+   ],
+   "text": "Для комедии Гайдая «Не может быть!» старые астраханские улицы сыграли город двадцатых годов. Наталье Крачковской на этих съёмках запомнились местные раки. А в фильме Алексея Германа «Мой друг Иван Лапшин» Астрахань превратилась в вымышленный Унчанск."
+  },
+  "backstage": {
+   "title": "По обе стороны кулис",
+   "ids": [
+    "menshov",
+    "nevzorov",
+    "vitorgan",
+    "zavorotnyuk"
+   ],
+   "text": "Борис Невзоров увидел в местном театре «Кота в сапогах» и стал разыгрывать сценки дома. Анастасия Заворотнюк выросла за кулисами, а Эммануил Виторган играл в Доме пионеров. Владимир Меньшов пришёл в драмтеатр с завода, где работал токарем."
+  },
+  "words": {
+   "title": "Слово и путешествия",
+   "ids": [
+    "fleming",
+    "streys",
+    "trediakovsky"
+   ],
+   "text": "В стихах Пауля Флеминга под Астраханью зреют персики и виноград. В записках голландца Яна Стрейса главная статья городской торговли — персидский шёлк. А здесь, в семье священника, вырос русский поэт Василий Тредиаковский. Латынь он учил у монахов."
+  },
+  "photos": {
+   "title": "Два вида города",
+   "ids": [
+    "chernetsov",
+    "shtylko"
+   ],
+   "text": "Вот акварель братьев Чернецовых. Площадь, дом князя и библиотека под одной крышей с ним. Сегодня на этом месте Братский сад. Чтобы увидеть город полвека спустя, раскроем книгу Штылько «Иллюстрированная Астрахань»."
+  },
+  "oldtown": {
+   "title": "За пределами города",
+   "ids": [
+    "battuta",
+    "kurmangazy"
+   ],
+   "text": "Чтобы найти город, в котором побывал путешественник Ибн Баттута, поднимемся вверх по Волге, на правый берег. Здесь стоял Хаджи-Тархан. За пределы города ведёт и другая история. Под Астраханью жил знаменитый домбрист Курмангазы."
+  },
+  "trouble": {
+   "title": "Истории домов",
+   "ids": [
+    "marina",
+    "kirov"
+   ],
+   "text": "Подпись на старой фотографии связывает дом у Троицкого собора с Мариной Мнишек. Но от её приезда до снимка прошло почти три века. Адреса Сергея Кирова известны точнее. В начале девятнадцатого года он жил на нынешней улице Бабушкина, в доме шестьдесят два."
+  },
+  "library": {
+   "title": "Спустя триста лет",
+   "ids": [
+    "shukshin"
+   ],
+   "text": "Между этими событиями ровно триста лет. Летом тысяча шестьсот семидесятого года разинцы взяли Астрахань. А летом семидесятого года двадцатого века в библиотеке имени Крупской работал Василий Шукшин. Он искал материал для фильма о Разине. Снять эту картину ему так и не довелось."
+  }
+ },
+ "walks": [
+  {
+   "title": "В гостях у Хлебниковых",
+   "caption": "Свердлова, 53 · 1918",
+   "ids": [
+    "velimir",
+    "vera",
+    "vladimir"
+   ]
+  },
+  {
+   "title": "Кто построил Успенский собор?",
+   "caption": "От дневника Шевченко к зодчему · 1857 и 1710",
+   "ids": [
+    "shevchenko",
+    "palmov",
+    "myakishev"
+   ]
+  },
+  {
+   "title": "Триста лет спустя",
+   "caption": "От Разина до Шукшина · 1670 и 1970",
+   "ids": [
+    "razin",
+    "fabricius",
+    "shukshin"
+   ]
+  }
+ ],
+ "sourceLabels": {
+  "https://archive.org/details/01006806619/page/n237/mode/1up": "«Астрахань в кармане» · 1925",
+  "https://ast-news.ru/node/ne-mozhet-byt-no-gayday-snimal-v-astrakhani-kino-posmotrim-na-zhivye-dekoratsii-segodnya/": "АСТ-Ньюс · история съёмок",
+  "https://astmuseum.ru/ru/about/fund/kollektsiya-fotodokumentov-i-filatelisticheskikh-materialovAv27/": "Музей-заповедник · фотоколлекция",
+  "https://astmuseum.ru/ru/interest/astrakhanskie-traditsii-blagotvoritelnosti-na-primere-kupechestva-i-predprinimateley79Wd/": "Музей-заповедник · купечество",
+  "https://astmuseum.ru/ru/museums/istoriko-arkhitekturnyy-kompleks-astrakhanskiy-kreml-J6ns/": "Музей-заповедник · кремль",
+  "https://astmuseum.ru/ru/museums/muzey-istorii-gorodaT3dZ/": "Музей истории города",
+  "https://astmuseum.ru/ru/museums/muzey-kultury-astrakhanih5LV/": "Музей культуры",
+  "https://astpupp.ru/o-teatre/istoriy_zdaniy/": "Театр кукол · история здания",
+  "https://astradram.ru/istoriya-teatra/": "История драмтеатра",
+  "https://astrakhanzapoved.ru/about-us/istorya/": "История заповедника",
+  "https://astrakult.ru/46800-2/": "АстраКульт · Меньшов",
+  "https://astrakult.ru/fedor-shalyapin-interesnye-fakty-i-astrahanskij-sled/": "АстраКульт · Шаляпин",
+  "https://astrakult.ru/maksakova-barsova-i-milashkina-opernye-divy-iz-astrahani/": "АстраКульт · оперные певицы",
+  "https://astrakult.ru/menshov-vitorgan-nevzorov-10-zvezd-kotorye-nachinali-svoyu-zhizn-i-kareru-v-astrahani/": "АстраКульт · актёры",
+  "https://astrakult.ru/natsionalnyj-kolorit-astrahani-pamyatniki-mavzolei-i-drugie-obekty/": "АстраКульт · места памяти",
+  "https://astrakult.ru/poety_i_pisateli_v_astrakhani/": "АстраКульт · литераторы",
+  "https://astrakult.ru/pogruzhenie-v-istoriyu-cherez-obektiv/": "АстраКульт · ателье",
+  "https://astrmc.info/istoriya-kolledzha/": "История музыкального колледжа",
+  "https://commons.wikimedia.org/wiki/File:Nariman_Narimanov_in_1913.jpg": "Портрет Нариманова",
+  "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d224.jpg": "Нансен · кремль",
+  "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d226.jpg": "Кутум · 1925",
+  "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d227.jpg": "Рынок · 1925",
+  "https://commons.wikimedia.org/wiki/File:No-nb_bldsa_6d236.jpg": "Портовые рабочие · 1925",
+  "https://commons.wikimedia.org/wiki/File:Плац-парадная_площадь_Астрахань.jpg": "Акварель 1838 года",
+  "https://commons.wikimedia.org/wiki/File:Плац-парадная_площадь_Астрахань_1864.jpg": "Фотография 1864 года",
+  "https://commons.wikimedia.org/wiki/File:Россия._Астрахань._Взятие_Астрахани_Разиным_в_1670(6)_году._Грав.ок.1719г_ГИМ_e1.jpg": "Гравюра около 1719 года",
+  "https://commons.wikimedia.org/wiki/File:Троицкий_собор_в_Астрахани_и_дом,_где_жила_Мария_Мнишек._1894.jpg": "Фотография 1894 года",
+  "https://commons.wikimedia.org/wiki/File:Штылько_А.Н._Иллюстрированная_Астрахань._(1896).pdf": "«Иллюстрированная Астрахань»",
+  "https://dogadinka.ru/dogadin/": "Галерея Догадина",
+  "https://domkustodieva.ru/биография-художника/": "Дом-музей Кустодиева",
+  "https://domtetushinova.ru/": "Дом-музей Тетюшинова",
+  "https://domtetushinova.ru/история-музея/": "История дома и верфи",
+  "https://domvelimira.ru/museum_guide/general_info/index.php": "Дом-музей Хлебникова",
+  "https://domvelimira.ru/museum_guide/guidebook/index.php": "Путеводитель по квартире",
+  "https://domvelimira.ru/visitors/contacts/index.php": "Адрес музея",
+  "https://kaspyinfo.ru/news/novosti/57373": "КаспийИнфо · два адреса",
+  "https://lotosgtrk.ru/news/v-astrakhani-otkryli-memorialnuyu-dosku-pamyati-vladimira-menshova/": "ГТРК «Лотос» · памятная доска",
+  "https://ru.wikipedia.org/wiki/Астраханский_драматический_театр": "Википедия · Астраханский драматический театр",
+  "https://ru.wikipedia.org/wiki/Астраханское_восстание": "Википедия · Астраханское восстание",
+  "https://ru.wikipedia.org/wiki/Братский_сад": "Википедия · Братский сад",
+  "https://ru.wikipedia.org/wiki/Власов,_Павел_Алексеевич": "Википедия · Власов",
+  "https://ru.wikipedia.org/wiki/Восстание_Разина": "Википедия · Восстание Разина",
+  "https://ru.wikipedia.org/wiki/Иосиф_(митрополит_Астраханский)": "Википедия · Иосиф",
+  "https://ru.wikipedia.org/wiki/Каспийская_флотилия": "Википедия · Каспийская флотилия",
+  "https://ru.wikipedia.org/wiki/Киров,_Сергей_Миронович": "Википедия · Киров",
+  "https://ru.wikipedia.org/wiki/Курмангазы_Сагырбайулы": "Википедия · Курмангазы Сагырбайулы",
+  "https://ru.wikipedia.org/wiki/Мнишек,_Марина": "Википедия · Мнишек",
+  "https://ru.wikipedia.org/wiki/Мой_друг_Иван_Лапшин": "Википедия · Мой друг Иван Лапшин",
+  "https://ru.wikipedia.org/wiki/Нариманов,_Нариман_Наджаф_оглы": "Википедия · Нариманов",
+  "https://ru.wikipedia.org/wiki/Суворов,_Александр_Васильевич": "Википедия · Суворов",
+  "https://ru.wikipedia.org/wiki/Татищев,_Василий_Никитич": "Википедия · Татищев",
+  "https://ru.wikipedia.org/wiki/Тредиаковский,_Василий_Кириллович": "Википедия · Тредиаковский",
+  "https://ru.wikipedia.org/wiki/Ус,_Василий_Родионович": "Википедия · Ус",
+  "https://ru.wikipedia.org/wiki/Успенский_собор_(Астрахань)": "Википедия · Успенский собор (Астрахань)",
+  "https://ru.wikipedia.org/wiki/Фольрат,_Эрнст_Иванович": "Википедия · Фольрат",
+  "https://ru.wikipedia.org/wiki/Хаджи-Тархан": "Википедия · Хаджи-Тархан",
+  "https://ru.wikipedia.org/wiki/Шареный_бугор": "Википедия · Шареный бугор",
+  "https://ru.wikipedia.org/wiki/Шереметев,_Борис_Петрович": "Википедия · Шереметев",
+  "https://ru.wikipedia.org/wiki/Я_пришёл_дать_вам_волю": "Википедия · Я пришёл дать вам волю",
+  "https://ru.wikisource.org/wiki/Детство_(Горький)/I": "«Детство» · глава I",
+  "https://ru.wikisource.org/wiki/Дневник_(Шевченко)": "Дневник · август 1857",
+  "https://ru.wikisource.org/wiki/Мои_скитания_(Гиляровский)": "«Мои скитания»",
+  "https://ru.wikisource.org/wiki/Хаджи-Тархан_(Хлебников)": "Поэма «Хаджи-Тархан»",
+  "https://ru.wikisource.org/wiki/ЭСБЕ/Варвациев_канал": "Брокгауз и Ефрон · канал",
+  "https://tolstoy.ru/online/90/46/": "Дневник · том 46",
+  "https://tolstoy.ru/online/90/59/": "Письма № 42 и 43 · том 59",
+  "https://www.belcanto.ru/maksakova.html": "Воспоминания Максаковой",
+  "https://www.lib.ru/PROZA/PAUSTOWSKIJ/roza.txt": "«Золотая роза»",
+  "https://www.mosfilm.ru/cinema/films/ne-mozhet-byt/": "Мосфильм · карточка фильма",
+  "https://www.vostlit.info/Texts/rus13/Strejs2/text2.phtml": "Путешествие Стрейса",
+  "https://www.vostlit.info/Texts/rus5/Fabricius/text.phtml": "Записки Фабрициуса"
+ }
+}

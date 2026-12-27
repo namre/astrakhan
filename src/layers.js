@@ -97,11 +97,15 @@ function overlaps(x,z,r){
 // Only the centre of the station is an anchor. The long modern wings are later.
 const stationCore=[2135,-1201,2145,-1204,2153,-1171,2143,-1168]
 export const channelPath=[-609,602,-408,722,-111,646,178,565,735,502,1335,437,1547,606,1766,783]
+// Documented address dates. Preserve the same OSM footprint after each debut.
+// Khlebnikov family (Poliakov building), Janumov estate and Babushkina 62.
+const homes=new Map([[3618,1909],[16536,1885],[3673,1919]])
 export function buildingsAt(year,D,roads=roadsAt(year,D)){
  let out=[],blocking=[],special=year<1817
  for(let [i,[h,start,a]] of D.b.entries()){
   if(skip.has(i))continue
   let ref=recordByIndex.get(i),yr=ref?.[3]||start
+  if(homes.has(i))yr=homes.get(i)
   if(i===3576)yr=1909
   if(!yr&&frontViews.has(i)){
    const [first,height]=frontViews.get(i)
@@ -113,7 +117,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:h
   if(i===2685&&year<=1925)height=16.1
   if(style==='court')height=4.3
-  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref?'heritage':'building',style))
+  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref?'heritage':homes.has(i)?'home':'building',style))
   if(special){
    let xs=a.filter((v,j)=>j%2===0),zs=a.filter((v,j)=>j%2===1)
    blocking.push([Math.min(...xs)-9,Math.min(...zs)-8,Math.max(...xs)+9,Math.max(...zs)+8])
