@@ -1,10 +1,11 @@
+import {frontViews,details,lineSide} from './stops'
 import {core,belt,fortified,banks,lanes,lineDistance,oldLots,isWater} from './fortifications'
 import {Kit} from './figures'
 import {quarter,quay} from './architecture'
 import {realSchool} from './streetViews'
 import {station} from './rail'
-import {gauge,support,contact} from './transit'
-import {corridors,doubleTrack,anchors,yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,tracksAt,CATHEDRAL} from './layers'
+import {network,layTrack,exclusion} from './railway'
+import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
 import * as T from "three"
 import earcut from 'earcut'
@@ -15,8 +16,15 @@ const colors={}
 function col(v){return colors[v]||(colors[v]=new T.Color(v).toArray())}
 const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
 mat.shadowSide=T.DoubleSide
+// Cut away obstructing foreground facades only for the exterior tracking shot.
+const cutaway={value:new T.Vector4(0,0,0,0)}
 const facade=mat.clone()
 facade.onBeforeCompile=s=>{
+ s.uniforms.tramSide=cutaway
+ s.vertexShader='varying vec2 worldXZ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworldXZ=position.xz;')
+ s.fragmentShader='varying vec2 worldXZ; uniform vec4 tramSide;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+  vec2 rel=worldXZ-tramSide.xy;
+  if(dot(rel,tramSide.zw)>1.9 && length(rel)<length(cameraPosition.xz-tramSide.xy)+11.)discard;`)
  s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vUv.y>0.){vec2 f=fract(vUv);float w=smoothstep(.04,.0,max(abs(f.x-.5)-.20,abs(f.y-.52)-.28));float line=step(abs(f.x-.5),.016)+step(abs(f.y-.60),.023);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.047,.094,.119),w*(1.-.6*min(1.,line))*.91);diffuseColor.rgb*=.72+.28*smoothstep(.01,.17,f.y);float surround=(1.-smoothstep(.012,.037,max(abs(f.x-.5)-.235,abs(f.y-.52)-.319)))*(1.-w);float sill=(1.-smoothstep(.005,.016,abs(f.y-.172)))*step(abs(f.x-.5),.27);float band=1.-smoothstep(.008,.033,abs(f.y-.91));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.91,.758,.53),max(.7*surround,max(sill,.55*band)));}')
 }
 facade.defines={USE_UV:1}
@@ -357,13 +365,17 @@ export function buildScene(canvas,D){
  const life=streets(rend,D,sky,waterMat)
  let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[],boats=new T.Group()
  scene.add(city,boats)
- function setYear(year){
-  if(year===era)return
+ let variant=''
+ function setYear(year,route=null){
+  if(year===era&&variant===(route?.id||''))return
+  variant=route?.id||''
   era=year;seed=248134
   city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[];boats.traverse(m=>m.geometry?.dispose());boats.clear()
   const put=(batch,m,cast=false)=>{let item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
   const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch()
-  flat(ground,[[-9200,-9200,9200,-9200,9200,9200,-9200,9200]],-.14,year<1710?0xadab71:0xc8b086)
+  for(let x=-9200;x<9200;x+=400)for(let z=-9200;z<9200;z+=400){
+   ground.quad([x,-.14,z],[x,-.14,z+400],[x+400,-.14,z+400],[x+400,-.14,z],year<1710?0xadab71:0xc8b086)
+  }
   put(ground)
   for(const [canal,ar] of D.w)if(isWater(year,canal,ar))flat(sea,ar,.02,0xffffff)
   if(year<1817)for(let shape of banks.slice(0,year<1744?3:1))flat(sea,[shape],.1,0xffffff)
@@ -380,7 +392,8 @@ export function buildScene(canvas,D){
   const radius=({1558:360,1636:820,1670:1040,1710:1350,1793:1840,1858:2220,1912:3020,1925:3580,1975:5270})[year]||(year<1636?620:year<1670?950:year<1858?2070:year<1912?2700:year<2000?6050:9700)
   function land(x,z){return Math.hypot(x-125,z-50)<radius&&!(year<1817&&z<(-.67*x-116))&&!(year<1710&&z>342)}
   const roads=roadsAt(year,D)
-  life.set(year,land,radius,roads)
+  const lines=network(year,route),onTrack=exclusion(lines)
+  life.set(year,land,radius,roads,lines,onTrack)
   if(year<1817){
    if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
    for(let [x,z] of [[300,520],[645,448],[778,483],[433,360],[567,598],[200,626]]){
@@ -423,38 +436,29 @@ export function buildScene(canvas,D){
     quay(period,line,wood,year>=1838&&year<=1864)
   }
   // Rails are part of the city. They remain visible in map mode and when movement is paused.
-  for(let [idx,path] of tracksAt(year).entries()){
-   const route=corridors(year)[idx],twin=doubleTrack(route)
-   let until=8
-   for(let i=2;i<path.length;i+=2){
-    const [x,z,X,Z]=path.slice(i-2,i+2),l=Math.hypot(X-x,Z-z)
-    if(!l)continue
-    const h=(z<-535&&z>-624&&x>330&&x<398||z>485&&z<560&&x>475&&x<500)?.16:.022
-    period.push(x,h,z,-Math.atan2(Z-z,X-x))
-    if(route==='pobedy')period.box(l/2,-.063,0,l+.1,.088,6.03,0x9b846b)
-    for(let s of twin?[-1.564,1.564]:[0]){
-     for(let sign of [-1,1])period.box(l/2,0,s+sign*gauge(year)/2,l+.079,.054,.081,0x353332)
-     period.box(l/2,contact+.029,s,l+.079,.038,.037,0x343438)
-    }
-    if(!route){
-     for(;until<l;until+=30){
-      period.push(until,0,0);support(period,year,true,3.428);period.pop()
+  const buildings=buildingsAt(year,D,roads)
+  for(const line of lines){
+   const chunks=[]
+   const batch=d=>chunks[Math.floor(d/280)]??=new Kit(city,true)
+   layTrack(batch,line,(p,w,bed,y)=>{
+    const tone=bed?0x998570:year<1926?0xa38b70:year<1966?0x998775:0x807b76
+    if(year<1975&&line.row.anchors)strip(st,p.x,p.z,p.X,p.Z,w+4.4,y-.06,0xbfa482)
+    strip(st,p.x,p.z,p.X,p.Z,w,y,tone)
+    if(bed)for(let f=.3;f<p.len;f+=.721){
+     const c=line.along(p.at+f),k=batch(p.at)
+     for(let dz of line.row.double?[-1.564,1.564]:[0]){
+      k.box(c.x+sin(c.a)*dz,c.y-.059,c.z+cos(c.a)*dz,.21,.036,2.29,0x684d3c,0,c.a)
      }
-     until-=l
     }
-    period.pop()
-   }
-   if(route)for(const [x,z,left,right] of anchors(route)){
-    const [px,pz]=left||right,side=left?-1:1
-    const span=Math.min(...[left,right].filter(Boolean).map(([u,v])=>Math.hypot(x-u,z-v)))
-    period.push(x,.022,z,Math.atan2(side*(px-x),side*(pz-z)))
-    support(period,year,!!(left&&right),span,route==='pobedy',twin)
-    period.pop()
+   },buildings)
+   for(const chunk of chunks)if(chunk){
+    chunk.end()
+    for(const obj of Object.values(chunk.parts)){obj.computeBoundingSphere();obj.frustumCulled=true}
    }
   }
   put(st)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&year<=1912&&x>275&&x<450&&z>-85&&z<47
-  for(const {key,a,h,kind,style} of buildingsAt(year,D,roads)){
+  for(const {key,a,h,kind,style} of buildings){
    if(key===2685&&year<=1925){
     period.push(696.5,0,82.08,-Math.atan2(2,31),2.22)
     realSchool(period);period.pop()
@@ -475,21 +479,23 @@ export function buildScene(canvas,D){
    const seed=Math.abs(Math.imul(key+5327,2654435761)),v=seed%fac.length,u=(seed>>>4)%tops.length
    let hue=kind==='timber'?[0xb78252,0xb78761,0x97623e,0xce9a64][v%4]:kind==='front'?[0xccac85,0xc09770,0xd4ab81,0xdcb996][v%4]:fac[v]
 
+   if(style==='photo'){hue=frontViews.get(key)[2];details(period,key,a,h,year)}
    if(style==='bank')hue=0xcf846f
    tiles.get(k).arr.push([a,h,1.71+(seed%19)*.087,hue,tops[u],yards(key)])
   }
   grid=[...tiles.values()]
   city.add(kremlin(year))
-  quarter(period,year);period.end()
+  quarter(period,year)
   M=new Batch()
   const trees=[[0x294e39,0x4b783d],[0x587539,0x899f42],[0x526132,0x798c39],[0x3c613e,0x5d8052],[0x678442,0x91a446],[0x74863d,0xc0ad40]]
   function tree(x,z,size){
-   if(restored(x,z)||year<1900&&lineDistance(x,z,core)<32)return
+   if(onTrack(x,z,1.65)||restored(x,z)||year<1900&&lineDistance(x,z,core)<32)return
    let [lo,hi]=choose(trees),h=size||5+rand()*7,w=h*(.24+rand()*.21)
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
    if(Math.abs(x)+Math.abs(z)<840)cyl(x,z,0,.24,h*.51,0x564738,5)
    lathe(x,z,0,[[h*.13,.19],[h*.44,w*.91],[h*.68,w,hi],[h*.92,w*.61,hi],[h*1.04,.01,hi]],lo,6,rand(),.72+rand()*.34)
   }
+  lineSide(period,year,tree);period.end()
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
   for(let i=0;i<670;i++){
    let x=-2250+rand()*3000,z=-2930-.76*x+rand()*955
@@ -532,10 +538,18 @@ export function buildScene(canvas,D){
  let lastX=0,lastZ=0
  function render(view,now=0,run=true){
   const {x,z,yaw,angle,d,walk,map}=view
+  const cut=view.ride?.cut
+  if(cut!=null){
+   const side=Math.sign(cos(yaw-cut))
+   cutaway.value.set(x,z,side*sin(cut),side*cos(cut))
+  }else cutaway.value.set(0,0,0,0)
   camera.fov=walk?71:map?40:48
-  camera.aspect=innerWidth/innerHeight
+  if(view.rect){
+   const r=view.rect
+   camera.setViewOffset(r.w,r.h,-r.x,-r.y,innerWidth,innerHeight)
+  }else{camera.clearViewOffset();camera.aspect=innerWidth/innerHeight}
   const arm=d*cos(angle)
-  camera.near=walk?.21:Math.max(.52,d/210)
+  camera.near=walk?.21:view.ride?Math.max(.28,d*.16):Math.max(.52,d/210)
   camera.position.set(x+sin(yaw)*arm,walk?1.72:sin(angle)*d+view.h,z+cos(yaw)*arm)
   camera.lookAt(x-sin(yaw)*(walk?22:0),walk?1.72+22*Math.tan(-angle):view.h,z-cos(yaw)*(walk?22:0))
   camera.updateProjectionMatrix()

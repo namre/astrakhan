@@ -121,6 +121,28 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 .pin.pointName{pointer-events:none;font-size:13px;font-weight:800}
 #content .item span{min-width:0;overflow-wrap:anywhere}#content .item svg{flex-shrink:0}
 @media(max-width:800px){#scale{min-width:1080px}#timeline{gap:0}.yearStep{width:27px}.sections button{font-size:12px}}
+
+/* Tram journeys */
+.rail-plan{width:100%;position:relative;margin:15px 0 9px;border-radius:13px;overflow:hidden;border:1px solid #163a4015}
+.rail-plan canvas{width:100%;display:block}
+#currentCar{position:absolute;width:13px;height:13px;border:2px solid #fff9eb;border-radius:50%;background:#c6451b;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #b648243d}
+#content .service-name{font-size:13px;font-weight:720;line-height:1.55}
+#content .trip-jumps{margin-top:11px}
+#content .trip-jumps button{gap:4px;padding:6px 10px}
+#content .rolling-list small{line-height:1.4}
+#content .rolling-list b{font-variant-numeric:tabular-nums}
+#rate,#rideView{font-weight:800;color:var(--gold);height:34px;width:33px}
+.riding .bar{width:min(680px,100%);gap:10px}
+.riding #seconds{font-size:11px;white-space:nowrap;min-width:93px;text-align:right}
+.riding #caption{padding:5px 13px;background:#10283296;border-radius:10px}
+@media(min-width:1051px) and (max-width:1340px){#actions #fleet{width:45px;padding:0}#fleet span{display:none}}
+@media(max-width:1130px) and (min-width:1051px){#actions #archive{width:45px;padding:0}#archive span{display:none}}
+@media(max-width:425px){#actions #stories span{display:none}#actions #stories{padding:0;width:37px}}
+@media(max-width:355px){#brand small{display:none}#brand{font-size:19px;gap:4px}#actions{gap:3px}}
+@media(max-width:950px),(max-height:550px){
+ .riding .bar{gap:5px}.riding #seconds{min-width:0;font-size:10px}.riding #leave{font-size:0;gap:0;width:26px}
+ .riding #rate,.riding #rideView{width:26px}.riding #caption{font-size:14px}
+}
 </style></head>
 <body>
 <canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><div class="vignette"></div>
@@ -128,7 +150,7 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 <header>
 <button id="brand" title="Вернуться к кремлю"><svg width="35" height="51" viewBox="0 0 42 61" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 0v9m-3-6h6M10 26l11-18 11 18H10Zm9 0 2-17 3 17M11 26v14m20-14v14M8 40h26v3H8zM10 43v11m22-11v11M16 54v-5q5-7 10 0v5M7 54h28M1 59q5-4 10-1t10 0 10 0 10 0"/><circle cx="21" cy="33" r="4.3"/><path d="M21 30v3l2 1m-9-5v8m14-8v8"/></svg><span>Астрахань<small>ГОРОД ВО ВРЕМЕНИ</small></span></button>
 <nav class="glass"><button data-mode="fly"><i data-i="Send"></i>Полёт</button><button data-mode="walk"><i data-i="Footprints"></i>Пешком</button><button data-mode="map"><i data-i="Map"></i>Карта</button></nav>
-<section id="actions"><button id="stories" class="glass"><i data-i="BookOpen"></i><span>Истории</span></button><button id="archive" class="glass"><i data-i="Library"></i><span>Архив</span></button><button id="search" class="glass" aria-label="Найти адрес или историю" title="Поиск"><i data-i="Search"></i></button></section>
+<section id="actions"><button id="fleet" class="glass" aria-label="Трамваи" title="Трамваи"><i data-i="TramFront"></i><span>Трамваи</span></button><button id="stories" class="glass"><i data-i="BookOpen"></i><span>Истории</span></button><button id="archive" class="glass"><i data-i="Library"></i><span>Архив</span></button><button id="search" class="glass" aria-label="Найти адрес или историю" title="Поиск"><i data-i="Search"></i></button></section>
 </header>
 <section class="tools">
 <button id="compass" class="glass" title="Ориентировать на север" aria-label="Ориентировать на север"><svg width="29" height="29" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="#fff6"/><path d="M16 4 21 16H11Z" fill="#ffcf83"/><path d="M16 28 21 16H11Z" fill="#faf6ee"/></svg></button>
@@ -154,7 +176,7 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
   <div id="caption"></div>
   <div class="bar glass">
    <button id="replay"></button><input id="seek" type="range" min="0" max="18" step=".01" value="0" aria-label="Время сцены">
-   <span id="seconds"></span><button id="expand" title="Скрыть рассказ" aria-label="Скрыть рассказ"><i data-i="Maximize"></i></button>
+   <span id="seconds"></span><button id="rate" hidden aria-label="Скорость поездки"></button><button id="rideView" hidden aria-label="Сменить ракурс" title="Сменить ракурс"><i data-i="Camera"></i></button><button id="expand" title="Скрыть рассказ" aria-label="Скрыть рассказ"><i data-i="Maximize"></i></button>
    <button id="leave"><i data-i="MapPin"></i>К месту</button>
   </div>
  </div>
@@ -164,6 +186,6 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=0cc9003a064f';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=bb55e3d05782';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>
 </body></html>

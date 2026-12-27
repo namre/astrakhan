@@ -113,3 +113,25 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 .pin.pointName{pointer-events:none;font-size:13px;font-weight:800}
 #content .item span{min-width:0;overflow-wrap:anywhere}#content .item svg{flex-shrink:0}
 @media(max-width:800px){#scale{min-width:1080px}#timeline{gap:0}.yearStep{width:27px}.sections button{font-size:12px}}
+
+/* Tram journeys */
+.rail-plan{width:100%;position:relative;margin:15px 0 9px;border-radius:13px;overflow:hidden;border:1px solid #163a4015}
+.rail-plan canvas{width:100%;display:block}
+#currentCar{position:absolute;width:13px;height:13px;border:2px solid #fff9eb;border-radius:50%;background:#c6451b;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #b648243d}
+#content .service-name{font-size:13px;font-weight:720;line-height:1.55}
+#content .trip-jumps{margin-top:11px}
+#content .trip-jumps button{gap:4px;padding:6px 10px}
+#content .rolling-list small{line-height:1.4}
+#content .rolling-list b{font-variant-numeric:tabular-nums}
+#rate,#rideView{font-weight:800;color:var(--gold);height:34px;width:33px}
+.riding .bar{width:min(680px,100%);gap:10px}
+.riding #seconds{font-size:11px;white-space:nowrap;min-width:93px;text-align:right}
+.riding #caption{padding:5px 13px;background:#10283296;border-radius:10px}
+@media(min-width:1051px) and (max-width:1340px){#actions #fleet{width:45px;padding:0}#fleet span{display:none}}
+@media(max-width:1130px) and (min-width:1051px){#actions #archive{width:45px;padding:0}#archive span{display:none}}
+@media(max-width:425px){#actions #stories span{display:none}#actions #stories{padding:0;width:37px}}
+@media(max-width:355px){#brand small{display:none}#brand{font-size:19px;gap:4px}#actions{gap:3px}}
+@media(max-width:950px),(max-height:550px){
+ .riding .bar{gap:5px}.riding #seconds{min-width:0;font-size:10px}.riding #leave{font-size:0;gap:0;width:26px}
+ .riding #rate,.riding #rideView{width:26px}.riding #caption{font-size:14px}
+}

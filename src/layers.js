@@ -1,3 +1,4 @@
+import {frontViews} from './stops'
 // Reuse one immutable outline per site in every time slice and on both maps.
 // An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
 import A from './atlas.json'
@@ -95,6 +96,11 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   if(skip.has(i))continue
   let ref=recordByIndex.get(i),yr=ref?.[3]||start
   if(i===3576)yr=1909
+  if(!yr&&year<2011&&frontViews.has(i)){
+   const [first,height]=frontViews.get(i)
+   if(year>=first)out.push(lot(i,footprint(D,i),height,'front','photo'))
+   continue
+  }
   if(yr?year<yr:year<2011)continue
   const style=phase(i,year)
   let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:h

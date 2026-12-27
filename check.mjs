@@ -75,3 +75,67 @@ for(let y of [1900,1925,1975,1985,2007]){
  assert.equal(gauge(y),y===1900||y===1925?1:1.524)
 }
 console.log({dates:dates.length,registered:A.houses.length,appearances,stories:stories.length,events:events.length,sources:ids.size})
+
+// Every gallery entry uses a real line in metres, not a local animation loop.
+const {fleet,byCar,network,lineFor,train,layTrack}=load('railway')
+const {kinds}=load('rolling')
+assert.deepEqual(new Set(fleet.map(r=>r.id)),new Set(Object.keys(kinds)))
+assert.equal(fleet.length,10)
+assert.equal(fleet.filter(r=>kinds[r.id][4]).length,3)
+assert.equal(byCar('608k').path,byCar('608km').path)
+assert.equal(byCar('608k').anchors,byCar('608km').anchors)
+assert.equal(byCar('ural').route,'')
+assert.equal(byCar('ktm2').route,'')
+assert.equal(network(2026).length,0)
+assert.equal(network(1896).length,0)
+assert.equal(network(2003)[1].row.staticOnly,true)
+const placements=new Set()
+let samples=0
+for(const car of fleet){
+ const line=lineFor(car)
+ assert.equal(line.loop,car.route==='А')
+ assert(car.start>line.margin&&line.length-car.start>line.margin)
+ const photo=line.along(car.start)
+ assert(Math.hypot(photo.x-car.focus[0],photo.z-car.focus[1])<10,car.id)
+ assert(car.text&&car.photo&&car.sources.length>=2)
+ for(const url of [...car.sources,car.photo])assert(/^https?:/.test(url))
+ const [length,,rail,,gap]=kinds[car.id]
+ assert.equal(rail,car.year<1959?1:1.524)
+ assert.equal(network(car.year,car)[0].row.id,car.id)
+ assert.equal(car.anchors.length%3,0)
+ for(let i=0;i<car.anchors.length;i+=3){
+  const [m,l,r]=car.anchors.slice(i,i+3)
+  assert(m>=0&&m<line.length*10&&(!i||m>car.anchors[i-3]))
+  for(const off of [l,r])assert(!off||off>=(car.double?35:23))
+ }
+ placements.add(car.wire)
+ for(const [a,b,type] of car.sections){assert(a>=0&&a<b&&b<=line.length+.51);placements.add(type)}
+ if(line.loop)assert.deepEqual(line.along(0),line.along(line.length))
+ let last
+ for(let d=line.loop?0:line.margin;d<line.length-(line.loop?0:length/2+.65);d+=.5){
+  const {motor:m,trailer:r}=line.pose(d)
+  for(const v of [m,r].filter(Boolean))assert([v.x,v.y,v.z,v.a,v.pitch,...v.turn].every(Number.isFinite))
+  if(last){
+   assert(Math.hypot(m.x-last.x,m.z-last.z)<.61,car.id+' '+d)
+   assert(Math.cos(m.a-last.a)>Math.cos(.05),car.id+' heading at '+d)
+  }
+  const rel=car.year<1930?-2.72:car.id==='xm'?-1.484:gap?-.486:4.044
+  const p=line.along(d+rel,car.double?1.564:0)
+  assert(Math.abs((p.x-m.x)*Math.sin(m.a)+(p.z-m.z)*Math.cos(m.a))<.31,'wire '+car.id)
+  if([[-617,593],[364,-578],[1698,721],[1903,257],[2238,-991]].some(([x,z])=>Math.hypot(m.x-x,m.z-z)<18))assert(m.y>.18,car.id+' bridge')
+  if(gap)assert(Math.abs(Math.hypot(m.x-r.x,m.z-r.z)-gap)<.05)
+  else assert.equal(r,null)
+  last=m;samples++
+ }
+ let stack=0,pickups=0,placementsCount=0
+ const check=(...a)=>{assert(a.flat().every(s=>typeof s!=='number'||Number.isFinite(s)));placementsCount++}
+ const probe={push(...a){stack++;check(...a)},pop(){assert(--stack>=0)},part:check,rod:check,egg:check,shade:check,
+  box(x,y,z,w,h,...a){check(x,y,z,w,h,...a);if(Math.abs(y+h/2-contact)<1e-6)pickups++}}
+ train(probe,line,car.start,1,true)
+ assert.equal(stack,0);assert.equal(pickups,1,car.id)
+ assert(placementsCount>110)
+ layTrack(()=>probe,line,check,buildingsAt(car.year,D))
+ assert.equal(stack,0)
+}
+assert.equal(placements.size,6)
+console.log({trams:fleet.length,poses:samples,suspensionTypes:placements.size})

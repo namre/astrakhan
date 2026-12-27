@@ -22,7 +22,7 @@ export function lineSet(k,id,y,add){
   k.box(0,contact+.101,offset,122,.032,.032,coal)
  }
  for(let x of [-43,-14,first?6.907:10.127,34.971]){
-  k.push(x,.092,0)
+  k.push(x,.101,0)
   support(k,y,true,last?4.91:4.16,last,last)
   k.pop()
  }
@@ -31,7 +31,7 @@ export function lineSet(k,id,y,add){
 export function lineAction(k,id,y,t,actor){
  const first=id==='tram',last=id==='tram07'
  const x=first?-12+11.15*ease(-2,7,t)+16*ease(11,20,t):-25+24.042*ease(-2,8,t)+24*ease(11,20,t)
- k.push(x,.101,last?.218:-1.7);tram(k,y,x,true);k.pop()
+ k.push(x,.101,last?.218:-1.7);tram(k,y,x,true,first?'graz':last?'605a':'605',first?{number:'13'}:last?{number:'136',route:'3',paint:0x4286b3}:{number:'255',route:'2'});k.pop()
  if(first){
   actor(1,3.026,0,1.348-.64*ease(6,10,t),2.262,'wave')
   actor(5,4.093,0,1.83,2.163,'trade')

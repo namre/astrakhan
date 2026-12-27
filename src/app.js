@@ -1,3 +1,5 @@
+import {fleet,lineFor,byCar} from './railway'
+import {distance,dateOf,routeName,journey} from './journey'
 import chronicle from './chronicle.json'
 import {catalogue,modernSource} from './layers'
 import {theatre,captions} from './theatre'
@@ -31,14 +33,23 @@ function toggleStage(start){
  if(show){show.dispose();scene.invalidate();show=null}
  document.body.classList.remove('wide-screen')
  playing=false;then=0;at=0
- if(start&&!flat){
+ if(start&&(!flat||selected?.car)){
   stop();motion=null;keys.clear();move=0
   orbit={yaw:0,height:0,zoom:1}
   if(selected.id==='white'){scene.setYear(year);if(debounceMotion)at=18}
-  show=selected.id==='white'?{render:showBelt,dispose(){}}:theatre(scene.rend,selected)
+  if(selected.car){
+   scene.setYear(year,selected.car)
+   show=journey(scene,selected.line,D,flat);at=show.initial
+   $('#rate').textContent='1×';$('#rideView').title='Вид из кабины';put('#rideView',icon('Camera'))
+  }else show=selected.id==='white'?{render:showBelt,dispose(){}}:theatre(scene.rend,selected)
   playing=!debounceMotion
   $('#hint').hidden=true
  }
+ const riding=!!show&&!!selected?.car
+ document.body.classList.toggle('riding',riding)
+ $('#rate').hidden=!riding;$('#rideView').hidden=flat||!riding
+ $('#seek').max=show?.duration||18
+ $('#seek').setAttribute('aria-label',riding?'Положение на линии':'Время сцены')
  $('#watch').hidden=!show;document.body.classList.toggle('showing',!!show)
  if($('#watchAgain'))$('#watchAgain').hidden=!!show
  playerUI();draw()
@@ -70,28 +81,33 @@ function showBelt(t,r,o){
    d,yaw,angle,h:6,map:false,walk:false},t*1000,false)
  markBelt(true,t)
 }
+const duration=()=>show?.duration||18
 function playerUI(){
  const wide=document.body.classList.contains('wide-screen')
  function button(q,i,title){const b=$(q);b.innerHTML=icon(i);b.title=title;b.setAttribute('aria-label',title)}
  button('#expand',wide?'Minimize':'Maximize',wide?'Показать рассказ':'Скрыть рассказ')
- button('#replay',playing?'Pause':at>=18?'RotateCcw':'Play',playing?'Пауза':at>=18?'Сначала':'Продолжить')
+ button('#replay',playing?'Pause':at>=duration()?'RotateCcw':'Play',playing?'Пауза':at>=duration()?'Сначала':'Продолжить')
 }
 function playFrame(t){
  if(document.hidden||!$('#library').hidden){then=0;return}
- if(playing&&then)at=Math.min(18,at+Math.min(.65,Math.max(0,t-then)/1000))
+ if(playing&&then)at=Math.min(duration(),at+Math.min(.65,Math.max(0,t-then)/1000)*(show.rate||1))
  then=t
- if(at>=18&&playing){playing=false;playerUI()}
+ if(at>=duration()&&playing){playing=false;playerUI()}
  const q=$('#screen').getBoundingClientRect()
  show.render(at,{x:q.left,y:q.top,w:q.width,h:q.height},orbit)
- const caption=captions[selected.id][Math.min(2,Math.floor(at/6))]
+ const caption=show.caption||captions[selected.id][Math.min(2,Math.floor(at/6))]
  if($('#caption').textContent!==caption)$('#caption').textContent=caption
- $('#seconds').textContent='0:'+String(Math.floor(at)).padStart(2,'0')+' / 0:18'
+ $('#seconds').textContent=show.counter||'0:'+String(Math.floor(at)).padStart(2,'0')+' / 0:18'
  $('#seek').value=at
  if(playing)refresh=setTimeout(draw,Math.max(5,38-(performance.now()-t)))
 }
 $('#seek').oninput=e=>{at=+e.target.value;playing=false;then=0;playerUI();draw()}
-$('#replay').onclick=()=>{if(at>=18)at=0;playing=!playing;then=0;playerUI();draw()}
-$('#leave').onclick=()=>toggleStage(false)
+$('#replay').onclick=()=>{if(at>=duration())at=0;playing=!playing;then=0;playerUI();draw()}
+$('#leave').onclick=()=>{
+ const spot=show.position
+ toggleStage(false)
+ if(spot)focusSpot({...selected,x:spot.x,z:spot.z})
+}
 $('#expand').onclick=()=>{document.body.classList.toggle('wide-screen');playerUI();draw()}
 const overFortress=()=>fortified(year)&&view.d>=990&&Math.hypot(view.x-400,view.z-83)<600
 $('#walls').onclick=()=>{stop();if(overFortress())story(find('white'));else fly(fortressView())}
@@ -160,7 +176,7 @@ function tick(t){
   view.z-=(Math.sin(view.yaw)*dx+Math.cos(view.yaw)*f)*step;draw()
  }
  view.x=limit(view.x,-4900,5500);view.z=limit(view.z,-5300,5900)
- scene.setYear(year);scene.render(view,t,running);positionPins();markBelt(fortified(year)&&view.d>=990&&(panel.hidden||selected?.id==='white')&&Math.hypot(view.x-400,view.z-83)<1100)
+ scene.setYear(year,selected?.car);scene.render(view,t,running);positionPins();markBelt(fortified(year)&&view.d>=990&&(panel.hidden||selected?.id==='white')&&Math.hypot(view.x-400,view.z-83)<1100)
  clearTimeout(refresh)
  if(running&&!flat&&!view.map&&view.d<=850&&!document.hidden&&$('#library').hidden)refresh=setTimeout(draw,Math.max(1,38-(performance.now()-t)))
 }
@@ -212,7 +228,7 @@ function changeYear(y,scroll=true){
  })
  $('#earlier').disabled=y<=eras[0][0];$('#later').disabled=y>=2026
  $('#walls').hidden=!fortified(y)
- put('#read',!era&&!stories.some(t=>t.y===y)?'Открыть хронику'+icon('ArrowRight',15):flat?'Читать историю'+icon('ArrowRight',17):icon('Play',15)+(y===2026?'Смотреть истории':'Смотреть сцену'))
+ put('#read',!era&&!stories.some(t=>t.y===y)?fleet.some(r=>r.year===y)?icon('TramFront',15)+' В поездку':'Открыть хронику'+icon('ArrowRight',15):flat?'Читать историю'+icon('ArrowRight',17):icon('Play',15)+(y===2026?'Смотреть истории':'Смотреть сцену'))
  put('#swap',icon('Layers2',16)+(y===2026?'Сравнить с '+previous:'Показать сегодня'))
  draw()
 }
@@ -238,7 +254,7 @@ $('#play').onclick=()=>{
  tour=setInterval(next,4700);put('#play',icon('Pause'));$('#play').title='Остановить показ';$('#play').setAttribute('aria-label',$('#play').title);next()
 }
 $('#swap').onclick=()=>pick(year===2026?previous:2026,false,true)
-$('#read').onclick=()=>{tab='Все';const s=year===2026?stories[0]:find(eras.find(a=>a[0]===year)?.[3])||stories.find(s=>s.y===year);if(s)story(s);else collection('chronicle',String(year))}
+$('#read').onclick=()=>{tab='Все';const s=year===2026?stories[0]:find(eras.find(a=>a[0]===year)?.[3])||stories.find(s=>s.y===year);if(s)story(s);else if(fleet.some(r=>r.year===year))openRide(fleet.find(r=>r.year===year));else collection('chronicle',String(year))}
 for(const b of all('[data-mode]'))b.onclick=()=>mode(b.dataset.mode)
 $('#home').onclick=()=>{stop();closePanel();fly(homeView())}
 $('#brand').onclick=()=>{pick(2026);fly(homeView())}
@@ -247,14 +263,14 @@ $('#zoomIn').onclick=()=>zoom(.75);$('#zoomOut').onclick=()=>zoom(1.33);$('#comp
 function closePanel(reset=true){
  if(show)toggleStage(false)
  if(selected?.id==='white'&&reset)fly(fortressView(),false)
- if(selected||['list','buildings','chronicle'].includes(state))syncHash(year===2026?'':year)
+ if(selected||['list','buildings','chronicle','fleet'].includes(state))syncHash(year===2026?'':year)
  panel.hidden=true;document.body.classList.remove('panel-open');selected=null;state='';pinFilter=true
  if(reset&&keep&&keep.y===year){let v=keep.view;keep=null;fly(v)}
  keep=null;draw()
 }
 function sheet(page,label,html){
  if(show)toggleStage(false)
- stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house'].includes(page))
+ stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride'].includes(page))
  document.body.classList.add('panel-open');put('#backList',label);body.innerHTML=html;body.scrollTop=0;draw()
 }
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -264,6 +280,55 @@ function sections(active){
  return '<div class="sections">'+[['list','Истории'],['chronicle','Хроника'],['buildings','Здания']].map(([key,name])=>'<button data-section="'+key+'" aria-pressed="'+(key===active)+'">'+name+'</button>').join('')+'</div>'
 }
 const linkOut=(url,title)=>'<a href="'+escape(url)+'" rel="noopener noreferrer" target="_blank">'+escape(title)+' ↗</a>'
+const vehicleName=r=>r.id==='xm'?'Х № 6 с прицепом М':r.name+(r.number?' № '+r.number:'')
+function fleetMenu(){
+ sheet('fleet',icon('TramFront')+' Трамваи Астрахани',
+  '<div class="label">1900–2003</div><h2>По городу на трамвае</h2><div class="minor">Выберите вагон. Во время поездки можно менять скорость и перемещаться по линии.</div><div class="rolling-list">'+fleet.map(r=>'<button class="item" data-ride="'+r.id+'"><b>'+r.year+'</b><span>'+escape(vehicleName(r))+'<small>'+(r.id==='xm'?'':escape(routeName(r))+' · ')+escape(r.label)+'</small></span>'+icon('ChevronRight',16)+'</button>').join('')+'</div>'+tramLink)
+ selected=null;pinFilter=true;syncHash('fleet')
+}
+function photoLabel(url){
+ const u=new URL(url)
+ if(u.host==='commons.wikimedia.org')return url.includes('plan')?'План Астрахани 1903 года':'Открытка · Никольская улица'
+ if(u.host==='pastvu.com')return 'Старая Астрахань · PastVu'
+ if(u.host==='transphoto.org')return u.pathname.includes('photo')?'Фотография · TransPhoto '+u.pathname.split('/')[2]:'Подвижной состав · TransPhoto'
+ if(u.host==='arbuztoday.ru')return 'По следам астраханского трамвая · Арбуз'
+ if(u.host==='astmuseum.ru')return 'Астраханский музей-заповедник'
+ if(u.host==='ru.wikipedia.org')return 'Справка · '+decodeURIComponent(u.pathname.split('/').pop()).replaceAll('_',' ')
+ return u.pathname.includes('/map/')?'Схема линий':u.pathname.endsWith('/lines.html')?'История маршрутов':u.pathname.endsWith('/line.html')?'Пути и контактная сеть':u.pathname.endsWith('/cars.html')?'Вагоны астраханского трамвая':'Фотолетопись электротранспорта'
+}
+function openRide(row){
+ if(!row)return
+ const i=fleet.indexOf(row),line=lineFor(row)
+ const span=line.loop?'Круг от вокзала через центр, Татар-Базар и Большие Исады':row.from+' → '+row.to
+ const jump=(n,name)=>'<button data-ride="'+fleet[(i+n+fleet.length)%fleet.length].id+'">'+name+'</button>'
+ const detail=row.id==='ural'?' Пассажирский маршрут этого вагона неизвестен.':row.id==='ktm2'?' Номер маршрута на фотографии не читается.':''
+ const links=[...new Set([...row.sources,row.photo])]
+ sheet('ride',icon('ChevronLeft',15)+' Трамваи · '+(i+1)+' из 10',
+  '<div class="label">'+dateOf(row)+' · '+routeName(row)+'</div><h2>'+escape(vehicleName(row))+'</h2><div class="service-name">'+escape(row.label)+'</div>'+
+  '<button class="cta" id="watchAgain">'+icon('Play',14)+' В поездку</button>'+
+  '<div class="rail-plan"><canvas id="trackPlan" width="640" height="260" aria-label="Схема пути"></canvas><i id="currentCar"></i></div>'+
+  '<div class="minor">'+(line.loop?'Кольцо':'Участок')+' · '+distance(line.length)+'<br>'+escape(span)+'</div>'+
+  '<div class="options trip-jumps"><button id="fromStart">'+icon('RotateCcw',13)+' С начала</button><button id="toPhoto">'+icon('Camera',14)+' К вагону</button></div>'+
+  '<p>'+escape(row.text+detail)+'</p><div class="next">'+jump(-1,icon('ArrowLeft',15)+' Назад')+jump(1,'Дальше '+icon('ArrowRight',15))+'</div>'+
+  '<h3>Фотографии и источники</h3><div class="origins">'+links.map(url=>linkOut(url,url===row.photo?'Контактная сеть на фото':photoLabel(url))).join('')+'</div>')
+ selected={id:'ride-'+row.id,car:row,line,tag:'Трамваи',title:row.name,where:row.label,x:row.focus[0],z:row.focus[1],h:4}
+ keep=null;pinFilter=false
+ changeYear(row.year);syncHash(selected.id);focusSpot(selected)
+ $('#watchAgain').onclick=()=>toggleStage(true)
+ $('#fromStart').onclick=()=>{if(!show)toggleStage(true);at=0;then=0;playing=true;playerUI();draw()}
+ $('#toPhoto').onclick=()=>{if(!show)toggleStage(true);at=show.initial;then=0;playing=false;playerUI();draw()}
+ toggleStage(true)
+}
+$('#fleet').onclick=()=>state==='fleet'?closePanel():fleetMenu()
+$('#rate').onclick=()=>{
+ show.rate=show.rate===1?4:show.rate===4?12:1
+ $('#rate').textContent=show.rate+'×';then=0;draw()
+}
+$('#rideView').onclick=()=>{
+ show.mode=(show.mode+1)%3;orbit={yaw:0,height:0,zoom:1}
+ $('#rideView').title=['Вид из кабины','Вид сверху','Вид сбоку'][show.mode]
+ put('#rideView',icon(['Camera','Map','TramFront'][show.mode]));draw()
+}
 const tramLink='<button class="cta" data-lib="Трамвай">'+icon('TramFront',16)+' Трамвай в фотографиях и схемах</button>'
 const momentRow=e=>'<button class="item" data-moment="'+e.id+'"><b>'+e.year+'</b><span>'+escape(e.title)+'<small>'+escape(e.place)+'</small></span>'+icon('ChevronRight',16)+'</button>'
 const houseRow=a=>'<button class="item" data-building="'+a[1]+'">'+icon('Landmark',17)+'<span>'+escape(a[4])+'<small>'+escape(a[6])+' · '+escape(a[5])+'</small></span>'+icon('ChevronRight',16)+'</button>'
@@ -322,6 +387,7 @@ function openHouse(code,date){
  changeYear(y);syncHash(uid+'-'+y)
 }
 function backToList(){
+ if(state==='ride')return fleetMenu()
  if(state==='story')return list()
  if(state!=='moment'&&state!=='house')return closePanel()
  let [page,q,scroll]=returnList||[state==='moment'?'chronicle':'buildings','',0]
@@ -357,7 +423,7 @@ function story(s){
  selected=s;pinFilter=false;syncHash(s.id)
  let route=filtered(),i=route.indexOf(s),same=stories.filter(t=>t.place===s.place)
  let jumps=same.length>1&&s.x!=null?'<h3>Здесь в другие годы</h3><div class="options">'+same.map(o=>'<button title="'+o.title+'" data-story="'+o.id+'" class="'+(o===s?'active':'')+'">'+o.y+'</button>').join('')+'</div>':''
- if(s.id.startsWith('tram'))jumps='<h3>Трамвай в разные годы</h3><div class="options">'+stories.filter(t=>t.id.startsWith('tram')).map(t=>'<button data-story="'+t.id+'" class="'+(t.id===s.id?'active':'')+'">'+t.y+'</button>').join('')+'</div>'+tramLink
+ if(s.id.startsWith('tram'))jumps='<h3>Трамвай в разные годы</h3><div class="options">'+stories.filter(t=>t.id.startsWith('tram')).map(t=>'<button data-story="'+t.id+'" class="'+(t.id===s.id?'active':'')+'">'+t.y+'</button>').join('')+'</div><button class="cta" data-fleet="1">Поездки на трамвае</button>'+tramLink
  const ref=r=>{let [name,author,p]=lib[r];return '<button class="item ref" data-lib="'+r+'">'+icon('BookOpen',16)+'<span>'+escape(name)+'<small>'+escape(author)+(p?' · лист '+p:'')+'</small></span>'+icon('ChevronRight',16)+'</button>'}
  const f=s.pic&&lib[s.pic]?.[3]?'<figure><button data-lib="'+s.pic+'"><img alt="'+s.legend+'" src="'+lib[s.pic][3]+'"></button><figcaption>'+s.legend+'</figcaption></figure>':''
  const next='<div class="next"><button data-story="'+route[(i+route.length-1)%route.length].id+'">'+icon('ArrowLeft',15)+' Назад</button><button data-story="'+route[(i+1)%route.length].id+'">'+(i===route.length-1?'С начала':'Дальше')+' '+icon('ArrowRight',15)+'</button></div>'
@@ -378,6 +444,8 @@ body.addEventListener('click',e=>{
  }
  let item=e.target.closest('button')?.dataset;if(!item)return
  if(item.section){if(item.section==='list')list();else collection(item.section)}
+ else if(item.ride)openRide(byCar(item.ride))
+ else if(item.fleet)fleetMenu()
  else if(item.building)openHouse(item.building,item.date)
  else if(item.moment)moment(item.moment)
  else if(item.story)story(find(item.story))
@@ -422,7 +490,7 @@ $('#help').onclick=$('#accuracy').onclick=()=>{
  sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
 canvas.onpointerdown=e=>{
- if(mobile()&&!panel.hidden&&state!=='story')closePanel()
+ if(mobile()&&!panel.hidden&&state!=='story'&&state!=='ride')closePanel()
  stop();motion=null;canvas.setPointerCapture(e.pointerId)
  pt.set(e.pointerId,[e.clientX,e.clientY]);panning=e.shiftKey||e.button!==0
 }
@@ -435,7 +503,7 @@ canvas.onpointermove=e=>{
   if(d1>5&&d2>5&&(show||!view.walk))zoom(d1/d2)
  }
  if(show){
-  if(pt.size===1){orbit.yaw=limit(orbit.yaw-dx*.004,-.82,.82);orbit.height=limit(orbit.height+dy*.002,-.09,.61)}
+  if(pt.size===1){orbit.yaw=selected?.car?orbit.yaw-dx*.006:limit(orbit.yaw-dx*.004,-.82,.82);orbit.height=limit(orbit.height+dy*.002,-.09,.61)}
   draw();return
  }
  if(panning||view.map||pt.size>1){
@@ -487,12 +555,14 @@ function route(){
  let id=location.hash.slice(1)
  try{id=decodeURIComponent(id)}catch{return}
  if(find(id))story(find(id))
+ else if(id==='fleet')fleetMenu()
+ else if(id.startsWith('ride-')&&byCar(id.slice(5)))openRide(byCar(id.slice(5)))
  else if(id==='stories')list()
  else if(id==='trams')library('Трамвай')
  else if(['chronicle','buildings'].includes(id))collection(id)
  else if(id.startsWith('event-'))moment(id.slice(6))
  else if(id.startsWith('house-'))openHouse(...id.slice(6).split('-'))
- else if(eras.some(a=>a[0]===+id)||stories.some(a=>a.y===+id)||chronicle.some(a=>a.year===+id)){
+ else if(fleet.some(a=>a.year===+id)||eras.some(a=>a[0]===+id)||stories.some(a=>a.y===+id)||chronicle.some(a=>a.year===+id)){
   pick(+id);if(fortified(+id))fly(fortressView(),false)
  }else if(state||year!==2026)pick(2026)
 }

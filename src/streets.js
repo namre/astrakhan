@@ -1,5 +1,4 @@
-import {tram} from './transit'
-import {tracksAt,corridors,doubleTrack} from './layers'
+import {service} from './railway'
 import * as T from 'three'
 import {Kit,person,animal,car,cart,bird,PI,hash,mod} from './figures'
 
@@ -17,24 +16,17 @@ export function streets(rend,D,sky,water){
  const moving=new T.Scene(),sun=new T.DirectionalLight(),ambient=new T.HemisphereLight()
  sun.position.set(-2,6,5);moving.add(ambient,sun)
  const k=new Kit(moving),size=new T.Vector2()
- let lines=[]
- function set(y,land,radius,routes){
+ let lines=[],onTrack
+ function set(y,land,radius,routes,network,exclude){
   lastKey='';year=y;roads=[];seconds=previous=0
-  lines=tracksAt(y).map((path,index)=>{
-   let length=0,parts=[]
-   for(let i=2;i<path.length;i+=2){
-    let [x,z,X,Z]=path.slice(i-2,i+2),l=Math.hypot(X-x,Z-z)
-    if(l>0){parts.push({x,z,a:Math.atan2(z-Z,X-x),at:length,len:l});length+=l}
-   }
-   return {parts,length,twin:doubleTrack(corridors(y)[index])}
-  })
+  lines=network;onTrack=exclude
   for(let [w,b,a,surface,street] of routes){
    if(b||w<3||year<1817&&!land(a[0],a[1])||year<1975&&Math.hypot(a[0],a[1])>radius*1.05)continue
    for(let j=2;j<a.length;j+=2){
     let x=a[j-2],z=a[j-1],dx=a[j]-x,dz=a[j+1]-z,len=Math.hypot(dx,dz)
     if(len<(w<6?28:40))continue
     let az=Math.atan2(-dz,dx),central=x===225&&z===41&&dx===210
-    let rail=(y>=1975&&!!street)||lines.some(line=>line.parts.some(p=>Math.hypot(p.x-x,p.z-z)<2))
+    let rail=(y>=1975&&!!street)||onTrack(x+dx*.5,z+dz*.5,1.5)
     let vehicle=y>=1975||y>=1862&&y<=1925&&['Соборная','Никольская','Екатерининская','Полицейская','Большие Исады'].includes(street)
     if(y===1925&&street==='Соборная')vehicle=false
     roads.push({vehicle,x,z,len,dx:dx/len,dz:dz/len,az,w:w*(y<1817?.52:1),walk:w<6||surface==="wood",rail,central,seed:roads.length+1})
@@ -42,7 +34,8 @@ export function streets(rend,D,sky,water){
   }
 
  }
- function animate(camera,now,run){
+ function animate(camera,now,run,ride){
+  if(ride)seconds=ride.time
   if(run&&previous)seconds+=Math.min(.11,Math.max(0,now-previous)/1000)
   previous=now
   const t=seconds,cp=camera.position
@@ -63,12 +56,13 @@ export function streets(rend,D,sky,water){
   let count=0
   for(let a of relevant){
    let {vehicle,x,z,az,dx,dz,w,len,walk,rail,central,seed}=a
-   const on=(u,side,dir=1,scale=1)=>{
+   const on=(u,side,dir=1,scale=1,vehicle=false)=>{
     if(u<1||u>len-1)return false
     const px=x+dx*u-dz*side,pz=z+dz*u+dx*side
     if(!field.intersectsSphere(bound.set(bound.center.set(px,1.44,pz),4.9)))return false
     if(year<1817&&(pz<-.67*px-110||year<1710&&pz>341))return false
     if(Math.hypot(px-cx,pz-cz)<(cp.y<3?.74:0))return false
+    if(onTrack(px,pz,vehicle?1.31:.19))return false
     k.push(px,.008,pz,az+(dir<0?PI:0),scale);count++;return true
    }
    if(!walk&&!rail&&vehicle){
@@ -79,7 +73,7 @@ export function streets(rend,D,sky,water){
      for(let j=0;j<Math.ceil(len/per);j++){
       const n=seed*39+j*3+dir,shift=central?dir>0?12:19:hash(seed*dir)*per
       let u=mod(j*per+shift+dir*speed*t,Math.ceil(len/per)*per)
-      if(!on(u,w<6.8?0:dir*w*.217,dir,1))continue
+      if(!on(u,w<6.8?0:dir*w*.217,dir,1,true))continue
       if(modern)car(k,n,year,t*speed,year>=1970&&w>=9&&n%6===0)
       else cart(k,n,year,t,t*speed,n%2===1)
       k.pop()
@@ -103,19 +97,14 @@ export function streets(rend,D,sky,water){
    }
    if(count>158)break
   }
-  for(let [j,{parts,length,twin}] of lines.entries()){
-   // On the first line the initial car passes the gate.
-   const route=parts.find(p=>p.x===215&&p.z===124)
-   const pos=mod((route?route.at+48:length*.34)+t*4.28,length*2),back=pos>length
-   const f=back?2*length-pos:pos
-   const p=parts.findLast(v=>v.at<=f)
-   if(!p)continue
-   const x=p.x+Math.cos(p.a)*(f-p.at),z=p.z-Math.sin(p.a)*(f-p.at)
-   if(!field.intersectsSphere(bound.set(bound.center.set(x,2,z),9)))continue
-   const h=(z<-535&&z>-624&&x>330&&x<398||z>485&&z<560&&x>475&&x<500)?.17:.051
-   k.push(x,h,z,p.a+(back?PI:0))
-   k.push(0,0,twin?1.564:0);tram(k,year,4.28*t,Math.hypot(x-cx,z-cz)<64);k.pop()
-   k.pop()
+  for(const line of lines)service(k,line,t,(x,z)=>field.intersectsSphere(bound.set(bound.center.set(x,2,z),19)),cp,ride)
+  // The waiting passengers on both sides of Pobedy on 18 July 1991.
+  if(year===1991&&Math.hypot(cx-2008,cz+620)<146){
+   for(let n=1;n<17;n++){
+    const side=n%3===0?1:-1,z=-629+hash(n)*17.2
+    k.push(2008.2+(z+620)*.032+side*(4.03+hash(n*34)*.8),.117,z,side*1.52+hash(n)*.442)
+    person(k,n+451,year,t,null,'',true);k.pop()
+   }
   }
   // Visitors on the pedestrian paths inside the walls.
   const lanes=[[12,140,151,140],[-162,152,-29,150],[108,27,178,32],[44,56,94,58]]
@@ -139,7 +128,9 @@ export function streets(rend,D,sky,water){
   if(view.map||view.d>850){
    lastKey='';rend.render(city,camera);return
   }
-  if(lastKey!==key){
+  if(view.ride){
+   lastKey='';rend.render(city,camera)
+  }else if(lastKey!==key){
    rend.getDrawingBufferSize(size)
    if(!tile){
     tile=new T.WebGLRenderTarget(size.x,size.y,{samples:Math.min(4,rend.capabilities.maxSamples),depthTexture:new T.DepthTexture(size.x,size.y)})
@@ -149,13 +140,15 @@ export function streets(rend,D,sky,water){
    }
    if(tile.width!==size.x||tile.height!==size.y)tile.setSize(size.x,size.y)
    rend.setRenderTarget(tile);rend.render(city,camera);rend.setRenderTarget(null)
+  }
+  if(lastKey!==key){
    sun.color.setHex(moon?0xb7caff:0xffe1b4);ambient.color.setHex(moon?0x718edf:0xfcebd6)
    ambient.groundColor.setHex(moon?0x524582:0xecd2b2)
    sun.intensity=moon?.9:2.68;ambient.intensity=moon?1.12:1.75
-   moving.fog=city.fog;lastKey=key
+   moving.fog=city.fog;lastKey=view.ride?'':key
   }
-  animate(camera,now,run)
-  rend.render(base,using)
+  animate(camera,now,run,view.ride)
+  if(!view.ride)rend.render(base,using)
   rend.autoClear=false;rend.render(moving,camera);rend.autoClear=true
  }
  return {set,render,invalidate:()=>{lastKey='';previous=0}}
