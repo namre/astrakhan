@@ -52,3 +52,50 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 @media(max-width:800px){#content p{font-size:15px}#scale button{font-size:13px}}
 #scale:not([data-middle=""]):not(:empty) .past:has(+button:not(.past)) span{opacity:.5}
 #scale:not([data-middle=""]):not(:empty) .past:has(+button:not(.past)):before{content:attr(data-current);color:#ffda92;top:0;left:8px;font-size:12px}
+#go{position:relative}#go #walls{position:absolute;bottom:calc(100% + 10px);right:0;height:35px;font-size:12px}
+#watch{--edge:calc(var(--pad) + min(398px,40vw) + 22px);position:absolute;inset:0;pointer-events:none}
+.showing #points,.showing #steps,.showing .tools,.showing nav,.showing footer,.wide-screen #panel{display:none}
+.showing #panel{bottom:var(--pad);max-height:calc(100% - var(--pad) - 96px)}
+.showing #panel .label{font-size:10px;letter-spacing:1.1px}
+.showing .vignette{background:linear-gradient(to bottom,#0e2736ae,transparent 23%),linear-gradient(to top,#081f2bbc,transparent 29%)}
+#screen{position:absolute;top:76px;left:var(--edge);right:0;bottom:118px}
+#transport{position:absolute;left:var(--edge);right:var(--pad);bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+#caption{max-width:620px;text-align:center;text-wrap:balance;font:500 clamp(17px,1.56vw,29px)/1.26 Lora,serif;text-shadow:0 1px 5px #06141c,0 1px 18px #06141c90}
+.bar{align-items:center;display:flex;gap:12px;height:53px;padding:6px 14px 6px 8px;pointer-events:auto;background:#102832de;width:min(575px,100%);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.bar #replay{color:#162e36;border-radius:50%;height:37px;width:37px;background:var(--gold)}
+.bar #seek{cursor:pointer;flex:1;min-width:32px;height:36px;margin:0;accent-color:var(--gold)}
+.bar #leave{color:var(--gold);gap:5px;height:38px;white-space:nowrap}
+.bar #expand{height:39px;width:29px}
+#watchAgain{margin:12px 0 2px;background:#1a4148;color:white}
+@media(min-width:801px) and (max-width:1050px){#watch{--edge:calc(var(--pad) + 390px)}}
+@media(max-width:800px) and (min-height:551px){
+ #watch{--edge:0px}
+ .showing #panel{top:55%;bottom:0;left:0;right:0;border-radius:21px 21px 0 0;max-height:none;max-width:none;padding-bottom:env(safe-area-inset-bottom)}
+ #transport{left:10px;right:10px;bottom:calc(45% + 10px);gap:8px}
+ #screen{top:56px;bottom:calc(45% + 88px)}
+ #caption{font-size:15px;max-width:96%}
+ .showing .vignette{background:linear-gradient(to bottom,#0c212dbd,transparent 14%,transparent 36%,#101e24c7 54%,#142b35)}
+ .wide-screen .vignette{background:linear-gradient(to bottom,#0c212dbd,transparent 14%,transparent 77%,#101e24c7 99%)}
+ #go #walls{left:0;right:auto;bottom:calc(100% + 10px);height:31px}
+ #era:has(#walls:not([hidden])) #intro{padding-bottom:36px}
+}
+@media(max-height:550px){
+ .showing #panel{top:57px;bottom:9px;left:9px;width:39vw;max-height:none}
+ #watch{--edge:calc(39vw + 19px)}
+ #screen{top:48px;bottom:90px}
+ #transport{bottom:9px;gap:6px}
+ #caption{font-size:14px}
+ .showing .panel-top{padding:3px 7px}.showing #backList{font-size:11px}
+}
+@media(max-width:920px), (max-height:550px){
+ .bar{gap:7px;height:42px;padding:4px 11px 4px 5px;font-size:11px}
+ .bar #replay{width:32px;height:32px}.bar #expand{width:23px}
+}
+@media(max-width:370px){#seconds{display:none}#go button{padding:0 9px;font-size:11px}}
+.wide-screen #screen{left:0;bottom:102px}
+.wide-screen #transport{bottom:calc(18px + env(safe-area-inset-bottom));left:var(--pad)}
+#marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#marks span{position:absolute;font-weight:750;white-space:nowrap;transform:translate(-50%,-50%)}
+#marks .district{background:#16353ce6;padding:5px 11px 6px;border-radius:20px;box-shadow:0 2px 6px #0002;color:#fff4d8;font-size:clamp(11px,1vw,17px)}
+#marks .tower{border-radius:50%;width:11px;height:11px;background:#ffca76;border:2px solid #48291e;box-shadow:0 0 0 3px #fff3d4a3}
+@media(max-width:600px){#marks .tower{width:7px;height:7px;border-width:1px}#marks .district{padding:3px 6px;font-size:10px}}

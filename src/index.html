@@ -14,21 +14,32 @@
 <section class="tools">
 <button id="compass" class="glass" title="Ориентировать на север" aria-label="Ориентировать на север"><svg width="29" height="29" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="#fff6"/><path d="M16 4 21 16H11Z" fill="#ffcf83"/><path d="M16 28 21 16H11Z" fill="#faf6ee"/></svg></button>
 <div class="glass pair"><button id="zoomIn" title="Приблизить" aria-label="Приблизить"><i data-i="Plus"></i></button><button id="zoomOut" title="Отдалить" aria-label="Отдалить"><i data-i="Minus"></i></button></div>
-<button id="night" class="glass" aria-label="Сменить освещение" title="Сменить освещение"><i data-i="Moon"></i></button><button id="home" class="glass" title="К кремлю" aria-label="К кремлю"><i data-i="LocateFixed"></i></button><button id="help" class="glass" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="CircleHelp"></i></button>
+<button id="live" class="glass"></button><button id="night" class="glass" aria-label="Сменить освещение" title="Сменить освещение"><i data-i="Moon"></i></button><button id="home" class="glass" title="К кремлю" aria-label="К кремлю"><i data-i="LocateFixed"></i></button><button id="help" class="glass" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="CircleHelp"></i></button>
 </section>
 <div id="steps" class="glass" hidden><button data-dir="1" aria-label="Вперёд"><i data-i="ArrowUp"></i></button><button data-dir="-1" aria-label="Назад"><i data-i="ArrowDown"></i></button></div>
 <div id="hint" class="glass" hidden></div>
 <footer>
 <section id="era">
 <div id="intro"><div class="label" id="eyebrow"></div><h1></h1><p id="subtitle"></p></div>
-<div id="go"><button id="read" class="glass"></button><button id="swap" class="glass" title="Сравнить с сегодняшним видом"></button></div>
+<div id="go"><button id="walls" class="glass" hidden><i data-i="Castle"></i>Вся крепость</button><button id="read" class="glass"></button><button id="swap" class="glass" title="Сравнить с сегодняшним видом"></button></div>
 </section>
 <div id="timeline" class="glass">
 <button id="play" title="Смотреть смену эпох" aria-label="Смотреть смену эпох"><i data-i="Play"></i></button>
 <div id="scroller"><div id="scale" role="group" aria-label="Шкала времени"></div></div></div>
-<div id="credit"><button id="accuracy">Условная реконструкция</button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
+<div id="credit"><button id="accuracy">О проекте</button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
 </footer>
 <aside id="panel" hidden><div class="panel-top"><button id="backList"></button><button id="close" aria-label="Закрыть"><i data-i="X"></i></button></div><div id="content"></div></aside>
+<div id="watch" hidden>
+ <div id="screen"></div>
+ <div id="transport">
+  <div id="caption"></div>
+  <div class="bar glass">
+   <button id="replay"></button><input id="seek" type="range" min="0" max="18" step=".01" value="0" aria-label="Время сцены">
+   <span id="seconds"></span><button id="expand" title="Скрыть рассказ" aria-label="Скрыть рассказ"><i data-i="Maximize"></i></button>
+   <button id="leave"><i data-i="MapPin"></i>К месту</button>
+  </div>
+ </div>
+</div>
 <div id="library" hidden></div>
 <script src="app.js"></script>
 </body></html>

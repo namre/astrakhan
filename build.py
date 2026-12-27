@@ -1,6 +1,6 @@
 """Build the portable library and static GitHub Pages directory."""
 from pathlib import Path
-import base64,gzip,subprocess,re,os,json,shutil
+import base64,gzip,subprocess,re,os,json,shutil,hashlib
 os.chdir(Path(__file__).parent)
 s=Path('src');dst=Path(os.environ.get('OUTPUT','docs'))
 dst.mkdir(exist_ok=True)
@@ -61,6 +61,9 @@ if __name__=='__main__':
  if not (modules/'.bin'/'esbuild').exists():
   modules=next((Path(d) for d in os.environ.get('NODE_PATH','').split(os.pathsep) if (Path(d)/'.bin'/'esbuild').exists()),modules)
  subprocess.run([str((modules/'.bin'/'esbuild').resolve()),'app.js','--bundle','--minify','--outfile='+str((dst/'app.js').resolve())],check=True,cwd=s,env={**os.environ,'NODE_PATH':str(modules.resolve())})
+ revision=hashlib.sha256((dst/'app.js').read_bytes()).hexdigest()[:12]
+ index=dst/'index.html'
+ index.write_text(index.read_text().replace("s.src='app.js'","s.src='app.js?v="+revision+"'"))
  (dst/'.nojekyll').write_text('')
  (dst/'licenses.txt').write_text('\n\n'.join(f.read_text() for f in sorted((s/'fonts').glob('*.txt'))))
  for f in (dst/'data').glob('*.bin'):
