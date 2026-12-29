@@ -179,14 +179,6 @@
   "Полный скан",
   "Full scan"
  ],
- "resetScan": [
-  "Без обработки",
-  "Original tones"
- ],
- "toned": [
-  "Усилить контраст",
-  "Enhance contrast"
- ],
  "by": [
   "По книге Фритьофа Нансена",
   "From Fridtjof Nansen’s book"
@@ -208,8 +200,8 @@
   "Camera motion"
  ],
  "clipInfo": [
-  "Анимация по фотографии · ИИ",
-  "AI animation from the photograph"
+  "ИИ-анимация · сепия",
+  "AI animation · sepia"
  ],
  "mapNote": [
   "Указаны ориентиры и районы. Точные места камеры неизвестны.",
@@ -226,5 +218,33 @@
  "mapFailed": [
   "Не удалось загрузить план. Выберите место из списка.",
   "Map unavailable. Choose a location below."
+ ],
+ "versions": [
+  "Вид фотографии",
+  "Photograph version"
+ ],
+ "scanMode": [
+  "Оригинал",
+  "Original"
+ ],
+ "monoMode": [
+  "Реставрация",
+  "Restored"
+ ],
+ "colorMode": [
+  "Цвет",
+  "Colour"
+ ],
+ "colorInfo": [
+  "Цвета предположительны",
+  "Colours are approximate"
+ ],
+ "colorNote": [
+  "Зелёные купола упомянуты в книге Нансена на с. 136. Другие цвета подобраны предположительно.",
+  "Nansen mentions green domes on page 136. Other colours are estimates."
+ ],
+ "showingScan": [
+  "Открыт архивный снимок",
+  "Showing the original scan"
  ]
 }

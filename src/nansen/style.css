@@ -24,7 +24,9 @@ main{width:100%;margin:auto;display:grid;grid-template-columns:minmax(0,1.34fr) 
 #glass.zoomed:active{cursor:grabbing}
 #lens,#lens img,#ripples,video{position:absolute;inset:0;width:100%;height:100%;margin:0;display:block}
 #lens{transform-origin:0 0}
-#glass.toned img,#glass.toned video{filter:var(--tone)}
+body[data-version=mono] #original,body[data-version=mono] .print{filter:grayscale(1)}
+.print{background-image:url(/nansen/roll-colour.webp)}
+body[data-version=scan] .print{background-image:url(/nansen/roll.webp)}
 #original{pointer-events:none}
 #ripples{mix-blend-mode:soft-light;opacity:.72;pointer-events:none}
 video{object-fit:cover}
@@ -44,7 +46,7 @@ body.expanded #viewport{height:100%;min-height:0}
 .modes button{min-height:35px;font-size:12px;color:var(--faint);border-radius:24px;padding:5px 11px}
 .modes button svg{width:16px;height:16px}
 #moviePlay{color:var(--gold);border:1px solid #eac28e80}
-.modes button[aria-pressed=true]:not(#moviePlay){color:var(--gold);background:#19393b}
+#detail[aria-pressed=true]{color:var(--gold);background:#19393b}
 .copy{max-width:590px}
 .kicker{font-size:12px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;justify-content:space-between;font-weight:750}
 #counter{white-space:nowrap;letter-spacing:.09em}
@@ -161,3 +163,22 @@ h2{font-size:30px}
 @media(max-width:360px){.modes button{font-size:11px;padding-inline:5px}.modes button:not(#moviePlay) svg{display:none}}
 @media(min-width:861px) and (max-height:850px){.reading{margin-top:11px}#transport{margin-top:22px}.controls{margin-block:12px}main{padding-block:12px}.credit{font-size:11px}}
 @media(max-width:360px){#play{font-size:12px;gap:4px;padding-inline:8px;white-space:nowrap}.controls button{flex-shrink:0;width:36px}.modes button{font-size:10.5px}}
+
+#versions,.motionTools{display:flex;align-items:center}
+#versions{border-radius:24px;background:#091b1ef0;padding:3px;border:1px solid #e8c59245}
+#versions button{padding-inline:13px;min-height:34px;white-space:nowrap}
+#versions button[aria-pressed=true],#versions button[aria-pressed=true]:hover{color:#10262a;background:var(--gold);font-weight:750}
+.motionTools{gap:4px}
+@media(max-width:575px),(min-width:861px) and (max-width:1099px){
+ .motionTools button span{display:none}
+ .motionTools button{width:38px;height:38px;padding:0;border:1px solid var(--line)}
+ .motionTools button:is(#moviePlay,#detail) svg{display:block;width:18px;height:18px}
+ #versions button{font-size:12px;padding-inline:10px}
+ .modes{gap:9px;flex-wrap:nowrap}
+}
+@media(max-width:374px){
+ #versions button{padding-inline:7px;font-size:11px}
+ .motionTools button{width:34px;height:34px}
+ .modes{gap:5px}
+}
+@media(max-width:319px){.modes{flex-wrap:wrap}}

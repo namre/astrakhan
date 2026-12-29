@@ -539,6 +539,11 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   const data=JSON.parse(page.split('id="data">')[1].split('</script>')[0])
   assert.equal(data.labels.date,index?'13 July 1925':'13 июля 1925')
   assert.equal(data.labels.original,labels.original[index])
+  for(const id of ['scanMode','monoMode','colorMode']){
+   assert(page.includes('id="'+id+'"'))
+   assert.equal(data.labels[id],labels[id][index])
+  }
+  assert(fs.statSync('docs/nansen/roll-colour.webp').size>10000)
   assert.equal(data.shots.length,guide.length)
   assert(!page.includes('cityData')&&!page.includes('id="divider"'))
   assert(page.includes('id="atlas"')&&page.includes('id="mapOpen"'))
@@ -568,7 +573,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
    assert(s.aspect>.89&&s.aspect<1.04)
    assert.equal(s.video,s.n===226)
    assert.equal(s.track,'read-'+lang+s.n+'.mp3')
-   const files=['img/'+s.id+'.webp','nansen/scans/'+s.n+'.jpg','nansen/'+s.track]
+   const files=['img/'+s.id+'.webp','nansen/scans/'+s.n+'.jpg','nansen/colour/'+s.n+'.webp','nansen/small/'+s.n+'.webp','nansen/'+s.track]
    if(s.video)files.push('nansen/kutum.mp4')
    for(const f of files)assert(fs.statSync('docs/'+f).size>10000,f)
   }
