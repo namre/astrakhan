@@ -1,0 +1,158 @@
+{
+  "home": [
+    "К городу",
+    "Back to the city"
+  ],
+  "share": [
+    "Поделиться",
+    "Share"
+  ],
+  "photo": [
+    "Фото",
+    "Photo"
+  ],
+  "both": [
+    "Сравнить",
+    "Compare"
+  ],
+  "model": [
+    "Реконструкция",
+    "Reconstruction"
+  ],
+  "slide": [
+    "Граница фотографии и реконструкции",
+    "Photo and reconstruction divider"
+  ],
+  "detail": [
+    "Рассмотреть деталь",
+    "Look closer"
+  ],
+  "reset": [
+    "Общий план",
+    "Full view"
+  ],
+  "refs": [
+    "Источники",
+    "Sources"
+  ],
+  "close": [
+    "Закрыть",
+    "Close"
+  ],
+  "more": [
+    "Во весь экран",
+    "Expand"
+  ],
+  "less": [
+    "Свернуть",
+    "Collapse"
+  ],
+  "prev": [
+    "Предыдущий кадр",
+    "Previous frame"
+  ],
+  "next": [
+    "Следующий кадр",
+    "Next frame"
+  ],
+  "again": [
+    "Сначала",
+    "Start over"
+  ],
+  "play": [
+    "Начать экскурсию",
+    "Start the tour"
+  ],
+  "pause": [
+    "Пауза",
+    "Pause"
+  ],
+  "resume": [
+    "Продолжить",
+    "Resume"
+  ],
+  "mute": [
+    "Выключить звук",
+    "Mute"
+  ],
+  "listen": [
+    "Включить звук",
+    "Unmute"
+  ],
+  "filmLabel": [
+    "Оживить",
+    "Play scene"
+  ],
+  "stopFilm": [
+    "Остановить",
+    "Stop scene"
+  ],
+  "archive": [
+    "Снимок в архиве",
+    "Photo in the archive"
+  ],
+  "book": [
+    "Книга Нансена · Осло, 1929",
+    "Nansen’s book · Oslo, 1929"
+  ],
+  "library": [
+    "Национальная библиотека Норвегии",
+    "National Library of Norway"
+  ],
+  "directory": [
+    "«Астрахань в кармане» · 1925, с. 36",
+    "Astrakhan in Your Pocket · 1925, p. 36"
+  ],
+  "card": [
+    "Открытка · Воздвиженский мост",
+    "Postcard · Vozdvizhensky Bridge"
+  ],
+  "original": [
+    "Фотография на Wikimedia Commons",
+    "View on Wikimedia Commons"
+  ],
+  "author": [
+    "Встреча с Нансеном в городе",
+    "Meet Nansen in the city"
+  ],
+  "date": [
+    "13 июля 1925",
+    "13 July 1925"
+  ],
+  "credit": [
+    "Фото Фритьофа Нансена · Национальная библиотека Норвегии",
+    "Photographs by Fridtjof Nansen · National Library of Norway"
+  ],
+  "copied": [
+    "Ссылка скопирована",
+    "Link copied"
+  ],
+  "finished": [
+    "Экскурсия завершена",
+    "End of the tour"
+  ],
+  "info": [
+    "Фритьоф Нансен, Астрахань. Норвежский фотоархив и рассказ путешественника датируют поездку 13 июля 1925 года. Снимки расположены по архивным номерам.",
+    "Fridtjof Nansen, Astrakhan. The Norwegian photographic archive and Nansen’s account both date the visit to 13 July 1925. The photographs follow the sequence of their archive numbers."
+  ],
+  "walk": [
+    "Открыть Астрахань 1925 года",
+    "Explore Astrakhan in 1925"
+  ],
+  "scene": [
+    "Оригиналы — общественное достояние. Цветные виды иллюстрируют фотографии. Цвета и расстояния приблизительны. Голоса и звуки — художественная интерпретация.",
+    "The original photographs are in the public domain. The colour views are illustrations with approximate colours and distances. Narration and soundscapes are interpretive."
+  ],
+  "failed": [
+    "Не удалось загрузить файл",
+    "A file could not be loaded"
+  ],
+  "compare": [
+    "Сравнение видов",
+    "Compare views"
+  ],
+  "chapter": [
+    "Все 15 фотографий",
+    "All 15 photographs"
+  ]
+}

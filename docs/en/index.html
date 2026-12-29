@@ -210,6 +210,10 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 .life-tabs [aria-pressed=true],.life-link{background:#1a4146;color:#fff}
 .life-tabs [aria-pressed=true] svg,.life-link svg{color:#ffd198}
 .life-link{border-radius:24px;padding:9px 16px;font-size:13px;margin:0 0 13px;font-weight:730}
+#content .nansen-tour{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:12px;color:#fff;text-decoration:none;margin:12px 0 15px;line-height:1.35}
+#content .nansen-tour:hover{background:#275957}
+.nansen-tour span{flex:1}
+.nansen-tour small{display:block;color:#ffda92;font-size:11px;font-weight:600;margin-top:3px}
 .life-tools{margin:14px 0}
 .life-sources{margin-top:16px}
 blockquote{border-left:3px solid #bd8846;padding-left:13px;margin:16px 0;font:italic 17px/1.49 Lora,serif}
@@ -519,6 +523,6 @@ html[lang=en] #walkViews button{white-space:normal}
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["../data/geo0.bin", "../data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=53752b6102e1';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Could not load the map. Reload in a modern browser.')
+ unpack(["../data/geo0.bin", "../data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=c0a5370a47fe';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Could not load the map. Reload in a modern browser.')
  </script>
 </body></html>

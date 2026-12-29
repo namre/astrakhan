@@ -75,3 +75,4 @@ if __name__=='__main__':
   if 'data/'+f.name not in geo+books:f.unlink()
  print(len(stories),'stories,',len(rows),'archive records,',len(library['photos']),'images')
  subprocess.run(['node','locales/build.mjs',str(dst)],check=True)
+ subprocess.run(['python3','src/nansen/build.py',str(dst)],check=True)

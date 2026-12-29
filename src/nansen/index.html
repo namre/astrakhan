@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="@LANG@">
+<head>
+<meta charset="utf-8">
+<script>@LANGUAGE@</script>
+<title>@TITLE@ · 1925</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310262a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffce85' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#10262a">
+<meta name="description" content="@DESCRIPTION@">
+<meta property="og:title" content="@TITLE@">
+<meta property="og:description" content="@DESCRIPTION@">
+<meta property="og:image" content="https://astrakhan.namre.app/img/04def568fd.webp">
+<link rel="alternate" hreflang="ru" href="https://astrakhan.namre.app/nansen/?lang=ru">
+<link rel="alternate" hreflang="en" href="https://astrakhan.namre.app/en/nansen/">
+<style>@FONTS@
+@STYLE@
+</style>
+</head>
+<body>
+<header>
+ <a id="home"><span class="arrow">←</span> <span id="homeLabel"></span></a>
+ <div class="brand">@TITLE@</div>
+ <div class="tools"><button id="share"></button><button id="language">@OTHER@</button></div>
+</header>
+<main>
+ <section class="view">
+  <div id="viewport">
+   <div id="glass">
+    <div id="lens">
+     <img id="render" draggable="false" alt="">
+     <video id="film" playsinline muted preload="none" hidden></video>
+     <div id="slice"><img id="original" draggable="false" alt=""></div>
+    </div>
+    <div id="rule"><span>‹ ›</span></div>
+    <input id="divider" type="range" min="0" max="100" step="1" value="60">
+   </div>
+   <div class="corner"><span id="serial"></span><button id="expand"></button></div>
+  </div>
+  <div class="modes">
+   <div class="switch" id="modes"><button id="photo"></button><button id="both"></button><button id="model"></button></div>
+   <button id="moviePlay" hidden></button>
+  </div>
+ </section>
+ <section class="copy">
+  <div class="kicker"><span id="date"></span><span id="counter"></span></div>
+  <article aria-live="polite">
+   <h1 id="title"></h1>
+   <p id="place"></p>
+   <p id="text"></p>
+  </article>
+  <div class="actions"><button id="detail"></button><button id="sources"></button></div>
+  <div id="transport">
+   <div class="rail"><i></i></div>
+   <div class="controls">
+    <button id="previous"></button><button id="play"></button><button id="next"></button><button id="mute"></button>
+   </div>
+  </div>
+  <div class="credit"><span id="credit"></span></div>
+ </section>
+</main>
+<footer><nav id="reel"></nav></footer>
+<dialog id="refs"><form method="dialog"><button id="close">×</button></form>
+ <div class="kicker" id="refSerial"></div><h2 id="refTitle"></h2>
+ <p id="reference"></p><div id="links"></div>
+ <p id="note"></p>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<audio id="voice" preload="none"></audio><audio id="ambience" preload="none" loop></audio>
+<script type="application/json" id="data">@SHOTS@</script>
+<script>@PLAYER@</script>
+</body></html>
