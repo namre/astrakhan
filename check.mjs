@@ -266,7 +266,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 
 // The walk uses shared years, stable lots, non-degenerate framing and real archive keys.
 {
- const {trail,years,angles}=load('volgaWalk')
+ const {trail,years,angles,nikRoute}=load('volgaWalk')
  const {nikSites}=load('nikolskayaLots')
  const {landmark}=load('model')
  const builders=['parade','nikolskaya','kosa'].map(k=>load(k)[k])
@@ -285,6 +285,43 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
    for(const v of views)assert(v.length===6&&v.every(Number.isFinite)&&v[5]>0)
   }
  }
+ assert.equal(nikRoute.length,11)
+ assert.equal(new Set(nikRoute.map(t=>t.id)).size,11)
+ for(const site of nikRoute){
+  assert(site.parent>=3&&site.parent<=6&&/^[a-z]+$/.test(site.id))
+  const [first,second]=site.scenes
+  assert.deepEqual(site.scenes.map(s=>s.year),[1896,1912])
+  assert.deepEqual(first.focus,second.focus)
+  assert.deepEqual(first.other,second.other)
+  for(const entry of site.scenes){
+   assert(entry.title&&entry.text.length>=60&&!words.has(entry.text))
+   words.add(entry.text)
+   const refs=[entry.pic,...entry.refs]
+   assert.equal(new Set(refs).size,refs.length)
+   for(const id of refs){assert(ids.has(id),site.id+' '+id);vis.add(id)}
+   assert(fs.existsSync('docs/img/'+entry.pic+'.webp'))
+   for(const pose of [entry.focus,entry.other])assert(pose.length===6&&pose.every(Number.isFinite)&&pose[5]>0)
+   assert.notDeepEqual(entry.focus,entry.other)
+  }
+ }
+ const lotsFor=y=>new Map(buildingsAt(y,D).map(b=>[b.key,b]))
+ const before=lotsFor(1896),after=lotsFor(1912),now=lotsFor(2026)
+ for(const key of [29685,3151,3153,15265,29687,29688,29689,29690]){
+  assert.deepEqual(before.get(key).a,after.get(key).a)
+  assert.deepEqual(after.get(key).a,now.get(key).a)
+ }
+ for(const key of [-600001,-600008,-600009]){
+  assert.deepEqual(before.get(key).a,after.get(key).a)
+  assert(!now.has(key))
+ }
+ assert(before.get(29685).h>before.get(-600009).h)
+ assert(before.get(29685).h===after.get(29685).h)
+ assert(!before.has(3161)&&!after.has(3161))
+ assert(after.get(3247).h>8.5)
+ assert(after.get(15284).h>8.5)
+ const interval=lot=>lot.a.filter((_,i)=>!(i%2)).map((x,i)=>(x+3)*Math.cos(.631)+(lot.a[2*i+1]+324)*Math.sin(.631))
+ assert(Math.max(...interval(after.get(29685)))<Math.min(...interval(after.get(-600009))))
+ console.log({nikolskaya:nikRoute.length,years:2,views:4*nikRoute.length})
  const {Kit}=load('figures'),T=require('three')
  for(const year of years){
   const lots=buildingsAt(year,D),all=new Map(lots.map(b=>[b.key,b]))

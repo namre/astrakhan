@@ -155,6 +155,23 @@ function trade(k,y){
   }
  }
  if(y===1912||y===1896){
+  // Mooring posts, coils, trunks under canvas and waiting passengers.
+  for(const s of sides){
+   const x=s*5.82
+   k.part('c',x,.772,-9.6,.41,.921,.41,dark)
+   k.part('c',x,1.218,-9.6,.49,.136,.491,iron)
+   for(let j=0;j<4;j++)k.part('ring',x-.77*s,.413+j*.041,-8.622,.772,.721,.615,pine,0,0,PI/2)
+   k.rod([x,.92,-9.6],[s*7,.98,-12.24],.041,dark)
+   for(let i=0;i<4;i++){
+    const u=s*(5.2+.67*(i%2)),v=-2.5-1.6*Math.floor(i/2)
+    k.box(u,.729,v,.644,.71,1.283,i%2?oak:dark)
+    k.egg(u,1.118,v,.749,.397,1.315,i%3?sail:0xad8460)
+    for(const b of sides)k.box(u,.827,v+.411*b,.676,.867,.054,iron)
+   }
+  }
+  for(const [x,z,id,yaw] of [[-3.68,-3.2,45,1.2],[-2.8,-3.6,34,-1.78],[3.75,1.47,55,.96],[3.19,2.21,6,-.46],[-4.02,1.56,44,-.13]]){
+   citizen(k,y,id,x,.35,z,yaw)
+  }
   plank(k,37,-3,6,14)
   plank(k,37,-13,28,6)
   for(let i=0;i<9;i++){

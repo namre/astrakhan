@@ -475,6 +475,25 @@ export function flotilla(k,year,t,cameraPosition,visible,D){
   let {x,z}=riverOffset('ferry',t);x-=794;z-=130
   if(view(x,z)){bob(x,z,2.156,2.1);ferry(k,t);wake(k,t,11.5,4.42);k.pop()}
  }
+ // The river traffic beyond the former exchange is a period tableau.
+ // Shtylko pp. 55–58 gives the mix of vessels, not a berth or a ship name.
+ if((year===1896||year===1912)&&view(-150,-432)){
+  k.push(-150,0,-432,.698)
+  const u=mod(t*1.92+136,278)-139
+  bob(u,-96,.019,3.81)
+  paddle(k)
+  for(let i=0;i<7;i++)figure(k,32+i,year,t,(i-3)*2.87,4.15,2.72,PI/2,i===1?'wave':'')
+  wake(k,t,48,7.5);k.pop()
+  for(let i=0;i<4;i++){
+   const x=mod(53*i+96+t*(.92+i*.22),177)-88
+   bob(i%2?-x:x,-30-13*i,i%2?PI+.035:-.036,i*1.48)
+   skiff(k,i%2===0,t)
+   figure(k,11+i,year,t,-1.03,.54,0,PI,'sit')
+   if(i%2)wake(k,t,6.1,1.52)
+   k.pop()
+  }
+  k.pop()
+ }
  if(year>=1896&&year<=1917&&view(-427,-232)){
   k.push(-427,.024,-232,.652)
   for(let i=0;i<11;i++)figure(k,i+1,year,t,(i-5)*1.91,i%2?.73:4.15,i%2?-3.09:-14.26,PI/2,i===6?'wave':'')

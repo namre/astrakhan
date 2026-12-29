@@ -83,13 +83,26 @@ export function tracksAt(y){
   const toBridge=main.slice(junction+2)
   // Tangencies inferred from the track axes and Sharber's broadside view.
   // The atlas only gives the street, not the radius of this curve.
-  const along=[-378,76,-234,-128,-67,-371,-3,-324,61,-276]
+  const along=[-378,76,-234,-128]
   const c=Math.cos(.631),s=Math.sin(.631)
+  for(let i=0;i<13;i++){
+   const a=i*Math.PI/24,u=-63-16*Math.cos(a),v=16-16*Math.sin(a)
+   along.push(-3+c*u-s*v,-324+s*u+c*v)
+  }
+  along.push(-3,-324,61,-276)
   for(let i=0;i<=16;i++){
    const a=i*Math.PI/32,u=159.4+16*Math.sin(a),v=-14.25+16*Math.cos(a)
    along.push(-3+c*u-s*v,-324+s*u+c*v)
   }
-  const toKosa=[...main.slice(0,junction),...along.slice(-2)]
+  // Approach along the open square, without crossing the five-bay shop.
+  const toKosa=main.slice(0,junction)
+  const add=(u,v)=>toKosa.push(-3+c*u-s*v,-324+s*u+c*v)
+  add(226,-3.3);add(211,.45);add(197,1.58)
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/32
+   add(191.4-16*Math.sin(a),-14.25+16*Math.cos(a))
+  }
+  toKosa.push(...along.slice(-2))
   const link=[-3,-324,167,-587,238,-542,337,-520]
   return [toKosa,east,north,[...along,...toBridge],link]
  }

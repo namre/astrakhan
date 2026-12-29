@@ -366,6 +366,23 @@ body.matching :is(header,footer,.vignette,.tools,#steps,#points,#panel,#walkPath
  .plate-info{flex-direction:row}
 }
 @media(max-width:355px){#printLayer .plate-pair button{padding-inline:7px}}
+.walking .branch{display:flex;align-items:center;justify-content:center;gap:7px;color:#164749;background:#e4e9dc;border:1px solid #264a4430;min-height:36px;width:100%;margin:12px 0 7px;font-size:13px;font-weight:720;border-radius:20px}
+.walking .branch:hover,.walking .branch:focus-visible{background:#f8dfaa;color:#143a3c}
+.walking .walk-photo[data-lib] img{object-position:center 14%}
+.walking .branch.pair{background:#1a4146;color:#ffdf9e}
+dialog.seven{padding:21px 23px;border:0;border-radius:20px;background:#faf7ed;color:var(--ink);max-height:92dvh;width:min(910px,94vw);margin:auto}
+dialog.seven::backdrop{background:#0b2228df}
+dialog.seven header,dialog.seven footer{pointer-events:auto;display:block;position:static;background:none;color:inherit;width:auto;text-align:left;transform:none;padding:0}
+dialog.seven header{display:flex;align-items:center;justify-content:space-between;font:24px Lora,serif}
+dialog.seven header button{border-radius:50%;width:32px;height:32px;flex-shrink:0;background:#1a4146;color:white}
+dialog.seven section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+dialog.seven figure{margin:0}
+dialog.seven figure div{position:relative;overflow:hidden;border-radius:8px;background:#d1bea5}
+dialog.seven figure img{position:absolute;display:block;max-height:none;max-width:none;height:auto;object-fit:initial;border:none;border-radius:0}
+dialog.seven p,dialog.seven figcaption{font-size:15px;line-height:1.43;margin:9px 0 14px}
+dialog.seven footer{font-size:13px;line-height:1.5}
+dialog.seven a{color:#15494b;text-decoration:underline}
+@media(max-width:630px){dialog.seven{padding:13px 15px}dialog.seven header{font-size:19px}dialog.seven section{grid-template-columns:1fr;gap:0;max-width:38vh;margin:auto}dialog.seven p,dialog.seven figcaption{font-size:13px;margin:6px 0 10px}}
 </style></head>
 <body>
 <canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><div class="vignette"></div>
@@ -412,6 +429,6 @@ body.matching :is(header,footer,.vignette,.tools,#steps,#points,#panel,#walkPath
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=8bfedd01be54';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=cbf50031be65';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>
 </body></html>

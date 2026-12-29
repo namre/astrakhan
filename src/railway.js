@@ -119,7 +119,7 @@ export function network(y,ride){
    const approach=lineFor(row).parts.find(p=>p.x===61&&p.z===-276)
    if(approach){
     row.bend=approach.at+approach.len
-    row.start=row.bend+2.55
+    row.start=row.bend+25.15
    }
    row.id='graz'
   }

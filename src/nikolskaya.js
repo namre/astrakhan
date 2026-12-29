@@ -1,3 +1,5 @@
+import {nikWest,handlesWest} from './nikWest'
+import {nikEast} from './nikEast'
 import {shopCorner,drain,showcase} from './nikolskayaShops'
 import {streetPlate} from './streetPlate'
 import {nikSites,axis} from './nikolskayaLots'
@@ -161,21 +163,22 @@ function frontage(k,year,site,edge,bays,levels,color,style='plain',side=false){
  }
  if(!side){
   if(old&&year>=1896){
-   const label={3151:'КОЛОНІАЛЬНЫЕ ТОВАРЫ',3153:'БАКАЛЕЯ',15265:'ПОРТНОЙ',3247:'ТОРГОВЫЙ РЯДЪ',29687:'АПТЕКАРСКІЙ МАГАЗИНЪ',1848:'АЗОВСКО-ДОНСКОЙ БАНКЪ'}[key]
+   const label={3248:'РУССКІЙ ТОРГОВО-ПРОМЫШЛЕННЫЙ БАНКЪ',1848:'АЗОВСКО-ДОНСКОЙ БАНКЪ'}[key]
    if(label)board(k,label,0,rise-.448,.45,Math.min(width*.85,label.length*.575),.748,key%2?'#314e44':'#6d2921')
    if(key===3153||key===3247||key===15265){
     for(let n of [-1,1])drape(k,pitch*n*2,rise-.897,pitch*1.35,key===3247?green:burgundy)
    }
   }
-  if((key===29685||key===3248)&&year>=1896)board(k,year<1920?'НИКОЛЬСКАЯ':year<2007?'РОЗЫ ЛЮКСЕМБУРГ':'НИКОЛЬСКАЯ',(width/2-1.952)*(key===29685?1:-1),rise-.463,.428,2.454,.53,'#264061')
+  if(key===3248&&year>=1896)board(k,year<1920?'НИКОЛЬСКАЯ':year<2007?'РОЗЫ ЛЮКСЕМБУРГ':'НИКОЛЬСКАЯ',1.952-width/2,rise-.463,.428,2.454,.53,'#264061')
  }
  k.pop()
 }
 function facades(k,year,D){
  for(const site of nikSites(year,D)){
+  if(handlesWest(site.key,year)||nikEast(k,site,year,board,balcony,drape))continue
   const face=(...args)=>frontage(k,year,site,...args)
-  if(year===1896&&site.key===-600002)shopCorner(k,site,year,board)
-  if(year<=1925&&[-600001,-600008,29685].includes(site.key)){shopCorner(k,site,year,board);continue}
+
+  if(year<=1925&&[-600001,-600008,-600009].includes(site.key)){shopCorner(k,site,year,board);continue}
   switch(site.key){
    case 3248:
     face(1,19,3,brick,'striped')
@@ -211,13 +214,6 @@ function facades(k,year,D){
     face(3,13,1,0xdbc899)
     if(year<=1925)face(2,11,1,0xdbc899,'plain',true)
     break
-   case 29685:{
-    const count=year>=1975?3:2,c=count===3?0xcf9767:cream
-    face(5,7,count,c,'shops')
-    face(4,1,count,c,'shops',true)
-    face(3,5,count,c,'shops',true)
-    break
-   }
    case 29604:face(1,3,2,0xdb9560);break
    case 29687:face(1,6,2,0xe7be82);break
    case 29688:face(1,4,2,0xcd8766);break
@@ -329,7 +325,7 @@ function streetLife(k,year){
  const groups=[[-133,-5.43,1],[-92,4.72,2],[-55,-4.99,2],[-40,6.556,1],[-14,-6.33,2],
   [15,6.31,2],[43,-5.37,2],[61,3.93,1],[98,6.73,2],[116,-6.457,1],[152,7.4,2],[158,-5.36,2]]
  for(const [j,[u,v,count]] of groups.entries()){
-  if(plate&&u>95||year<1896&&j%2)continue
+  if(year<1896&&j%2)continue
   for(let n=0;n<count;n++){
    const id=71+j*5+n+year%19
    k.push(u+n*.904,.041,v+.176*Math.cos(id),count===1?-Math.sign(v)*PI*.5:n===0?.178:PI-.164,.922+hash(id)*.122)
@@ -376,6 +372,7 @@ function works(k,D){
 export function nikolskaya(k,year,D){
  if(year<1852)return
  facades(k,year,D)
+ nikWest(k,year,D)
  if(year>=1894&&year<1900)works(k,D)
  if(year>=1900){
   grigoriev(k,year)

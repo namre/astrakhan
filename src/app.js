@@ -1,5 +1,5 @@
 import {plates,pose,cameraFrame} from './plateViews'
-import {trail,years,angles} from './volgaWalk'
+import {trail,years,angles,nikRoute} from './volgaWalk'
 import {portraits,likenesses} from './portraits'
 import {riversideRoute} from './raf'
 import {groups,places,placeById,followPlace,people,guides,walks,sourceLabels,buildingsByPerson} from './cityLife'
@@ -241,6 +241,11 @@ function mode(type){
  if(state==='walk'&&type==='walk'){
   const walkingSpots=[[233,36,1.57],[year<1800?318:year<1875?355:year<1975||year===1985?430:325,year<1875?-20:year<1975||year===1985?-23:-30,1.55],
    [241,-149,2.2],[132,-229,.94],[1,-320,.74],[-55,-362,.94],year===1985||year===1975?[-89,-474,.698]:[-141,-421,.698]]
+  if(addressIndex>=0){
+   const [X,Z,,yaw,angle,d]=addressView(walkAngle),r=d*Math.cos(angle)
+   fly({x:X+Math.sin(yaw)*r,z:Z+Math.cos(yaw)*r,yaw,h:0,angle:-.114,d:0,map:false,walk:true},false)
+   return
+  }
   const [x,z,yaw]=walkingSpots[walkIndex]
   if(year<1800&&walkIndex>=3){toast('Здесь в те годы была река. Выберите более поздний год.');return}
   fly({x,z,yaw,h:0,angle:-.114,d:0,map:false,walk:true},false);return
@@ -351,7 +356,7 @@ function sheet(page,label,html){
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(s)=>'<button class="item" data-story="'+s.id+'"><b>'+s.y+'</b><span>'+s.title+'<small>'+s.place+' · '+s.tag+'</small></span>'+icon('ChevronRight',16)+'</button>'
 const filtered=()=>stories.filter(s=>tab==='Все'||s.tag===tab)
-let walkIndex=0,walkAngle=0,locked=false
+let walkIndex=0,addressIndex=-1,walkAngle=0,locked=false
 function walkPlan(){
  const el=$('#walkPath')
  el.hidden=!(state==='walk'&&view.map&&(!flat||view.d>590))
@@ -374,7 +379,13 @@ function walkPlan(){
 }
 $('#walkPath').onclick=e=>{const b=e.target.closest('button');if(b)walkMenuAt(+b.dataset.stop,year)}
 
-const walkId=(i,y)=>'walk-'+y+'-'+trail[i].id
+const walkId=(i,y)=>addressIndex>=0?'nik-'+y+'-'+nikRoute[addressIndex].id:'walk-'+y+'-'+trail[i].id
+const openAddress=(j,y,hold=false)=>walkMenuAt(nikRoute[j].parent,y,hold,j)
+const onNikolskaya=y=>y===1896||y===1912
+function addressView(n){
+ const entry=nikRoute[addressIndex].scenes[year===1896?0:1]
+ return n?entry.other:entry.focus
+}
 function walkRect(){
  const r=panel.getBoundingClientRect(),portrait=mobile()&&innerHeight>550
  const x=portrait?0:r.right+11,y=portrait?112:70
@@ -462,40 +473,61 @@ function walkCamera(){
 function resetWalk(n=0){
  walkAngle=n
  const stop=trail[walkIndex],scene=stop.scenes[years.indexOf(year)]
- lens=!n&&!flat?plates.find(p=>p.key===year+'-'+stop.id):null
- const [x,z,h,yaw,angle,dist]=angles(stop,scene)[n]
+ lens=addressIndex<0&&!n&&!flat?plates.find(p=>p.key===year+'-'+stop.id):null
+ const [x,z,h,yaw,angle,dist]=addressIndex>=0?addressView(n):angles(stop,scene)[n]
  const rect=walkRect(),d=dist>=1000?Math.max(dist,(flat?1720:1850)*rect.h/rect.w):dist
  fly(flat?{x,z,h:0,yaw:0,angle:1.57078,d:Math.max(94,d*1.35),walk:false,map:true}:{x,z,h,yaw,angle,d,walk:false,map:false},false)
  all('#walkViews button').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
 }
-function walkMenuAt(i,y,hold=false){
+function compareSeven(){
+ const dialog=document.createElement('dialog')
+ dialog.className='seven'
+ dialog.setAttribute('aria-label','Дом Гурболиковых в двух ракурсах')
+ const picture=(src,x,y,w,h,caption)=>'<figure><div style="aspect-ratio:'+w*(src==='nik-view0'?1.5:2030/1301)+'/'+h+'"><img alt="'+caption+'" style="width:'+100/w+'%;left:'+(-x*100/w)+'%;top:'+(-y*100/h)+'%" src="'+lib[src][3]+'"></div><figcaption>'+caption+'</figcaption></figure>'
+ dialog.innerHTML='<header><strong>Дом Гурболиковых</strong><button autofocus aria-label="Закрыть сравнение">'+icon('X',19)+'</button></header>'+
+ '<p>Посчитайте окна верхнего этажа. Под окнами второго видны те же круглые медальоны.</p><section>'+
+ picture('71e2653094',.229,.305,.228,.255,'Л. Шарбер · начало XX века')+picture('nik-view0',.489,.256,.481,.507,'Alexxx1979 · 9 мая 2015')+
+ '</section><footer>Никольская, 13 / Адмиралтейская, 25<br><a target="_blank" rel="noopener" href="'+lib['71e2653094'][5]+'">Открытка</a> · <a target="_blank" rel="noopener" href="'+lib['nik-view0'][5]+'">Фото Alexxx1979</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Фрагменты</footer>'
+ dialog.onclick=e=>{if(e.target===dialog||e.target.closest('button'))dialog.close()}
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog);dialog.showModal()
+}
+function walkMenuAt(i,y,hold=false,j=-1){
  const step=trail[i],idx=years.indexOf(y)
  if(!step||idx<0)return
- const entry=step.scenes[idx],next=trail[(i+1)%trail.length]
+ const local=onNikolskaya(y)&&j>=0&&j<nikRoute.length
+ addressIndex=local?j:-1
+ const route=local?nikRoute:trail,pos=local?j:i,place=route[pos],end=pos===route.length-1
+ const entry=local?place.scenes[y===1896?0:1]:step.scenes[idx],next=route[(pos+1)%route.length]
+ const advance=k=>local?openAddress(k,year):walkMenuAt(k,year)
  const [title,,,img,date]=lib[entry.pic]
  const cap=escape(entry.caption||title.replace(' ('+date+')',''))
- const plate=!flat&&plates.find(p=>p.key===y+'-'+step.id)
- const primary=img?'<button class="walk-photo" id="comparePrint"><img src="'+img+'" alt="'+cap+'"><span>'+icon('Layers2',15)+(plate?' Сопоставить с городом':' Сравнить с видом')+'</span></button>':''
+ const plate=!local&&!flat&&plates.find(p=>p.key===y+'-'+step.id)
+ const primary=local&&img?'<button class="walk-photo" data-lib="'+entry.pic+'"><img src="'+img+'" alt="'+cap+'"><span>'+icon('BookOpen',15)+' Открыть лист</span></button>':img?'<button class="walk-photo" id="comparePrint"><img src="'+img+'" alt="'+cap+'"><span>'+icon('Layers2',15)+(plate?' Сопоставить с городом':' Сравнить с видом')+'</span></button>':''
  const ref=id=>{
   const [name,author,,pic,date,source]=lib[id]
   const text='<span>'+escape(name)+'<small>'+escape(author)+' · '+escape(date)+'</small></span>'+icon('ArrowUp',14)
   return pic?'<button class="item ref" data-lib="'+id+'">'+text+'</button>':'<a class="item ref" target="_blank" rel="noopener" href="'+escape(source)+'">'+text+'</a>'
  }
- const options=trail.map((s,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+(k+1)+' / '+trail.length+' · '+s.name+'</option>').join('')
- const top='<div class="walk-head"><button id="prevWalk" aria-label="Предыдущая остановка" '+(i===0?'disabled':'')+'>'+icon('ChevronLeft',17)+'</button><select id="walkStop" aria-label="Остановка">'+options+'</select><button id="nextWalk" aria-label="'+(i===trail.length-1?'К началу прогулки':'Дальше · '+next.name)+'">'+icon(i===trail.length-1?'RotateCcw':'ChevronRight',18)+'</button></div>'
+ const options=route.map((s,k)=>'<option value="'+k+'" '+(k===pos?'selected':'')+'>'+(k+1)+' / '+route.length+' · '+s.name+'</option>').join('')
+ const top='<div class="walk-head"><button id="prevWalk" aria-label="Предыдущая остановка" '+(pos===0?'disabled':'')+'>'+icon('ChevronLeft',17)+'</button><select id="walkStop" aria-label="Остановка">'+options+'</select><button id="nextWalk" aria-label="'+(end?'К началу прогулки':'Дальше · '+next.name)+'">'+icon(end?'RotateCcw':'ChevronRight',18)+'</button></div>'
  const views='<div id="walkViews"><button>'+icon('Camera',15)+' К месту</button><button>'+icon('RotateCcw',14)+(step.id==='wall'&&y<=1793?' Вся крепость':' Другой вид')+'</button></div>'
- const text='<div class="walk-copy"><div class="label">'+y+' год</div><h2>'+entry.title+'</h2><p>'+entry.text+'</p>'+views+'</div>'
+ const branch=local?'<button class="branch" id="cityWalk">'+icon('Map',15)+' Весь маршрут от кремля</button>':onNikolskaya(y)&&i>=3?'<button class="branch" data-nik="'+[0,5,7,9][i-3]+'">'+icon('Footprints',16)+' Никольская · '+nikRoute.length+' остановок '+icon('ChevronRight',15)+'</button>':''
+ const pair=place.id==='seven'?'<button class="branch pair" id="compareSeven">'+icon('Layers2',15)+' Сравнить два снимка</button>':''
+ const text=(pair||branch)+'<div class="walk-copy"><div class="label">'+y+' год</div><h2>'+entry.title+'</h2><p>'+entry.text+'</p>'+views+(pair?branch:'')+'</div>'
  const source=img?'<figcaption><button data-lib="'+entry.pic+'">'+cap+' · '+escape(date)+' '+icon('BookOpen',14)+'</button></figcaption>':ref(entry.pic)
- sheet('walk',icon('Map',16)+' От кремля до Волги',top+text+'<figure>'+primary+source+'</figure><details id="walkRefs"><summary>Источники · '+(entry.refs.length+1)+'</summary>'+[entry.pic,...entry.refs].map(ref).join('')+'</details><button class="walk-go">'+(i===trail.length-1?'Вернуться к кремлю':'Дальше · '+next.name)+icon('ArrowRight',17)+'</button>')
+ sheet('walk',icon('Map',16)+(local?' Никольская до Волги':' От кремля до Волги'),top+text+'<figure>'+primary+source+'</figure><details id="walkRefs"><summary>Источники · '+(entry.refs.length+1)+'</summary>'+[entry.pic,...entry.refs].map(ref).join('')+'</details><button class="walk-go">'+(end?(local?'К началу улицы':'Вернуться к кремлю'):'Дальше · '+next.name)+icon('ArrowRight',17)+'</button>')
  walkIndex=i
- pinFilter=false;selected={id:walkId(i,y),tag:'От кремля до Волги',title:entry.title,where:step.name}
+ pinFilter=false;selected={id:walkId(i,y),tag:local?'Никольская до Волги':'От кремля до Волги',title:entry.title,where:place.name}
  changeYear(y,false);syncHash(selected.id)
  all('#walkYears [data-year]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.year===y)))
- $('#walkStop').onchange=e=>walkMenuAt(+e.target.value,year)
- $('#prevWalk').onclick=()=>walkMenuAt(i-1,year)
- $('#nextWalk').onclick=$('.walk-go').onclick=()=>walkMenuAt((i+1)%trail.length,year)
+ $('#walkStop').onchange=e=>advance(+e.target.value)
+ $('#prevWalk').onclick=()=>advance(pos-1)
+ $('#nextWalk').onclick=$('.walk-go').onclick=()=>advance((pos+1)%route.length)
+ if(pair)$('#compareSeven').onclick=compareSeven
+ if(local)$('#cityWalk').onclick=()=>walkMenuAt(i,year)
  all('#walkViews button').forEach((b,j)=>b.onclick=()=>resetWalk(j))
- if(img)$('#comparePrint').onclick=()=>{
+ if(img&&!local)$('#comparePrint').onclick=()=>{
   if(plate)return plateOpen(plate)
   const over=$('#printLayer')
   over.innerHTML='<img alt="'+cap+'" src="'+img+'"><div class="glass"><button id="readPrint">'+icon('BookOpen',14)+' '+escape(date)+'</button><input type="range" min="0" max="100" value="94" aria-label="Непрозрачность изображения"><button id="closePrint" aria-label="Закрыть сравнение">'+icon('X',17)+'</button></div>'
@@ -505,7 +537,7 @@ function walkMenuAt(i,y,hold=false){
  }
  if(!hold)resetWalk()
  else motion=null
- if((y===1985&&step.id==='bank'||y===1912&&step.id==='street')&&!hold)scene.restart?.()
+ if(!local&&(y===1985&&step.id==='bank'||y===1912&&step.id==='street')&&!hold)scene.restart?.()
 }
 function startWalk(){
  locked=false;updateLock()
@@ -519,7 +551,7 @@ function updateLock(){
 put('#walkYears','<button id="walkLock"></button><div>'+years.map(y=>'<button data-year="'+y+'">'+y+'</button>').join('')+'</div>')
 $('#walkLock').onclick=()=>{locked=!locked;updateLock();if(!locked)resetWalk()}
 updateLock()
-all('#walkYears [data-year]').forEach(b=>b.onclick=()=>walkMenuAt(walkIndex,+b.dataset.year,locked||view.map&&(!flat||view.d>590)))
+all('#walkYears [data-year]').forEach(b=>b.onclick=()=>walkMenuAt(walkIndex,+b.dataset.year,locked||view.map&&(!flat||view.d>590),addressIndex))
 $('#startWalk').onclick=startWalk
 
 function sections(active){
@@ -902,7 +934,7 @@ function backToList(){
 }
 function list(){
  syncHash('stories');selected=null;pinFilter=true
- sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2><button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
+ sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2><button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-nik="0">Никольская · 11 остановок '+icon('Map',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
 }
 function focusSpot(s){
  if(s.id==='white'){
@@ -954,6 +986,7 @@ body.addEventListener('click',e=>{
  let item=e.target.closest('button')?.dataset;if(!item)return
  if('plate' in item)return goPlate(plates[+item.plate])
  if('walkStart' in item)return startWalk()
+ if('nik' in item)return openAddress(+item.nik,onNikolskaya(year)?year:1912)
  if(item.place)return openPlace(placeById(item.place))
  if(item.group){
   if(item.group==='people')directory={...defaults}
@@ -977,7 +1010,7 @@ function library(id=''){
  reading?.pause()
  stop();then=0;let div=$('#library');div.hidden=false
  let frame=div.querySelector('iframe')
- if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nik2#'+encodeURIComponent(id)}
+ if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nik3#'+encodeURIComponent(id)}
  else frame.contentWindow.postMessage({openRecord:id},'*')
  frame.focus()
 }
@@ -1091,8 +1124,10 @@ modeUI();changeYear(2026)
 function route(){
  let id=location.hash.slice(1)
  try{id=decodeURIComponent(id)}catch{return}
+ const street=id.match(/^nik-(1896|1912)-([a-z]+)$/)
  const walk=id.match(/^walk-(\d{4})-([a-z]+)$/)
  if(plates.some(p=>id==='plate-'+p.key))goPlate(plates.find(p=>id==='plate-'+p.key))
+ else if(street&&nikRoute.some(s=>s.id===street[2]))openAddress(nikRoute.findIndex(s=>s.id===street[2]),+street[1])
  else if(id==='walk')walkMenuAt(0,1896)
  else if(walk&&years.includes(+walk[1])&&trail.some(s=>s.id===walk[2]))walkMenuAt(trail.findIndex(s=>s.id===walk[2]),+walk[1])
  else if(find(id))story(find(id))

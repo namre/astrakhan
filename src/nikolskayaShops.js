@@ -4,9 +4,12 @@ import * as T from 'three'
 import {ivory,white,umber,wood,coal,gold} from './architecture'
 import {PI,hash} from './figures'
 
+function fromLot(u,v){
+ return [-3+u*Math.cos(.631)-v*Math.sin(.631),-324+u*Math.sin(.631)+v*Math.cos(.631)]
+}
 const slate=0x46525b,base=0x998475,front=0xb57d58,plaster=0xf1dfbb
 const sides=[-1,1]
-function edgeAt(k,a,i){
+export function edgeAt(k,a,i){
  const j=2*i,l=(j+2)%a.length
  const x=a[j],z=a[j+1],X=a[l],Z=a[l+1]
  k.push((x+X)/2,0,(z+Z)/2,-Math.atan2(z-Z,x-X))
@@ -15,7 +18,7 @@ function edgeAt(k,a,i){
 // Hipped sheet roof. Each eave sits on the same ring used by the street map.
 // Attach one mesh per roof and share its untextured material between eras.
 const iron=new T.MeshLambertMaterial({color:0x626963,flatShading:true,side:T.DoubleSide})
-function roof(k,a,h,from,to,height=2.41){
+export function roof(k,a,h,from,to,height=2.41){
  const pts=[]
  const p=i=>[a[2*i],h+.05,a[i*2+1]],high=v=>[v[0],h+height,v[1]]
  const L=high(from),R=high(to)
@@ -93,7 +96,7 @@ function upper(k,x,lo,hi,w,style,i){
   k.box(x,hi+.394,.321,.222,.266,.288,ivory)
  }else k.box(x,hi+.127,.192,w+.416,.155,.316,white)
 }
-function cornice(k,w,h){
+export function cornice(k,w,h){
  for(const [d,a,b,c] of [[-.514,.082,.24,ivory],[-.35,.105,.36,white],[-.14,.186,.52,ivory],[0,.105,.72,slate]]){
   k.box(0,h+d,.169,w+.145,a,b,c)
  }
@@ -111,7 +114,7 @@ function attic(k,w,h){
  k.box(0,h+.696,.463,.784,.433,.076,umber)
  k.box(0,h+.8,.529,.047,.738,.064,ivory)
 }
-function chimney(k,x,z,y){
+export function chimney(k,x,z,y){
  k.box(x,y,z,.627,1.718,.666,0x93553e)
  k.box(x,y+.685,z,.809,.165,.818,0x7d4631)
  k.box(x,y+.911,z,.732,.149,.758,coal)
@@ -135,9 +138,9 @@ function neighbour(k,{a,h}){
 // belt course between storeys but no continuous board above the eaves.
 function tradingHouse(k,{a,h},year,board){
  const cards=year>=1900&&year<1918
- roof(k,a,h,[125,-251],[134,-244],3.071)
- chimney(k,128,-252,h+2.419)
- chimney(k,134,-244,h+2.757)
+ roof(k,a,h,fromLot(199.8,-13.6),fromLot(199.8,-20.3),2.72)
+ chimney(k,...fromLot(199.64,-12.62),h+2.419)
+ chimney(k,...fromLot(200.31,-19.9),h+2.757)
  for(const edge of [3,4,5]){
   const w=edgeAt(k,a,edge),side=edge===3,corner=edge===4
   const n=corner?1:5,step=w/n
@@ -157,7 +160,7 @@ function tradingHouse(k,{a,h},year,board){
    }
    if(!cards&&side)upper(k,x,.708,3.187,width*.79,'flat',j)
    else showcase(k,x,width,3.352,door,j)
-   upper(k,x,4.979,7.223,Math.min(1.71,step*.529),j%2?'square':'round',j)
+   upper(k,x,4.913,6.94,Math.min(1.71,step*.529),j%2?'square':'round',j)
    if(step>4.35)for(const s of sides)k.box(x+s*1.686,2.01,.176,.303,3.911,.194,white)
   }
   if(side&&!cards){
@@ -176,7 +179,8 @@ function tradingHouse(k,{a,h},year,board){
      const x=w*(i-2)/5
      k.rod([x,h+.01,-1.437],[x,h+1.236,.106],.094,slate,'b')
     }
-    board(k,'КИТАЕВЪ и СЫНЪ',0,4.025,.392,w-.18,.942,'#31221d')
+    if(year<=1908)board(k,'КИТАЕВЪ и СЫНЪ',0,4.025,.392,w-.18,.942,'#31221d')
+    else for(let j=0;j<5;j++)k.box(w*(j-2)/5,4.025,.381,w*.199,.791,.153,j%2?0x57372c:0x432d24)
    }
   }else if(cards)k.box(0,4.027,.362,w,.975,.184,umber)
   cornice(k,w,h)
@@ -185,7 +189,7 @@ function tradingHouse(k,{a,h},year,board){
 }
 // Long left-hand block with a one-axis chamfer, alternating paired windows
 // and a carriage arch at the far end of the square elevation.
-function archedLight(k,x,lo,hi,w,j){
+export function archedLight(k,x,lo,hi,w,j){
  const tint=[0x30414d,0x40525d,0x21323a,0x4f6165][j%4]
  upper(k,x,lo,hi,w,'flat',j)
  // The window heads on the left are flattened segmental arches.
@@ -199,8 +203,8 @@ function archedLight(k,x,lo,hi,w,j){
  if(hi-lo>2.42)k.box(x,lo+.816,.348,w,.058,.081,ivory)
 }
 function merchantBlock(k,{a,h},year,board){
- roof(k,a,h,[117,-222],[104,-204],2.387)
- for(const [x,z] of [[118,-221],[112,-214],[105,-203]])chimney(k,x,z,h+2.417)
+ roof(k,a,h,fromLot(188,17),fromLot(174,35),2.58)
+ for(const [u,v] of [[188,17],[180.1,26],[174,35]])chimney(k,...fromLot(u,v),h+2.417)
  for(const i of [0,1,2]){
   const w=edgeAt(k,a,i),corner=i===1,long=i===2
   k.box(0,h/2,.033,w,h,.118,front)
@@ -209,8 +213,7 @@ function merchantBlock(k,{a,h},year,board){
    k.box(0,y,.182,w,.219,.463,ivory)
    k.box(0,y-.211,.129,w,.074,.285,white)
   }
-  const pitch=w/(corner?1:long?10:3)
-  const n=long?10:corner?1:3
+  const n=long?10:corner?1:9,pitch=w/n
   for(let j=0;j<n;j++){
    const x=pitch*(j-(n-1)/2)
    if(long&&j===3){
@@ -255,49 +258,16 @@ function merchantBlock(k,{a,h},year,board){
     if(long&&j===3)continue
     for(let t=-3;t<=3;t++)k.box(x+pitch*t*.092,3.563+.139*Math.cos(.461*t),.446,.309,.096,.134,ivory,-.345*Math.sin(.461*t))
    }
-   if(long)board(k,'и К°',w/2-pitch*.49,4.132,.458,pitch-.132,.796,'#332520','#f6dbac')
+   if(long)board(k,'С. П. ПЕРВОВЪ и К°',w/2-pitch*1.48,4.132,.465,pitch*2.9,.796,'#332520','#f6dbac')
+   if(i===0)board(k,'ВИННО-ГАСТРОНОМИЧЕСКІЙ МАГАЗИНЪ',-w*.12,4.132,.465,w*.66,.796,'#332520','#f6dbac')
   }
   cornice(k,w,h)
   if(corner)attic(k,w,h)
   k.pop()
  }
 }
-// The higher frontage beyond the right-hand corner on Shtylko's view.
-// Keep the original footprint of the earlier shops. Only their inland end
-// is given upper storeys. The remainder is still one storey high.
-function distantCorner(k,{a,h}){
- const w=edgeAt(k,a,1)
- const d=15.46,H=11.88
- k.box(0,(H+h)/2,-d/2,w,H-h,d,0xc18965)
- for(const j of [0,1,-1]){
-  const width=j?d:w,n=j?5:3
-  k.push(j*w/2,0,j?-d/2:0,j*PI/2)
-  k.box(0,(h+H)/2,.063,width,H-h,.123,0xbe8665)
-  if(!j){
-   k.box(0,h/2,.063,w,h,.14,0xc18a6b)
-   for(let i=0;i<3;i++)showcase(k,w*(i-1)/3,1.892,h-.65,i===1,i)
-  }
-  for(const y of [h,8.267])k.box(0,y,.178,width,.252,.363,ivory)
-  for(const x of [-width/2+.176,width/2-.176])k.box(x,(h+H)/2,.153,.326,H-h,.246,white)
-  for(let i=0;i<n;i++){
-   const x=width*((i+.5)/n-.5)
-   upper(k,x,5.08,7.509,1.41,'square',i)
-   upper(k,x,8.978,10.992,1.264,'square',i)
-  }
-  cornice(k,width,H)
-  k.pop()
- }
- chimney(k,w*.272,-d*.255,H+2.55)
- chimney(k,-w*.16,-d*.746,H+2.942)
- k.pop()
- const ex=a[2]-a[0],ez=a[3]-a[1],t=d/Math.hypot(ex,ez)
- const P=[a[2]-ex*t,a[3]-ez*t,a[2],a[3],a[4],a[5],a[4]-ex*t,a[5]-ez*t]
- const v=q=>[(P[2]+P[4])/2-q*ex*t,(P[3]+P[5])/2-q*ez*t]
- roof(k,P,H,v(.25),v(.75),2.82)
-}
 export function shopCorner(k,site,year,board){
- if(site.key===-600002)distantCorner(k,site)
  if(site.key===-600008)neighbour(k,site)
  if(site.key===-600001)merchantBlock(k,site,year,board)
- if(site.key===29685)tradingHouse(k,site,year,board)
+ if(site.key===-600009)tradingHouse(k,site,year,board)
 }

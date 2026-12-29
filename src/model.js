@@ -856,9 +856,9 @@ export function buildScene(canvas,D){
     const colour=year===1912?0xa69783:0xb59c7d
     stones.quad(point(l,b),point(l,t),point(r,t),point(r,b),colour)
    }
-   pad(164.8,222,-24,24,-.006);pad(139,165,-7.3,9,-.005)
+   pad(164.8,276,-27,34,-.006);pad(139,165,-7.3,9,-.005)
    pad(-8.1,9.3,-62,32,-.004)
-   pad(-75,139,-5.27,5.23,-.003)
+   pad(-157,139,-5.27,5.23,-.003)
   }
   put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
