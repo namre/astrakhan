@@ -361,6 +361,6 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=b23ddceec18f';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=c1d8baba5414';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>
 </body></html>
