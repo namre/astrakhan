@@ -264,6 +264,69 @@ for(const [key,first] of [[3618,1909],[16536,1885],[3673,1919]]){
 }
 console.log({people:people.length,figures:Object.keys(portraits).length,images:Object.keys(likenesses).length,audio:sounds.size})
 
+// Dated churches, mosques and bridges appear in their first year, not before.
+{
+ const {temples,bridges}=load('dated'),{inside,waterAt,isWater,banks,lineDistance}=load('fortifications'),{scatter}=load('model')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
+ // Shared area in square metres, sampled at half a metre.
+ const common=(a,b)=>{
+  const [p,q]=[a,b].map(pairs),xs=p.map(v=>v[0]),zs=p.map(v=>v[1])
+  let n=0
+  for(let x=Math.min(...xs)+.25;x<Math.max(...xs);x+=.5)for(let z=Math.min(...zs)+.25;z<Math.max(...zs);z+=.5)if(inside(x,z,p)&&inside(x,z,q))n+=.25
+  return n
+ }
+ const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909}
+ assert.deepEqual(Object.fromEntries([...temples].map(([i,t])=>[i,t.from])),expected)
+ const points=[...D.n,...D.a.map(([q,n,x,z])=>[D.q[q]+' '+n,x,z])]
+ for(const [i,{from,at,source}] of temples){
+  const key='contour '+i,row=A.houses.find(a=>a[0]===i),a=footprint(D,i)
+  assert(source.startsWith('https://')&&(!row||row[3]===from),key)
+  // A neighbour must not take the place of the building named by the source.
+  assert(points.some(([n,x,z])=>n===at&&inside(x,z,pairs(a))),key+' without '+at)
+  assert(!buildingsAt(from-1,D).some(b=>b.key===i),key+' before '+from)
+  for(const y of new Set([from,...dates.filter(y=>y>from&&y<2011)])){
+   const all=buildingsAt(y,D)
+   assert.equal(all.find(b=>b.key===i)?.a,a,key+' in '+y)
+   for(const b of all)if(!temples.has(b.key)&&Math.hypot(b.a[0]-a[0],b.a[1]-a[1])<150)assert(common(a,b.a)<1,[key,b.key,y].join('/'))
+  }
+ }
+ const on=y=>new Set(roadsAt(y,D).map(r=>r[5]))
+ for(const {name,from,source,roads} of bridges){
+  assert(source.startsWith('https://'))
+  const before=on(from-1),after=on(from)
+  for(const i of roads)assert(!before.has(i)&&after.has(i),name+' '+i)
+  // The labels of the plan are the centroids of the segments.
+  for(const [n,x,z] of D.s.filter(s=>s[0]===name))assert(roads.some(i=>{
+   const p=pairs(D.r[i][2]);let l=0,u=0,v=0
+   for(let j=1;j<p.length;j++){const [[a,b],[c,d]]=[p[j-1],p[j]],s=Math.hypot(c-a,d-b);l+=s;u+=s*(a+c)/2;v+=s*(b+d)/2}
+   return Math.hypot(u/l-x,v/l-z)<2
+  }),n+' '+x)
+ }
+ assert.equal(D.s.filter(s=>s[0]==='Новый мост').length,bridges[0].roads.length)
+ assert.equal(roadsAt(2026,D).length,D.r.length)
+ for(const y of [1975,1985,2003,2026])assert(on(y).has(8),'Militseysky bridge '+y)
+ // No tram, bus or minibus route uses a span with an opening year.
+ const spans=bridges.flatMap(b=>b.roads.map(i=>pairs(D.r[i][2])))
+ const {vehicleOffset,trafficViews}=load('mobility')
+ const clear=(x,z,what)=>{for(const s of spans)assert(lineDistance(x,z,s)>12,what)}
+ for(const car of fleet){const line=lineFor(car);for(let d=0;d<line.length;d+=5){const p=line.along(d);clear(p.x,p.z,car.id)}}
+ for(let t=0;t<route.duration;t++){const p=route.current(t);clear(p.x,p.z,'raf')}
+ for(const v of trafficViews)if(v.id!=='raf')for(let t=0;t<200;t++){const p=vehicleOffset(v.id,t);clear(v.x+p.x,v.z+p.z,v.id)}
+ for(const y of [1975,1985,2003])for(const p of tracksAt(y))for(const [x,z] of pairs(p))clear(x,z,'track '+y)
+ const wetBy={}
+ for(const y of dates){
+  const fast=waterAt(y,D),shapes=[...D.w.filter(w=>isWater(y,...w)).map(w=>w[1]),...y<1817?banks.slice(0,y<1744?3:1).map(a=>[a]):[]].map(r=>r.map(pairs))
+  // The indexed test must agree with the drawn outlines, holes included.
+  const wet=(x,z)=>{const now=shapes.some(r=>r.filter(a=>inside(x,z,a)).length%2>0);assert.equal(fast(x,z),now);return now}
+  let planted=0,dropped=0
+  assert(wet(-820,-2153),'Volga in '+y)
+  for(let j=0;j<4;j++)scatter(fast,(x,z)=>{assert(!wet(x,z));planted++},(x,z)=>{assert(wet(x,z));dropped++})
+  assert.equal(planted+dropped,2680);assert(planted>670&&dropped>0)
+  wetBy[y]=Math.round(dropped/4)
+ }
+ console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
+}
+
 // The walk uses shared years, stable lots, non-degenerate framing and real archive keys.
 {
  const {trail,years,angles,nikRoute}=load('volgaWalk')

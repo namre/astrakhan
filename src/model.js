@@ -6,7 +6,7 @@ import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {frontViews,details,lineSide} from './stops'
-import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater} from './fortifications'
+import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
 import {quay} from './architecture'
 import {parade} from './parade'
@@ -674,6 +674,13 @@ function strip(b,x,z,X,Z,w,h,k){
  const t=w/2/(Math.hypot(X-x,Z-z)||1),s=(Z-z)*t,v=(x-X)*t
  b.quad([x-s,h,z-v],[x+s,h,z+v],[X+s,h,Z+v],[X-s,h,Z-v],k)
 }
+// Draw every position in every year, so no other scenery moves with the shoreline.
+export function scatter(wet,plant,drop){
+ for(let i=0;i<670;i++){
+  const x=-2250+rand()*3000,z=-2930-.76*x+rand()*955,size=7+rand()*10
+  if(wet(x,z))drop(x,z,size);else plant(x,z,size)
+ }
+}
 export function buildScene(canvas,D){
  let rend=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
  rend.shadowMap.enabled=true;rend.shadowMap.type=T.PCFShadowMap;rend.shadowMap.autoUpdate=false
@@ -929,10 +936,8 @@ export function buildScene(canvas,D){
   historicFigure(period,year)
   period.end()
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
-  for(let i=0;i<670;i++){
-   let x=-2250+rand()*3000,z=-2930-.76*x+rand()*955
-   tree(x,z,7+rand()*10)
-  }
+  const seen=M,lost=new Batch()
+  scatter(waterAt(year,D),tree,(...a)=>{M=lost;tree(...a);M=seen})
   if(year>=1838&&year<=1864)for(let j=0;j<42;j++)for(let side of [-1,1])tree(-95+6*j,645-1.69*j+side*31,year===1838?2.75:6.4)
   if(year>=1900&&year<=1925){
    for(let j=0;j<3;j++)for(let i=0;i<32;i++)tree(-253+i*12.35,237+j*19-i*.43,5+rand()*4.5)

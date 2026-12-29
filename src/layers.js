@@ -1,6 +1,7 @@
 import {nikLots} from './nikolskayaLots'
 import {blocksAt,streetsAt} from './blocks'
 import {frontViews} from './stops'
+import {temples,isOpen} from './dated'
 // Reuse one immutable outline per site in every time slice and on both maps.
 // An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
 import A from './atlas.json'
@@ -23,7 +24,7 @@ export function roadsAt(y,D){
   if(i===1727||i===1008||i===1740)return [w,b,p,'asphalt',name,i]
   if(name==='tatishcheva'&&y<2007)w=Math.min(w,8)
   return [w,b,p,y>=2011?contemporary[A.surfaces[i]]||'plain':y>=2005&&name.startsWith('volga')?'earth':'plain',name,i]
- })
+ }).filter(r=>isOpen(y,r[5]))
  if(y<1817){
   let r=lanes(y,D).map(([w,b,a])=>[w,b,a,y===1722?'sand':'earth'])
   if(y>=1805)r.push([5,true,[916,-391,906,-331],'wood','Сапожниковский мост'])
@@ -135,7 +136,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  let out=[],blocking=[],special=year<1817
  for(let [i,[h,start,a]] of D.b.entries()){
   if(skip.has(i))continue
-  let ref=recordByIndex.get(i),yr=ref?.[3]||start
+  let ref=recordByIndex.get(i),yr=temples.get(i)?.from||ref?.[3]||start
   if(homes.has(i))yr=homes.get(i)
   if(i===3576)yr=1909
   if(!yr&&frontViews.has(i)){
@@ -148,7 +149,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:h
   if(i===2685&&year<=1925)height=16.1
   if(style==='court')height=4.3
-  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref?'heritage':homes.has(i)?'home':'building',style))
+  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
   if(special){
    let xs=a.filter((v,j)=>j%2===0),zs=a.filter((v,j)=>j%2===1)
    blocking.push([Math.min(...xs)-9,Math.min(...zs)-8,Math.max(...xs)+9,Math.max(...zs)+8])

@@ -1,6 +1,7 @@
 import {stopsFor} from './platforms'
 import {kinds} from './rolling'
 import {isWater} from './fortifications'
+import {isOpen} from './dated'
 
 export const distance=m=>m<995?Math.round(m)+' м':(m/1000).toFixed(1).replace('.',',')+' км'
 export const routeName=r=>r.route==='А'?'Кольцо А':r.route?'Маршрут № '+r.route:r.id==='ural'?'К депо':r.double?'Поезд с прицепом':'Узкая колея'
@@ -18,7 +19,7 @@ function guide(D,line){
  function pathTo(a){g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1])}
  for(let [canal,polys] of D.w)if(isWater(year,canal,polys)){g.beginPath();polys.forEach(pathTo);g.fillStyle='#a1c6c5';g.fill('evenodd')}
  g.strokeStyle='#fffcf0';g.lineWidth=.97/scale;g.beginPath()
- for(let [size,,a] of D.r)if(size>=5)pathTo(a)
+ for(const [i,[size,,a]] of D.r.entries())if(size>=5&&isOpen(year,i))pathTo(a)
  g.stroke();g.lineJoin=g.lineCap='round'
  g.beginPath();pathTo(path);g.lineWidth=5/scale;g.stroke()
  g.lineWidth=2.7/scale;g.strokeStyle='#235657';g.stroke()
