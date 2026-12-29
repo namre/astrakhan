@@ -15,7 +15,7 @@ const icons={
  share:'M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2',
  mute:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6',
  volume:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',
- map:"M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17", tone:"M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20v20M12 7h8M12 11h10M12 15h9M12 19h7", film:'M3 5h18v14H3ZM10 9l5 3-5 3Z',link:'M5 19 19 5M5 5h14v14'
+ map:"M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17", film:'M3 5h18v14H3ZM10 9l5 3-5 3Z',link:'M5 19 19 5M5 5h14v14'
 }
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 function button(id,k,title,show=true){
@@ -40,7 +40,7 @@ const indexOf=n=>shots.findIndex(x=>x.n===n)
 const placeOf=n=>places.find(p=>p.shots.includes(n))
 const scan=n=>path+'scans/'+n+'.jpg'
 let current=-1,playing=false,muted=false,ended=false,movie=false,time=0,start=0,tick,ms=0,ready=false
-let animating=false,solo=false,startedAt=0,toned=true,hi=false,token=0,motion=true
+let animating=false,solo=false,startedAt=0,hi=false,token=0,motion=true
 let scale=1,x=0,y=0,drag=null,stalled=false
 function controls(){
  button('play',playing?'pause':'play',playing?pause:ended?again:time>0?resume:play)
@@ -54,22 +54,52 @@ function expand(value){
  button('expand',value?'less':'more',value?less:more,false)
  if(value)loadFull()
 }
-function tone(){
- const n=shots[current].n
- glass.style.setProperty('--tone',n===237?'brightness(1.37) contrast(1.06)':n===230||n===231?'contrast(1.04)':'contrast(1.17) brightness(.98)')
- glass.classList.toggle('toned',toned)
- button('tone','tone',toned?labels.resetScan:labels.toned)
- $('tone').setAttribute('aria-pressed',toned)
+const versions=['scan','mono','color']
+const preference='nansen-version'
+let version='color'
+try{
+ const saved=localStorage.getItem(preference)
+ if(versions.includes(saved))version=saved
+}catch{}
+const previewURL=row=>version==='scan'?'/img/'+row.id+'.webp':path+'small/'+row.n+'.webp'
+const fullURL=row=>version==='scan'?scan(row.n):path+'colour/'+row.n+'.webp'
+function selectVersion(value,save=false){
+ const changedSource=(version==='scan')!==(value==='scan')
+ version=value
+ document.body.dataset.version=value
+ for(const key of versions)$(key+'Mode').setAttribute('aria-pressed',key===value)
+ $('credit').textContent=[labels.edition,credit,...(version==='color'?[labels.colorInfo]:[])].join(' · ')
+ if(save)try{localStorage.setItem(preference,value)}catch{}
+ if(current<0)return
+ if(movie){motion=false;stopMotion()}
+ if(changedSource){
+  // A switch during the Kutum pan must leave a still scan at the correct framing.
+  if(shots[current].video&&motion&&scale===1&&!solo){
+   motion=false;stopMotion()
+  }
+  loadPhoto(shots[current])
+ }
 }
 function loadFull(){
  const id=token,im=$('original')
  if(hi)return
  hi=true
- const src=scan(shots[current].n),full=new Image()
+ const src=fullURL(shots[current]),full=new Image()
  full.src=src
  full.decode().then(()=>{
-  if(id===token){im.src=src;glass.dataset.quality='full';ready=true}
- }).catch(()=>{if(id===token){hi=false;if(!ready)notice(failed)}})
+  if(id!==token)return
+  im.src=src;glass.dataset.quality='full';ready=true
+ }).catch(()=>{
+  if(id!==token)return
+  hi=false
+  if(!ready&&glass.dataset.quality==='failed')fallback()
+  else if(ready)notice(failed)
+ })
+}
+function fallback(){
+ if(version==='scan'){notice(failed);return}
+ selectVersion('scan')
+ notice(labels.showingScan)
 }
 function loadPhoto(row){
  ready=false;hi=false
@@ -77,7 +107,7 @@ function loadPhoto(row){
  glass.dataset.quality='preview'
  glass.style.setProperty('--aspect',row.aspect)
  im.alt=row.copy[0]+' · 6d'+row.n
- im.src='/img/'+row.id+'.webp'
+ im.src=previewURL(row)
  im.decode().then(()=>{
   if(id!==token)return
   ready=true
@@ -85,10 +115,14 @@ function loadPhoto(row){
   const next=shots[current+1]
   if(!saver&&next)setTimeout(()=>{
    if(id!==token)return
-   const img=new Image();img.fetchPriority='low';img.src='/img/'+next.id+'.webp'
+   const img=new Image();img.fetchPriority='low';img.src=previewURL(next)
   },900)
- }).catch(()=>{if(id===token)loadFull()})
- if(document.body.classList.contains('expanded'))loadFull()
+ }).catch(()=>{
+  if(id!==token||ready)return
+  glass.dataset.quality='failed'
+  loadFull()
+ })
+ if(scale>1||document.body.classList.contains('expanded'))loadFull()
 }
 function transform(z,dx,dy){
  lens.style.transform='translate3d('+dx*100+'%,'+dy*100+'%,0) scale('+z+')'
@@ -222,7 +256,7 @@ function frame(now){
  const p=clamp(time/ms,0,1)
  bar.style.transform='scaleX('+p+')'
  if(motion&&ready&&!movie){
-  if(row.video&&!saver){if(time>=850&&time<ms-5100)playFilm()}
+  if(row.video&&!saver&&version==='scan'){if(time>=850&&time<ms-5100)playFilm()}
   else camera(p)
  }
  if(p===1&&(!voiced||voice.ended)){
@@ -264,7 +298,7 @@ function openShot(i,go=false){
  for(let j=0;j<shots.length;j++)reel.children[j].setAttribute('aria-current',i===j)
  const b=reel.children[i]
  reel.scrollLeft=b.offsetLeft-reel.offsetLeft-(reel.clientWidth-b.clientWidth)/2
- tone();loadPhoto(row)
+ loadPhoto(row)
  voice.src=path+row.track
  const bg=path+([224,225,227].includes(n)?'town':'water')+'.mp3'
  if(bed.getAttribute('src')!==bg)bed.src=bg
@@ -297,7 +331,7 @@ function sources(){
  add(labels.mapSource,prefix+'archive.html'+query+'#leaf3-399')
  add(author,prefix+query+'#life-nansen')
  add(walk,prefix+query+'#nansen')
- $('note').textContent=credit+(r.video?' · '+labels.clipInfo:'')
+ $('note').textContent=credit+' · '+labels.colorNote+(r.video?' · '+labels.clipInfo:'')
  $('refs').showModal()
 }
 const atlas=$('atlas'),box=$('mapbox'),paper=$('paper')
@@ -378,7 +412,7 @@ window.addEventListener('resize',()=>{if(atlas.open)placePaper(true)})
 function thumb(s,i){
  const b=document.createElement('button')
  b.title=num(i)+' · '+s.copy[0];b.setAttribute('aria-label',b.title)
- b.style.backgroundImage='url(/nansen/roll.webp)'
+ b.className='print'
  b.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*50)+'%'
  b.innerHTML='<span>'+num(i)+'</span>'
  return b
@@ -414,7 +448,15 @@ for(const [id,f] of [['mapIn',1.45],['mapOut',.69],['in',1.6],['out',.625]]){
 }
 $('home').href=prefix+query+'#nansen'
 $('homeLabel').textContent=home;$('home').setAttribute('aria-label',home)
-$('date').textContent=date;$('credit').textContent=labels.edition+' · '+credit
+$('date').textContent=date
+$('versions').setAttribute('aria-label',labels.versions)
+for(const key of versions){
+ const mode=$(key+'Mode')
+ mode.textContent=labels[mode.id]
+ mode.onclick=()=>selectVersion(key,true)
+}
+$('colorMode').title=labels.colorInfo
+selectVersion(version)
 $('clipTag').textContent=labels.clipInfo
 button('share','share',share)
 button('previous','prev',prev,false)
@@ -429,7 +471,6 @@ $('previous').onclick=()=>openShot(current-1,playing)
 $('next').onclick=()=>openShot((current+1)%shots.length,playing)
 $('play').onclick=run
 $('detail').onclick=()=>changeZoom(scale===1?2.45:1,...shots[current].focus)
-$('tone').onclick=()=>{toned=!toned;tone();loadFull()}
 $('mute').onclick=()=>{muted=!muted;if(muted){bed.pause();voice.pause()}else read();controls()}
 $('moviePlay').onclick=preview
 $('share').onclick=async()=>{
