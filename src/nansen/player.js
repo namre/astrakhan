@@ -39,6 +39,7 @@ const ease=v=>.5-.5*Math.cos(Math.PI*clamp(v,0,1))
 const indexOf=n=>shots.findIndex(x=>x.n===n)
 const placeOf=n=>places.find(p=>p.shots.includes(n))
 const scan=n=>path+'scans/'+n+'.jpg'
+let filmAttempt=0,filmDone=false,filmExit=0
 let current=-1,playing=false,muted=false,ended=false,movie=false,time=0,start=0,tick,ms=0,ready=false
 let animating=false,solo=false,startedAt=0,hi=false,token=0,motion=true
 let scale=1,x=0,y=0,drag=null,stalled=false
@@ -46,8 +47,9 @@ function controls(){
  button('play',playing?'pause':'play',playing?pause:ended?again:time>0?resume:play)
  button('mute',muted?'mute':'volume',muted?listen:mute,false)
  $('mute').setAttribute('aria-pressed',muted)
- button('moviePlay',movie||solo?'pause':'film',movie||solo?stopFilm:playing&&motion?labels.still:shots[current].video?filmLabel:labels.motion)
- $('moviePlay').setAttribute('aria-pressed',movie||solo||(playing&&motion))
+ const active=movie||solo||(playing&&motion)
+ button('moviePlay',active?'pause':'film',active?stopFilm:version==='scan'&&!clipURL()?labels.motion:filmLabel)
+ $('moviePlay').setAttribute('aria-pressed',active)
 }
 function expand(value){
  document.body.classList.toggle('expanded',value)
@@ -71,14 +73,13 @@ function selectVersion(value,save=false){
  $('credit').textContent=[labels.edition,credit,...(version==='color'?[labels.colorInfo]:[])].join(' · ')
  if(save)try{localStorage.setItem(preference,value)}catch{}
  if(current<0)return
- if(movie){motion=false;stopMotion()}
+ if(movie||solo){motion=false;stopMotion()}
  if(changedSource){
-  // A switch during the Kutum pan must leave a still scan at the correct framing.
-  if(shots[current].video&&motion&&scale===1&&!solo){
-   motion=false;stopMotion()
-  }
+  if(playing||time>0)filmDone=true
+  effects.clear();$('clipTag').hidden=true
   loadPhoto(shots[current])
  }
+ controls()
 }
 function loadFull(){
  const id=token,im=$('original')
@@ -170,71 +171,88 @@ glass.addEventListener('wheel',e=>{
  const r=glass.getBoundingClientRect()
  changeZoom(scale*Math.exp(-e.deltaY*.002),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
 },{passive:false})
-// Subtle reflected highlights only inside the open water in the original print.
-const water={
- 226:[[.27,.85,.44,.79,.51,.99,.25,1]],228:[[.48,.29,.69,.27,.68,.34,.54,.33]],
- 232:[[0,.62,1,.62,1,1,0,1]],234:[[0,.64,.27,.64,.47,.77,.71,.64,1,.63,1,1,0,1]],
- 235:[[0,.61,.32,.72,.68,.83,1,.86,1,1,0,1]],236:[[.11,.48,.29,.46,.29,.51,.11,.52]]
+/* @MOTION@ */
+function clipURL(){
+ const row=shots[current]
+ if(!row.video)return ''
+ if(version==='scan')return row.n===226?path+'kutum.mp4':''
+ return path+'motion/'+row.n+'.mp4'
 }
-const canvas=$('ripples'),ctx=canvas.getContext('2d')
-canvas.width=640;canvas.height=640
-let lastRipple=0
-function ripple(t,n){
- if(!water[n]||t-lastRipple<50)return
- lastRipple=t;canvas.hidden=false
- ctx.clearRect(0,0,640,640);ctx.save();ctx.beginPath()
- for(const a of water[n]){
-  ctx.moveTo(640*a[0],640*a[1]);for(let i=2;i<a.length;i+=2)ctx.lineTo(640*a[i],640*a[i+1])
-  ctx.closePath()
- }
- ctx.clip()
- for(let i=0;i<620;i++){
-  const phase=t*.002+i*17.84,X=(i*.618034%1)*640+Math.sin(phase*.42)*6,Y=(i*.42784%1)*640
-  const w=(.6+Y/180)*(2+Math.cos(phase))
-  ctx.beginPath();ctx.moveTo(X-w,Y);ctx.quadraticCurveTo(X,Y+Math.sin(phase)*2,X+w,Y)
-  ctx.strokeStyle=i%3?'#fff6dd':'#4c3019';ctx.globalAlpha=(.28+.26*Math.cos(phase))*.9
-  ctx.lineWidth=.4+Y/700;ctx.stroke()
- }
- ctx.restore()
+function tag(text){
+ if($('clipTag').textContent!==text)$('clipTag').textContent=text
+ $('clipTag').hidden=!text
 }
 function camera(p,t=p*ms){
  const r=shots[current],a=r.camera,b=r.focus
- const sweep=ease((p-.08)/.77),push=ease(p/.73)
+ const sweep=ease((p-.08)/.77),push=ease(p/.81)
  const z=1+(a[2]-1)*push
  const fx=a[0]+(b[0]-a[0])*sweep,fy=a[1]+(b[1]-a[1])*sweep
  transform(z,(1-z)*fx,(1-z)*fy)
- ripple(t,r.n)
+ if(version!=='scan'&&(solo||!saver)){
+  effects.draw(r.n,t,ease(p*5))
+  tag(labels.motionInfo)
+ }
+}
+function endFilm(){
+ filmAttempt++
+ cancelAnimationFrame(filmExit)
+ movie=false;film.pause();film.hidden=true;film.style.opacity=0
+ tag('')
 }
 function stopMotion(){
  cancelAnimationFrame(animating)
- solo=false;movie=false;film.pause();film.hidden=true
- $('clipTag').hidden=true;canvas.hidden=true;lastRipple=0
+ solo=false;endFilm();effects.clear()
  lens.style.transition='none'
  zoom(1);controls()
 }
+// Fade the last pose back to the print. Never play a stroke or a step backwards.
+function finishFilm(){
+ if(!movie)return
+ const id=filmAttempt,at=performance.now()
+ const leave=now=>{
+  if(id!==filmAttempt||!movie)return
+  const p=(now-at)/540
+  film.style.opacity=1-ease(p)
+  if(p<1)filmExit=requestAnimationFrame(leave)
+  else{motion=false;stopMotion()}
+ }
+ filmExit=requestAnimationFrame(leave)
+}
 function playFilm(){
- const id=token
- movie=true;film.muted=true
- if(!film.hasAttribute('src'))film.src=path+'kutum.mp4'
+ const src=clipURL()
+ if(!src||movie)return
+ const id=++filmAttempt
+ filmDone=true;movie=true;film.muted=true
+ effects.clear();tag('');transform(1,0,0)
+ film.style.opacity=0
+ if(film.error||film.getAttribute('src')!==src)film.src=src
  else film.currentTime=0
+ const error=()=>{
+  if(id!==filmAttempt||!movie)return
+  endFilm()
+  if(!playing)motion=false
+  controls();notice(labels.movieError)
+ }
+ film.onended=()=>{if(id===filmAttempt)finishFilm()}
+ film.onerror=error
  film.play().then(()=>{
-  if(id!==token||!movie)return
-  film.hidden=false;$('clipTag').hidden=false
- }).catch(e=>{if(id===token&&e.name!=='AbortError'){motion=false;stopMotion();notice(failed)}})
+  if(id!==filmAttempt||!movie)return
+  film.hidden=false;film.style.opacity=1
+  tag(labels.clipInfo)
+ }).catch(e=>{if(e.name!=='AbortError')error()})
  controls()
 }
-film.onended=()=>{stopMotion();motion=false;controls()}
 function preview(){
  if(solo||movie||(playing&&motion)){motion=false;stopMotion();return}
  stopMotion();motion=true
- if(shots[current].video){playFilm();return}
+ if(clipURL()){playFilm();return}
  if(playing){controls();return}
  solo=true;startedAt=performance.now();controls()
  function pan(now){
   if(!solo)return
-  const p=(now-startedAt)/11000
-  if(p>=1){stopMotion();return}
-  camera(ease(p<.6?p/.6:(1-p)/.4),now-startedAt)
+  const p=(now-startedAt)/10500
+  if(p>=1){motion=false;stopMotion();return}
+  camera(ease(p<.64?p/.64:(1-p)/.36),now-startedAt)
   animating=requestAnimationFrame(pan)
  }
  animating=requestAnimationFrame(pan)
@@ -248,7 +266,6 @@ function read(){
 }
 function frame(now){
  if(!playing)return
- const row=shots[current]
  const voiced=!muted&&!voice.error&&!stalled
  if(voiced&&!voice.ended){
   time=voice.currentTime*1000;start=now-time
@@ -256,8 +273,9 @@ function frame(now){
  const p=clamp(time/ms,0,1)
  bar.style.transform='scaleX('+p+')'
  if(motion&&ready&&!movie){
-  if(row.video&&!saver&&version==='scan'){if(time>=850&&time<ms-5100)playFilm()}
-  else camera(p)
+  if(clipURL()&&!saver&&!filmDone&&time<ms-6300){
+   if(time>=630)playFilm()
+  }else camera(p)
  }
  if(p===1&&(!voiced||voice.ended)){
   if(current<shots.length-1)return openShot(current+1,true)
@@ -274,16 +292,21 @@ function halt(){
 function run(){
  if(ended)openShot(0)
  if(playing)return halt()
- if(time===0||solo){stopMotion();motion=!reduce.matches}
+ if(time===0||solo){stopMotion();motion=!reduce.matches;filmDone=false}
  playing=true;start=performance.now()-time
- if(movie)film.play().catch(()=>{motion=false;stopMotion()})
+ if(movie&&!film.ended){
+  const id=filmAttempt
+  film.play().then(()=>{
+   if(id===filmAttempt&&movie){film.hidden=false;film.style.opacity=1;tag(labels.clipInfo)}
+  }).catch(e=>{if(id===filmAttempt&&e.name!=='AbortError'){motion=false;stopMotion()}})
+ }
  read();controls();tick=requestAnimationFrame(frame)
 }
 function openShot(i,go=false){
  if(!shots[i])return
  halt()
  const row=shots[i],n=row.n
- current=i;time=0;ended=false;motion=false;stalled=false;drag=null
+ current=i;time=0;ended=false;filmDone=false;motion=false;stalled=false;drag=null
  stopMotion();bar.style.transform='scaleX(0)'
  if(film.hasAttribute('src')){film.removeAttribute('src');film.load()}
  if(scrollY>0)window.scrollTo(0,0)
@@ -331,7 +354,7 @@ function sources(){
  add(labels.mapSource,prefix+'archive.html'+query+'#leaf3-399')
  add(author,prefix+query+'#life-nansen')
  add(walk,prefix+query+'#nansen')
- $('note').textContent=credit+' · '+labels.colorNote+(r.video?' · '+labels.clipInfo:'')
+ $('note').textContent=credit+' · '+labels.colorNote+' '+labels.motionNote+(r.video?' · '+labels.clipInfo:'')
  $('refs').showModal()
 }
 const atlas=$('atlas'),box=$('mapbox'),paper=$('paper')
@@ -411,8 +434,8 @@ box.addEventListener('wheel',e=>{
 window.addEventListener('resize',()=>{if(atlas.open)placePaper(true)})
 function thumb(s,i){
  const b=document.createElement('button')
- b.title=num(i)+' · '+s.copy[0];b.setAttribute('aria-label',b.title)
- b.className='print'
+ b.title=num(i)+' · '+s.copy[0]+(s.video?' · '+labels.filmBadge:'');b.setAttribute('aria-label',b.title)
+ b.className='print'+(s.video?' hasVideo':'')
  b.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*50)+'%'
  b.innerHTML='<span>'+num(i)+'</span>'
  return b
@@ -489,6 +512,7 @@ window.addEventListener('keydown',e=>{
  if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();run()}
 })
 window.addEventListener('hashchange',()=>{atlas.close();$('refs').close();openShot(find())})
+reduce.addEventListener?.('change',()=>{if(reduce.matches){motion=false;stopMotion()}})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();if(movie||solo)stopMotion()}})
 window.addEventListener('pagehide',()=>{halt();stopMotion()})
 reel.setAttribute('aria-label',chapter)

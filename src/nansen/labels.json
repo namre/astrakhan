@@ -200,8 +200,8 @@
   "Camera motion"
  ],
  "clipInfo": [
-  "ИИ-анимация · сепия",
-  "AI animation · sepia"
+  "ИИ-анимация",
+  "AI animation"
  ],
  "mapNote": [
   "Указаны ориентиры и районы. Точные места камеры неизвестны.",
@@ -246,5 +246,21 @@
  "showingScan": [
   "Открыт архивный снимок",
   "Showing the original scan"
+ ],
+ "motionInfo": [
+  "Анимация",
+  "Animation"
+ ],
+ "motionNote": [
+  "Движение добавлено для экскурсии. В архиве хранится фотография.",
+  "Motion was added for this tour. The archive holds a still photograph."
+ ],
+ "movieError": [
+  "Видео недоступно. Открыт снимок.",
+  "Video unavailable. Showing the photograph."
+ ],
+ "filmBadge": [
+  "Есть видео",
+  "Includes video"
  ]
 }

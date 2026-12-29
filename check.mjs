@@ -531,6 +531,11 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 {
  const guide=json('src/nansen/guide.json'), labels=json('src/nansen/labels.json')
  assert.deepEqual(guide.map(r=>r.n),[224,225,226,227,228,230,231,232,233,234,235,236,237,238,239])
+ const motion=read('src/nansen/motion.js')
+ const masks=Array.from(motion.matchAll(/^ (2\d\d):\[/gm),m=>Number(m[1]))
+ assert.deepEqual(masks,guide.map(s=>s.n))
+ const clips=fs.readdirSync('docs/nansen/motion').filter(f=>f.endsWith('.mp4')).map(f=>Number(f.slice(0,-4)))
+ assert(clips.includes(226)&&clips.every(n=>masks.includes(n)))
  const entries=library.filter(r=>r.author==='Фритьоф Нансен')
  assert.equal(entries.length,guide.length)
  for(const [index,lang] of ['ru','en'].entries()){
@@ -539,6 +544,9 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   const data=JSON.parse(page.split('id="data">')[1].split('</script>')[0])
   assert.equal(data.labels.date,index?'13 July 1925':'13 июля 1925')
   assert.equal(data.labels.original,labels.original[index])
+  assert(page.includes(motion)&&page.includes('id="ripples"')&&page.includes('id="film"'))
+  assert.equal(data.labels.clipInfo,labels.clipInfo[index])
+  assert.equal(data.labels.motionInfo,labels.motionInfo[index])
   for(const id of ['scanMode','monoMode','colorMode']){
    assert(page.includes('id="'+id+'"'))
    assert.equal(data.labels[id],labels[id][index])
@@ -571,12 +579,13 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
    assert(s.camera.length===3&&s.camera[2]>1&&s.camera.slice(0,2).every(x=>x>0&&x<1))
    assert(s.focus.length===2 && s.focus.every(x=>x>0 && x<1))
    assert(s.aspect>.89&&s.aspect<1.04)
-   assert.equal(s.video,s.n===226)
+   assert.equal(s.video,clips.includes(s.n))
    assert.equal(s.track,'read-'+lang+s.n+'.mp3')
    const files=['img/'+s.id+'.webp','nansen/scans/'+s.n+'.jpg','nansen/colour/'+s.n+'.webp','nansen/small/'+s.n+'.webp','nansen/'+s.track]
-   if(s.video)files.push('nansen/kutum.mp4')
+   if(s.n===226)files.push('nansen/kutum.mp4')
+   if(s.video)files.push('nansen/motion/'+s.n+'.mp4')
    for(const f of files)assert(fs.statSync('docs/'+f).size>10000,f)
   }
  }
- console.log({tour:'Nansen',frames:guide.length,languages:2,narrations:30,located:13,animatedClips:1})
+ console.log({tour:'Nansen',frames:guide.length,languages:2,narrations:30,located:13,motionMasks:masks.length,animatedClips:clips.length})
 }
