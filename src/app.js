@@ -459,7 +459,7 @@ function sheet(page,label,html){
  stopReading()
  if(show)toggleStage(false)
  stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place','walk','walls','photos'].includes(page))
- document.body.classList.add('panel-open');put('#backList',label);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
+ document.body.classList.add('panel-open');put('#backList',label);$('#sharePanel').hidden=['help','search'].includes(page);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
 }
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(s)=>'<button class="item" data-story="'+s.id+'"><b>'+s.y+'</b><span>'+s.title+'<small>'+s.place+' · '+s.tag+'</small></span>'+icon('ChevronRight',16)+'</button>'
@@ -1197,7 +1197,7 @@ $('#search').onclick=search
 async function share(){
  const url=new URL(location.origin+(useEnglish?'/en/':'/?lang=ru'))
  url.hash=location.hash
- const heading=!panel.hidden&&!['help','search'].includes(state)&&body.querySelector('h2')?.textContent.trim()
+ const heading=!panel.hidden&&body.querySelector('h2')?.textContent.trim()
  if(navigator.share){
   try{await navigator.share({title:(heading?heading+' · ':'')+document.title,url:url.href});return}
   catch(e){if(e.name==='AbortError')return}

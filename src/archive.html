@@ -108,7 +108,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
 $('#tsv').onclick=()=>download(false);$('#json').onclick=()=>download(true)
 $('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
 $('#reset').onclick=reset;q.oninput=()=>{clearTimeout(timer);timer=setTimeout(filter,180)};mode.onchange=()=>{showMode();filter()};sort.onchange=filter
-if(embedded){$('#return').hidden=false;$('#return').onclick=()=>parent.postMessage('close-archive','*');$('#back').hidden=false;$('#back').onclick=()=>parent.postMessage('close-archive','*');document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open)$('#back').click()})}
+if(embedded){$('#return').hidden=false;$('#return').onclick=()=>parent.postMessage('close-archive','*');$('#back').hidden=false;$('#back').onclick=()=>parent.postMessage('close-archive','*');$('.eyebrow').onclick=e=>{e.preventDefault();$('#back').click()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open)$('#back').click()})}
 window.addEventListener('message',e=>{if(embedded&&e.source===parent&&typeof e.data?.openRecord==='string'){dlg.close();action(e.data.openRecord);scrollTo(0,0)}})
 window.addEventListener('hashchange',()=>{dlg.close();action(decodeURIComponent(location.hash.slice(1)))})
 ;(async()=>{
