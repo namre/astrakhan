@@ -1,0 +1,3013 @@
+{
+  "ol11": {
+    "title": "The Holstein embassy’s ship off Astrakhan",
+    "author": "Adam Olearius",
+    "note": "In his account of the Holstein embassy’s journey to Muscovy and Persia (book IV, chapters 9–11), Olearius describes a salute in midstream on the Volga and the crowd watching from the bank. He also writes about Dolgy Island, local gardens, the price of fish and a Persian merchant’s hospitality. The exact anchorage is unknown.",
+    "place": "Volga riverfront",
+    "rights": "See the source for terms of use."
+  },
+  "ol6": {
+    "title": "A bathhouse on the Volga and everyday life in Astrakhan",
+    "author": "Adam Olearius",
+    "note": "In book III, amid an account of everyday customs, Olearius recalls a bathhouse on a bend in the river at Astrakhan. He gives neither the date of the visit nor the precise location.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "stre": {
+    "title": "Astrakhan through the eyes of a sailmaker",
+    "author": "Jan Janszoon Struys",
+    "note": "Jan Struys describes the people of Astrakhan, how the city was governed and the view from afar, with its merchant ships, walls and towers. This Russian translation appeared in 1880. His figures and his accounts of different communities should be read alongside other sources.",
+    "place": "The Kremlin and the port",
+    "rights": "See the source for terms of use."
+  },
+  "fab": {
+    "title": "Notes on Stepan Razin’s campaign",
+    "author": "Ludwig Fabricius",
+    "note": "Fabricius describes both of Razin’s visits to Astrakhan. He was a prisoner during the assault, so some details may be second-hand. To find the passages in the Russian text, search for “городским садам”, “Лестницы были подставлены” or “меня отпустили в город”.",
+    "place": "City gardens and the Kremlin",
+    "rights": "See the source for terms of use."
+  },
+  "indian": {
+    "title": "A visit to the merchants of Multan",
+    "author": "Peter Simon Pallas",
+    "note": "Pallas describes the merchants washing in the Volga before evening prayers in the priest’s room. He notes exactly where the altar stood. The merchants’ compound has since been rebuilt. See the English edition of Travels through the Southern Provinces of the Russian Empire (London, 1812), vol. I, p. 254 onwards, plates VIII–IX.",
+    "place": "Indian Merchants’ Compound, 14 Volodarskogo Street",
+    "rights": "Historical edition. The account was retold for this atlas."
+  },
+  "kutum": {
+    "title": "A journey along the Kutum",
+    "author": "Peter Simon Pallas",
+    "note": "Pallas names the Old and New Kutum, the Bolda River and the Beketov estate. Compare his account of the waterways with maps from the late eighteenth century. See Travels through the Southern Provinces of the Russian Empire (London, 1812), vol. I, p. 237.",
+    "place": "Kutum River",
+    "rights": "Historical edition. The account was retold for this atlas."
+  },
+  "dumas_street": {
+    "title": "How the streets came to life in the evening",
+    "author": "Alexandre Dumas",
+    "note": "Dumas likens the houses to beehives. Between four and five in the afternoon, shops open, people step into doorways and faces appear at windows to watch the passers-by. He names no particular street. See “Astrakan” in En Russie, fourth series (Paris, 1866), p. 23.",
+    "place": "Shopping streets",
+    "rights": "Historical edition. The account was retold for this atlas."
+  },
+  "dumas_lune": {
+    "title": "Crossing the Volga by moonlight",
+    "author": "Alexandre Dumas",
+    "note": "The travellers’ carriage, a tarantas, is loaded on board. With each stroke of the oars the domes fade into the distance. In the moonlight the river looks like molten silver. Dumas does not name the landing stage in this passage. See En Russie, fourth series, chapter LXXIII, p. 102.",
+    "place": "Volga River",
+    "rights": "Historical edition. The account was retold for this atlas."
+  },
+  "book2": {
+    "title": "Persians in Astrakhan. A Conversation with a Hermit",
+    "author": "A. M. Pavlov",
+    "note": "Pavlov describes daily life in the city’s trading communities. Compare his observations with accounts of the merchants’ compounds.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book3": {
+    "title": "Astrakhan in Your Pocket",
+    "author": "I. A. Lizunov, A. D. Zagoryansky and F. P. Zykov (eds.)",
+    "note": "The illustrated almanac records the businesses and shop signs of Astrakhan in the 1920s. In the digital copy, see page 399 for the city plan, page 181 for a panorama of the Kutum and page 183 for a view of the canal.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book4": {
+    "title": "Proceedings of the Fourth Congress of Soviets of Astrakhan Governorate",
+    "author": "Astrakhan Governorate Congress of Soviets",
+    "note": "The records of the 1919 congress cover local government and the running of municipal services.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book6": {
+    "title": "The Volga and the Caspian Sea",
+    "author": "Caucasus and Mercury Steamship Company",
+    "note": "Steamer timetables show how Astrakhan was linked to Baku and other ports.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book10": {
+    "title": "A Study of the Volga Delta",
+    "author": "N. A. Shavrov",
+    "note": "Shavrov describes the route from the city to the sea, recording water depths and conditions for shipping.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book12": {
+    "title": "On the Tatars Who Settled in Astrakhan",
+    "author": "A. M. Pavlov",
+    "note": "A history of the city’s Tatar community.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book13": {
+    "title": "Astrakhan and Astrakhan Governorate",
+    "author": "N. A. Ermakov",
+    "note": "Eleven months of observations on public and private life in the region.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book16": {
+    "title": "Fish Weirs and a Survey of Fishing in Astrakhan",
+    "author": "P. P. Svinin",
+    "note": "An account of the local fishing industry and the structures known as uchugi, barriers built across waterways to trap fish.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book20": {
+    "title": "Economic Conditions in the Villages of the Astrakhan Cossack Host",
+    "author": "See the title page",
+    "note": "A study of the stanitsas, or Cossack villages, beyond the city limits and how their inhabitants made a living.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book21": {
+    "title": "Gazetteer of Astrakhan Governorate",
+    "author": "See the title page",
+    "note": "This list records settlements as they stood in 1859. It gives the earlier names and administrative status of places on the outskirts of Astrakhan.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book24": {
+    "title": "A Description of Kola and Astrakhan",
+    "author": "N. Ya. Ozeretskovsky",
+    "note": "The account of Astrakhan describes the city in the eighteenth century, some years before the book appeared. For the Indian community, see scans 135–139.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book25": {
+    "title": "The Climate of Astrakhan and the Surrounding Region",
+    "author": "F. F. Shperk",
+    "note": "The tables show how the weather varied from season to season.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book26": {
+    "title": "Keeping the Volga Navigable",
+    "author": "Main Directorate of Transport and Public Buildings",
+    "note": "Regulations for improving the shipping channel between Astrakhan and the Caspian Sea.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book29": {
+    "title": "Astrakhan and the Astrakhan Region. Volume 1",
+    "author": "See the title page",
+    "note": "A collection of early Soviet studies of the region, published in July 1924.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book30": {
+    "title": "The Employees’ Savings Bank of the Caucasus and Mercury Steamship Company",
+    "author": "Employees’ Savings Bank of the Caucasus and Mercury Steamship Company",
+    "note": "The bank’s charter sheds light on the working lives of the steamship company’s staff.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book31": {
+    "title": "A Journey to Saratov, Astrakhan and the Caucasus",
+    "author": "Ya. I. Saburov",
+    "note": "Saburov’s travel notes.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book38": {
+    "title": "From St Petersburg to Astrakhan",
+    "author": "L. A. Ukhtomsky",
+    "note": "Extracts from a diary kept during the 1862 navigation season.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book39": {
+    "title": "From Astrakhan to Baku via Kizlyar",
+    "author": "P. Zablotsky et al.",
+    "note": "Notes from a journey in 1835–1836.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book44": {
+    "title": "Astrakhan and Astrakhan Governorate",
+    "author": "Standing Commission for Public Readings",
+    "note": "Second edition of a short account for general readers.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book45": {
+    "title": "Journal of a Journey to the Caucasus and Astrakhan",
+    "author": "Severny Arkhiv (The Northern Archive)",
+    "note": "The route took the travellers through the lands of the Don Cossacks.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book46": {
+    "title": "The Lower Volga Governorates. Astrakhan Governorate",
+    "author": "See the title page",
+    "note": "A survey of the area in the mid-nineteenth century.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book47": {
+    "title": "Statistical Tables for 1862",
+    "author": "See the title page",
+    "note": "These are figures for the governorate as a whole. They cannot be taken as figures for the city alone.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book48": {
+    "title": "From Astrakhan to Baku",
+    "author": "Vsemirny Puteshestvennik (The World Traveller)",
+    "note": "An account of the Caspian route. Published in Vsemirny Puteshestvennik, vol. 9, no. 14 (1871), pp. 209–221.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book54": {
+    "title": "The Volga from Nizhny Novgorod to Astrakhan",
+    "author": "A. S. Razmadze",
+    "note": "A geographical survey of this stretch of the river.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book57": {
+    "title": "A Description of the Monastery of St John the Baptist",
+    "author": "Abbot Apollos (Belyaev)",
+    "note": "The abbot describes the monastery buildings on the bank of the Kutum.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book60": {
+    "title": "On the Indians Who Settled in Astrakhan",
+    "author": "A. M. Pavlov",
+    "note": "Compare Pavlov’s account with Peter Simon Pallas’s description of the community in 1793.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book61": {
+    "title": "Astrakhan Governorate Yearbook for 1878",
+    "author": "Astrakhan Governorate Statistical Committee",
+    "note": "A directory of officials, their posts and the institutions they served.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book62": {
+    "title": "The Harm Done by Strikes",
+    "author": "See the title page",
+    "note": "This anti-strike pamphlet offers a glimpse of the political rhetoric of its day.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book63": {
+    "title": "A Survey of the Volga Fishing Industry",
+    "author": "See the title page",
+    "note": "The survey covers fisheries from Kamyshin to the Caspian Sea, including those at the mouth of the Volga.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book64": {
+    "title": "The Volga from Tver to Astrakhan",
+    "author": "N. P. Bogolyubov, with illustrations after drawings by A. P. Bogolyubov",
+    "note": "A traveller’s guide to the Volga and the towns along its banks.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book66": {
+    "title": "Astrakhan Governorate Yearbook for 1874",
+    "author": "See the title page",
+    "note": "A directory of officials, their posts and the institutions they served.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book67": {
+    "title": "Notes on Astrakhan",
+    "author": "M. S. Rybushkin",
+    "note": "This local chronicle pays particular attention to events in the city and to its buildings. For the account of Stepan Razin, see scans 84–95.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book6a80": {
+    "title": "Sketches of the Lower Volga",
+    "author": "P. I. Nebolsin",
+    "note": "Read Nebolsin’s account alongside the city plan in the book.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book2a42": {
+    "title": "An Introduction to the Topography of Astrakhan",
+    "author": "P. I. Rychkov",
+    "note": "A guide to the landscape and place names of eighteenth-century Astrakhan.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book2a4": {
+    "title": "The Astrakhan Governorate Archives and Their Holdings",
+    "author": "P. L. Yudin",
+    "note": "An index to help readers trace documents in the archives.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book2a7": {
+    "title": "Proceedings of the Petrovsky Society for the Study of the Astrakhan Region",
+    "author": "Petrovsky Society for the Study of the Astrakhan Region",
+    "note": "A collection of papers on local history and the natural environment.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book2a35": {
+    "title": "Charter of the Astrakhan Public Assembly",
+    "author": "Astrakhan Public Assembly",
+    "note": "The rules of a social club offer a glimpse of how townspeople spent their leisure time.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book2a19": {
+    "title": "The Towns of Astrakhan Governorate in 1835",
+    "author": "See the title page",
+    "note": "The date refers to the year under review. The date of publication is unknown.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book2a40": {
+    "title": "Notes on Astrakhan Governorate",
+    "author": "I. P. Kornilov",
+    "note": "Compare Kornilov’s observations with Alexandre Dumas’s account of his journey.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book2a13": {
+    "title": "The Significance of Peter the Great for the Astrakhan Region",
+    "author": "N. F. Leontiev",
+    "note": "Writing in the nineteenth century, Leontiev looks back at events a century earlier. See pp. 26–27 for the Kremlin and the seven gates of the White City.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book3a27": {
+    "title": "Illustrated Album and Guide to the Volga",
+    "author": "Published by Léon Decroze",
+    "note": "Views of riverside towns and steamer piers accompany a guide to shipping on the Volga. For the description of Astrakhan, see scans 72–77.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book3a0": {
+    "title": "Along the Volga and Across the Caspian",
+    "author": "I. E. Shevchenko-Krasnogorsky",
+    "note": "Sketches from a journey.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book3a23": {
+    "title": "The Volga from the Valdai Hills to the Caspian",
+    "author": "V. M. Sidorov",
+    "note": "Sidorov describes Astrakhan as one of the stops on the long river journey to the Caspian Sea.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book41": {
+    "title": "Survey of Astrakhan Governorate for 1871",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book18": {
+    "title": "Survey of Astrakhan Governorate for 1872",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book32": {
+    "title": "Survey of Astrakhan Governorate for 1873",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book17": {
+    "title": "Survey of Astrakhan Governorate for 1874",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book28": {
+    "title": "Survey of Astrakhan Governorate for 1881",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book34": {
+    "title": "Survey of Astrakhan Governorate for 1882",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book27": {
+    "title": "Survey of Astrakhan Governorate for 1883",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book1": {
+    "title": "Survey of Astrakhan Governorate for 1884",
+    "author": "Supplement to the governor’s report",
+    "note": "When comparing the annual tables, distinguish the figures for the city from those for the governorate as a whole.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "book9": {
+    "title": "Tourist map of Astrakhan (1988)",
+    "author": "Internet Archive",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book19": {
+    "title": "The Armenian Community of Astrakhan from the Eighteenth to the Early Twentieth Century",
+    "author": "A. S. Avetikyan",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "date": "18th–20th centuries",
+    "rights": "See the source for terms of use."
+  },
+  "book22": {
+    "title": "Historical and Cultural Monuments of Russia. Astrakhan and Astrakhan Region. Materials for the National Inventory of Historical and Cultural Monuments",
+    "author": "Internet Archive",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book35": {
+    "title": "Astrakhan Regional Art Gallery. Catalogue, 1950",
+    "author": "Astrakhan Regional Art Gallery",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book37": {
+    "title": "Memorials, Monuments and Public Sculpture in Astrakhan",
+    "author": "M. A. Kirokosyan and S. A. Bekmurzaeva",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book53": {
+    "title": "All Astrakhan. A Collection of City Directories and Yearbooks",
+    "author": "Internet Archive",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "date": "Various dates",
+    "rights": "See the source for terms of use."
+  },
+  "book2a6": {
+    "title": "A Historical and Statistical Survey of the Astrakhan Cossack Host",
+    "author": "V. V. Skvortsov",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book2a20": {
+    "title": "Map of Astrakhan Governorate",
+    "author": "Internet Archive",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book2a24": {
+    "title": "Petition from the merchant N. I. Agababov",
+    "author": "N. I. Agababov",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book2a27": {
+    "title": "Plague and Cholera Epidemics in Astrakhan Governorate",
+    "author": "N. K. Shchepotyev",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book2a31": {
+    "title": "The Astrakhan Region",
+    "author": "S. K. Krukovskaya",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book3a2": {
+    "title": "A Guide to the Volga, the Kama, Their Tributaries, the Caspian Sea and Western Siberia",
+    "author": "K. A. Tilli",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book3a9": {
+    "title": "A Journey along the Volga, through the Caucasus and across the Black and Caspian Seas (Moscow, 1908)",
+    "author": "A. F. Morokin",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book3a12": {
+    "title": "The Whole Volga (Vsya Volga). Guidebook, Directory and Almanac for 1908",
+    "author": "Internet Archive",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book3a26": {
+    "title": "The Whole Volga (Vsya Volga). Commercial Directory and General Almanac for 1907",
+    "author": "Internet Archive",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book3a29": {
+    "title": "The Volga and Its People. Travel Sketches (1894)",
+    "author": "A. P. Subbotin",
+    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
+    "rights": "See the source for terms of use."
+  },
+  "book5a3": {
+    "title": "The Astrakhan Kremlin gates and panoramic views of the city",
+    "author": "Sovetskaya Rossiya",
+    "note": "In the photographic set The Astrakhan Kremlin, files 0011, 0017 and 0018 show the gates and bell tower. Files 0032–0034 offer panoramic views of the city. The date is that of publication.",
+    "place": "Astrakhan Kremlin",
+    "rights": "See the source for terms of use."
+  },
+  "book6a140": {
+    "title": "The Turkish Expedition to Astrakhan in 1569 and the Problem of the Don–Volga Canal",
+    "author": "A. N. Kurat",
+    "note": "The Slavonic and East European Review, vol. 40, no. 94 (December 1961), pp. 1–23. See the original publication for reproduction terms.",
+    "rights": "See the source for terms of use."
+  },
+  "karta11736": {
+    "title": "Astrakhan on a map of 1786",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "karta10886": {
+    "title": "Map of Astrakhan",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "map-astrahan_1901": {
+    "title": "Rudnev’s plan of Astrakhan and its surroundings",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "map-astrahan_1901-center": {
+    "title": "Central Astrakhan on Rudnev’s plan",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "map-astrahan_oldmap": {
+    "title": "Plan of Astrakhan",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "karta11677": {
+    "title": "German plan of Astrakhan",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "karta11676": {
+    "title": "German plan of Astrakhan",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "map-astrahan_sputnik-1979": {
+    "title": "Satellite imagery of Astrakhan",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "map-astrahan_5verst-topokarta-1909": {
+    "title": "Map of Astrakhan Governorate at five versts to the inch",
+    "author": "EtoMesto",
+    "note": "From a catalogue of historical maps. When comparing this image with a modern map, check its orientation and how closely the landmarks line up.",
+    "rights": "See the source for terms of use."
+  },
+  "kremmuseum": {
+    "title": "A history of the Astrakhan Kremlin",
+    "author": "Astrakhan Museum Reserve",
+    "note": "The museum traces the history of the complex, including the height and design of three successive bell towers, the passageways through the Prechistensky Gate, the apses of the Assumption Cathedral and the raised platform known as Lobnoye Mesto.",
+    "place": "Astrakhan Kremlin",
+    "rights": "See the source for terms of use."
+  },
+  "tram": {
+    "title": "A history of electric transport in Astrakhan",
+    "author": "Astrakhan Museum Reserve",
+    "note": "Photographs and documents from the exhibition trace the opening of the tramway in 1900. In its first year, 15 motorised tramcars ran on about ten kilometres of track.",
+    "place": "Tram lines",
+    "rights": "See the source for terms of use."
+  },
+  "localfilm": {
+    "title": "Filming locations for It Can’t Be!",
+    "author": "Astrakhanskie Novosti (Astrakhan News)",
+    "note": "The article compares stills from the film with the same façades today. The film was released in 1975. Check the rights to the film stills and the modern photographs separately.",
+    "place": "Fioletova and Nikolskaya streets",
+    "rights": "See the source for terms of use."
+  },
+  "lap": {
+    "title": "My Friend Ivan Lapshin",
+    "author": "Reference article",
+    "note": "The article confirms that filming took place in Astrakhan. The exact addresses have yet to be verified.",
+    "place": "Astrakhan",
+    "rights": "See the source for terms of use."
+  },
+  "raz": {
+    "title": "Stepan Razin’s uprising",
+    "author": "Reference article",
+    "note": "A chronology and bibliography, including collections of historical documents.",
+    "place": "Astrakhan Kremlin",
+    "rights": "See the source for terms of use."
+  },
+  "nik": {
+    "title": "Nikolskaya Street",
+    "author": "Reference article",
+    "note": "The article traces changes to the riverbank, explains when Nikolskaya was known as Rosa Luxemburg Street and describes its junction with Fioletova Street.",
+    "place": "Kosa",
+    "date": "19th–21st centuries",
+    "rights": "See the source for terms of use."
+  },
+  "cat": {
+    "title": "Assumption Cathedral",
+    "author": "Reference article",
+    "note": "An account of the cathedral’s construction and layout.",
+    "place": "Astrakhan Kremlin",
+    "rights": "See the source for terms of use."
+  },
+  "krem": {
+    "title": "Astrakhan Kremlin",
+    "author": "Reference article",
+    "note": "The story of three successive bell towers and the clock in the present one.",
+    "place": "Prechistensky Gate",
+    "date": "16th–20th centuries",
+    "rights": "See the source for terms of use."
+  },
+  "ind": {
+    "title": "Indian Merchants’ Compound",
+    "author": "Reference article",
+    "note": "The article gives the present address, describes alterations to the buildings and lists works on local history.",
+    "place": "14 Volodarskogo Street",
+    "date": "17th–19th centuries",
+    "rights": "See the source for terms of use."
+  },
+  "can": {
+    "title": "Varvatsi Canal",
+    "author": "Reference article",
+    "note": "A timeline of the work on the canal, with the names of its bridges and embankments.",
+    "place": "Varvatsi Canal",
+    "rights": "See the source for terms of use."
+  },
+  "t1": {
+    "title": "The Astrakhan tramway",
+    "author": "Reference article",
+    "note": "The article lists the four original tram routes.",
+    "place": "Sobornaya Street",
+    "rights": "See the source for terms of use."
+  },
+  "new": {
+    "title": "Astrakhan Opera and Ballet Theatre",
+    "author": "Reference article",
+    "note": "An account of the first concert and the theatre’s opening.",
+    "place": "Marii Maksakovoy Street",
+    "rights": "See the source for terms of use."
+  },
+  "kly": {
+    "title": "The Klyucharyov Chronicle",
+    "author": "Bibliographic entry",
+    "note": "A guide to the different editions. The scan was unavailable at the original link, so the text remains unverified.",
+    "place": "Astrakhan",
+    "rights": "See the source for terms of use."
+  },
+  "dd6a27944d": {
+    "title": "Map from Sketches of the Lower Volga",
+    "author": "Scan courtesy of The British Library",
+    "note": "This map of Astrakhan appears on page 207 of the British Library copy of Pavel Nebolsin’s Sketches of the Lower Volga, published in St Petersburg in 1852.",
+    "origin": "British Library, HMNTS 10291.d.9. P. I. Nebolsin, Sketches of the Lower Volga, p. 207. Image published on Flickr."
+  },
+  "954d3234e0": {
+    "title": "Bridge. Astrakhan",
+    "author": "Boris Kustodiev",
+    "note": "Boris Kustodiev’s 1918 painting is in the Isaak Brodsky Apartment Museum, 3 Arts Square, Central District, St Petersburg.",
+    "origin": "Isaak Brodsky Apartment Museum, St Petersburg, Russia (established 1949). 59° 56′ 15.04″ N, 30° 19′ 45.29″ E. www.nimrah.ru/musbrod/"
+  },
+  "0a84987404": {
+    "title": "Astrakhan on Mathew Carey’s map of the Russian Empire (detail)",
+    "author": "Mathew Carey"
+  },
+  "6cdbf98da5": {
+    "title": "Central Astrakhan in A. Bezchinsky’s guidebook",
+    "author": "Cartographer not listed",
+    "note": "Plan of the city centre from A. Bezchinsky’s Guide to the Volga, published in Moscow by I. N. Kushnerev & Co. in 1903.",
+    "origin": "A. Bezchinsky, A Guide to the Volga. Moscow, I. N. Kushnerev & Co., 1903."
+  },
+  "82428078e9": {
+    "title": "Astrakhan on a map by John George Bartholomew (detail)",
+    "author": "John George Bartholomew"
+  },
+  "75f052f152": {
+    "title": "A Carpet Fair at Astrakhan by Frédéric de Haenen",
+    "author": "Frédéric de Haenen",
+    "note": "Frédéric de Haenen’s painting illustrates Russia by George Dobson, Henry M. Grove and Hugh Stewart (1884–1934), published in London by A. & C. Black in 1913. The University of California Libraries supplied the copy digitised for the Internet Archive (russia00dobsrich)."
+  },
+  "09331d2cb2": {
+    "title": "Aleksandrovsky Boulevard",
+    "author": "Publisher not listed",
+    "note": "Aleksandrovsky Boulevard in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1918",
+    "origin": "Historical Astrakhan. Kazan, 2005."
+  },
+  "4ca17873f2": {
+    "title": "Sturgeon fishing on the Volga",
+    "author": "Artist not listed",
+    "place": "Volga River"
+  },
+  "0520501a5f": {
+    "title": "The Razin uprising in an illustration from Jan Struys’s travels",
+    "author": "Artist not listed",
+    "note": "This later depiction cannot establish exactly where the events took place or what the people involved looked like.",
+    "place": "Astrakhan Kremlin"
+  },
+  "d2135a3f0a": {
+    "title": "Astrakhan Gymnasium (I)",
+    "author": "Publisher not listed",
+    "note": "A postcard of the Gymnasium, one of Astrakhan’s secondary schools. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1918",
+    "origin": "Historical Astrakhan. Kazan, 2005."
+  },
+  "48d93d04f7": {
+    "title": "Astrakhan Gymnasium (II)",
+    "author": "Publisher not listed",
+    "note": "Another view of the Gymnasium, one of Astrakhan’s secondary schools. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1918",
+    "origin": "Historical Astrakhan. Kazan, 2005."
+  },
+  "1b64a3d564": {
+    "title": "The legend of Razin and the princess, illustrated in Jan Struys’s travels",
+    "author": "Artist not listed",
+    "note": "This illustration depicts a legend. It offers no evidence that the episode took place.",
+    "place": "Astrakhan Kremlin"
+  },
+  "5dfce12f63": {
+    "title": "A view across Astrakhan",
+    "author": "Publisher not listed",
+    "note": "A general view of the city. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1918",
+    "origin": "Historical Astrakhan. Kazan, 2005."
+  },
+  "225012b233": {
+    "title": "Seventeenth-century Astrakhan in Alfred Rambaud’s Russia",
+    "author": "Artist not listed",
+    "origin": "Scan at 300 ppi from Alfred Rambaud’s Russia, vol. 2 (1898), facing p. 168."
+  },
+  "f69cf095eb": {
+    "title": "Astrakhan seen from the river in Jan Struys’s travels",
+    "author": "Artist not listed"
+  },
+  "a3f69746e8": {
+    "title": "Astrakhan on John Speed’s map of Tartary",
+    "author": "John Speed"
+  },
+  "b1ee43cada": {
+    "title": "Plan of Astrakhan Fortress and its surroundings",
+    "author": "Cartographer not listed",
+    "note": "The fortress and the surrounding area in 1744.",
+    "place": "Astrakhan and the surrounding area"
+  },
+  "f70c6ae7f3": {
+    "title": "Plan of Astrakhan Fortress and its surroundings (detail)",
+    "author": "Cartographer not listed",
+    "note": "The central section of the 1744 plan.",
+    "place": "Astrakhan and the surrounding area"
+  },
+  "7ad87de7b3": {
+    "title": "Proposed layout of Astrakhan Fortress, 1746",
+    "author": "Cartographer not listed",
+    "note": "The plan records what the designers intended for the fortress. Some of the proposals may never have been carried out."
+  },
+  "c692391692": {
+    "title": "Plan of Astrakhan, 1777",
+    "author": "Cartographer not listed",
+    "note": "An engraving with German lettering, based on the city’s 1769 master plan. Some of the proposals may never have been carried out.",
+    "origin": "http://www.etomesto.ru/map-astrahan_1777/ S. G. Gmelin, Travels through Russia to Study the Three Kingdoms of Nature. St Petersburg, 1777."
+  },
+  "a75701aef9": {
+    "title": "Plan of Astrakhan showing Governor Zakharov’s proposals of 1798",
+    "author": "S. Martynov",
+    "note": "The architect Ivan Yegunov helped draw up this plan incorporating the civil governor’s proposals. It received formal approval on 25 June 1801. The sheet measures 98 × 65 cm. One inch represents 50 sazhens. Some of the proposals may never have been carried out."
+  },
+  "0f502fe8a0": {
+    "title": "Plan of Astrakhan approved by the emperor in 1801",
+    "author": "Cartographer not listed",
+    "note": "This city plan received imperial approval in 1801.",
+    "origin": "http://www.etomesto.ru/map-astrahan_1801/ I. V. Ravinsky, Economic Description of the Astrakhan and Caucasus Governorates. On civil affairs, natural conditions, agriculture, industry and household management."
+  },
+  "e6ca186f9f": {
+    "title": "Astrakhan in 1810 and the proposed layout of 1801",
+    "author": "Cartographer not listed",
+    "note": "Drawn in December 1810, the plan compares the city as it then stood with the scheme approved in 1801. The sheet measures 96 × 62 cm. One inch represents 100 sazhens."
+  },
+  "768fc5b76b": {
+    "title": "Plan of Astrakhan and its surroundings",
+    "author": "A. E. Kolodkin",
+    "note": "A. E. Kolodkin, a navigator of the eighth rank, revised and redrew the plan. The Naval Printing Office undertook the lithography, engraving and printing. The sheet measures 60 × 48 cm. The scale is approximately 1:21,840.",
+    "place": "Astrakhan and the surrounding area"
+  },
+  "d067ee014c": {
+    "title": "Plan of Astrakhan",
+    "author": "Cartographer not listed",
+    "note": "City plan of 1844."
+  },
+  "a403a67366": {
+    "title": "Plan of Astrakhan published by A. Ilyin",
+    "author": "A. A. Ilyin",
+    "note": "A. Ilyin’s 1871 plan of the city.",
+    "origin": "http://www.etomesto.ru/map-astrahan_1876/ Detailed Atlas of the Russian Empire with Plans of the Principal Towns. Inset on the map of Astrakhan Governorate."
+  },
+  "770b041e6b": {
+    "title": "Plan of Astrakhan",
+    "author": "S. Monastyrsky, A. Ilyin’s cartographic press",
+    "note": "On this plan of the city, one inch represents one verst.",
+    "origin": "http://www.etomesto.ru/map-astrahan_1884-monastyrskiy/ The Volga Companion, an illustrated guide, 1884."
+  },
+  "30407e46de": {
+    "title": "Plan of Astrakhan with a list of landmarks",
+    "author": "A. Shtylko",
+    "note": "The margins of this city plan list the principal sights of Astrakhan.",
+    "origin": "http://www.etomesto.ru/map-astrahan_gorod-1896/ A. Shtylko, Illustrated Astrakhan. Published by the author in Saratov, 1896."
+  },
+  "d82e1dae4d": {
+    "title": "Plan of central Astrakhan",
+    "author": "G. G. Moskvich, engraved by A. Novak’s workshop",
+    "note": "G. G. Moskvich issued the plan as a supplement to his illustrated guide to travelling on the Volga.",
+    "origin": "http://www.etomesto.ru/map-astrahan_1903-moskvich/ G. G. Moskvich, A Guide to the Volga. Odessa, 1903."
+  },
+  "7e7302d76a": {
+    "title": "Plan of Astrakhan from a guide to the Volga",
+    "author": "Cartographer not listed",
+    "note": "From the 1905 edition of the Volga guide published by P. S. Feokritov.",
+    "place": "Volga River",
+    "origin": "http://www.etomesto.ru/map-astrahan_1905/ The Volga and Its Tributaries, the Kama and the Oka. A Traveller’s Companion. Saratov, P. S. Feokritov, 1905."
+  },
+  "250811d01e": {
+    "title": "Plan of Astrakhan from a guide to the Volga",
+    "author": "Cartographer not listed",
+    "note": "From the 1909 edition of the Volga guide published by P. S. Feokritov.",
+    "place": "Volga River",
+    "origin": "http://www.etomesto.ru/map-astrahan_1909/ The Volga and Its Tributaries, the Kama and the Oka. A Traveller’s Companion. Saratov, P. S. Feokritov, 1909."
+  },
+  "f26ed28a6b": {
+    "title": "Astrakhan on Chirkov’s map of the governorate",
+    "author": "S. I. Chirkov",
+    "note": "An inset plan on the topographical map of Astrakhan Governorate published by the governorate’s statistical committee. One inch represents one verst."
+  },
+  "8c94fb0f78": {
+    "title": "Plan of central Astrakhan",
+    "author": "G. G. Moskvich’s guidebook",
+    "note": "The lines marked in red include the tram tracks on Nikolskaya, Prodolnaya and Skarzhinskaya streets.",
+    "origin": "G. G. Moskvich, Illustrated Practical Guide to the Volga, 10th edition, St Petersburg. Includes ten maps, eight plans, 42 illustrations, steamer timetables and fares."
+  },
+  "d2a689698b": {
+    "title": "Plan of Astrakhan from a guide to the Volga",
+    "author": "Cartographer not listed",
+    "note": "From the 1913 edition of the Volga guide published by P. S. Feokritov.",
+    "place": "Volga River",
+    "origin": "http://www.etomesto.ru/map-astrahan_1913/ The Volga and Its Tributaries, the Kama and the Oka. A Traveller’s Companion. Saratov, P. S. Feokritov, 1913."
+  },
+  "ddd5634374": {
+    "title": "The city centre in Bezchinsky’s guidebook",
+    "author": "Cartographer not listed",
+    "note": "A plan of central Astrakhan from A. Bezchinsky’s guide to the Volga."
+  },
+  "42124542d9": {
+    "title": "Baedeker’s plan of Astrakhan",
+    "author": "H. Wagner & E. Debes",
+    "note": "This plan of Astrakhan appeared in Baedeker’s English-language guidebook."
+  },
+  "65cf9aa86f": {
+    "title": "Sharlau & Sons trading house",
+    "author": "Publisher not listed",
+    "note": "The premises of Sharlau & Sons in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1918",
+    "origin": "Historical Astrakhan. Kazan, 2005."
+  },
+  "10ef72255e": {
+    "title": "Illustration from the Brockhaus and Efron Encyclopedic Dictionary",
+    "author": "Brockhaus and Efron Encyclopedic Dictionary",
+    "note": "The Brockhaus and Efron Encyclopedic Dictionary appeared in instalments between 1890 and 1907.",
+    "origin": "Reproduced from the DVD edition. http://www.iddk.ru/ru/cdrom/73147.html"
+  },
+  "8263362325": {
+    "title": "A view of Astrakhan by Coenraet Decker",
+    "author": "Coenraet Decker",
+    "date": "Late 17th century"
+  },
+  "23e834f094": {
+    "title": "The corner of Politseyskaya and Moskovskaya streets",
+    "author": "Publisher not listed",
+    "note": "The junction of Politseyskaya Street and Moskovskaya Street in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1918",
+    "origin": "Historical Astrakhan. Kazan, 2005."
+  },
+  "f2f32a603c": {
+    "title": "The bazaar, townspeople and the archbishop’s palace in Die Gartenlaube",
+    "author": "Various artists",
+    "origin": "Scan of a photocopy of the original. Also held by the Bavarian State Library."
+  },
+  "97d71e1363": {
+    "title": "The wives of the khan of Astrakhan in Moscow (Illustrated Chronicle, fol. 156)",
+    "author": "Illustrated Chronicle of Ivan IV",
+    "note": "This miniature from the sixteenth-century Illustrated Chronicle of Ivan IV depicts the arrival in Moscow of three women taken prisoner at Astrakhan. On Thursday the 18th, Tevkel and Klizada, wives of Khan Yamgurchi, and his younger wife Yelyakshi were brought before Tsar Ivan Vasilyevich, sovereign of all Rus’.",
+    "date": "16th century"
+  },
+  "aa0c0c9b23": {
+    "title": "The reception of the khan’s wives (Illustrated Chronicle, fol. 157)",
+    "author": "Illustrated Chronicle of Ivan IV",
+    "note": "According to the sixteenth-century Illustrated Chronicle of Ivan IV, the tsar ordered his treasurers to meet the captives beyond the trading quarter and receive them with the honours due to free women.",
+    "date": "16th century"
+  },
+  "4a06a50e54": {
+    "title": "The fate of one of the khan’s wives (Illustrated Chronicle, fol. 160)",
+    "author": "Illustrated Chronicle of Ivan IV",
+    "note": "This miniature from the sixteenth-century Illustrated Chronicle of Ivan IV accompanies an account of the marriage the tsar arranged between the khan’s wife and Zakhary Ivanovich Pleshcheyev. The tsar ordered that the young prince remain in his mother’s care until he came of age.",
+    "date": "16th century"
+  },
+  "8fd58dcd88": {
+    "title": "Dervish Ali takes the throne of Astrakhan (Illustrated Chronicle)",
+    "author": "Illustrated Chronicle of Ivan IV",
+    "note": "The Illustrated Chronicle of Ivan IV records that Prince Yuri Ivanovich and his fellow commanders installed Dervish Ali as khan of Astrakhan on the orders of the tsar and grand prince. That same day, at the captives’ own request, the commanders administered an oath of allegiance to them.",
+    "date": "16th century"
+  },
+  "68da832484": {
+    "title": "Fishing boats on the Kutum",
+    "author": "Photographed and published by M. Dmitriev, Nizhny Novgorod",
+    "note": "An early postcard showing fishing boats on the Kutum in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "origin": "Private collection"
+  },
+  "a873ffd51c": {
+    "title": "Astrakhan in a print from the Rijksmuseum",
+    "author": "Rijksmuseum"
+  },
+  "1780c30e4b": {
+    "title": "A merchant from Astrakhan on the streets of Moscow",
+    "author": "Edward Daniel Clarke"
+  },
+  "0ba69a78c6": {
+    "title": "A view of Astrakhan by Jean-Pierre Moynet",
+    "author": "Jean-Pierre Moynet",
+    "note": "Moynet travelled with Alexandre Dumas. His drawing appeared in Le Tour du Monde, vol. I, p. 113. The date given is the year of publication."
+  },
+  "18e8f5e12e": {
+    "title": "Astrakhan Governorate in the Letts atlas, sheet P",
+    "author": "Thomas Letts",
+    "origin": "Detail from Letts, Son & Co., Russia 9 (1883). Original from the David Rumsey Map Collection, www.davidrumsey.com."
+  },
+  "fd03f45754": {
+    "title": "Astrakhan Governorate in the Letts atlas, sheet Q",
+    "author": "Thomas Letts",
+    "origin": "Detail from Letts, Son & Co., Russia 9 (1883). Original from the David Rumsey Map Collection, www.davidrumsey.com."
+  },
+  "df9190486d": {
+    "title": "Panorama of Astrakhan from Meyer’s Universum",
+    "author": "See the source record",
+    "origin": "Scanned by the owner from a personal copy."
+  },
+  "04def568fd": {
+    "title": "The Kremlin gate, cathedral and ruins",
+    "author": "Fridtjof Nansen",
+    "note": "The tower rises above the Kremlin gate. The cathedral is on the left and the ruins of the bazaars are in the foreground. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d224.",
+    "place": "Astrakhan Kremlin",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d224"
+  },
+  "9eea9b1c4c": {
+    "title": "A view down the street towards the bell tower",
+    "author": "Fridtjof Nansen",
+    "note": "The bell tower over the Kremlin gate stands at the far end of the street. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d225.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d225"
+  },
+  "be9589aaf6": {
+    "title": "The Kutum, a branch of the Volga running through Astrakhan",
+    "author": "Fridtjof Nansen",
+    "note": "The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d226.",
+    "place": "Kutum River",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d226"
+  },
+  "003337d281": {
+    "title": "At the market",
+    "author": "Fridtjof Nansen",
+    "note": "The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d227.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d227"
+  },
+  "7b103c3767": {
+    "title": "Bathing by the canal",
+    "author": "Fridtjof Nansen",
+    "note": "The photograph shows a bathing beach beside a canal. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d228.",
+    "place": "Varvatsi Canal",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d228"
+  },
+  "12c0e47168": {
+    "title": "Sturgeon aboard a barge",
+    "author": "Fridtjof Nansen",
+    "note": "The sturgeon have just been taken out of a tank on board the barge. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d230.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d230"
+  },
+  "8dfa38dc0b": {
+    "title": "A sturgeon with its roe",
+    "author": "Fridtjof Nansen",
+    "note": "The fish has been cut open to show the roe used to make caviar. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d231.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d231"
+  },
+  "69e806b7c3": {
+    "title": "Salting fish on the Volga",
+    "author": "Fridtjof Nansen",
+    "note": "The salting works stood on the bank of the Volga. The exact location remains uncertain. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d232.",
+    "place": "Volga River",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d232"
+  },
+  "7659cb8df1": {
+    "title": "Fishing boats at the freezing plant",
+    "author": "Fridtjof Nansen",
+    "note": "The fishing boats are bringing their catch to a freezing plant. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d233.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d233"
+  },
+  "d13e6c8c19": {
+    "title": "A fishing boat under sail",
+    "author": "Fridtjof Nansen",
+    "note": "A fishing boat under full sail. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d234.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d234"
+  },
+  "58aae2efc7": {
+    "title": "Taking delivery of the catch",
+    "author": "Fridtjof Nansen",
+    "note": "The catch arrives at the freezing plant. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d235.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d235"
+  },
+  "349007830b": {
+    "title": "Dockers with a wheelbarrow (I)",
+    "author": "Fridtjof Nansen",
+    "note": "Dockers load fish into a wheelbarrow to take to the freezing plant. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d236.",
+    "place": "Volga River",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d236"
+  },
+  "5885fa5c55": {
+    "title": "Dockers with a wheelbarrow (II)",
+    "author": "Fridtjof Nansen",
+    "note": "Dockers load fish into a wheelbarrow to take to the freezing plant. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d237.",
+    "place": "Volga River",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d237"
+  },
+  "cf0fc1808e": {
+    "title": "Fishermen unloading their catch",
+    "author": "Fridtjof Nansen",
+    "note": "The fishermen are unloading their boat. The catch is bound for the freezing plant. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d238.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d238"
+  },
+  "f522685dca": {
+    "title": "Boats laden with the catch",
+    "author": "Fridtjof Nansen",
+    "note": "The boats are carrying fish to the freezing plant. The catalogue dates this photograph to 1–12 July 1925. National Library of Norway, Nansen photographic archive, 6d239.",
+    "origin": "National Library of Norway, Nansen photographic archive, 6d239"
+  },
+  "393f1779b9": {
+    "title": "Persians in Astrakhan",
+    "author": "Artist not listed",
+    "origin": "Carte de visite, c. 1870."
+  },
+  "e67d70ec8b": {
+    "title": "Plan of Astrakhan engraved by Jean-Baptiste Croisey",
+    "author": "Jean-Baptiste Croisey, engraver"
+  },
+  "df5d96db52": {
+    "title": "A page from Kommunist, 26 March 1919 (reproduced in 1969)",
+    "author": "RIA Novosti",
+    "origin": "RIA Novosti archive, image No. 859265, 6 × 6 negative. http://visualrian.ru/ru/site/gallery/#859265"
+  },
+  "856cf07b5f": {
+    "title": "Bulgarian performers in Astrakhan",
+    "author": "Nikolai Petrov Bratanov",
+    "note": "Stefka Kushleva, Emil Dimitrov (centre) and Irina Chmihova with fellow performers and musicians in Astrakhan on 26 January 1962."
+  },
+  "a835ffc370": {
+    "title": "Illustration from Jan Struys’s Three Voyages, sheet 213",
+    "author": "Jan Janszoon Struys",
+    "origin": "Jan Janszoon Struys, Drie aanmerkelyke reizen, Amsterdam, Steeve van Esveldt, 1746. Scanned from the original edition, Radboud University."
+  },
+  "e225fb8230": {
+    "title": "Illustration from Jan Struys’s Three Voyages, sheet 220",
+    "author": "Jan Janszoon Struys",
+    "origin": "Jan Janszoon Struys, Drie aanmerkelyke reizen, Amsterdam, Steeve van Esveldt, 1746. Scanned from the original edition, Radboud University."
+  },
+  "a73b4ca5cc": {
+    "title": "A view of Astrakhan in William Francis Ainsworth’s All Round the World",
+    "author": "William Francis Ainsworth"
+  },
+  "9a7bca2ac0": {
+    "title": "The Zhiguli Brewery warehouse",
+    "author": "Photographer unknown",
+    "note": "The Zhiguli Brewery’s warehouse in Astrakhan.",
+    "date": "Before 1918"
+  },
+  "ace435babd": {
+    "title": "Another view of the Zhiguli Brewery warehouse",
+    "author": "Photographer unknown",
+    "note": "Beer being transferred at the Astrakhan warehouse for shipment by sea.",
+    "date": "Before 1918"
+  },
+  "69af92b75e": {
+    "title": "N. Kern’s English Shop in Astrakhan",
+    "author": "Photographer unknown",
+    "note": "The English Shop of N. Kern in Astrakhan.",
+    "date": "Before 1917"
+  },
+  "a362f054bb": {
+    "title": "The Church of the Exaltation of the Holy Cross",
+    "author": "Creator unknown",
+    "note": "Astrakhan’s Church of the Exaltation of the Holy Cross.",
+    "place": "Kutum River",
+    "date": "Early 20th century",
+    "origin": "Astrakhan Museum of Local History"
+  },
+  "cc3613e90b": {
+    "title": "Astrakhan’s Lutheran church",
+    "author": "Photographer unknown",
+    "note": "The Lutheran church in Astrakhan.",
+    "date": "Early 20th century",
+    "origin": "Astrakhan Museum of Local History"
+  },
+  "6646f36a7c": {
+    "title": "The bell tower of the Annunciation Convent",
+    "author": "Photographer unknown",
+    "note": "The bell tower of Astrakhan’s Annunciation Convent.",
+    "date": "Early 20th century",
+    "origin": "Astrakhan Museum of Local History"
+  },
+  "fa65ec4805": {
+    "title": "The port of Astrakhan in 1894",
+    "author": "Photographer unknown",
+    "note": "A view of the port in 1894.",
+    "place": "Volga River",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "e5c9870374": {
+    "title": "The steamer Olga on the Volga",
+    "author": "Publisher not listed",
+    "note": "The steamer Olga on the Volga at Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River",
+    "date": "Before 1918"
+  },
+  "43d972cec4": {
+    "title": "An avenue in Arkadia Gardens, Astrakhan",
+    "author": "Publisher not listed",
+    "note": "A tree-lined walk in Arkadia Gardens. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "2a19add912": {
+    "title": "The monument to Alexander II in the Governor’s Garden",
+    "author": "Publisher unknown",
+    "note": "A postcard of the monument to Alexander II in Astrakhan’s Governor’s Garden. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Bratsky Garden",
+    "origin": "Picture postcard"
+  },
+  "ec9d850a43": {
+    "title": "The city of Astrakhan (Astrachan)",
+    "author": "Cartographer not listed",
+    "note": "The name of the city appears here as ‘Astrachan’.",
+    "date": "18th–19th centuries",
+    "origin": "Scanned map"
+  },
+  "87059c9767": {
+    "title": "The city of Astrakhan (Astrakan)",
+    "author": "Cartographer not listed",
+    "note": "The name of the city appears here as ‘Astrakan’.",
+    "date": "18th–19th centuries",
+    "origin": "Scanned map"
+  },
+  "8b7842a7f2": {
+    "title": "An avenue in Arkadia Gardens",
+    "author": "Publisher not listed",
+    "note": "An avenue in Astrakhan’s Arkadia Gardens. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "610fe9a0b8": {
+    "title": "The Merchants’ Exchange on the Kutum Embankment",
+    "author": "Publisher not listed",
+    "note": "The wooden Merchants’ Exchange stood at 2 Krasnaya Embankment on the Kutum. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "date": "Before 1907"
+  },
+  "7af87c1e05": {
+    "title": "Akhmatovskaya Street",
+    "author": "Publisher not listed",
+    "note": "Looking down Akhmatovskaya Street from the Illyuzion cinema. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "4d77e8ad92": {
+    "title": "A tower of the Transfiguration Monastery",
+    "author": "Photographer unknown",
+    "note": "One of the towers of the Transfiguration Monastery in Astrakhan.",
+    "date": "Before 1917"
+  },
+  "3e56c5de0e": {
+    "title": "The tower and abbot’s residence at the Transfiguration Monastery",
+    "author": "Photographer unknown",
+    "note": "A tower and the abbot’s quarters at Astrakhan’s Transfiguration Monastery.",
+    "date": "Before 1917"
+  },
+  "222f4b4250": {
+    "title": "The Green Mosque on Bolshaya Tsarevskaya Street (Menzhinskogo Street)",
+    "author": "Publisher not listed",
+    "note": "Nurashi Niyazov built this wooden mosque in 1831 in the former settlement of Tsarevskaya Sloboda, known in Tatar as Tiyak. The Green Mosque (Yashel Mechet in Tatar) was also known as Mosque No. 8 or the Yurtovskaya Mosque. Its congregation included local Yurt Tatars and Karagash Nogais. In 1898 the Nogai-Tatar educator Abdurakhman Umerov became its imam-khatib (prayer leader and preacher) and muallim (teacher). The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "71ef1b2a9e": {
+    "title": "The Bolshaya Moskovskaya Hotel",
+    "author": "Publisher not listed",
+    "note": "The Bolshaya Moskovskaya Hotel in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "125cb61875": {
+    "title": "Police Bridge over the Varvatsi Canal",
+    "author": "Publisher not listed",
+    "note": "Police Bridge carried what is now Kirova Street across the Varvatsi Canal by 1 Maya Embankment. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Varvatsi Canal",
+    "date": "Before 1899"
+  },
+  "303d74a198": {
+    "title": "Trinity Bridge over the Varvatsi Canal",
+    "author": "Publisher not listed",
+    "note": "Trinity Bridge crossed the Varvatsi Canal on the line of today’s Pobedy Street. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Varvatsi Canal",
+    "date": "Before 1917"
+  },
+  "ea7835ee8a": {
+    "title": "Looking towards Zakutumye from the city centre",
+    "author": "Publisher not listed",
+    "note": "The view looks across the Kutum towards Zakutumye. To the left of the footbridge is Gubin House at 7 Krasnaya Embankment. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "9accac7e72": {
+    "title": "The Armenian quarter in the early twentieth century",
+    "author": "Photographer unknown",
+    "note": "Looking from the Varvatsi Canal towards Krestovskaya Street in the Armenian quarter. The Catholic church and the dome of the Armenian Church of Saints Peter and Paul (Surb Poghos-Petros) are visible. To the left, above the little bridge, is the dome of the winter Church of St Gregory the Illuminator (Surb Grigor Lusavorich)."
+  },
+  "4b2478d06b": {
+    "title": "A view of the Assumption Cathedral",
+    "author": "Photographer unknown",
+    "note": "The Assumption Cathedral in Astrakhan.",
+    "place": "Astrakhan Kremlin"
+  },
+  "dda959ce33": {
+    "title": "View from Vozdvizhensky Bridge",
+    "author": "Publisher not listed",
+    "note": "The view is from the bridge on Rozhdestvenskaya v Sadakh Street, now Kalinina Street. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "c81ff67f92": {
+    "title": "View from the east side of the Church of St Michael the Archangel in Yamgurcheyeva Sloboda",
+    "author": "Publisher not listed",
+    "note": "The church stood on the bank of the Kutum where Flora i Lavra Street (now Groznenskaya Street) met Mikhaila-Arkhangelskaya Street (now Fadeeva Street). The site is in today’s Kirovsky District. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1904"
+  },
+  "9170727d70": {
+    "title": "Inside Peter the Great’s house",
+    "author": "Photographer unknown",
+    "note": "The interior of Peter the Great’s house in Astrakhan.",
+    "date": "Before 1917"
+  },
+  "9474101794": {
+    "title": "Inside the Kursaal at Arkadia Gardens",
+    "author": "Photographer unknown",
+    "note": "Interior of the Kursaal (concert hall) in Astrakhan’s Arkadia Gardens.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "bfdcc0b890": {
+    "title": "Church of the Ascension (Edinoverie)",
+    "author": "Photographer unknown",
+    "note": "The parish belonged to the Edinoverie movement, which kept the old rites within the Russian Orthodox Church.",
+    "date": "Before 1917"
+  },
+  "98a0607e62": {
+    "title": "Church of the Ascension (Edinoverie), view 1",
+    "author": "Photographer unknown",
+    "note": "The parish belonged to the Edinoverie movement, which kept the old rites within the Russian Orthodox Church.",
+    "date": "Before 1917"
+  },
+  "6570ac81ff": {
+    "title": "Church of the Ascension (Edinoverie) before 1917",
+    "author": "Photographer unknown",
+    "note": "The parish belonged to the Edinoverie movement, which kept the old rites within the Russian Orthodox Church.",
+    "date": "Before 1917"
+  },
+  "5214510e64": {
+    "title": "The entertainment pavilion in the Cyclists’ Garden",
+    "author": "Photographer unknown",
+    "note": "The pavilion stood near what is now John Reed Square in Astrakhan.",
+    "date": "Before 1910"
+  },
+  "8ea6996adc": {
+    "title": "The Vorobyov dining hall before 1896",
+    "author": "A. N. Shtylko",
+    "note": "The Vorobyov dining hall served inexpensive meals on Pokrovskaya Square in Astrakhan.",
+    "date": "Before 1896",
+    "origin": "A. N. Shtylko, Illustrated Astrakhan, 1896 (reprinted in 2008)."
+  },
+  "a777641714": {
+    "title": "The main street of the Nobel settlement",
+    "author": "Photographer unknown",
+    "note": "The view is near the main entrance to what became the Lenin Works, close to the Old Bridge across the Volga. Construction of the Nobel settlement began in the early 1880s on the right bank, at the southern edge of the Cossack village of Forpostinskaya. The main purpose was to provide facilities for storing crude oil and petroleum products. They included tanks for kerosene and rectangular pits for heavy fuel oil.",
+    "date": "Before 1917"
+  },
+  "49ba8b53a2": {
+    "title": "Hospital of the Board of Public Welfare",
+    "author": "Grigory and Nikanor Chernetsov",
+    "note": "This 1838 watercolour by Grigory and Nikanor Chernetsov is the earliest known view of the hospital later named after the Gubin brothers (Astrakhan City Clinical Hospital No. 2). The brothers painted the Board of Public Welfare buildings that housed the hospital. The State Hermitage Museum now holds the watercolour. The 1838 city plan lists the board’s new premises as No. 44 and the Varvatsi Hospital as No. 45."
+  },
+  "be64828b92": {
+    "title": "The monument to Alexander II at the entrance to the Governor’s Garden",
+    "author": "Photographer unknown",
+    "note": "The monument stood at the main entrance to the Governor’s Garden, now Bratsky Garden.",
+    "place": "Bratsky Garden",
+    "date": "Before 1917"
+  },
+  "9025eb63d0": {
+    "title": "A dock in the port of Astrakhan",
+    "author": "Publisher not listed",
+    "note": "A view of one of the docks in Astrakhan’s port. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River",
+    "date": "Before 1917"
+  },
+  "0301b8d01b": {
+    "title": "Zakharov House",
+    "author": "Photographer unknown",
+    "note": "This corner house had two addresses, 41 Bolshaya Demidovskaya Street (now Sverdlova Street) and 18 Sapozhnikovskaya Street (now Kommunisticheskaya Street).",
+    "date": "Before 1917"
+  },
+  "455d313d68": {
+    "title": "Sapozhnikov House",
+    "author": "Photographer unknown",
+    "note": "A fire swept through the Sapozhnikov family home in late 1919. Some paintings, books and personal possessions were saved, but the burnt-out house was soon demolished. The Neftyanik open-air cinema later opened in the garden. In the 1960s a four-storey block of flats went up on the estate at 24 Kommunisticheskaya Street. Remains of the family’s coach house survive in the courtyard.",
+    "date": "Before 1917"
+  },
+  "e4e9d42ca1": {
+    "title": "Peter the Great’s house",
+    "author": "Photographer unknown",
+    "note": "Peter the Great’s house in Astrakhan."
+  },
+  "8a7a16f467": {
+    "title": "Astrakhan Theological Seminary",
+    "author": "Photographer unknown",
+    "note": "The theological seminary in Astrakhan."
+  },
+  "13b34872fd": {
+    "title": "Astrakhan railway station",
+    "author": "Publisher not listed",
+    "note": "Postcard of Astrakhan railway station at 1 Vokzalnaya Square. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "77c561c09b": {
+    "title": "The Benevolent Society’s vocational school for girls",
+    "author": "Photographer unknown",
+    "note": "The Astrakhan Benevolent Society ran this school for girls. The city directory for 1908 lists lessons in dressmaking and needlework alongside general subjects.",
+    "date": "Before 1896",
+    "origin": "A. N. Shtylko, Illustrated Astrakhan, 1896 (reprinted in 2008)."
+  },
+  "3c4caec2b0": {
+    "title": "The theological seminary building",
+    "author": "Photographer unknown",
+    "note": "The building that housed Astrakhan Theological Seminary.",
+    "date": "Before 1917"
+  },
+  "f12214258e": {
+    "title": "The Kosa district",
+    "author": "Publisher not listed",
+    "note": "Kosa, a district of Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kosa",
+    "date": "Before 1917"
+  },
+  "17e04ac889": {
+    "title": "The Kursaal and open-air stage at Arkadia Gardens before 1917",
+    "author": "Photographer unknown",
+    "note": "The Kursaal (concert hall) and the open-air stage in Astrakhan’s Arkadia Gardens.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "bd30c01e3e": {
+    "title": "The Kursaal and open-air stage at Arkadia Gardens, 1912",
+    "author": "Publisher not listed",
+    "note": "This postcard shows the Kursaal, or concert hall, and the outdoor stage in Astrakhan’s Arkadia Gardens. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Arkadia Gardens"
+  },
+  "8b45b4410d": {
+    "title": "The Summer Theatre",
+    "author": "Publisher not listed",
+    "note": "View of Astrakhan’s Summer Theatre from the Kursaal, the gardens’ concert hall. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "485d6c8b0b": {
+    "title": "The Summer Theatre at Arkadia Gardens",
+    "author": "Publisher not listed",
+    "note": "The Summer Theatre in the grounds of Arkadia Gardens, Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "8b5d763fce": {
+    "title": "The Kursaal at Luna Park",
+    "author": "Publisher not listed",
+    "note": "The concert hall known as the Kursaal in Astrakhan’s Luna Park. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1910"
+  },
+  "ece3199e38": {
+    "title": "The Lutheran church",
+    "author": "Publisher not listed",
+    "note": "Astrakhan’s Lutheran church. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "561102af69": {
+    "title": "The Lutheran church before 1917",
+    "author": "Photographer unknown",
+    "note": "This corner church has two addresses in Astrakhan, 17 Mechnikova Street and 100 Spartakovskaya Street.",
+    "date": "Before 1917"
+  },
+  "1129eeee77": {
+    "title": "The Lutheran church and the Armenian Church of Saints Peter and Paul",
+    "author": "Photographer unknown",
+    "note": "These two churches in Astrakhan appear in the album The Volga from Its Source to the Caspian Sea."
+  },
+  "a8e00c9f23": {
+    "title": "The Caucasus and Mercury engineering works",
+    "author": "Photographer unknown",
+    "note": "The Astrakhan workshops of the Caucasus and Mercury Steamship Company.",
+    "date": "Before 1905"
+  },
+  "4cc4d26498": {
+    "title": "Piers on the Volga Embankment",
+    "author": "Photographer unknown",
+    "note": "The Samolyot Steamship Company’s piers along the Volga in Astrakhan.",
+    "place": "Volga River",
+    "date": "Before 1917"
+  },
+  "a58a0b3ee4": {
+    "title": "The Red Mosque on the Kutum Embankment",
+    "author": "Publisher not listed",
+    "note": "The Red Mosque at 112 Krasnaya Embankment, on the bank of the Kutum. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "8667f91bac": {
+    "title": "Pier No. 17 on the Volga Embankment",
+    "author": "Publisher not listed",
+    "note": "Pier No. 17 on Astrakhan’s Volga waterfront. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River",
+    "date": "Before 1917"
+  },
+  "1b7c07bd07": {
+    "title": "Loading fish on Krasnaya Embankment",
+    "author": "Publisher not listed",
+    "note": "Fish being loaded where Admiralteyskaya Street, formerly Zhelyabova Street, meets Krasnaya Embankment. The Kutum is on the right. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "b683646c5d": {
+    "title": "The Merchants’ Exchange on the Kutum Embankment",
+    "author": "Photographer unknown",
+    "note": "The wooden building of the Merchants’ Exchange at 2 Krasnaya Embankment, on the Kutum.",
+    "place": "Kutum River",
+    "date": "Before 1907"
+  },
+  "c2f36a023f": {
+    "title": "The Volga Embankment at Shosseynaya Street",
+    "author": "Photographer unknown",
+    "note": "Pier No. 17 of the Caucasus and Mercury Steamship Company stood on the Volga at 1 Shosseynaya Street, now Admiralteyskaya Street.",
+    "place": "Volga River",
+    "date": "Before 1917"
+  },
+  "8816e2fe4e": {
+    "title": "The Public Assembly at Arkadia Gardens",
+    "author": "Publisher not listed",
+    "note": "The clubhouse of Astrakhan’s Public Assembly in Arkadia Gardens. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "fddc14da9d": {
+    "title": "A view along Aleksandrovsky Boulevard",
+    "author": "Publisher not listed",
+    "note": "A general view of Aleksandrovsky Boulevard in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1909"
+  },
+  "98003a8271": {
+    "title": "Entrance to Arkadia Gardens",
+    "author": "Photographer unknown",
+    "note": "The entrance to Arkadia Gardens on Rozhdestvenskaya v Sadakh Street, now Kalinina Street.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "71e2653094": {
+    "title": "The corner of Esplanadnaya and Nikolskaya",
+    "author": "Publisher not listed",
+    "note": "The junction of Esplanadnaya Street and Nikolskaya Street in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Nikolskaya Street",
+    "date": "Before 1917"
+  },
+  "b090125d18": {
+    "title": "The Persian Mosque",
+    "author": "Photographer unknown",
+    "note": "The mosque stood on Parobichebugornaya Street, now Kirova Street, between present-day Epishina Street and Zoi Kosmodemyanskoy Street."
+  },
+  "3f1e9797e1": {
+    "title": "The Persian Mosque before 1893",
+    "author": "Publisher not listed",
+    "note": "The mosque occupied a corner plot at 72 Zoi Kosmodemyanskoy Street and 40 Kirova Street. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1893"
+  },
+  "408d4a9da9": {
+    "title": "The Persian Mosque in 1894",
+    "author": "Photographer unknown",
+    "note": "A photograph of Astrakhan’s Persian Mosque from the album The Volga from Its Source to the Caspian Sea."
+  },
+  "5089ba669d": {
+    "title": "The Persian Mosque before 1917",
+    "author": "Photographer unknown",
+    "note": "The caption lists three addresses for the mosque in Astrakhan. They are 23 Epishina Street, 72 Zoi Kosmodemyanskoy Street and 40 Kirova Street.",
+    "date": "Before 1917",
+    "origin": "Published by Sharber’s stationery shop."
+  },
+  "3dfeb94cb5": {
+    "title": "The post office on Politseyskaya Street",
+    "author": "Publisher not listed",
+    "note": "A postcard showing the post office on Politseyskaya Street, Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1910"
+  },
+  "2e8a640e50": {
+    "title": "Police Bridge",
+    "author": "Publisher not listed",
+    "note": "A view of Police Bridge in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Varvatsi Canal",
+    "date": "Before 1917"
+  },
+  "ea2be931d7": {
+    "title": "The Caucasus and Mercury pier",
+    "author": "Publisher not listed",
+    "note": "A postcard showing the Caucasus and Mercury Steamship Company’s pier in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River",
+    "date": "Before 1917"
+  },
+  "5b79959829": {
+    "title": "The Samolyot pier on the Volga",
+    "author": "Publisher not listed",
+    "note": "The Samolyot Steamship Company’s pier stood in line with 2nd Kremlyovskaya Street, now Pugachyova Street. A fountain marks the site today. The two-storey house at the corner of Pugachyova Street and Maxim Gorky Street still stands. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River"
+  },
+  "7890754507": {
+    "title": "The Caucasus and Mercury Steamship Company’s pier",
+    "author": "Photographer unknown",
+    "note": "The company’s landing stage on the Volga in Astrakhan.",
+    "place": "Volga River",
+    "date": "Before 1896",
+    "origin": "A. N. Shtylko, Illustrated Astrakhan, 1896 (reprinted in 2008)."
+  },
+  "da8f9a4a82": {
+    "title": "Bolshiye Isady from Red Bridge",
+    "author": "Publisher not listed",
+    "note": "View from Red Bridge towards the Kutum in the Bolshiye Isady district of Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "90e5e33d30": {
+    "title": "Vozdvizhensky Bridge over the Kutum",
+    "author": "Publisher not listed",
+    "note": "Astrakhan seen from the east, with Vozdvizhensky Bridge spanning the Kutum. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "8fe1b9269b": {
+    "title": "The Russo-Asiatic Bank",
+    "author": "Publisher not listed",
+    "note": "The caption gives the bank’s later street addresses as 12 Fioletova Street and 7 Rosa Luxemburg Street. The building stands on the corner of the two streets. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Nikolskaya Street",
+    "date": "Before 1917"
+  },
+  "1713fe7b08": {
+    "title": "The Fish Exchange",
+    "author": "Publisher not listed",
+    "note": "The Fish Exchange on Krasnaya Embankment, beside Commercial Bridge over the Kutum. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "506f688dfc": {
+    "title": "The entertainment pavilion at Arkadia Gardens",
+    "author": "Publisher not listed",
+    "note": "The postcard calls the pavilion a vokzal, an old Russian term for a place of entertainment in a pleasure garden. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Arkadia Gardens",
+    "date": "Before 1917"
+  },
+  "d2f0497a76": {
+    "title": "Church of the Transfiguration",
+    "author": "Photographer unknown",
+    "note": "The Church of the Transfiguration in Astrakhan.",
+    "date": "Before 1917"
+  },
+  "a6d0101353": {
+    "title": "Transfiguration Monastery",
+    "author": "Photographer unknown",
+    "note": "A view of the Transfiguration Monastery in Astrakhan.",
+    "date": "Before 1917"
+  },
+  "d4c6e7f243": {
+    "title": "Staro-Kuznechnaya Street before 1917",
+    "author": "Photographer unknown",
+    "note": "Staro-Kuznechnaya Street in Astrakhan is now called Moskovskaya Street.",
+    "date": "Before 1917"
+  },
+  "07dd6fb6c4": {
+    "title": "Sergeyev’s century-old house",
+    "author": "Publisher not listed",
+    "note": "The caption describes Sergeyev’s house in Astrakhan as a hundred years old. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "f06da02327": {
+    "title": "From Commercial Bridge towards the Kremlin",
+    "author": "Publisher not listed",
+    "note": "The road descends from Commercial Bridge to the junction of Krasnaya Embankment and Admiralteyskaya Street, formerly Shosseynaya Street. The Chapel of St Nicholas the Wonderworker was demolished in 1930. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Astrakhan Kremlin",
+    "date": "Before 1917"
+  },
+  "78da3c61b1": {
+    "title": "Church of Our Lady of Tikhvin",
+    "author": "Photographer unknown",
+    "note": "According to the source, this stone church was built on Parobichev Hill in 1802–05. A telephone exchange now occupies the site.",
+    "date": "Before 1917"
+  },
+  "efc74afd1f": {
+    "title": "The School of Commerce",
+    "author": "Publisher not listed",
+    "note": "Astrakhan’s School of Commerce. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "fb9af076d2": {
+    "title": "The triumphal arch at the port",
+    "author": "Publisher not listed",
+    "note": "The arch stood beside Pier No. 17 on the Volga Embankment. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River",
+    "date": "Before 1917"
+  },
+  "e70426c1e2": {
+    "title": "The triumphal arch and the Caucasus and Mercury pier",
+    "author": "Publisher not listed",
+    "note": "A postcard showing the arch and the Caucasus and Mercury Steamship Company’s landing stage in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River"
+  },
+  "dcae6d044a": {
+    "title": "A corner of the Tatar Bazaar",
+    "author": "Publisher not listed",
+    "note": "A view inside Astrakhan’s Tatar Bazaar. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "fc28baadf9": {
+    "title": "Kuznechnaya Street, now Maxim Gorky Street",
+    "author": "Photographer unknown",
+    "note": "The house in the centre is No. 11 Maxim Gorky Street. The one on the right is No. 13.",
+    "date": "Before 1917"
+  },
+  "25f0ff86a7": {
+    "title": "The evening market on Sobornaya Street by the Artillery Tower",
+    "author": "Publisher not listed",
+    "note": "The battlements of the Kremlin’s Artillery Tower rise in the distance on the left. Rows of market stalls stretch along the right. The file name gives 1917, which the catalogue treats as the upper limit for dating the image.",
+    "place": "Astrakhan Kremlin",
+    "date": "Before 1917"
+  },
+  "54225210ac": {
+    "title": "Sobornaya Street, now Trediakovskogo Street",
+    "author": "Photographer unknown",
+    "note": "The street is now named after Vasily Trediakovsky.",
+    "place": "Astrakhan Kremlin",
+    "date": "Before 1875"
+  },
+  "44e87c45f6": {
+    "title": "Esplanadnaya Street",
+    "author": "Photographer unknown",
+    "note": "The junction of Esplanadnaya Street and Kirova Street in Astrakhan.",
+    "date": "Before 1917"
+  },
+  "ba429ba495": {
+    "title": "Church of St Vladimir",
+    "author": "Publisher not listed",
+    "note": "A view of the Church of St Vladimir in Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "2a46921f34": {
+    "title": "St Vladimir’s Cathedral across the Tsarev backwater",
+    "author": "Publisher not listed",
+    "note": "The view looks across the Tsarev backwater, also known as Privolzhsky Zaton, towards the cathedral. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1917"
+  },
+  "5eb3ecb840": {
+    "title": "The Church of Elijah the Prophet by the Kanava and the Kutum",
+    "author": "Photographer unknown",
+    "note": "The church stood by the Kanava, also called the Kriusha, and the Kutum. Its gates opened onto Prodolno-Glavnaya Street. According to the source, the brick lodge opposite still has its old tiled roof. A record of work on a pavement puts the Armenian church 65 sazhens (about 140 metres) away, at today’s junction of Glavno-Prodolnaya Street and 4th Narodnaya Street.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "f618c6d3ad": {
+    "title": "The Black Mosque before 1917",
+    "author": "Photographer unknown",
+    "note": "The Black Mosque occupies a corner plot at 48 Zoi Kosmodemyanskoy Street and 22 Musy Dzhalilya Street.",
+    "date": "Before 1917"
+  },
+  "7be6b0630a": {
+    "title": "Shosseynaya Street from Commercial Bridge",
+    "author": "Photographer unknown",
+    "note": "Looking along Shosseynaya Street, now Admiralteyskaya Street. The second building on the left is 2 Sovetskoy Militsii Street.",
+    "date": "Before 1917"
+  },
+  "b9136fdb14": {
+    "title": "Esplanadnaya Street in 1899",
+    "author": "Photographer unknown",
+    "note": "A view along Esplanadnaya Street, Astrakhan."
+  },
+  "0aa1aa6d04": {
+    "title": "Nicolaes Witsen’s view of Astrakhan",
+    "author": "Nicolaes Witsen",
+    "note": "The city in the late seventeenth century, as depicted by Nicolaes Witsen.",
+    "origin": "Nicolaes Witsen, Northern and Eastern Tartary, 1692."
+  },
+  "e49dd94e13": {
+    "title": "Astrakhan from the south before 1867",
+    "author": "Photographer unknown",
+    "note": "From left to right are the Persian Mosque, the Assumption Cathedral, the ‘leaning’ bell tower and the Armenian Cathedral of Saints Peter and Paul. The large dome further right belongs to the winter Church of St Gregory the Illuminator in the cathedral courtyard. The two matching buildings at the right edge form the surviving Persian merchants’ compound, bounded by Sovetskaya, Volodarskogo and Chernyshevskogo streets.",
+    "date": "Before 1867"
+  },
+  "8c1ed7b8ec": {
+    "title": "Arkadia Gardens and the Church of the Nativity, 1909",
+    "author": "Publisher not listed",
+    "note": "A postcard showing the entrance to Arkadia Gardens and the Church of the Nativity of Christ. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Arkadia Gardens"
+  },
+  "bc4594147b": {
+    "title": "St Nicholas’s Church at the corner of Akhmatovskaya and Sobornaya before 1904",
+    "author": "Photographer unknown",
+    "note": "The Church of St Nicholas, known locally as Nikolo-Gostinnaya, stood where Akhmatovskaya Street met Sobornaya Street, now Trediakovskogo Street.",
+    "date": "Before 1904"
+  },
+  "43f6f1653a": {
+    "title": "A view of the Volga, possibly at Astrakhan, 1894",
+    "author": "Photographer unknown",
+    "note": "The source places the photograph in Astrakhan and identifies the obelisk as a monument to Prince Konstantin. The location remains unconfirmed.",
+    "place": "Volga River",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "0e3f980c8f": {
+    "title": "Astrakhan from Ilyinsky Hill",
+    "author": "Photographer unknown",
+    "note": "A view over Astrakhan from Ilyinsky Hill.",
+    "date": "Before 1867"
+  },
+  "eb70ef49f4": {
+    "title": "Vozdvizhensky Bridge and western Astrakhan before 1909",
+    "author": "Photographer unknown",
+    "note": "The bridge over the Kutum and the western part of the city.",
+    "place": "Kutum River",
+    "date": "Before 1909"
+  },
+  "8777ee9698": {
+    "title": "The village of Rybatskoye on the Balda, 1894",
+    "author": "Photographer unknown",
+    "note": "A view of Rybatskoye on the river called the Balda in the caption, now usually spelt Bolda.",
+    "place": "Outskirts of Astrakhan",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "38a56c0db2": {
+    "title": "Church of the Ascension (Edinoverie)",
+    "author": "Photographer unknown",
+    "note": "The parish belonged to the Edinoverie movement, which kept the old rites within the Russian Orthodox Church.",
+    "date": "Early 20th century",
+    "origin": "Astrakhan Museum of Local History"
+  },
+  "9a36f4fab3": {
+    "title": "Peter the Great’s house in Astrakhan, 1894",
+    "author": "Photographer unknown",
+    "note": "The small house in Astrakhan associated with Peter the Great.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "bd76005634": {
+    "title": "A channel near Churkinsky Monastery, captioned 1890",
+    "author": "Photographer unknown",
+    "note": "The caption dates this view of a yerik, a narrow river channel, to 1890. The catalogue gives 1894.",
+    "place": "Outskirts of Astrakhan",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "c90b99a212": {
+    "title": "Zayachya Volozhka in Astrakhan",
+    "author": "Photographer unknown",
+    "note": "Zayachya Volozhka, a side channel of the Volga in Astrakhan.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "f9f11d864b": {
+    "title": "Astrakhan in Sytin’s Military Encyclopaedia",
+    "author": "I. D. Sytin’s Military Encyclopaedia, vol. 3 (St Petersburg, 1911)",
+    "note": "This map illustrated the entry on Astrakhan in volume 3 of the Military Encyclopaedia. Ivan Dmitrievich Sytin’s publishing house issued the volume in 1911 in St Petersburg, then the capital of the Russian Empire.",
+    "origin": "I. D. Sytin’s Military Encyclopaedia, vol. 3 (St Petersburg, 1911)."
+  },
+  "1eb4a1c129": {
+    "title": "The Cossack settlement of Chyorny Yar",
+    "author": "Photographer unknown",
+    "note": "Chyorny Yar, described in the caption as a stanitsa, a Cossack village.",
+    "place": "Outskirts of Astrakhan",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "b3be07fede": {
+    "title": "A Kalmyk Buddhist temple",
+    "author": "Photographer unknown",
+    "note": "A khurul, the Kalmyk term for a Buddhist temple.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "fe17e95979": {
+    "title": "A Kalmyk Buddhist temple, second view",
+    "author": "Photographer unknown",
+    "note": "Another view of a Kalmyk khurul, or Buddhist temple.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "a09762f22c": {
+    "title": "A Kalmyk temple near Astrakhan",
+    "author": "Photographer unknown",
+    "note": "A Buddhist temple, or khurul, in the vicinity of Astrakhan.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "b171c2ba44": {
+    "title": "‘Kirghiz yurts in the Nogai steppe’",
+    "author": "Photographer unknown",
+    "note": "The caption uses the period term ‘Kirghiz’ for the people who lived in these portable dwellings, known in Russian as kibitki.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "f529b49d5f": {
+    "title": "‘Kirghiz yurts in the Nogai steppe, Lower Volga’",
+    "author": "Photographer unknown",
+    "note": "A view of yurts in the lower reaches of the Volga. ‘Kirghiz’ is the term used in the original caption.",
+    "place": "Volga River",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "6e5af43c62": {
+    "title": "Moskovskaya Street in Astrakhan",
+    "author": "Photographer unknown",
+    "note": "The photograph shows Moskovskaya Street before 1900. The site is now the junction of Sovetskaya Street and Teatralny Lane.",
+    "date": "Before 1900"
+  },
+  "25ae232cbf": {
+    "title": "Kuznechnaya Street on the Volga Embankment",
+    "author": "Photographer unknown",
+    "note": "This part of the Kosa district was known as Kuznechnaya Street or the Merchants’ Exchange. It is now Maxim Gorky Street.",
+    "place": "Volga River",
+    "date": "Before 1903"
+  },
+  "318b4c847e": {
+    "title": "The Kutum Embankment by the Church of Elijah the Prophet",
+    "author": "Photographer unknown",
+    "note": "A view along Krasnaya Embankment. The Church of Elijah the Prophet stood on Glavno-Prodolnaya Street by the Kutum. Behind the houses to the left is the Armenian Church of St Catherine (Surb Katarine), which was under the care of another parish.",
+    "place": "Kutum River",
+    "date": "Before 1917"
+  },
+  "83894793b9": {
+    "title": "Loading fish onto a steamer in Astrakhan",
+    "author": "Publisher not listed",
+    "note": "A steamer takes on a cargo of fish at Astrakhan. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "place": "Volga River",
+    "date": "Before 1918"
+  },
+  "211cbe88a1": {
+    "title": "The Astrakhan observatory, 1894",
+    "author": "Photographer unknown",
+    "note": "A view of the observatory in Astrakhan.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "4643da1d60": {
+    "title": "‘General view of a Kirghiz yurt’, 1894",
+    "author": "Photographer unknown",
+    "note": "This photograph shows a kibitka, or yurt. ‘Kirghiz’ follows the wording of the original caption.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "1ac663b54d": {
+    "title": "Astrakhan and its anchorage, 1894",
+    "author": "Photographer unknown",
+    "note": "A panoramic view of the city and the stretch of river where vessels lay at anchor.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "0dd587cbfe": {
+    "title": "The church at Krasny Yar, 1894",
+    "author": "Photographer unknown",
+    "note": "A general view of the church in Krasny Yar.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "bff90ddb52": {
+    "title": "The Persian Mosque in Astrakhan",
+    "author": "Photographer unknown",
+    "note": "A view of Astrakhan’s Persian Mosque.",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "d286eb502c": {
+    "title": "The floating Church of St Nicholas the Wonderworker",
+    "author": "Publisher not listed",
+    "note": "Astrakhan’s floating church was dedicated to St Nicholas the Wonderworker. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "date": "Before 1918"
+  },
+  "325da8fcb1": {
+    "title": "City plan in the Complete Collection of Laws of the Russian Empire",
+    "author": "His Imperial Majesty’s Own Chancellery",
+    "note": "From the first series of the Complete Collection of Laws of the Russian Empire, volume of drawings and illustrations, section on town plans. Printed in St Petersburg in 1839 by the Second Section of His Imperial Majesty’s Own Chancellery."
+  },
+  "f13b555114": {
+    "title": "Inspection of the fire brigades in Parade Square",
+    "author": "Photographer unknown",
+    "note": "The round flower bed in Parade Square would soon form the nucleus of the Governor’s Garden. The bell tower of the Church of St Nicholas is already in place. The pale building with a mezzanine just to its right is Ivan Varvatsi’s house.",
+    "place": "Bratsky Garden",
+    "date": "1866–1867"
+  },
+  "300f6e8fb5": {
+    "title": "Parade Square",
+    "author": "Grigory and Nikanor Chernetsov",
+    "note": "Grigory and Nikanor Chernetsov painted this watercolour of Astrakhan in 1838. On the right, Prince I. I. Abamelekov’s house and the Astrakhan Public Library share a roof. Compare the 1864 photograph of the square.",
+    "place": "Bratsky Garden"
+  },
+  "0bd505af28": {
+    "title": "Parade Square, 1864",
+    "author": "Photographer unknown",
+    "note": "In the distance on the right, a new bell tower is rising beside the Church of St Nicholas on Akhmatovskaya Street. The long, pale building on the left adjoins the merchant Matrosov’s house with its mezzanine. From 1838 to 1891 the upper floor of the long building was the first home of the Astrakhan Public Library.",
+    "place": "Bratsky Garden"
+  },
+  "eae746d611": {
+    "title": "Detailed Map of the Russian Empire, sheet 69",
+    "author": "His Imperial Majesty’s Map Depot",
+    "note": "Sheet 69 of the 1816 edition of the Detailed Map of the Russian Empire and Neighbouring Foreign Territories, commonly known as the Hundred-Sheet Map. Sheet A carries the title and key. This reproduction is cropped.",
+    "origin": "Detailed Map of the Russian Empire and Neighbouring Territories (the Hundred-Sheet Map)."
+  },
+  "1191728fd1": {
+    "title": "Detailed Map of the Russian Empire, sheet 73",
+    "author": "His Imperial Majesty’s Map Depot",
+    "note": "Sheet 73 of the 1816 edition of the Detailed Map of the Russian Empire and Neighbouring Foreign Territories, commonly known as the Hundred-Sheet Map. Sheet A carries the title and key. This reproduction is cropped.",
+    "origin": "Detailed Map of the Russian Empire and Neighbouring Territories (the Hundred-Sheet Map)."
+  },
+  "53e4c1d52c": {
+    "title": "‘Greetings from Astrakhan’ postcard",
+    "author": "Publisher unknown",
+    "note": "A souvenir postcard sent out under the title ‘Greetings from Astrakhan’. The date refers to the postcard or its edition. The photograph may have been taken at a different time.",
+    "origin": "Picture postcard"
+  },
+  "051ad0de73": {
+    "title": "Landing stages on the Balda at Krasny Yar",
+    "author": "Photographer unknown",
+    "note": "The river landings by the village of Krasny Yar, 1894. The caption calls the river the Balda, now usually spelt Bolda.",
+    "place": "Volga River",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "03fb8e214d": {
+    "title": "Landing stages on the Balda at Krasny Yar, second view",
+    "author": "Photographer unknown",
+    "note": "The landing stages near Krasny Yar. The source spells the river’s name Balda, now usually written Bolda.",
+    "place": "Volga River",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "f26eeadd93": {
+    "title": "The landing stage at Chyorny Yar",
+    "author": "Photographer unknown",
+    "note": "The river landing at Chyorny Yar.",
+    "place": "Volga River",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "fb3c7d41ea": {
+    "title": "Berezhnoy’s fisheries on the Balda, 1894",
+    "author": "Photographer unknown",
+    "note": "Berezhnoy’s fisheries near Astrakhan. The caption uses Balda, an older spelling of Bolda.",
+    "place": "Outskirts of Astrakhan",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "c5a1c9852d": {
+    "title": "Fisheries on the Balda, 1894",
+    "author": "Photographer unknown",
+    "note": "The photograph shows the fisheries on the river called the Balda in the caption, now usually spelt Bolda.",
+    "place": "Outskirts of Astrakhan",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "4691a74daa": {
+    "title": "Razin’s men take Astrakhan in 1670",
+    "author": "Decker",
+    "note": "This later depiction cannot establish exactly where the events took place or what the people involved looked like.",
+    "place": "Astrakhan Kremlin",
+    "date": "c. 1719"
+  },
+  "e16362132e": {
+    "title": "Astrakhan, after an original by Adam Olearius",
+    "author": "Cornelis de Bruijn, after Adam Olearius",
+    "note": "A view of the city from Pieter van der Aa’s early eighteenth-century edition of Adam Olearius’s travels in Muscovy, Tartary and Persia. Cornelis de Bruijn based the illustrations on the original drawings by Olearius.",
+    "date": "Early 18th century"
+  },
+  "5e499008a3": {
+    "title": "Fisheries on the Balda at Krasny Yar, 1894",
+    "author": "Photographer unknown",
+    "note": "A view of the fisheries near Krasny Yar. The caption uses Balda, an older spelling of Bolda.",
+    "place": "Outskirts of Astrakhan",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "8ad35e2cd6": {
+    "title": "Fishing boats on the Kutum, 1894",
+    "author": "Photographer unknown",
+    "note": "Fishing vessels moored on the Kutum in Astrakhan.",
+    "place": "Kutum River",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "691532b581": {
+    "title": "A fishing camp on the Balda, 1894",
+    "author": "Photographer unknown",
+    "note": "A fishing camp on the Bolda River, spelt Balda in the caption.",
+    "place": "Outskirts of Astrakhan",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "7e8ad40e9a": {
+    "title": "Trinity Cathedral in Astrakhan, 1894",
+    "author": "Photographer unknown",
+    "note": "The old cathedral in the Astrakhan Kremlin.",
+    "place": "Astrakhan Kremlin",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "fef4f2aae6": {
+    "title": "Trinity Cathedral and the house associated with Marina Mnishek, 1894",
+    "author": "Photographer unknown",
+    "note": "The source identifies the house as a former residence of Marina Mnishek. The caption gives her first name as Maria.",
+    "place": "Astrakhan Kremlin",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "d208b6a11c": {
+    "title": "Trinity Cathedral and the house associated with Marina Mnishek, second view, 1894",
+    "author": "Photographer unknown",
+    "note": "The source identifies the house as a former residence of Marina Mnishek. The caption gives her first name as Maria.",
+    "place": "Astrakhan Kremlin",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "208d35a3f1": {
+    "title": "Assumption Cathedral in Astrakhan, 1894",
+    "author": "Photographer unknown",
+    "note": "A view of the Assumption Cathedral in the Astrakhan Kremlin.",
+    "place": "Astrakhan Kremlin",
+    "origin": "Astrakhan section of the pre-revolutionary photographic album The Volga from Its Source to the Caspian Sea."
+  },
+  "ca2776e380": {
+    "title": "Church of the Nativity before 1911",
+    "author": "Photographer unknown",
+    "note": "The Church of the Nativity of Christ still has its old dome in this photograph. The new dome was built in 1911.",
+    "date": "Before 1911"
+  },
+  "3d6d267a27": {
+    "title": "Illustrated Astrakhan. Essays on the Past and Present",
+    "author": "A. N. Shtylko",
+    "note": "A. N. Shtylko, Saratov, 1896. The scan comprises 212 pages. Advertisements appear on pages 3–35 and from page 184 onwards. Page 45 shows a view after Olearius and pages 48 and 183 contain city plans. See the catalogue’s index of illustrations."
+  },
+  "leaf3-7": {
+    "title": "Title page of the almanac",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The publishers describe the almanac as an illustrated annual. Astrakhan in Your Pocket, page 7 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-11": {
+    "title": "Advertisement for the fishermen’s co-operative union",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The Astrakhan union offers fish and caviar for sale and lists the supplies it buys, from netting to tea and sugar. Astrakhan in Your Pocket, page 11 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-101": {
+    "title": "Stringing fish on a raft",
+    "author": "Astrakhan in Your Pocket",
+    "note": "Workers thread vobla, or Caspian roach, onto strings on a raft at the fishery. The exact location is unknown. Astrakhan in Your Pocket, page 101 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-103": {
+    "title": "Fishing boat",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The caption calls this type of fishing boat a stoechnaya lodka. The exact location is unknown. Astrakhan in Your Pocket, page 103 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-105": {
+    "title": "A vessel taking on the catch at sea",
+    "author": "Astrakhan in Your Pocket",
+    "note": "Fishing boats come alongside a larger vessel to deliver their catch. The exact location is unknown. Astrakhan in Your Pocket, page 105 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-107": {
+    "title": "Setting a fishing net",
+    "author": "Astrakhan in Your Pocket",
+    "note": "A fisherman pays out the net from his boat. The exact location is unknown. Astrakhan in Your Pocket, page 107 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-109": {
+    "title": "A seine net drawn to the bank",
+    "author": "Astrakhan in Your Pocket",
+    "note": "Fishermen bring a seine net into the shallows. The exact location is unknown. Astrakhan in Your Pocket, page 109 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-111": {
+    "title": "Packing fish",
+    "author": "Astrakhan in Your Pocket",
+    "note": "Workers pack the fish into barrels. The exact location is unknown. Astrakhan in Your Pocket, page 111 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-113": {
+    "title": "Hauling in the seine net",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The fishermen use a capstan on the bank to draw in the net. The exact location is unknown. Astrakhan in Your Pocket, page 113 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-115": {
+    "title": "Preparing sturgeon for curing",
+    "author": "Astrakhan in Your Pocket",
+    "note": "Workers prepare fish for balyk, a cured delicacy. In the Caspian fish trade, the term ‘red fish’ in the caption referred to sturgeon. The exact location is unknown. Astrakhan in Your Pocket, page 115 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-181": {
+    "title": "A bridge over the Kutum",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The view looks along the river towards the bridge. Astrakhan in Your Pocket, page 181 of the digital copy. The date is the year of publication.",
+    "place": "Kutum River",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-183": {
+    "title": "A boat on the Varvatsi Canal",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The almanac identifies the waterway as the Varvatsi Canal. A similar view on page 94 of Shtylko’s Illustrated Astrakhan is labelled as the Kutum. The exact location remains uncertain. Astrakhan in Your Pocket, page 183 of the digital copy. The date is the year of publication.",
+    "place": "Varvatsi Canal",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-185": {
+    "title": "A landscape in the Volga delta",
+    "author": "Astrakhan in Your Pocket",
+    "note": "An open stretch of the Volga delta. Astrakhan in Your Pocket, page 185 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-315": {
+    "title": "A road through the Volga delta",
+    "author": "Astrakhan in Your Pocket",
+    "note": "A horse and cart on a road through the delta. Astrakhan in Your Pocket, page 315 of the digital copy. The date is the year of publication.",
+    "place": "Volga River",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-317": {
+    "title": "The Astrakhan steppe",
+    "author": "Astrakhan in Your Pocket",
+    "note": "An open view across the steppe in the Astrakhan region. Astrakhan in Your Pocket, page 317 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-396": {
+    "title": "An advertisement listing 11/8 Rosa Luxemburg Street",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The Astrakhan branch of the Stalingrad State Trading Association advertises iron, wire and nails and gives its address as 11/8 Rosa Luxemburg Street. Astrakhan in Your Pocket, page 396 of the digital copy. The date is the year of publication.",
+    "place": "Nikolskaya Street",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3-399": {
+    "title": "A schematic plan of Astrakhan with a colour key",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The plan was issued as a supplement to the directory. Astrakhan in Your Pocket, page 399 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3a27-72": {
+    "title": "The cathedral and bell tower in a Volga guidebook",
+    "author": "Published by Léon Decroze",
+    "note": "Illustrated Album and Guide to the Volga, page 72 of the digital copy. The date is the year of publication.",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3a27-78": {
+    "title": "A. A. Zeveke’s steamers",
+    "author": "Published by Léon Decroze",
+    "note": "Illustrated Album and Guide to the Volga, page 78 of the digital copy. The date is the year of publication.",
+    "place": "Volga River",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leaf3a27-79": {
+    "title": "The Zeveke pier in Astrakhan",
+    "author": "Published by Léon Decroze",
+    "note": "Illustrated Album and Guide to the Volga, page 79 of the digital copy. The date is the year of publication.",
+    "place": "Volga River",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leafpallas-303": {
+    "title": "The altar at the Indian Merchants’ Compound, plate VIII",
+    "author": "Peter Simon Pallas, Travels through the Southern Provinces of the Russian Empire, vol. I",
+    "note": "Pallas describes his visit in 1793. This plate appears on page 303 of the digital copy of the 1812 edition.",
+    "place": "Indian Merchants’ Compound",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "leafpallas-305": {
+    "title": "Merchants gathered at the Indian Merchants’ Compound, plate IX",
+    "author": "Peter Simon Pallas, Travels through the Southern Provinces of the Russian Empire, vol. I",
+    "note": "Pallas describes his visit in 1793. This plate appears on page 305 of the digital copy of the 1812 edition.",
+    "place": "Indian Merchants’ Compound",
+    "rights": "Page from a historical edition digitised and available through the Internet Archive."
+  },
+  "sh45": {
+    "title": "Astrakhan in 1636, after a drawing by Adam Olearius",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 45 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh48": {
+    "title": "A map of the city with a key",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 48 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh53": {
+    "title": "Astrakhan in the eighteenth century",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 53 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh54": {
+    "title": "A panorama from the reign of Catherine the Great",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 54 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh61": {
+    "title": "The Assumption Cathedral and its former bell tower",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 61 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Astrakhan Kremlin",
+    "origin": "Saratov, 1896"
+  },
+  "sh68": {
+    "title": "Astrakhan from the Volga, after a drawing by S. Gmelin",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 68 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Volga River",
+    "origin": "Saratov, 1896"
+  },
+  "sh70": {
+    "title": "Astrakhan from the south-east, after a drawing by S. Gmelin",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 70 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh71": {
+    "title": "Gostiny Dvor, the merchants’ courtyard, seen from the Kremlin",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 71 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Astrakhan Kremlin",
+    "origin": "Saratov, 1896"
+  },
+  "sh73": {
+    "title": "The Public Assembly Club",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 73 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh75": {
+    "title": "Moskovskaya Street and the governor’s residence",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 75 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh78": {
+    "title": "Monument to Alexander II, the Tsar Liberator",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 78 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh82": {
+    "title": "The technical secondary school",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 82 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh88": {
+    "title": "Vozdvizhensky Bridge over the Kutum",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 88 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Kutum River",
+    "origin": "Saratov, 1896"
+  },
+  "sh89": {
+    "title": "The summer clubhouse in Arkadia Gardens",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 89 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Arkadia Gardens",
+    "origin": "Saratov, 1896"
+  },
+  "sh90": {
+    "title": "The entertainment pavilion in Arkadia Gardens",
+    "author": "A. N. Shtylko",
+    "note": "Here the Russian word vokzal refers to a garden pavilion for public entertainment. Illustrated Astrakhan, page 90 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Arkadia Gardens",
+    "origin": "Saratov, 1896"
+  },
+  "sh93": {
+    "title": "The women’s night shelter and the Vorobyov dining hall",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 93 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh94": {
+    "title": "Kutum Embankment from Sapozhnikovsky Bridge",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 94 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works. A similar view in the 1925 almanac is labelled “Varvatsi Canal”. The location remains uncertain.",
+    "place": "Kutum River",
+    "origin": "Saratov, 1896"
+  },
+  "sh101": {
+    "title": "The Strelka seen from Commercial Bridge",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 101 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh102": {
+    "title": "Nikolskaya Street in Kosa",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 102 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Nikolskaya Street",
+    "origin": "Saratov, 1896"
+  },
+  "sh103": {
+    "title": "The Old Exchange at the end of Nikolskaya Street",
+    "author": "A. N. Shtylko",
+    "note": "In Illustrated Astrakhan (p. 55), Shtylko describes the damage the storm of 1892 did to the wooden platform where merchants met. He also writes about the pier and the newspaper trade on Nikolskaya Street.",
+    "place": "Nikolskaya Street",
+    "origin": "Saratov, 1896"
+  },
+  "sh104": {
+    "title": "Steam navigation on the Volga",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 104 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Volga River",
+    "origin": "Saratov, 1896"
+  },
+  "sh105": {
+    "title": "The Samolyot Steamship Company’s pier",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 105 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Volga River",
+    "origin": "Saratov, 1896"
+  },
+  "sh106": {
+    "title": "The Caucasus and Mercury Steamship Company’s pier",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 106 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Volga River",
+    "origin": "Saratov, 1896"
+  },
+  "sh119": {
+    "title": "Varvatsi Canal",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 119 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "place": "Varvatsi Canal",
+    "origin": "Saratov, 1896"
+  },
+  "sh123": {
+    "title": "The Armenian Church of Saints Peter and Paul",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 123 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh124": {
+    "title": "The Lutheran church",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 124 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh125": {
+    "title": "The vocational school for girls",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 125 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh127": {
+    "title": "The façades of the shelters",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 127 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh130": {
+    "title": "Peter the Great’s boat",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 130 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh155": {
+    "title": "Workers at a fishery",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 155 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh156": {
+    "title": "Hauling in the seine net",
+    "author": "A. N. Shtylko",
+    "note": "The crew draw a large fishing net towards the shore. Illustrated Astrakhan, page 156 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh159": {
+    "title": "A fishery on the riverbank",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 159 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh160": {
+    "title": "A school and a church at the fisheries",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 160 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh164": {
+    "title": "A rural scene at Tinaki",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 164 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh166": {
+    "title": "The lake at Tinaki, known for its healing waters",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 166 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh183": {
+    "title": "A city map with an index of places",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan, page 183 of 212 in the original PDF. The edition dates from 1896 and includes reproductions of earlier works.",
+    "origin": "Saratov, 1896"
+  },
+  "sh79": {
+    "title": "Asphalt outside Serebryakov’s shop and Aleksandrovsky Garden",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 79 of the digital copy."
+  },
+  "sh81": {
+    "title": "Moskovskaya Street and the shops below the technical secondary school",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 81 of the digital copy."
+  },
+  "sh86": {
+    "title": "Morning at Bolshiye Isady market",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 86 of the digital copy."
+  },
+  "sh92": {
+    "title": "The horse market and Rozhdestvenskaya Square",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 92 of the digital copy."
+  },
+  "sh95": {
+    "title": "The road surface on Sapozhnikovsky Bridge",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 95 of the digital copy."
+  },
+  "sh100": {
+    "title": "The waterworks at the Strelka",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 100 of the digital copy."
+  },
+  "sh108": {
+    "title": "The paving on Politseyskaya Street",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 108 of the digital copy."
+  },
+  "sh118": {
+    "title": "Six bridges and the timber embankments",
+    "author": "A. N. Shtylko",
+    "note": "Illustrated Astrakhan. Essays on the Past and Present, page 118 of the digital copy."
+  },
+  "edge52": {
+    "title": "A walk along the wooden pavements beside the canal",
+    "author": "See the title page",
+    "note": "The Lower Volga Governorates. Astrakhan Governorate, page 182 of the digital copy.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "guide62": {
+    "title": "From the Kremlin gate to Parade Square",
+    "author": "N. P. Bogolyubov, with illustrations after drawings by A. P. Bogolyubov",
+    "note": "The Volga from Tver to Astrakhan, page 421 of the digital copy.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "guide62b": {
+    "title": "Tree-lined walks and wooden pavements beside the canal",
+    "author": "N. P. Bogolyubov, with illustrations after drawings by A. P. Bogolyubov",
+    "note": "The Volga from Tver to Astrakhan, page 422 of the digital copy.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "pier96": {
+    "title": "From the pier into town",
+    "author": "A. S. Razmadze",
+    "note": "The Volga from Nizhny Novgorod to Astrakhan, page 210 of the digital copy.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "walls26": {
+    "title": "The White City and the Kremlin gates",
+    "author": "N. F. Leontiev",
+    "note": "The Significance of Peter the Great for the Astrakhan Region, page 30 of the digital copy.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "walls27": {
+    "title": "Seven gates, each with a tower",
+    "author": "N. F. Leontiev",
+    "note": "The Significance of Peter the Great for the Astrakhan Region, page 31 of the digital copy.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "sand1722": {
+    "title": "How Astrakhan’s streets were paved under Peter the Great",
+    "author": "N. F. Leontiev",
+    "note": "The Significance of Peter the Great for the Astrakhan Region, page 39 of the digital copy.",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "source-canal": {
+    "title": "Varvatsi Canal",
+    "author": "Brockhaus and Efron Encyclopedic Dictionary",
+    "note": "How the marshes were drained, the banks reinforced and tree-lined walks laid out.",
+    "date": "1744 to the 19th century",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "source-bldg": {
+    "title": "The story of Grigoryev House on Nikolskaya Street",
+    "author": "Astrakhan Puppet Theatre",
+    "note": "The merchant Grigoryev’s house, the Russo-Asiatic Bank and the remodelling of the façade.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "source-wath": {
+    "title": "How Astrakhan got its water supply",
+    "author": "Astrvodokanal",
+    "note": "From the city council’s decision to build the waterworks to the day the pump started up at the Strelka.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "source-dmt2": {
+    "title": "Plotnikov’s Winter Theatre",
+    "author": "Astrakhan Drama Theatre",
+    "note": "The opening of the theatre on Teatralnaya Square.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "source-rv2": {
+    "title": "The bridge over the Buzan",
+    "author": "History of the Ryazan–Ural Railway",
+    "note": "The first trains on the stretch of railway between the Buzan and Astrakhan.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "source-pvh": {
+    "title": "A new home for the puppet theatre",
+    "author": "Astrakhan Puppet Theatre",
+    "note": "The company’s move from the House of Officers.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "source-oldtrain": {
+    "title": "Astrakhan railway station",
+    "author": "PastVu",
+    "note": "An early view of the station.",
+    "date": "Before 1917",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "electric-start": {
+    "title": "Open platforms on Astrakhan’s first trams",
+    "author": "Astrakhan Electric Transport",
+    "note": "This photograph of the opening shows trams with open end platforms and poles with long, curved cantilever arms supporting the overhead wires.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-square": {
+    "title": "A tram in Cathedral Square",
+    "author": "PastVu",
+    "note": "Car No. 13 appears on this postcard published by L. Sharber. Its roof projects over the open end platform.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-old": {
+    "title": "Tram No. 20 in service",
+    "author": "TransPhoto",
+    "note": "Photograph by Georgy Dolibov. State Catalogue of the Museum Fund of the Russian Federation, No. 10863583.",
+    "place": "Astrakhan",
+    "date": "November 1907",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-narrow": {
+    "title": "Narrow-gauge trams",
+    "author": "TransPhoto",
+    "note": "Among the first fifteen powered tramcars were two-axle models built in Graz.",
+    "place": "Astrakhan",
+    "date": "From 1900",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-ring": {
+    "title": "The tram pavilion in Oktyabrskaya Square",
+    "author": "PastVu",
+    "note": "The line curves around the square. Look for the slender, pale poles, the wires suspended above the tracks and the bow collector on the tram roof.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-circle": {
+    "title": "The turning loop in Oktyabrskaya Square",
+    "author": "PastVu",
+    "note": "Two tracks circle the pavilion. A row of slender poles follows the inner edge of the loop.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-mid": {
+    "title": "Overhead wires by the House of Unions",
+    "author": "PastVu",
+    "note": "Span wires cross the bend on Sverdlova Street. The insulators and T-shaped fittings are visible.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-volga": {
+    "title": "Two tracks on Volzhskaya Street",
+    "author": "PastVu",
+    "note": "Smooth poles with crossarms line the tracks. A bell-shaped street lamp hangs from a curved bracket to one side.",
+    "place": "Astrakhan",
+    "date": "c. 1965",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-tat": {
+    "title": "A tram on Tatishcheva Street",
+    "author": "TransPhoto",
+    "note": "The northern section of the broad-gauge line.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-curve": {
+    "title": "Turning off Tatishcheva Street",
+    "author": "PastVu",
+    "note": "Tall, slender poles and span wires follow the curve at the junction with Henri Barbusse Street.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-church": {
+    "title": "Volzhskaya Street by the Church of St John Chrysostom",
+    "author": "PastVu",
+    "note": "Two contact wires run above the curving tracks. A pale pole stands at the edge of the road.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-seventies": {
+    "title": "A tram by the Astrakhanskaya Hotel",
+    "author": "TransPhoto",
+    "note": "Car No. 219 on Route 1 travels along Sverdlova Street.",
+    "place": "Astrakhan",
+    "date": "c. 1980",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-rose": {
+    "title": "Route 2 on Fioletova Street",
+    "author": "TransPhoto",
+    "note": "KTM-5M3 No. 255 at the Rosa Luxemburg Street stop. A pantograph rises above the ribbed body of the tram.",
+    "place": "Astrakhan",
+    "date": "c. 1985",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-ninety": {
+    "title": "Route 4 on Pobedy Street",
+    "author": "TransPhoto",
+    "note": "Car No. 140, a model 71-605A, on Route 4. Contact wires and span wires run above both tracks.",
+    "place": "Astrakhan",
+    "date": "18 July 1991",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-fiol": {
+    "title": "Route A on Fioletova Street",
+    "author": "TransPhoto",
+    "note": "Car No. 1034, a model 71-608K, has four doors on the right-hand side.",
+    "place": "Astrakhan",
+    "date": "17 September 2003",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-pobeda": {
+    "title": "A blue tram on Pobedy Street",
+    "author": "TransPhoto",
+    "note": "Car No. 133 on Route 3 at a tram stop.",
+    "place": "Astrakhan",
+    "date": "18 April 2007",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-april": {
+    "title": "Tram tracks beside the road",
+    "author": "TransPhoto",
+    "note": "Car No. 136 on a stretch of double track beside the road. Look for the span wires and the street lamp bracket.",
+    "place": "Astrakhan",
+    "date": "30 April 2007",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-gone": {
+    "title": "After the city centre line closed",
+    "author": "TransPhoto",
+    "note": "The tracks remained on Fioletova Street after the trams stopped running.",
+    "place": "Astrakhan",
+    "date": "1 May 2007",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-centre": {
+    "title": "How the tram lines closed",
+    "author": "Astrakhan Electric Transport",
+    "note": "A chronology of the city’s electric transport system, listing the last routes and the dates when services ended.",
+    "place": "Astrakhan",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-last": {
+    "title": "The last run on Route 3",
+    "author": "Arbuz (local news)",
+    "note": "The streets and stops along Astrakhan’s last tram line.",
+    "place": "Astrakhan",
+    "date": "July 2007",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-fleet": {
+    "title": "Astrakhan’s tram fleet",
+    "author": "Astrakhan Electric Transport",
+    "note": "A history of the fleet, from the first two-axle trams to the four-door 71-608KM.",
+    "place": "Astrakhan",
+    "date": "20th–21st centuries",
+    "rights": "Link to the item in the original collection."
+  },
+  "electric-map": {
+    "title": "Map of the tram network",
+    "author": "Astrakhan Electric Transport",
+    "note": "The map includes the lines along Fioletova, Volzhskaya, Tatishcheva and Pobedy streets.",
+    "place": "Astrakhan",
+    "date": "Before 2005",
+    "rights": "Link to the item in the original collection."
+  },
+  "garden-ast": {
+    "title": "Bratsky Garden",
+    "author": "Astrakhan Museum Reserve",
+    "note": "From Market Square to the Governor’s Garden. The account covers the monuments of 1884, 1918 and 1977, the fountains and the railings.",
+    "place": "Bratsky Garden",
+    "date": "17th–21st centuries",
+    "rights": "See the source for terms of use."
+  },
+  "garden-iri": {
+    "title": "The monuments of Bratsky Garden",
+    "author": "Istorichesky Bagazh · Institute of Russian History, Russian Academy of Sciences",
+    "note": "A monument by A. M. Opekushin, the Eternal Flame and the memorial stele. Sources disagree on when the garden was first laid out.",
+    "place": "Bratsky Garden",
+    "date": "19th–21st centuries",
+    "rights": "See the source for terms of use."
+  },
+  "gate-east": {
+    "title": "The cathedral bell tower and the Prechistensky Gate",
+    "author": "Wikimedia Commons",
+    "note": "Three passageways run through the base of the bell tower.",
+    "place": "Astrakhan Kremlin",
+    "date": "21st century",
+    "rights": "See the source for terms of use."
+  },
+  "nik-view0": {
+    "title": "The Gurbolikov House from Admiralteyskaya Street",
+    "author": "Alexxx1979",
+    "note": "Looking from the square towards the Volga on 9 May. The Gurbolikov House stands at the corner of 13 Nikolskaya Street and 25 Admiralteyskaya Street. On the right, count the seven windows and seven round medallions above the shops.",
+    "place": "13 Nikolskaya Street / 25 Admiralteyskaya Street",
+    "rights": "Alexxx1979, Wikimedia Commons, CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized and converted to WebP"
+  },
+  "nik-view1": {
+    "title": "Nikolskaya Street",
+    "author": "Wikimedia Commons",
+    "note": "A modern photograph. The source lists the photographer and the date.",
+    "place": "Nikolskaya Street",
+    "date": "21st century",
+    "rights": "See the source for terms of use."
+  },
+  "nik-view2": {
+    "title": "The Artemyev House and its neighbours",
+    "author": "Wikimedia Commons",
+    "note": "A modern photograph. The source lists the photographer and the date.",
+    "place": "Nikolskaya Street",
+    "date": "21st century",
+    "rights": "See the source for terms of use."
+  },
+  "nik-view4": {
+    "title": "The Agamzhanov House at 5 Nikolskaya Street",
+    "author": "Wikimedia Commons",
+    "note": "A modern photograph. The source lists the photographer and the date.",
+    "place": "Nikolskaya Street",
+    "date": "21st century",
+    "rights": "See the source for terms of use."
+  },
+  "nik-view5": {
+    "title": "The puppet theatre on Nikolskaya Street",
+    "author": "Wikimedia Commons",
+    "note": "A modern photograph. The source lists the photographer and the date.",
+    "place": "Nikolskaya Street",
+    "date": "21st century",
+    "rights": "See the source for terms of use."
+  },
+  "pallas-raft": {
+    "title": "Rafts carrying fish near Astrakhan",
+    "author": "Peter Simon Pallas",
+    "note": "Peter Simon Pallas describes how fish were transported by river in Travels through the Southern Provinces of the Russian Empire, vol. I, pp. 213–214.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "quay-today": {
+    "title": "Petrovskaya Embankment",
+    "author": "Astrakhanskie Novosti (Astrakhan News)",
+    "note": "A walk along the river past the sculpture Lady with a Little Dog near Nikolskaya Street.",
+    "place": "Volga River",
+    "date": "21st century",
+    "rights": "See the source for terms of use."
+  },
+  "pv572499": {
+    "title": "“Live Fish”, a floating shop",
+    "author": "PastVu · photographer unknown",
+    "note": "A slide from a private collection. The exact location of the shop’s mooring is uncertain.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv1100813": {
+    "title": "Floating baths on the Volga",
+    "author": "L. A. Mishin",
+    "note": "A negative from a private collection, taken ten years before the 1975 view.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv681394": {
+    "title": "Volga Embankment",
+    "author": "M. Redkin",
+    "note": "From the Astrakhan postcard set published by Planeta.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv1926947": {
+    "title": "The embankment in It Can’t Be!",
+    "author": "S. Poluyanov, cinematographer",
+    "note": "The railings along the river in a scene from the film, released in 1975.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv344717": {
+    "title": "A view of the pier in Astrakhan",
+    "author": "PastVu · photographer unknown",
+    "note": "A slide from a private collection.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv572505": {
+    "title": "The landing stage and gangways in Astrakhan",
+    "author": "PastVu · photographer unknown",
+    "note": "A slide from a private collection.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv357051": {
+    "title": "The Samolyot pier",
+    "author": "PastVu · photographer unknown",
+    "note": "The wooden pier and the buildings along the bank.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv1605547": {
+    "title": "Near the Samolyot pier",
+    "author": "M. I. Karmanov",
+    "note": "The pier on the Volga and its wooden decking.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "pv782428": {
+    "title": "Transferring a cargo of beer in Astrakhan",
+    "author": "PastVu · photographer unknown",
+    "note": "Loading beer for transport by river. The exact location is unknown.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "volga-cage": {
+    "title": "A live fish pen on the Volga Embankment",
+    "author": "Astrakhan in Your Pocket",
+    "note": "The directory lists the manager, Fyodor Andreyevich Kurakin, his assistant, Yakov Ivanovich Tarasov, and the telephone number, 4-46.",
+    "place": "Volga River",
+    "rights": "See the source for terms of use."
+  },
+  "sh4": {
+    "title": "Smirnov’s hotel by the city scales",
+    "author": "A. N. Shtylko",
+    "note": "An advertisement in Illustrated Astrakhan, digital page 4. The hotel stood in Kosa opposite the Kremlin and offered up to 60 rooms from 75 kopecks a night. The advertisement repeats the view of Nikolskaya Street on p. 54.",
+    "place": "Nikolskaya Street",
+    "origin": "Saratov, 1896"
+  },
+  "sh5": {
+    "title": "M. L. Burakov’s shop",
+    "author": "A. N. Shtylko",
+    "note": "An advertisement in Illustrated Astrakhan, digital page 5. The branches included shops at the Sobornye and Nikolskie gates of the Evening Market.",
+    "place": "Evening Market",
+    "origin": "Saratov, 1896"
+  },
+  "sh18": {
+    "title": "The former Mochalovskaya Hotel on Nikolskaya Street",
+    "author": "A. N. Shtylko",
+    "note": "An advertisement in Illustrated Astrakhan, digital page 18. The hotel occupied I. K. Fyodorov’s building opposite the Volga–Kama Commercial Bank. Its fifty rooms cost between 75 kopecks and five roubles a night. The telephone number was 44.",
+    "place": "Nikolskaya Street",
+    "origin": "Saratov, 1896"
+  },
+  "sh27": {
+    "title": "The Armenia restaurant and its rooms",
+    "author": "A. N. Shtylko",
+    "note": "An advertisement in Illustrated Astrakhan, digital page 27. The restaurant served dishes from the Caucasus in Safontsev House on Skarzhinskaya Street.",
+    "place": "Skarzhinskaya Street",
+    "origin": "Saratov, 1896"
+  },
+  "walls28": {
+    "title": "The earthen rampart from the Volga to the Kutum",
+    "author": "N. F. Leontiev",
+    "note": "The Significance of Peter the Great for the Astrakhan Region, p. 28. A description of the city at the time of Peter’s visit in 1722.",
+    "place": "Settlements outside the Kremlin",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "mal3": {
+    "title": "The first fortress on the left bank",
+    "author": "K. N. Malinovsky",
+    "note": "In The Astrakhan Kremlin (p. 3), K. N. Malinovsky cites the English traveller Anthony Jenkinson’s account of the timber and earth defences in 1558.",
+    "place": "Astrakhan Kremlin",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "mal11": {
+    "title": "How the city grew and the walls came down",
+    "author": "K. N. Malinovsky",
+    "note": "The Astrakhan Kremlin, p. 11. An 1828 report on the stone wall of the White City describes its extension in 1631 and its dismantling by 1826.",
+    "place": "Astrakhan Kremlin",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "mal16": {
+    "title": "Zhitny Yard, the granary enclosure beside the Kremlin",
+    "author": "K. N. Malinovsky",
+    "note": "The Astrakhan Kremlin, p. 16. The account lists the buildings along the south wall.",
+    "place": "Astrakhan Kremlin",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "oz88": {
+    "title": "The Kremlin and the White City",
+    "author": "N. Ya. Ozeretskovsky",
+    "note": "A Description of Kola and Astrakhan, p. 88. The author describes Zhitny Yard and its enclosure, then turns to the surviving walls of the White City. The book was published in 1804.",
+    "place": "White City",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "oz89": {
+    "title": "A timber palisade and six gates",
+    "author": "N. Ya. Ozeretskovsky",
+    "note": "A Description of Kola and Astrakhan, p. 89. An account of the gates and damage to the wall on the south side of the White City. The book was published in 1804.",
+    "place": "White City",
+    "rights": "Historical edition. The holding institution sets out the terms of use for the digital copy."
+  },
+  "vor58": {
+    "title": "The walls and towers of the Astrakhan Kremlin",
+    "author": "A. V. Vorobyov",
+    "note": "Pages 6–18 describe the masonry, the construction of the passageways and alterations to the towers, drawing on inventories and surveys of the Kremlin.",
+    "place": "Astrakhan Kremlin",
+    "rights": "See the source for terms of use."
+  },
+  "ad-pervov": {
+    "title": "S. P. Pervov & Co. in Smirnov House",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1907",
+    "note": "Advertisement, p. 18. S. P. Pervov & Co. ran a wine shop and delicatessen in V. I. Smirnov’s building. Customers could order wines, Havana cigars, sweets, biscuits and dried fruit by calling 461.",
+    "place": "Nikolskaya and Esplanadnaya streets",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-kitaev": {
+    "title": "Fyodor Kitayev’s shop on the corner of Artilleriyskaya Street",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1905",
+    "note": "Columns 43–44. Fyodor Ivanovich Kitayev, successor to Kitayev & Son, sold hardware, building materials and window glass. The directory places the shop in Agamzhanov House at the corner of Nikolskaya and Artilleriyskaya streets.",
+    "place": "Nikolskaya and Artilleriyskaya streets",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-banks": {
+    "title": "Five banks in Kosa and on Esplanadnaya Street",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1912",
+    "note": "Directory, column 103. The Volga–Kama Commercial Bank occupied premises belonging to Churbakov’s heirs. The Russian Commercial and Industrial Bank occupied Tavrizov House and the Russo-Asiatic Bank was in Grigoryev House. The Azov–Don Commercial Bank owned its building on the corner of Prodolno-Volzhskaya Street. The Russian Bank for Foreign Trade was in Kern House on Esplanadnaya Street.",
+    "place": "Nikolskaya, Prodolno-Volzhskaya and Esplanadnaya streets",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-clock": {
+    "title": "A watchmaker opposite the Volga–Kama Commercial Bank",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1905",
+    "note": "Advertisement, p. 11. M. V. Dembo sold and repaired watches and clocks, offering to wind them at customers’ homes. He also repaired pressure gauges, vacuum gauges and compasses. Customers were told to look opposite the Volga–Kama Commercial Bank.",
+    "place": "Former Mochalov House, Nikolskaya Street",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-tea": {
+    "title": "Wissotzky & Co. and Karavan on Nikolskaya Street",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1911",
+    "note": "Column 240. Under “Tea and sugar”, the directory lists two firms on Nikolskaya Street. Wissotzky & Co. traded from Grigoryev House and Karavan from Churbakov House.",
+    "place": "Grigoryev House and Churbakov House, Nikolskaya Street",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-dogadin": {
+    "title": "Traders in Shchepnoy Row and Agaryansky Row",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1910",
+    "note": "The directory lists merchants, shopkeepers and craftsmen by trade. Alexei Georgievich Dogadin of Shchepnoy Row appears under the heading “Agaryansky goods, bast fibre and bast products, coal”.",
+    "place": "Shchepnoy Row, Kosa",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-boat": {
+    "title": "Cabs, trams and the ferry across the Volga",
+    "author": "The Whole Volga (Vsya Volga). Guidebook, Directory and Almanac for 1908",
+    "note": "Page 90. A horse-drawn cab from the piers cost 30 or 40 kopecks, a tram ride 3 or 5 kopecks and a ferry crossing 2 to 5 kopecks. On Nikolskaya Street the guide mentions the Mochalovskaya and Smirnovskaya hotels, the crowds and the hiring of workers.",
+    "place": "The piers and Nikolskaya Street",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-music": {
+    "title": "Gramophones and records by the Exchange",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1912",
+    "note": "Advertisement, p. 12. Adam Nikolayevich Misirov sold stockings, lace, perfume, gramophones and records. His haberdashery warehouse stood opposite the Khalafov brothers’ trading house.",
+    "place": "E. K. Sergeyeva’s house, Nikolskaya Street",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-sharber": {
+    "title": "L. Sharber’s stationery and Shevtsov’s clothing and footwear",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1905",
+    "note": "Columns 85–86. Sharber sold paper, briefcases and ledgers on Politseyskaya Street. The same page advertises Shevtsov’s clothing and shoe shop in Agamzhanov House on Nikolskaya Street.",
+    "place": "Politseyskaya and Nikolskaya streets",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "pv165136": {
+    "title": "Nikolskaya Street from the Artillery Tower",
+    "author": "PastVu",
+    "note": "Looking towards the Volga. The dates come from the photograph’s catalogue entry.",
+    "place": "Nikolskaya Street",
+    "rights": "See the source for terms of use."
+  },
+  "pv196698": {
+    "title": "The junctions at the start of Nikolskaya Street",
+    "author": "PastVu",
+    "note": "The caption names Artilleriyskaya, Esplanadnaya and Shosseynaya streets. The corner building on the right has two addresses today, 25 Admiralteyskaya Street and 13 Nikolskaya Street.",
+    "place": "Nikolskaya Street",
+    "rights": "See the source for terms of use."
+  },
+  "pv196700": {
+    "title": "Along Nikolskaya Street towards the Volga",
+    "author": "PastVu",
+    "note": "A view down the shopping street. The source gives a broad date range for the photograph.",
+    "place": "Nikolskaya Street",
+    "rights": "See the source for terms of use."
+  },
+  "pv196701": {
+    "title": "The Gurbolikov House on Nikolskaya Street",
+    "author": "PastVu",
+    "note": "Looking towards the Volga. The original caption identifies the building on the right as the Gurbolikov House, now 13 Nikolskaya Street.",
+    "place": "Nikolskaya Street",
+    "rights": "See the source for terms of use."
+  },
+  "pv196702": {
+    "title": "Along Shosseynaya Street towards Commercial Bridge",
+    "author": "PastVu",
+    "note": "Looking towards the Kutum. The caption identifies the building on the left as the Gurbolikov House, now 25 Admiralteyskaya Street.",
+    "place": "Shosseynaya Street",
+    "rights": "See the source for terms of use."
+  },
+  "pv357729": {
+    "title": "Rosa Luxemburg Street seen from the Kremlin",
+    "author": "PastVu",
+    "note": "The street after the demolition of Smirnov’s former hotel. The caption tentatively dates the demolition to 1928.",
+    "place": "Nikolskaya Street",
+    "rights": "See the source for terms of use."
+  },
+  "ad-branches": {
+    "title": "Astrakhan banks in the city directory",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1912",
+    "note": "Columns 111–112 list the Russian Commercial and Industrial Bank on Prodolno-Volzhskaya Street. Its telephone number, 200, matches the entry for Nikolskaya Street in the reference section of the same volume.",
+    "place": "Astrakhan",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  },
+  "ad-iron": {
+    "title": "Hardware and the address of Kitayev’s shop",
+    "author": "All Astrakhan and the Astrakhan Region. Yearbook for 1911",
+    "note": "The 1911 list of ironmongers still gives Akhmatovskaya Street as Kitayev’s address. It does not establish when the Nikolskaya Street branch closed.",
+    "place": "Astrakhan",
+    "rights": "Public domain. Digital copy from the Internet Archive."
+  }
+}

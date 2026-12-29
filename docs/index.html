@@ -519,6 +519,6 @@ html[lang=en] #walkViews button{white-space:normal}
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=fd71ccbaf7be';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=c1f1ad4faaa1';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>
 </body></html>

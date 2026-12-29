@@ -15,7 +15,13 @@ dialog{background:#f9f5ee;color:inherit;border:0;border-radius:11px;width:min(10
 <script>
 const local=@LOCAL@, embedded=window.parent!==window, $=s=>document.querySelector(s),esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),norm=x=>x.toLowerCase().replaceAll('ё','е').replaceAll('ѣ','е').replaceAll('і','и').replaceAll('ѳ','ф'),q=$('#query'),mode=$('#mode'),sort=$('#sort'),grid=$('#grid'),dlg=$('#detail')
 const linked=@LINKED@;let records,photos,books,page=0,kind='Все',hits=[],corpus=[],selected='',pending=decodeURIComponent(location.hash.slice(1)),timer
-function fmt(y){return parseInt(y.match(/\d{4}/)?.[0]||({'XVI':1550,'XVII':1650,'XVIII':1750,'XIX':1850,'XX':1900}[y.match(/[XVI]+/)?.[0]]||2000))}
+function fmt(y){
+ const year=y.match(/\d{4}/)
+ if(year)return Number(year[0])
+ const roman=['XVI','XVII','XVIII','XIX','XX','XXI']
+ const century=Number(y.match(/(\d+)(?:st|nd|rd|th)\b/)?.[1]) || roman.indexOf(y.match(/[XVI]+/)?.[0])+16
+ return century<16?2000:(century-1)*100+50
+}
 const kinds=['Все','Фотографии','Открытки','Карты','Листы альбома','Графика','Живопись','Свидетельства','Книги','Кино','Документы','Справки','Трамвай','Указатели']
 function idRec(id){return records.find(t=>t.id===id)}
 function showMode(){
@@ -23,6 +29,8 @@ function showMode(){
  $('.tabs').innerHTML=words?'<span class="muted">Поиск по фрагменту слова в сканах. Попробуйте «разин», «кутум», «astrakan» или «aftrakhan». Старые буквы ѣ и і можно вводить как е и и.</span>':kinds.map(t=>'<button class="'+(kind===t?'on':'')+'" data-filter="'+t+'">'+t+'<b>'+(t==='Все'?records:records.filter(r=>r.kind===t)).length+'</b></button>').join('')
  q.placeholder=words?'Введите от трёх букв':'Кутум, Дюма, Никольская, 1894…'
 }
+// Catalogue searches also accept unaccented names. Preserve offsets for book OCR.
+const catalogueText=s=>norm(s).replace(/\p{Script=Latin}\p{M}*/gu,c=>c.normalize('NFD').replace(/\p{M}/gu,'')).replace(/[’‘]/g,"'").replace(/[–—]/g,'-')
 let fetching=null;function filter(){
  if(mode.value==="ocr"&&!books){grid.innerHTML="<p>Читаем тексты книг…</p>";if(!fetching)fetching=loadBooks().then(x=>{books=x;filter()}).catch(()=>{fetching=null;grid.innerHTML="<p>Не удалось открыть тексты. Попробуйте ещё раз.</p>"});return}
  page=0;let word=norm(q.value.trim());let words=mode.value==='ocr'
@@ -36,6 +44,7 @@ let fetching=null;function filter(){
    for(let c of corpus){let j=c.s.indexOf(word);if(j>=0)hits.push({...c,j,n:word.length})}
   }
  }else{
+  word=catalogueText(word)
   hits=records.filter(r=>(!$("#has").checked||r.local)&&(kind==='Все'||r.kind===kind)&&word.split(/\s+/).every(t=>r.search.includes(t)))
   if(sort.value!=='best')hits.sort((a,b)=>(fmt(a.date)-fmt(b.date))*(sort.value==='asc'?1:-1))
  }
@@ -73,7 +82,7 @@ function detail(r){
  if(!r)return
  let img=photos[r.id],here=local&&r.local?r.local+(r.page&&r.local.endsWith('pdf')?'#page='+r.page:''):''
  const a=(url,label,cls='')=>url?'<a rel="noopener noreferrer" target="_blank" class="'+cls+'" href="'+esc(url)+'">'+label+'</a>':''
- $('.inside').innerHTML=(img?'<div class="pic"><img alt="" src="'+img+'"></div>':'')+'<article><div class="meta">'+r.kind+' · '+esc(r.date)+'</div><h2>'+esc(r.title)+'</h2><p><b>'+esc(r.author)+'</b></p>'+(r.place?'<p>'+esc(r.place)+'</p>':'')+'<p>'+esc(r.id==='954d3234e0'?'Борис Кустодиев. «Мост. Астрахань», 1918 год. Место хранения — музей-квартира И. И. Бродского в Санкт-Петербурге.':r.id==='book2a13'?'Описание кремля и семи ворот Белого города см. на страницах 26–27.':r.note)+'</p>'+(embedded&&linked[r.id]?'<button class="onmap" onclick="parent.postMessage({goStory:this.dataset.route},&quot;*&quot;)" data-route="'+linked[r.id]+'">К рассказу в городе</button>':'')+'<div class="links">'+a(here,'Файл из архива','go')+a(r.id==='book2a13'?r.url+'/page/n29/mode/2up':r.url,'Источник ↗',here?'':'go')+a(r.direct,r.id.startsWith('sh')&&r.page?'PDF, лист '+r.page:r.page?'Всё издание ↗':'Оригинал ↗')+'</div><small>'+esc(r.rights)+'</small></article>'
+ $('.inside').innerHTML=(img?'<div class="pic"><img alt="" src="'+img+'"></div>':'')+'<article><div class="meta">'+r.kind+' · '+esc(r.date)+'</div><h2>'+esc(r.title)+'</h2><p><b>'+esc(r.author)+'</b></p>'+(r.place?'<p>'+esc(r.place)+'</p>':'')+'<p>'+esc(r.note)+'</p>'+(embedded&&linked[r.id]?'<button class="onmap" onclick="parent.postMessage({goStory:this.dataset.route},&quot;*&quot;)" data-route="'+linked[r.id]+'">К рассказу в городе</button>':'')+'<div class="links">'+a(here,'Файл из архива','go')+a(r.id==='book2a13'?r.url+'/page/n29/mode/2up':r.url,'Источник ↗',here?'':'go')+a(r.direct,r.id.startsWith('sh')&&r.page?'PDF, лист '+r.page:r.page?'Всё издание ↗':'Оригинал ↗')+'</div><small>'+esc(r.rights)+'</small></article>'
  const pair=pairs.find(a=>(a[0]===r.id||a[1]===r.id)&&photos[a[0]]&&photos[a[1]])
  if(pair){let b=document.createElement('button');b.textContent='Сравнить два вида';b.className='compare';b.onclick=()=>compare(pair);$('.inside .links').before(b)}
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;selected=r.id
@@ -81,8 +90,9 @@ function detail(r){
 $('#has').onchange=filter;function reset(){$('#has').checked=false;q.value='';kind='Все';mode.value='all';sort.value='best';showMode();filter()}
 function action(hash){if(!records){pending=hash;return}reset();if(kinds.includes(hash)){kind=hash;showMode();filter()}else if(hash)detail(idRec(hash))}
 function download(json){
+ const columns=['id','kind','date','title','author','url','note','place','direct','rights','local','origin','page']
  let fields='Код|Раздел|Датировка|Название|Автор или издание|Карточка|Аннотация|Место|Оригинал|Права|Файл|Происхождение|Лист'.replaceAll('|','\t')
- let data=records.map(({search,...r})=>r),str=json?JSON.stringify(data,null,2):'\ufeff'+fields+'\n'+data.map(r=>Object.values(r).map(x=>String(x).replace(/[\t\r\n]/g,' ')).join('\t')).join('\n')
+ let data=records.map(({search,...r})=>r),str=json?JSON.stringify(data,null,2):'\ufeff'+fields+'\n'+data.map(r=>columns.map(key=>String(r[key]).replace(/[\t\r\n]/g,' ')).join('\t')).join('\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:json?'application/json':'text/tab-separated-values'}));a.download='Astrakhan.'+(json?'json':'tsv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
@@ -99,7 +109,8 @@ let data=Uint8Array.from(atob('@DATA@'),c=>c.charCodeAt(0)),body=new Blob([data]
 let library=await new Response(body).json();records=library.rows;books=library.books;photos=library.photos
 let priority=['0bd505af28','300f6e8fb5','4691a74daa','71e2653094','9eea9b1c4c','0ba69a78c6','208d35a3f1','b1ee43cada','8ad35e2cd6','04def568fd','e16362132e','0bd505af28','leaf3-181','f69cf095eb','dumas_street','leafpallas-305','book2a13','9eea9b1c4c','leaf3-399','e70426c1e2','c692391692','leaf3-183','300f6e8fb5','a403a67366','0520501a5f','leaf3a27-79','df9190486d','leaf3-115','indian','fab','ol11']
 let rank=r=>priority.includes(r.id)?priority.indexOf(r.id):photos[r.id]?45:90
-for(let r of records)r.search=norm([r.id,r.kind,r.title,r.date,r.note,r.author,r.place,r.origin].join(' '))
+const originalLabels=[]
+for(const [i,r] of records.entries())r.search=catalogueText([originalLabels[i],r.id,r.kind,r.title,r.date,r.note,r.author,r.place,r.origin].join(' '))
 records.sort((a,b)=>rank(a)-rank(b)||fmt(a.date)-fmt(b.date))
 $('#lead').textContent=records.length+' записей о городе и крае. В поиске доступны тексты '+(books?Object.keys(books).length:53)+' изданий. Отдельные листы и версии одного сюжета собраны с указанием источника.'
 action(pending)

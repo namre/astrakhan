@@ -504,6 +504,25 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  assert.deepEqual(mp3('docs/en/people'),mp3('docs/people'))
  const library=JSON.parse(read('docs/en/archive.html').split('let library=')[1].split(';records=library.rows;')[0])
  const catalog=json('catalog.json')
- assert.deepEqual(library.rows.map(({id,url,direct})=>[id,url,direct]),catalog.map(({id,url,direct})=>[id,url,direct]))
+ const translations=json('locales/catalog.en.json')
+ const dictionary=json('locales/en.json')
+ assert.deepEqual(Object.keys(translations).sort(),catalog.map(x=>x.id).sort())
+ assert.equal(library.rows.length,catalog.length)
+ for(const [i,source] of catalog.entries()){
+  const copy=translations[source.id],entry=library.rows[i]
+  assert.deepEqual(entry,{...source,kind:dictionary[source.kind],...copy})
+  for(const key of ['url','direct','local','page','id'])assert.equal(entry[key],source[key])
+  for(const key of ['title','author','note','place','rights','date']){
+   assert.equal(Boolean(entry[key]),Boolean(source[key]),source.id+'/'+key)
+   // Fabricius gives three Russian search strings for locating passages in the original.
+   const text=entry[key].replace(source.id==='fab'&&key==='note'?/“[а-яё ]+”/gi:/$/,'')
+   assert(!/[а-яё]/i.test(text),source.id+'/'+key)
+  }
+  if(source.date.startsWith('До '))assert.equal(entry.date,'Before '+source.date.slice(3))
+  if(source.note.includes('Дата съёмки может отличаться'))assert.match(entry.note,/photograph may have been taken at a different time/i)
+ }
+ for(const [id,part] of [['stre','Jan Janszoon Struys'],['sh90','entertainment pavilion'],['sh105','Samolyot'],['sh156','seine net'],['electric-last','Route 3'],['ad-iron','Kitayev'],['4691a74daa','c. 1719'],['book3a27','Léon Decroze']]){
+  assert(Object.values(translations[id]).some(value=>value.includes(part)),id)
+ }
  console.log({languages:['ru','en'],records:catalog.length,englishTracks:mp3('docs/en/people').length})
 }
