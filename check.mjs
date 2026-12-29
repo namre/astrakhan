@@ -495,6 +495,17 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
    assert(page.includes('<html lang="'+lang+'">') && page.includes(source))
    assert.equal(page.match(/id="language"/g)?.length,1)
   }
+  for(const [name,image] of [['index.html','city'],['archive.html','archive']]){
+   const page=read(dir+'/'+name),content=k=>page.match(new RegExp('<meta (?:name|property)="'+k+'" content="([^"]+)"'))?.[1]
+   const canonical=page.match(/<link rel="canonical" href="([^"]+)"/)[1]
+   assert.equal(content('og:url'),canonical)
+   assert(page.includes('hreflang="'+lang+'" href="'+canonical+'"'))
+   assert.equal(/[а-яё]/i.test(content('description')+content('og:title')),lang==='ru')
+   assert.equal(content('og:image'),'https://astrakhan.namre.app/share/'+image+'-'+lang+'.jpg')
+   assert(fs.statSync('docs/share/'+image+'-'+lang+'.jpg').size<300000)
+   assert(page.includes(lang==='ru'?'href="/promo/?lang=ru"':'href="/en/promo/"'))
+   assert(read('docs/sitemap.xml').includes('<loc>'+canonical+'</loc>'))
+  }
   for(const file of ['astrakhan.mp4','short.mp4','cover.jpg',lang+'.vtt','subtitles-'+(lang==='ru'?'en':'ru')+'.vtt']){
    assert(fs.statSync(dir+'/promo/'+file).size>100)
    assert(read(dir+'/promo/index.html').includes(file))
