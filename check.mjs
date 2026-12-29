@@ -368,7 +368,27 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 // bell tower and the interruption of the southern wall before the 1840s.
 {
  const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
- const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1838,1896,1912,1925,1958,1965,1975,2026]
+ const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
+ const {wallHistory}=load('wallHistory')
+ const expected=new Map([[1744,[15,0,0]],[1793,[0,9,5]],[1810,[0,9,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
+ const mini=json('src/small.json')
+ assert.deepEqual(wallHistory.map(row=>row[0]),[...expected.keys()])
+ for(const [year,title,text,refs,event] of wallHistory){
+  assert(title&&text&&refs.length>1)
+  for(const id of refs)assert(ids.has(id)&&mini[id]?.[5],id)
+  if(event)assert(events.some(e=>e.id===event&&e.year===year))
+  const {enclosure}=F.defensesAt(year),town=enclosure.filter(e=>e.work==='town')
+  assert.deepEqual(['white','ruin','pale'].map(type=>town.filter(e=>e.type===type).length),expected.get(year))
+  assert.equal(enclosure.filter(e=>e.work==='yard').length,year<1825?5:0)
+  assert.equal(town.some(e=>e.b===F.core[5]),year<1825)
+  assert.equal(town.some(e=>e.a===F.core[3]),year<1826)
+  for(const {a,b,from,to,start,end} of enclosure){
+   const distance=(v,w)=>Math.hypot(v[0]-w[0],v[1]-w[1])
+   assert(end>start&&Math.abs(distance(from,to)-(end-start))<1e-8)
+   assert(Math.abs(distance(from,a)-(a[2]===1?4:0))<1e-8)
+   assert(Math.abs(distance(to,b)-(b[2]===1?4:0))<1e-8)
+  }
+ }
  const gates=F.belt.filter(p=>p[2]===1)
  assert.equal(gates.length,7)
  for(const y of years){

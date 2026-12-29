@@ -325,10 +325,9 @@ function outworks(d){
   for(let t=-w*.41;t<w*.46;t+=13)box(x+t,z-.05*t,0,3.8,h+.1,3.2,0x513a2c,a)
  }
  const seen=new Set()
- for(const {a:start,b:end,type} of d.enclosure){
-  const [x,z,g]=start,[X,Z,G]=end
+ for(const {a:start,b:end,type,start:b,end:l} of d.enclosure){
+  const [x,z]=start,[X,Z,G]=end
   const a=Math.atan2(Z-z,X-x),u=cos(a),v=sin(a)
-  const l=Math.hypot(X-x,Z-z)-(G===1?4:0),b=g===1?4:0
   if(type==='pale'){
    line(x+u*b,z+v*b,x+l*u,z+l*v,0,.4,2.33,0x926142)
    for(let i=b;i<l;i+=1.48)box(x+u*i,z+v*i,.03,.35,.47,2.66+.23*sin(i*3),0x6d4935,a)

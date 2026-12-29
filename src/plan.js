@@ -42,8 +42,8 @@ export function flatScene(c,D){
   if(current>=1875&&current<1943)paint([354,-81,439,-81,439,33,354,33],'#91a36c')
   if(current>=1884)paint([407,-28,415,-28,415,-20,407,-20],'#634f35')
   if(current>=1975)paint([300,-37,308,-37,308,-29,300,-29],'#765442')
-  for(const {a:[x,z,gate],b:[X,Z],type} of fort.enclosure){
-   g.beginPath();g.moveTo(x,z);g.lineTo(X,Z)
+  for(const {a:[x,z,gate],from,to,type} of fort.enclosure){
+   g.beginPath();g.moveTo(...from);g.lineTo(...to)
    g.lineWidth=type==='pale'?2.4:type==='ruin'?4.7:7
    g.strokeStyle=type==='ruin'?'#9b795a':type==='pale'?'#805031':'#81472b';g.stroke()
    if((type==='white'||type==='yard')&&gate!==2){

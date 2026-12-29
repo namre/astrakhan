@@ -5,6 +5,7 @@ export const core=[[-335,209],[-258,95],[4,-63],[222,-136],[200,36],[182,195],[-
 // 1777 survey + project, registered on the three Kremlin corners. 1 = opening,
 // 2 = bend without a tower. The seven gates are the c.1722 interpretation.
 export const belt=[core[3],[433,-220,1],[564,-214,2],[713,-183],[894,-150,1],[1090,-128],[1150,-48,2],[1172,41,1],[1184,176],[937,209,1],[691,243,1],[495,281,1],[407,293,2],[256,309,1],[191,280],core[5]]
+// 1760 separates two render states. It is not a recorded demolition date.
 export const fortified=y=>y>=1631&&y<1760
 const earthWest=[[-799,702],[-548,988],[-459,1129],[-106,1064],[209,806],[320,850],[647,800],[980,936]]
 const earthEast=[[1128,940],[1263,815],[1636,672],[1792,552],[1934,448]]
@@ -19,7 +20,13 @@ export function defensesAt(y){
  const outer=y>=1722&&y<=1744?[earthWest,earthEast]:[]
  const yardHere=y>=1631&&y<1825
  const enclosure=[],curtain=[],towers=[]
- const add=(a,b,type)=>enclosure.push({a,b,type})
+ // Keep the 8 m passages open in the 3D model, the plan and the
+ // projected overview. Retain the original ends for the gate meshes.
+ const add=(a,b,type,work='town')=>{
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1])
+  const start=a[2]===1?4:0,end=length-(b[2]===1?4:0)
+  enclosure.push({a,b,type,work,start,end,from:split(a,b,start/length),to:split(a,b,end/length)})
+ }
  if(full)for(let j=1;j<belt.length;j++)add(belt[j-1],belt[j],'white')
  else if(y>=1760&&y<1826){
   // The junctions still appear on the 1798 and 1810 plans. Vorobyev
@@ -41,7 +48,7 @@ export function defensesAt(y){
  }
  if(yardHere)for(let j=1;j<yard.length;j++){
   const type=y<1760?'yard':j===1||j===5?'ruin':'pale'
-  add(yard[j-1],yard[j],type)
+  add(yard[j-1],yard[j],type,'yard')
  }
  const gone=y>=1765&&y<1813
  const cuts=[[],[],[],[],[],[],[]]
