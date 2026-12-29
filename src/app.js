@@ -827,6 +827,7 @@ function openPlace(r){
   (voice?heading(r):'<div class="label">'+(r.date||r.year)+' · '+title+'</div><h2>'+escape(r.title)+'</h2>'+
   (r.place?'<div class="minor">'+icon('MapPin',14)+' '+escape(r.place)+'</div>':''))+
   '<div class="options life-tools">'+controls+placeSwitch+more+'</div>'+browse+
+  (r.id==='nansen'?nansenTour():'')+
   (voice?account(r):'<p>'+escape(r.text)+'</p>')+
   (r.quote?'<blockquote>«'+escape(r.quote)+'»<small>'+escape(r.credit)+'</small></blockquote>':'')+
   (voice?connections(r):'')+'<div class="next">'+jump(-1,icon('ArrowLeft',15)+' Назад')+jump(1,'Дальше '+icon('ArrowRight',15))+'</div>'+
@@ -1020,9 +1021,13 @@ function backToList(){
  let [page,q,scroll]=returnList||[state==='moment'?'chronicle':'buildings','',0]
  collection(page,q);body.scrollTop=scroll
 }
+function nansenTour(){
+ const path=useEnglish?'/en/nansen/':'/nansen/?lang=ru'
+ return '<a class="life-link nansen-tour" href="'+path+'#6d224">'+icon('Camera',19)+'<span>Астрахань глазами Нансена<small>Аудиоэкскурсия · 15 фотографий</small></span>'+icon('ArrowRight',17)+'</a>'
+}
 function list(){
  syncHash('stories');selected=null;pinFilter=true
- sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2><button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-nik="0">Никольская · 11 остановок '+icon('Map',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
+ sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2>'+nansenTour()+'<button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-nik="0">Никольская · 11 остановок '+icon('Map',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
 }
 function focusSpot(s){
  if(s.id==='white'){
@@ -1057,7 +1062,7 @@ function story(s){
  const guests=people.filter(r=>r.story===s.id)
  const meeting=guests.length?'<h3>Люди и события</h3>'+guests.map(visitPerson).join(''):''
  const next='<div class="next"><button data-story="'+route[(i+route.length-1)%route.length].id+'">'+icon('ArrowLeft',15)+' Назад</button><button data-story="'+route[(i+1)%route.length].id+'">'+(i===route.length-1?'С начала':'Дальше')+' '+icon('ArrowRight',15)+'</button></div>'
- sheet('story',icon('ChevronLeft',15)+(tab==='Все'?'Все истории':tab)+' · '+(i+1)+' из '+route.length,'<div class="label">'+s.y+' · '+s.tag+(flat?'':' · Реконструкция')+'</div><h2>'+s.title+'</h2><div class="minor">'+icon('MapPin',14)+' '+s.where+'</div>'+(flat?'':'<button id="watchAgain" class="cta">'+icon('Play',14)+' Смотреть сцену</button>')+'<p>'+s.text+'</p>'+(!flat&&['nik','bank'].includes(s.id)?'<button class="cta" data-plate="'+(s.id==='nik'?0:2)+'">'+icon('Camera',16)+' Сопоставить с городом</button>':'')+meeting+'<button class="source" data-lib="'+s.refs[0]+'">'+icon('BookOpen',15)+' '+escape(lib[s.refs[0]][0])+'</button>'+next+jumps+f+'<h3>Откуда мы это знаем</h3>'+s.refs.map(ref).join('')+(s.pic&&!lib[s.pic]?.[3]&&!s.refs.includes(s.pic)?ref(s.pic):'')+'<button class="cta" id="compare">'+icon('Layers2',15)+' Сравнить с сегодняшним видом</button>')
+ sheet('story',icon('ChevronLeft',15)+(tab==='Все'?'Все истории':tab)+' · '+(i+1)+' из '+route.length,'<div class="label">'+s.y+' · '+s.tag+(flat?'':' · Реконструкция')+'</div><h2>'+s.title+'</h2><div class="minor">'+icon('MapPin',14)+' '+s.where+'</div>'+(s.id==='nansen'?nansenTour():'')+(flat?'':'<button id="watchAgain" class="cta">'+icon('Play',14)+' Смотреть сцену</button>')+'<p>'+s.text+'</p>'+(!flat&&['nik','bank'].includes(s.id)?'<button class="cta" data-plate="'+(s.id==='nik'?0:2)+'">'+icon('Camera',16)+' Сопоставить с городом</button>':'')+meeting+'<button class="source" data-lib="'+s.refs[0]+'">'+icon('BookOpen',15)+' '+escape(lib[s.refs[0]][0])+'</button>'+next+jumps+f+'<h3>Откуда мы это знаем</h3>'+s.refs.map(ref).join('')+(s.pic&&!lib[s.pic]?.[3]&&!s.refs.includes(s.pic)?ref(s.pic):'')+'<button class="cta" id="compare">'+icon('Layers2',15)+' Сравнить с сегодняшним видом</button>')
  changeYear(s.y);focusSpot(s)
  if(!flat){
   $('#watchAgain').onclick=()=>toggleStage(true)
@@ -1100,7 +1105,7 @@ function library(id=''){
  reading?.pause()
  stop();then=0;let div=$('#library');div.hidden=false
  let frame=div.querySelector('iframe')
- if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nik4&lang='+document.documentElement.lang+'#'+encodeURIComponent(id)}
+ if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nansen1&lang='+document.documentElement.lang+'#'+encodeURIComponent(id)}
  else frame.contentWindow.postMessage({openRecord:id},'*')
  frame.focus()
 }

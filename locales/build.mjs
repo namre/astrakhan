@@ -65,7 +65,7 @@ await build({
   plugins:[{name:'language',setup(b){
     b.onLoad({filter:new RegExp('/src/('+modules+')\\.js$')},({path})=>{
       let js=literals(read(path,'utf8'))
-      if(path.endsWith('/app.js')) js=js.replace('src="people/', 'src="../people/').replace('src="img/', 'src="../img/').replace('archive.html?v=nik4','archive.html?v=en2')
+      if(path.endsWith('/app.js')) js=js.replace('src="people/', 'src="../people/').replace('src="img/', 'src="../img/')
       if(path.endsWith('/journey.js'))js=js.replace(".replace('.',',')","")
       return {contents:js}
     })

@@ -526,3 +526,36 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  }
  console.log({languages:['ru','en'],records:catalog.length,englishTracks:mp3('docs/en/people').length})
 }
+
+// A tour stop must retain its photo, both languages, master ID and matching media.
+{
+ const guide=json('src/nansen/guide.json'), labels=json('src/nansen/labels.json')
+ assert.deepEqual(guide.map(r=>r.n),[224,225,226,227,228,230,231,232,233,234,235,236,237,238,239])
+ const entries=library.filter(r=>r.author==='Фритьоф Нансен')
+ assert.equal(entries.length,guide.length)
+ for(const [index,lang] of ['ru','en'].entries()){
+  const page=read((lang==='en'?'docs/en':'docs')+'/nansen/index.html')
+  assert(page.includes('<html lang="'+lang+'">')&&page.includes(read('locales/language.js')))
+  const data=JSON.parse(page.split('id="data">')[1].split('</script>')[0])
+  assert.equal(data.labels.date,index?'13 July 1925':'13 июля 1925')
+  assert.equal(data.labels.original,labels.original[index])
+  assert.equal(data.shots.length,guide.length)
+  assert(!page.includes('cityData'))
+  for(const [i,s] of data.shots.entries()){
+   const row=entries.find(x=>x.id===s.id)
+   assert(row.url.endsWith('6d'+s.n+'.jpg')&&row.note.includes('13 июля 1925'))
+   assert.equal(s.n,guide[i].n)
+   assert.deepEqual(s.copy,guide[i][lang])
+   assert(s.copy.length===4 && s.copy.every(Boolean))
+   assert(s.focus.length===2 && s.focus.every(x=>x>0 && x<1))
+   assert(s.aspect>.89&&s.aspect<1.04)
+   assert(s.video===([226,234].includes(s.n)))
+   assert.equal(s.track,lang==='ru'&&s.n===231?null:lang+s.n+'.mp3')
+   const files=['img/'+s.id+'.webp','nansen/'+s.n+'.webp']
+   if(s.video)files.push('nansen/'+s.n+'.mp4')
+   if(s.track)files.push('nansen/'+s.track)
+   for(const f of files)assert(fs.statSync('docs/'+f).size>10000,f)
+  }
+ }
+ console.log({tour:'Nansen',frames:guide.length,languages:2,motion:2})
+}
