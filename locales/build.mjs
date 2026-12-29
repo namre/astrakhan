@@ -8,11 +8,25 @@ const root=process.argv[2]||'docs'
 const en=join(root,'en')
 mkdirSync(en,{recursive:true})
 const words=JSON.parse(read('locales/en.json','utf8'))
+// The same words can have different meanings in a title, an address or a caption.
+// Keep the full record and the smaller city bibliography in sync by source ID.
+const catalogue=JSON.parse(read('locales/catalog.en.json','utf8'))
+const displayFields=new Set(['title','author','note','place','date','rights','origin'])
+function entry(id){
+  if(!Object.hasOwn(catalogue,id))throw Error('Missing English catalogue entry: '+id)
+  const copy=catalogue[id]
+  if(!copy.title || !copy.author)throw Error('Incomplete catalogue entry: '+id)
+  for(const [key,value] of Object.entries(copy)){
+    if(!displayFields.has(key) || typeof value!=='string' || !value.trim())throw Error('Invalid catalogue field: '+id+'/'+key)
+  }
+  return copy
+}
 const misses=new Set()
 const tr=value=>{
   if(!/[а-яё]/i.test(value)||/^(?:https?:|\/\/)/.test(value)||/\.(?:png|webp|pdf|jpe?g|tif)$/i.test(value))return value
   const key=value.trim()
-  if(key.includes('"'))return markup(value); if(!Object.hasOwn(words,key)){misses.add(key);return value}
+  if(key.includes('"'))return markup(value)
+  if(!Object.hasOwn(words,key)){misses.add(key);return value}
   return value.replace(key,()=>words[key])
 }
 // The views contain markup split between quoted fragments. Keep every tag,
@@ -51,15 +65,22 @@ await build({
   plugins:[{name:'language',setup(b){
     b.onLoad({filter:new RegExp('/src/('+modules+')\\.js$')},({path})=>{
       let js=literals(read(path,'utf8'))
-      if(path.endsWith('/app.js')) js=js.replace('src="people/', 'src="../people/').replace('src="img/', 'src="../img/').replace('archive.html?v=nik3','archive.html?v=en1')
+      if(path.endsWith('/app.js')) js=js.replace('src="people/', 'src="../people/').replace('src="img/', 'src="../img/').replace('archive.html?v=nik4','archive.html?v=en2')
       if(path.endsWith('/journey.js'))js=js.replace(".replace('.',',')","")
       return {contents:js}
     })
     b.onLoad({filter:/\/src\/(atlas|encounters|small|chronicle|fleet)\.json$/},({path})=>{
       let v=JSON.parse(read(path,'utf8'))
       if(path.endsWith('atlas.json'))v.houses=localise(v.houses)
-      else v=localise(v)
-      if(path.endsWith('small.json'))for(const row of Object.values(v))if(row[3])row[3]='../'+row[3]
+      else if(path.endsWith('small.json')){
+        for(const [id,row] of Object.entries(v)){
+          const copy=entry(id)
+          row[0]=copy.title
+          row[1]=copy.author
+          if(row[3])row[3]='../'+row[3]
+          if(copy.date)row[4]=copy.date
+        }
+      }else v=localise(v)
       return {contents:JSON.stringify(v),loader:'json'}
     })
   }}]
@@ -75,12 +96,27 @@ const start=code.indexOf('let library={'),end=code.indexOf(';records=library.row
 if(start<0||end<0)throw Error('Missing archive data')
 const library=JSON.parse(code.slice(start+12,end))
 const original=library.rows
-library.rows=localise(original)
+if(Object.keys(catalogue).length!==original.length)throw Error('Check English catalogue against catalog.json')
+library.rows=original.map(row=>{
+  const copy=entry(row.id)
+  for(const field of ['note','place','date','rights','origin']){
+    if(/[а-яё]/i.test(row[field]) && !copy[field] && !/^https?:/.test(row[field])){
+      throw Error('Untranslated '+field+' for '+row.id)
+    }
+  }
+  return {...row,kind:tr(row.kind),...copy}
+})
+// Rewrite web previews only. Downloadable catalogue paths stay relative to the collection.
+for(const [id,path] of Object.entries(library.photos)){
+  if(path.startsWith('img/'))library.photos[id]='../'+path
+}
 const bilingual=original.map(r=>[r.title,r.author,r.place].join(' '))
-let archive=english(markup(before))+'<script>'+literals(code.slice(0,start))+
-  'const originals='+JSON.stringify(bilingual).replaceAll('</','<\\/')+';let library='+JSON.stringify(library).replaceAll('</','<\\/')+
-  literals(code.slice(end,code.indexOf('</script>'))).replace('for(let r of records)r.search=norm([r.id','for(let [i,r] of records.entries())r.search=norm([originals[i],r.id')+'</script></body></html>'
-archive=photoPaths(archive)
+const scripts=literals(code.slice(end,code.indexOf('</script>')))
+if(!scripts.includes('const originalLabels=[]'))throw Error('Missing archive search index')
+let archive=english(markup(before))+'<script>'+photoPaths(literals(code.slice(0,start)))+
+  'let library='+JSON.stringify(library).replaceAll('</','<\\/')+
+  scripts.replace('const originalLabels=[]',()=>'const originalLabels='+JSON.stringify(bilingual).replaceAll('</','<\\/'))+
+  '</script></body></html>'
 write(join(en,'index.html'),language(city,true,''))
 write(join(en,'archive.html'),language(archive,true,'archive.html'))
 write(join(root,'index.html'),language(index,false,''))

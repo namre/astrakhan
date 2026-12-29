@@ -1100,7 +1100,7 @@ function library(id=''){
  reading?.pause()
  stop();then=0;let div=$('#library');div.hidden=false
  let frame=div.querySelector('iframe')
- if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nik3&lang='+document.documentElement.lang+'#'+encodeURIComponent(id)}
+ if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nik4&lang='+document.documentElement.lang+'#'+encodeURIComponent(id)}
  else frame.contentWindow.postMessage({openRecord:id},'*')
  frame.focus()
 }
