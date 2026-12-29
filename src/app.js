@@ -144,6 +144,7 @@ function playFrame(t){
  then=t
  if(at>=duration()&&playing){playing=false;playerUI()}
  const q=$('#screen').getBoundingClientRect()
+ scene.sharp?.hold()
  show.render(at,{x:q.left,y:q.top,w:q.width,h:q.height},orbit)
  const caption=show.caption||captions[selected.id][Math.min(2,Math.floor(at/6))]
  if($('#caption').textContent!==caption)$('#caption').textContent=caption
@@ -310,10 +311,13 @@ function tick(t){
  }
  view.x=limit(view.x,-4900,5500);view.z=limit(view.z,-5300,5900)
  const camera=state==='photos'&&view.map?walkCamera():state==='place'?placeCamera(t,dt):state==='walk'?walkCamera():state==='walls'?wallCamera():view
+ const loop=!matching&&running&&!flat&&!view.map&&view.d<=850&&!document.hidden&&$('#library').hidden
+ const settle=scene.sharp?.step(t,{view:camera,world:[year,selected?.car,night].join(),held:pt.size>0,loop})
  scene.setYear(year,selected?.car);scene.render(camera,t,running);positionPins();walkPlan()
  markBelt(overviewYear(year)&&!view.walk&&view.d>=990&&(panel.hidden||state==='walls'||atWallStop()||selected?.id==='white')&&Math.hypot(view.x-400,view.z-83)<1100)
  clearTimeout(refresh)
- if(!matching&&running&&!flat&&!view.map&&view.d<=850&&!document.hidden&&$('#library').hidden)refresh=setTimeout(draw,Math.max(1,38-(performance.now()-t)))
+ if(loop)refresh=setTimeout(draw,Math.max(1,38-(performance.now()-t)))
+ else if(settle)refresh=setTimeout(draw,settle)
 }
 function fly(target,animate=true){
  let to={...view,...target},from={...view}
@@ -1169,7 +1173,9 @@ window.addEventListener('message',e=>{
  if(e.data?.goStory){$('#library').hidden=true;story(find(e.data.goStory))}
 })
 const norm=t=>t.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').replace(/\b(улица|ул)\b/g,'').trim()
-const address=[...D.n,...D.s,...D.a.map(([i,num,x,z])=>[D.q[i]+' '+num,x,z])].map(([n,x,z])=>[useEnglish?latin(n):n,x,z,norm(n+' '+latin(n))])
+// 34 thousand rows, only for the search field. Build them on the first query.
+let addressRows
+const addresses=()=>addressRows??=[...D.n,...D.s,...D.a.map(([i,num,x,z])=>[D.q[i]+' '+num,x,z])].map(([n,x,z])=>[useEnglish?latin(n):n,x,z,norm(n+' '+latin(n))])
 function search(){
  if(state==='search'){closePanel();return}
  sheet('search',icon('Search')+' Найти в городе','<input type="search" aria-label="Адрес, место или событие" id="term" placeholder="Например, Никольская, 7"><div id="results"></div>')
@@ -1182,7 +1188,7 @@ function search(){
   const matches=t.length>1?places.filter(r=>matchParts(parts,norm([r.title,r.role||portraits[r.id]?.role,r.place,r.text,r.monologue,r.year,r.date].join(' ')))).sort((a,b)=>Number(norm(b.title).includes(t))-Number(norm(a.title).includes(t))):[]
   if(matches.length)extra='<h3>Жизнь города</h3>'+matches.slice(0,6).map(placeButton).join('')+extra
   let hit=[],seen=new Set()
-  if(t.length>1)for(let [n,x,z,plain] of address)if(!seen.has(n)&&parts.every(p=>/^\d+$/.test(p)?plain.split(' ').includes(p):plain.includes(p))){hit.push([n,x,z]);seen.add(n)}
+  if(t.length>1)for(let [n,x,z,plain] of addresses())if(!seen.has(n)&&parts.every(p=>/^\d+$/.test(p)?plain.split(' ').includes(p):plain.includes(p))){hit.push([n,x,z]);seen.add(n)}
   hit.sort((a,b)=>a[0].length-b[0].length)
   put('#results',(events.length?'<h3>'+(t?'Истории':'Популярные истории')+'</h3>'+events.slice(0,6).map(btn).join(''):'')+extra+(hit.length?'<h3>На современной карте</h3>'+hit.slice(0,30).map(([n,x,z])=>'<button class="item" data-label="'+escape(n)+'" data-pos="'+x+','+z+'">'+icon('MapPin')+escape(n)+'</button>').join(''):'')+(!extra&&!hit.length&&!events.length?'<p>Совпадений нет. Можно проверить старое название в книгах.</p>':'')+'<button class="cta" data-lib="">Поиск в архиве '+icon('ArrowRight',16)+'</button>')
  }
@@ -1220,7 +1226,7 @@ canvas.onpointermove=e=>{
  }
  draw()
 }
-canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>pt.delete(e.pointerId)
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(pt.delete(e.pointerId)&&scene.sharp?.able)draw()}
 canvas.oncontextmenu=e=>e.preventDefault()
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(limit(e.deltaY*.00125,-.48,.48)))},{passive:false})
 canvas.ondblclick=()=>zoom(.67)
@@ -1257,9 +1263,9 @@ window.addEventListener('keydown',e=>{
  }
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
-window.onblur=()=>{move=0;keys.clear();pt.clear()}
+window.onblur=()=>{move=0;keys.clear();if(pt.size&&scene.sharp?.able)draw();pt.clear()}
 window.addEventListener('resize',()=>{scene.resize();draw()})
-document.addEventListener('visibilitychange',draw)
+document.addEventListener('visibilitychange',()=>{scene.sharp?.skip();draw()})
 $('#live').hidden=flat
 $('#live').onclick=()=>{if(selected?.point==='raf'&&age>=riversideRoute(D).duration)age=0;running=!running;refreshLive();draw()}
 function refreshLive(){
@@ -1298,6 +1304,8 @@ function route(){
  }else if(state||year!==2026)pick(2026)
 }
 route()
+// changeYear() has already queued tick(), so this runs right after the first frame is drawn.
+requestAnimationFrame(()=>openCity.stage('ready'))
 const initialURL=new URL(location.href)
 if(initialURL.searchParams.get('archive')==='1'){
  initialURL.searchParams.delete('archive')

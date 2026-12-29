@@ -17,13 +17,18 @@ import {station} from './rail'
 import {network,layTrack,exclusion} from './railway'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
+import {sharpness} from './sharpness'
 import * as T from "three"
 import earcut from 'earcut'
-const PI=Math.PI, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
+const PI=Math.PI, fround=Math.fround, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
 let seed=47
 const wall=0xffeed3, trim=0xfff8e6, sand=0xd7ae84, shade=0x9d7862, blue=0x224658,green=0x1d8779,roof=0x246e65,gold=0xffbd3f, dark=0x302a31
-const colors={}
-function col(v){return colors[v]||(colors[v]=new T.Color(v).toArray())}
+const colors=new Map()
+function col(v){
+ let c=colors.get(v)
+ if(!c)colors.set(v,c=new T.Color(v).toArray())
+ return c
+}
 const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
 mat.shadowSide=T.DoubleSide
 // Cut away obstructing foreground facades only for the exterior tracking shot.
@@ -71,20 +76,63 @@ facade.onBeforeCompile=s=>{
  }`)
 }
 facade.defines={USE_UV:1}
+// Growing typed buffers: n is the number of used position (and colour) values.
 class Batch{
- constructor(){this.p=[];this.c=[];this.u=[]}
- tri(a,b,c,k,uv){
-  this.p.push(...a,...b,...c)
-  const v=col(k);this.c.push(...v,...v,...v)
-  if(uv)this.u.push(...uv)
+ constructor(size=1152){this.n=0;this.p=new Float32Array(size);this.c=new Float32Array(size);this.u=null}
+ grow(){
+  for(const key of ['p','c','u'])if(this[key]){
+   const old=this[key];this[key]=new Float32Array(old.length*2);this[key].set(old)
+  }
+ }
+ // v is a colour from col()
+ face(ax,ay,az,bx,by,bz,cx,cy,cz,v){
+  const n=this.n
+  if(n+9>this.p.length)this.grow()
+  const p=this.p,c=this.c,r=v[0],g=v[1],b=v[2]
+  p[n]=ax;p[n+1]=ay;p[n+2]=az;p[n+3]=bx;p[n+4]=by;p[n+5]=bz;p[n+6]=cx;p[n+7]=cy;p[n+8]=cz
+  c[n]=c[n+3]=c[n+6]=r;c[n+1]=c[n+4]=c[n+7]=g;c[n+2]=c[n+5]=c[n+8]=b
+  this.n=n+9
+ }
+ tri(a,b,c,k){this.face(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],col(k))}
+ // Texture coordinates of the last triangle. Faces without them stay at zero.
+ uv(a,b,c,d,e,f){
+  const u=this.u??=new Float32Array(this.p.length/3*2),i=this.n/3*2-6
+  u[i]=a;u[i+1]=b;u[i+2]=c;u[i+3]=d;u[i+4]=e;u[i+5]=f
  }
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
+ // Flat normals. The shader shades by derivatives, the shadow bias needs these.
+ normals(p){
+  const out=new Float32Array(p.length)
+  for(let i=0;i<p.length;i+=9){
+   const bx=p[i+3],by=p[i+4],bz=p[i+5]
+   const x=p[i+6]-bx,y=p[i+7]-by,z=p[i+8]-bz,X=p[i]-bx,Y=p[i+1]-by,Z=p[i+2]-bz
+   const u=fround(y*Z-z*Y),v=fround(z*X-x*Z),w=fround(x*Y-y*X),l=1/(Math.sqrt(u*u+v*v+w*w)||1)
+   out[i]=out[i+3]=out[i+6]=u*l;out[i+1]=out[i+4]=out[i+7]=v*l;out[i+2]=out[i+5]=out[i+8]=w*l
+  }
+  return out
+ }
+ // The sphere three.js would compute on the first frame, without its per-vertex calls.
+ bounds(p){
+  let x=p[0],y=p[1],z=p[2],X=x,Y=y,Z=z
+  for(let i=3;i<p.length;i+=3){
+   const u=p[i],v=p[i+1],w=p[i+2]
+   if(u<x)x=u;else if(u>X)X=u
+   if(v<y)y=v;else if(v>Y)Y=v
+   if(w<z)z=w;else if(w>Z)Z=w
+  }
+  x=(x+X)*.5;y=(y+Y)*.5;z=(z+Z)*.5
+  let far=0
+  for(let i=0;i<p.length;i+=3){const u=x-p[i],v=y-p[i+1],w=z-p[i+2],d=u*u+v*v+w*w;if(d>far)far=d}
+  return new T.Sphere(new T.Vector3(x,y,z),Math.sqrt(far))
+ }
  mesh(m=mat){
-  if(!this.p.length)return null
-  let g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3))
-  if(this.u.length)g.setAttribute('uv',new T.Float32BufferAttribute(this.u,2))
-  g.computeVertexNormals()
+  const n=this.n
+  if(!n)return null
+  const g=new T.BufferGeometry(),p=this.p.slice(0,n)
+  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(this.c.slice(0,n),3))
+  if(this.u)g.setAttribute('uv',new T.BufferAttribute(this.u.slice(0,n/3*2),2))
+  g.setAttribute('normal',new T.BufferAttribute(this.normals(p),3))
+  g.boundingSphere=this.bounds(p)
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=mesh.castShadow=true;return mesh
  }
 }
@@ -96,12 +144,17 @@ function box(x,z,y,w,d,h,k,a=0){
  M.quad(...top,k)
 }
 function lathe(x,z,y,points,k,n=12,rot=0,ratio=1){
- let old
- points.forEach(([h,r,color])=>{
-  const ring=Array.from({length:n},(_,i)=>[x+r*cos(rot+i*2*PI/n),y+h,z+r*sin(rot+i*2*PI/n)*ratio])
-  if(old)ring.forEach((v,i)=>{let j=(i+1)%n;M.quad(v,ring[j],old[j],old[i],color||k)})
-  old=ring
- })
+ const C=[],S=[]
+ for(let i=0;i<n;i++){C.push(cos(rot+i*2*PI/n));S.push(sin(rot+i*2*PI/n))}
+ for(let q=1;q<points.length;q++){
+  const [l,R]=points[q-1],[h,r,color]=points[q],v=col(color||k),b=y+l,t=y+h
+  for(let i=0;i<n;i++){
+   const j=(i+1)%n
+   const X=x+r*C[j],Z=z+r*S[j]*ratio,u=x+R*C[i],w=z+R*S[i]*ratio
+   M.face(x+r*C[i],t,z+r*S[i]*ratio,X,t,Z,x+R*C[j],b,z+R*S[j]*ratio,v)
+   M.face(x+r*C[i],t,z+r*S[i]*ratio,x+R*C[j],b,z+R*S[j]*ratio,u,b,w,v)
+  }
+ }
 }
 const cyl=(x,z,y,r,h,k,n=12)=>lathe(x,z,y,[[0,r],[h,r],[h,0]],k,n)
 function line(x,z,X,Z,y,w,h,k){box((x+X)/2,(z+Z)/2,y,Math.hypot(X-x,Z-z),w,h,k,Math.atan2(Z-z,X-x))}
@@ -200,7 +253,7 @@ function vault(x,z,a,base,w,rise,top,depth){
 }
 function bell(x,z,year){
  if(year>=1765&&year<1813)return
- const start=M.p.length,ornate=year>=1910,chapel=year<1710,bronze=0x9b6946
+ const start=M.n,ornate=year>=1910,chapel=year<1710,bronze=0x9b6946
  const width=chapel?8:ornate?22:21,height=chapel?14:ornate?17:15
  const bays=ornate?[[-13,2.1,3.8],[0,4,5.25],[13,2.1,3.8]]:[[0,3.75,4.7]]
  for(const [u,r,rise] of bays){
@@ -290,7 +343,7 @@ function bell(x,z,year){
  }
  // Keep the foot fixed. The displacement of the earlier belfry is illustrative.
  const lean=ornate?.52/Math.sqrt(2)/80:year>=1890?.97/53:0
- for(let i=start;lean&&i<M.p.length;i+=3){
+ for(let i=start;lean&&i<M.n;i+=3){
   M.p[i]+=M.p[i+1]*lean
   if(ornate)M.p[i+2]+=M.p[i+1]*lean
  }
@@ -450,7 +503,7 @@ function pavilion(x,z,type){
 function blindTower(x,z,id,year){
  const old=id===5&&year<1843,crimea=id===0,grain=id===6,weak=old&&year>=1791
  const w=crimea?12.8:grain?9.3:old?14:8.4,d=crimea?13.2:grain?9.4:w
- const H=crimea?17:grain?12.7:old?15.6:15,n=crimea||old?5:4,h=H-1.72,start=M.p.length
+ const H=crimea?17:grain?12.7:old?15.6:15,n=crimea||old?5:4,h=H-1.72,start=M.n
  box(x,z,0,w,d,h,wall)
  for(const [b,r,t,k] of [[.06,.5,.98,sand],[h*.37,.34,.19,trim],[h-1.32,.64,.29,sand],[h-.45,.47,.45,trim]])box(x,z,b,w+r,d+r,t,k)
  if(!old&&!grain&&!crimea)for(const b of [4,8,11])box(x,z,b,w+.37,d+.37,.19,sand)
@@ -476,7 +529,7 @@ function blindTower(x,z,id,year){
   lathe(x,z,H,[[0,r],[.3,r],[w*.73,r*.23]],year<1760?0x76513a:roof,4,PI/4)
   lathe(x,z,H+w*.73,[[0,r*.225],[1.24,r*.23],[1.26,r*.32],[3.91,.094]],year<1760?0x684431:green,4,PI/4)
  }
- if(crimea)for(let i=start;i<M.p.length;i+=3)M.p[i]-=.411*(M.p[i+2]-z)
+ if(crimea)for(let i=start;i<M.n;i+=3)M.p[i]-=.411*(M.p[i+2]-z)
 }
 function easternShops(year){
  // The stalls touching the curtain are independent of the later trading rows.
@@ -500,7 +553,7 @@ function easternShops(year){
 // Fifteen embrasures and four faces with five merlons each. Distribution by
 // register, and the skew of the footprint, are schematic.
 function artillery(x,z,year,teeth){
- const start=M.p.length
+ const start=M.n
  box(x,z,0,12.7,12.3,14,wall)
  for(const [y,extra,H,k] of [[0,.66,1.52,sand],[1.5,.51,.28,trim],[5.3,.24,.14,sand],[9.1,.3,.28,sand],[9.4,.49,.21,trim],[12.9,.45,.4,sand],[13.31,.69,.32,trim],[13.64,.35,.36,wall]])box(x,z,y,12.7+extra,12.3+extra,H,k)
  for(let q=0;q<4;q++){
@@ -534,7 +587,7 @@ function artillery(x,z,year,teeth){
   lathe(x,z,27.28,[[0,4.12],[.36,3.91],[3.73,.09]],k,4,PI/4)
   cyl(x,z,30.99,.084,2.17,gold,6)
  }
- for(let i=start;i<M.p.length;i+=3)M.p[i]-=.117*(M.p[i+2]-z)
+ for(let i=start;i<M.n;i+=3)M.p[i]-=.117*(M.p[i+2]-z)
 }
 export function kremlin(year){
  const prev=M
@@ -651,12 +704,11 @@ function house(b,outline,h,r,k,top,holes,type){
   const x=points[i],z=points[i+1],X=points[(i+2)%n],Z=points[(i+3)%n],u=Math.max(1,Math.round(Math.hypot(x-X,z-Z)/3.6)),v=Math.max(1,Math.round(h/3.6))
   const a=[x,0,z],c=[X,0,Z],d=[X,h,Z],e=[x,h,z]
   const q=type*128
-  b.tri(a,c,d,k,[q,0,q+u,0,q+u,v]);b.tri(d,e,a,k,[q+u,v,q,v,q,0])
+  b.tri(a,c,d,k);b.uv(q,0,q+u,0,q+u,v);b.tri(d,e,a,k);b.uv(q+u,v,q,v,q,0)
  }
  }
  if(holes.length){
   flat(b,[outline,...holes],h,top)
-  while(b.u.length<b.p.length/3*2)b.u.push(0,0)
   return
  }
  const points=outline,n=points.length
@@ -665,10 +717,10 @@ function house(b,outline,h,r,k,top,holes,type){
   const a=at(0),d=at(1),e=at(2),f=at(3)
   const batch=b;const roofline=(a,b,c,d)=>{
    const pt=t=>[(a[0]+b[0])*(1-t)*.5+(c[0]+d[0])*t*.5,h+r,(a[2]+b[2])*(1-t)*.5+(c[2]+d[2])*t*.5],u=pt(.17),v=pt(.83)
-   for(let ar of [[a,b,u],[c,d,v],[b,c,v],[b,v,u],[d,a,u],[d,u,v]])batch.tri(...ar,top,[0,0,0,0,0,0])
+   for(let ar of [[a,b,u],[c,d,v],[b,c,v],[b,v,u],[d,a,u],[d,u,v]])batch.tri(...ar,top)
   }
   if(Math.hypot(a[0]-d[0],a[2]-d[2])<Math.hypot(a[0]-f[0],a[2]-f[2]))roofline(a,d,e,f);else roofline(d,e,f,a)
- }else for(let i=0;i<ix.length;i+=3)b.tri(at(ix[i]),at(ix[i+1]),at(ix[i+2]),top,[0,0,0,0,0,0])
+ }else for(let i=0;i<ix.length;i+=3)b.tri(at(ix[i]),at(ix[i+1]),at(ix[i+2]),top)
 }
 function strip(b,x,z,X,Z,w,h,k){
  const t=w/2/(Math.hypot(X-x,Z-z)||1),s=(Z-z)*t,v=(x-X)*t
@@ -901,7 +953,8 @@ export function buildScene(canvas,D){
     obj.computeBoundingSphere();obj.frustumCulled=true
    }
   }
-  M=new Batch()
+  // Room for the trees of the period, so the buffers rarely have to grow.
+  M=new Batch(year<1975?480000:2700000)
   const trees=[[0x294e39,0x4b783d],[0x587539,0x899f42],[0x526132,0x798c39],[0x3c613e,0x5d8052],[0x678442,0x91a446],[0x74863d,0xc0ad40]]
   function tree(x,z,size){
    if(onTrack(x,z,1.65)||restored(x,z)||year<1900&&lineDistance(x,z,core)<32)return
@@ -951,6 +1004,7 @@ export function buildScene(canvas,D){
    }
   }
   put(M,mat,true)
+  M=new Batch()
   rend.shadowMap.needsUpdate=true
  }
  function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
@@ -996,12 +1050,14 @@ export function buildScene(canvas,D){
   skyLight.intensity=on?.8:1.16;skyLight.color.setHex(on?0x7d9de8:0xdeebff)
   sun.intensity=on?.58:3.55;sun.color.setHex(on?0x9bb7ff:0xffdeaa);scene.fog.color.setHex(on?0x484767:haze)
  }
- function resize(){rend.setPixelRatio(Math.min(window.devicePixelRatio,1.6));rend.setSize(innerWidth,innerHeight,false)}
+ // Resizing clears the canvas, so the ratio changes only right before a frame.
+ const sharp=sharpness(n=>{if(n!==rend.getPixelRatio())rend.setPixelRatio(n)})
+ function resize(){sharp.fit(window.devicePixelRatio,innerWidth,innerHeight,matchMedia('(pointer: coarse)').matches);rend.setSize(innerWidth,innerHeight,false)}
  resize()
  function pos(x,z,y){
   let v=new T.Vector3(x,y,z).project(camera)
   if(v.z>1||v.z<-1)return null
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
- return {setYear,light,render,resize,pos,rend,restart:life.restart,invalidate:life.invalidate}
+ return {setYear,light,render,resize,pos,rend,sharp,restart:life.restart,invalidate:life.invalidate}
 }

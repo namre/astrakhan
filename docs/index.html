@@ -49,7 +49,7 @@
 
 :root{--ink:#172e35;--gold:#ffda92;--glass:rgba(18,39,45,.8);--pad:clamp(22px,3.35vw,78px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden}body{font:500 14px Manrope,sans-serif;background:#c9b698;color:white;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button{padding:0;border:none;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .16s,color .16s,opacity .16s}button:focus-visible,a:focus-visible{outline:3px solid #eead47;outline-offset:3px}input{outline:none}svg{flex-shrink:0;vertical-align:middle}#city,.vignette,#points,#library,iframe{position:absolute;inset:0;width:100%;height:100%;border:none;outline:0}#city{cursor:grab;touch-action:none}#city:active{cursor:grabbing}.vignette,#points{pointer-events:none}.vignette{background:linear-gradient(to bottom,rgba(8,29,39,.63),transparent 19%),linear-gradient(to top,rgba(5,24,31,.96),rgba(8,26,34,.76) 12%,rgba(9,24,29,.46) 23%,transparent 42%)}
+[hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button{padding:0;border:none;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .16s,color .16s,opacity .16s}button:focus-visible,a:focus-visible{outline:3px solid #eead47;outline-offset:3px}input{outline:none}svg{flex-shrink:0;vertical-align:middle}#city,.vignette,#points,#library,iframe{position:absolute;inset:0;width:100%;height:100%;border:none;outline:0}#city{cursor:grab;touch-action:none}#city:active{cursor:grabbing}#poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .5s}[data-city=ready] #poster,[data-city=failed] #poster{opacity:0}.vignette,#points{pointer-events:none}.vignette{background:linear-gradient(to bottom,rgba(8,29,39,.63),transparent 19%),linear-gradient(to top,rgba(5,24,31,.96),rgba(8,26,34,.76) 12%,rgba(9,24,29,.46) 23%,transparent 42%)}
 .glass{background:var(--glass);border:1px solid #fffffe33;box-shadow:0 3px 14px #081e3026;backdrop-filter:blur(15px);border-radius:100px;color:#fffcf4}
 header{position:absolute;top:27px;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none}header>*{pointer-events:auto}
 #brand{gap:12px;font:400 33px/1 Lora,serif;text-shadow:0 2px 6px #0f292e40;letter-spacing:-.7px}#brand svg{color:var(--gold)}#brand small{display:block;font:800 9px/1 Manrope;letter-spacing:3.05px;text-align:center;margin:8px 0 0 2px}
@@ -483,9 +483,44 @@ html[lang=en] #walkViews button{white-space:normal}
 .photo-row{display:flex;gap:6px;margin:12px 0}
 #content .photo-thumb{width:50px;min-width:0;aspect-ratio:1;display:flex;align-items:end;justify-content:center;text-decoration:none;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 3px #001c23;background:url(/nansen/roll.webp);background-size:500% 300%;border-radius:4px;box-shadow:inset 0 -18px 10px -8px #08212699}
 .photo-thumb:hover,.photo-thumb[aria-current=true]{outline:2px solid #b37727;outline-offset:1px}
+html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){visibility:hidden}
 </style></head>
 <body>
-<canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><div class="vignette"></div>
+<canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><script>// The city has one opening state, kept on <html data-city>:
+// loading (map data and code on the way) > building (the model blocks the page) > ready | failed.
+// Only openCity.stage() moves it. The poster is up while the state is not final.
+(() => {
+ const root=document.documentElement,after={loading:['building','failed'],building:['ready','failed']}
+ // The poster shows the Kremlin in 2026. A link to another year or an open archive starts bare.
+ const plain=!location.hash.slice(1)&&new URLSearchParams(location.search).get('archive')!=='1'
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let poster=null,seen=Promise.resolve()
+ root.dataset.city='loading'
+ if(plain){
+  poster=new Image()
+  poster.id='poster';poster.alt='';poster.draggable=false;poster.fetchPriority='high'
+  // The same proportion where homeView() starts moving the camera back.
+  poster.src=(root.lang==='en'?'../':'')+'start/'+(innerHeight/innerWidth>1.405?'narrow':'wide')+'.webp'
+  document.querySelector('#city').after(poster)
+  // Building blocks painting. Let a loaded poster reach the screen first, but never wait long for it.
+  const paint=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+  seen=Promise.race([poster.decode().then(paint).catch(()=>{}),new Promise(done=>setTimeout(done,250))])
+ }
+ // If the app breaks before the first frame, nothing else would take the poster down.
+ const broken=e=>{if(e.filename?.includes('/app.js'))openCity.stage('failed')}
+ addEventListener('error',broken)
+ window.openCity={seen,stage(name){
+  if(!after[root.dataset.city]?.includes(name))return
+  root.dataset.city=name
+  if(name==='building')return
+  removeEventListener('error',broken)
+  if(name==='failed')document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.'
+  // The stylesheet fades it. By then the faded image is only taking up memory.
+  if(calm)poster?.remove()
+  else setTimeout(()=>poster?.remove(),1500)
+ }}
+})()
+</script><div class="vignette"></div>
 <div id="points"></div><div id="walkPath" hidden></div>
 <header>
 <button id="brand" title="Вернуться к кремлю"><svg width="35" height="51" viewBox="0 0 42 61" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 0v9m-3-6h6M10 26l11-18 11 18H10Zm9 0 2-17 3 17M11 26v14m20-14v14M8 40h26v3H8zM10 43v11m22-11v11M16 54v-5q5-7 10 0v5M7 54h28M1 59q5-4 10-1t10 0 10 0 10 0"/><circle cx="21" cy="33" r="4.3"/><path d="M21 30v3l2 1m-9-5v8m14-8v8"/></svg><span>Астрахань<small>ГОРОД ВО ВРЕМЕНИ</small></span></button>
@@ -529,6 +564,12 @@ html[lang=en] #walkViews button{white-space:normal}
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=1643fa968bea';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ // Fetch the code next to the map data. One address for both, or it downloads twice.
+ const app='app.js?v=8eec2fb50a1a',early=document.createElement('link')
+ early.rel='preload';early.as='script';early.href=app;document.head.append(early)
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(async d=>{
+  window.cityData=d;await openCity.seen;openCity.stage('building')
+  let s=document.createElement('script');s.src=app;s.onerror=()=>openCity.stage('failed');document.body.appendChild(s)
+ }).catch(()=>openCity.stage('failed'))
  </script>
 </body></html>
