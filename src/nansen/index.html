@@ -28,28 +28,28 @@
   <div id="viewport">
    <div id="glass">
     <div id="lens">
-     <img id="render" draggable="false" alt="">
-     <video id="film" playsinline muted preload="none" hidden></video>
-     <div id="slice"><img id="original" draggable="false" alt=""></div>
+     <img id="original" draggable="false" alt="" fetchpriority="high">
+     <canvas id="ripples" aria-hidden="true" hidden></canvas>
     </div>
-    <div id="rule"><span>‹ ›</span></div>
-    <input id="divider" type="range" min="0" max="100" step="1" value="60">
+    <video id="film" playsinline muted preload="none" hidden></video>
    </div>
    <div class="corner"><span id="serial"></span><button id="expand"></button></div>
+   <div id="clipTag" hidden></div>
+   <div class="magnify"><button id="out"></button><button id="in"></button></div>
   </div>
   <div class="modes">
-   <div class="switch" id="modes"><button id="photo"></button><button id="both"></button><button id="model"></button></div>
-   <button id="moviePlay" hidden></button>
+   <button id="moviePlay"></button><button id="detail"></button><button id="tone"></button>
   </div>
  </section>
  <section class="copy">
   <div class="kicker"><span id="date"></span><span id="counter"></span></div>
   <article aria-live="polite">
    <h1 id="title"></h1>
-   <p id="place"></p>
+   <button id="place"></button>
+   <div class="reading" id="reading"></div>
    <p id="text"></p>
   </article>
-  <div class="actions"><button id="detail"></button><button id="sources"></button></div>
+  <div class="actions"><button id="mapOpen"></button><button id="sources"></button></div>
   <div id="transport">
    <div class="rail"><i></i></div>
    <div class="controls">
@@ -60,7 +60,25 @@
  </section>
 </main>
 <footer><nav id="reel"></nav></footer>
-<dialog id="refs"><form method="dialog"><button id="close">×</button></form>
+<dialog id="atlas" aria-labelledby="mapHeading">
+ <form method="dialog"><button class="dismiss" id="mapClose">×</button></form>
+ <button id="mapShare" type="button"></button><h2 id="mapHeading"></h2>
+ <div class="atlasGrid">
+  <div id="mapbox">
+   <div id="paper">
+    <img id="plan" draggable="false" alt="">
+    <svg id="traces" viewBox="0 0 963 1250" aria-hidden="true"></svg>
+    <div id="pins"></div>
+   </div>
+   <div class="mapTools"><button id="mapOut"></button><button id="mapIn"></button><button id="mapReset"></button></div>
+  </div>
+  <div id="mapSide"><div class="kicker" id="precision"></div><h3 id="area"></h3><p id="reason"></p>
+   <div id="nearby"></div><a id="openCity"></a>
+   <nav id="districts"></nav><p id="caution"></p><a id="oldPlan" target="_blank" rel="noopener"></a>
+  </div>
+ </div>
+</dialog>
+<dialog id="refs" aria-labelledby="refTitle"><form method="dialog"><button class="dismiss" id="close">×</button></form>
  <div class="kicker" id="refSerial"></div><h2 id="refTitle"></h2>
  <p id="reference"></p><div id="links"></div>
  <p id="note"></p>

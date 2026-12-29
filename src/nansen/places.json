@@ -1,0 +1,415 @@
+[
+ {
+  "key": "gate",
+  "shots": [
+   224,
+   225
+  ],
+  "name": [
+   "Восточные ворота кремля",
+   "Eastern gate of the Kremlin"
+  ],
+  "note": [
+   "Оба вида обращены к Пречистенским воротам. Улица на втором снимке, вероятно, нынешняя Советская.",
+   "Both views face the Prechistensky Gate. The second was probably taken along what is now Sovetskaya Street."
+  ],
+  "plan": [
+   368,
+   649
+  ],
+  "label": [
+   312,
+   724
+  ],
+  "trace": [
+   [
+    362,
+    649
+   ],
+   [
+    414,
+    651
+   ]
+  ],
+  "xz": [
+   200,
+   36
+  ],
+  "span": 675,
+  "line": [
+   [
+    200,
+    36
+   ],
+   [
+    435,
+    62
+   ],
+   [
+    672,
+    84
+   ]
+  ],
+  "kind": "landmark"
+ },
+ {
+  "key": "kutum",
+  "shots": [
+   226
+  ],
+  "name": [
+   "Кутум",
+   "The Kutum"
+  ],
+  "note": [
+   "В книге Нансен называет этот рукав Волги Kulum. Известно русло, но с какого моста или настила он снимал, установить не удалось.",
+   "Nansen calls this branch of the Volga Kulum. The channel is known, but the bridge or platform he stood on has yet to be identified."
+  ],
+  "plan": [
+   432,
+   590
+  ],
+  "label": [
+   420,
+   524
+  ],
+  "trace": [
+   [
+    364,
+    555
+   ],
+   [
+    394,
+    572
+   ],
+   [
+    443,
+    590
+   ],
+   [
+    495,
+    609
+   ],
+   [
+    516,
+    619
+   ]
+  ],
+  "xz": [
+   819,
+   -402
+  ],
+  "span": 1480,
+  "line": [
+   [
+    248,
+    -693
+   ],
+   [
+    363,
+    -574
+   ],
+   [
+    598,
+    -518
+   ],
+   [
+    846,
+    -400
+   ],
+   [
+    911,
+    -361
+   ],
+   [
+    1250,
+    -268
+   ],
+   [
+    1441,
+    -189
+   ]
+  ],
+  "kind": "area"
+ },
+ {
+  "key": "beach",
+  "shots": [
+   228
+  ],
+  "name": [
+   "Воздвиженский мост",
+   "Vozdvizhensky Bridge"
+  ],
+  "note": [
+   "Возможно, это Кутум у нынешней улицы Калинина. Основание для такой привязки — каланча на открытке с видом моста. В каталоге указан только пляж у канала.",
+   "The fire lookout on a period postcard suggests the bridge at present-day Kalinina Street. The catalogue says only “Beach by a canal”."
+  ],
+  "plan": [
+   516,
+   619
+  ],
+  "label": [
+   587,
+   598
+  ],
+  "trace": [
+   [
+    500,
+    611
+   ],
+   [
+    517,
+    618
+   ],
+   [
+    535,
+    629
+   ]
+  ],
+  "xz": [
+   1441,
+   -189
+  ],
+  "span": 875,
+  "line": [
+   [
+    1326,
+    -225
+   ],
+   [
+    1441,
+    -189
+   ],
+   [
+    1552,
+    -128
+   ]
+  ],
+  "kind": "likely"
+ },
+ {
+  "key": "quay",
+  "shots": [
+   230,
+   231
+  ],
+  "name": [
+   "Волжские пристани",
+   "Volga wharves"
+  ],
+  "note": [
+   "Нансен вспоминает баржу Стрельникова у волжских пристаней. Где именно она стояла, неизвестно.",
+   "Nansen describes visiting Strelnikov’s barge at the Volga wharves. Its precise berth is unknown."
+  ],
+  "plan": [
+   285,
+   609
+  ],
+  "label": [
+   259,
+   472
+  ],
+  "trace": [
+   [
+    196,
+    671
+   ],
+   [
+    252,
+    639
+   ],
+   [
+    309,
+    601
+   ],
+   [
+    353,
+    559
+   ]
+  ],
+  "xz": [
+   -580,
+   -115
+  ],
+  "span": 1830,
+  "line": [
+   [
+    -1150,
+    265
+   ],
+   [
+    -933,
+    100
+   ],
+   [
+    -590,
+    -100
+   ],
+   [
+    -405,
+    -261
+   ],
+   [
+    -203,
+    -402
+   ]
+  ],
+  "kind": "area"
+ },
+ {
+  "key": "bank",
+  "shots": [
+   232
+  ],
+  "name": [
+   "Правый берег Волги",
+   "Right bank of the Volga"
+  ],
+  "note": [
+   "Нансен указывает берег, но не называет предприятие. Противоположный берег за пределами этого плана. Стрелка показывает направление переправы.",
+   "Nansen identifies the bank but does not name the works. The far bank lies beyond the printed map. The arrow shows the direction of the crossing."
+  ],
+  "plan": [
+   190,
+   561
+  ],
+  "label": [
+   106,
+   545
+  ],
+  "trace": [
+   [
+    255,
+    608
+   ],
+   [
+    190,
+    561
+   ]
+  ],
+  "xz": [
+   -2017,
+   -100
+  ],
+  "span": 2250,
+  "line": [
+   [
+    -1727,
+    -750
+   ],
+   [
+    -1850,
+    -400
+   ],
+   [
+    -2017,
+    -100
+   ],
+   [
+    -2134,
+    100
+   ],
+   [
+    -2243,
+    300
+   ]
+  ],
+  "kind": "area"
+ },
+ {
+  "key": "bolda",
+  "shots": [
+   233,
+   235,
+   236,
+   237,
+   238,
+   239
+  ],
+  "name": [
+   "Железнодорожный мост на Болде",
+   "Railway bridge over the Bolda"
+  ],
+  "note": [
+   "У моста на Болде в справочнике 1925 года указаны два холодильника. Мост служит ориентиром для всей серии. Места отдельных причалов приблизительны.",
+   "The 1925 directory lists two freezing plants by the bridge over the Bolda. The bridge locates the group of photographs, but the individual berths are uncertain."
+  ],
+  "plan": [
+   690,
+   239
+  ],
+  "label": [
+   704,
+   314
+  ],
+  "trace": [
+   [
+    657,
+    231
+   ],
+   [
+    685,
+    238
+   ],
+   [
+    720,
+    248
+   ],
+   [
+    748,
+    255
+   ]
+  ],
+  "xz": [
+   2812,
+   -3671
+  ],
+  "span": 1580,
+  "line": [
+   [
+    2495,
+    -3675
+   ],
+   [
+    2812,
+    -3671
+   ],
+   [
+    2945,
+    -3620
+   ],
+   [
+    3110,
+    -3550
+   ]
+  ],
+  "kind": "area",
+  "bridge": [
+   [
+    2806,
+    -3506
+   ],
+   [
+    2818,
+    -3836
+   ]
+  ]
+ },
+ {
+  "key": "unknown",
+  "shots": [
+   227,
+   234
+  ],
+  "name": [
+   "Место не установлено",
+   "Location unknown"
+  ],
+  "note": [
+   "Подпись к рынку не называет базар. В записи о паруснике не указан рукав реки. Для этих фотографий на карте нет метки.",
+   "The caption does not identify the market. The sailing boat’s record names no particular channel. These two photographs have no map marker."
+  ],
+  "kind": "unknown"
+ }
+]

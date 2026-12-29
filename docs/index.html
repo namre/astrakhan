@@ -477,6 +477,12 @@ html[lang=en] #brand small{letter-spacing:1.45px}
 html[lang=en] .life-tabs button{padding-inline:6px}
 html[lang=en] #walkViews button{white-space:normal}
 @media(max-width:390px){html[lang=en] #go button{padding-inline:8px;font-size:11px}}
+#photoWater{position:absolute;inset:0;pointer-events:none}
+#photoWater>svg{filter:drop-shadow(0 1px 3px #162836)}
+.photo-badge{display:flex;align-items:center;gap:6px;position:absolute;transform:translate(-50%,-50%);pointer-events:auto;font-weight:800;border:2px solid #fff4d8;background:#163b3e;color:#ffda92;padding:7px 12px;border-radius:20px;box-shadow:0 2px 6px #0005;text-decoration:none}
+.photo-row{display:flex;gap:6px;margin:12px 0}
+#content .photo-thumb{width:50px;min-width:0;aspect-ratio:1;display:flex;align-items:end;justify-content:center;text-decoration:none;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 3px #001c23;background:url(/nansen/roll.webp);background-size:500% 300%;border-radius:4px;box-shadow:inset 0 -18px 10px -8px #08212699}
+.photo-thumb:hover,.photo-thumb[aria-current=true]{outline:2px solid #b37727;outline-offset:1px}
 </style></head>
 <body>
 <canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><div class="vignette"></div>
@@ -523,6 +529,6 @@ html[lang=en] #walkViews button{white-space:normal}
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
- unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=c35cec6651c6';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ unpack(["data/geo0.bin", "data/geo1.bin"]).then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js?v=1643fa968bea';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
  </script>
 </body></html>
