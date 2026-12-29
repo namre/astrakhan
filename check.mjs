@@ -326,3 +326,83 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  assert.equal(roadsAt(1912,D).find(r=>r[4]==='Никольская')[3],'stone')
  console.log({walk:words.size,views:2*words.size,references:vis.size})
 }
+
+// Both renderers must follow the same dated openings, including the missing
+// bell tower and the interruption of the southern wall before the 1840s.
+{
+ const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
+ const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1838,1896,1912,1925,1958,1965,1975,2026]
+ const gates=F.belt.filter(p=>p[2]===1)
+ assert.equal(gates.length,7)
+ for(const y of years){
+  const m=kremlin(y),d=F.defensesAt(y)
+  assert(m.geometry.attributes.position.array.every(Number.isFinite))
+  for(const t of d.towers)assert.deepEqual(t.p,F.core[t.i])
+  assert.equal(d.outer.length,[1722,1744].includes(y)?2:0)
+  assert.equal(d.yardHere,y>=1631&&y<1825)
+  assert.equal(d.towers.some(t=>t.type==='watch'),[1896,1912,1925].includes(y))
+  assert.equal(d.enclosure.some(p=>p.type==='white'),y>=1631&&y<1760)
+  if(y===1793){
+   assert(!d.towers.some(t=>t.type==='bell'))
+   assert(d.enclosure.some(p=>p.type==='pale')&&d.enclosure.some(p=>p.type==='ruin'))
+   assert.equal(d.artTeeth,0)
+  }
+  if(y===1838)assert(!d.towers.some(t=>t.type==='bishop'))
+  if(y>=1826||y<1631)assert.equal(d.enclosure.length,0)
+  const ray=new T.Raycaster()
+  function passage(x,z,a,t=0,h=1.7){
+   ray.set(new T.Vector3(x-Math.sin(a)*16+Math.cos(a)*t,h,z+Math.cos(a)*16+Math.sin(a)*t),new T.Vector3(Math.sin(a),0,-Math.cos(a)))
+   ray.far=32
+   assert.equal(ray.intersectObject(m).length,0,[y,x,z,t].join('/'))
+  }
+  if(!d.wood)passage(4,-63,F.nikAngle)
+  passage(200,36,Math.PI/2)
+  if(y===1722)for(const [i,[x,z,gate]] of F.belt.entries()){
+   if(gate!==1)continue
+   const [u,v]=F.belt[i-1]
+   passage(x,z,Math.atan2(z-v,x-u))
+  }
+  if(y>=1738&&y<1800)for(const t of [-7.1,7.1])passage(4,-63,F.nikAngle,t)
+  m.geometry.dispose()
+ }
+ console.log({fortDates:years.length,gates:gates.length})
+}
+{
+ const {plates,pose,cameraFrame}=load('plateViews')
+ const {trail}=load('volgaWalk'),{network}=load('railway')
+ assert.equal(plates.length,3)
+ let n=0
+ for(const plate of plates){
+  const [ys,id]=plate.key.split('-'),scene=trail.find(t=>t.id===id).scenes.find(s=>s.year===+ys)
+  assert.deepEqual(scene.focus,pose(plate))
+  assert.equal(scene.pic,plate.pic)
+  assert(fs.existsSync('docs/img/'+plate.pic+'.webp'))
+  const [W,H,l,t,w,h]=plate.crop,[U,V,eye,a,f,cx,cy]=plate.lens
+  assert(l>=0&&t>=0&&l+w<=W&&t+h<=H)
+  const frame=cameraFrame(plate,{x:0,y:0,w,h})
+  assert(Math.abs(frame.x+frame.w/2-cx)<.001&&Math.abs(frame.y+frame.h/2-cy)<.001)
+  const point=(u,v,z)=>{
+   const d=(U-u)*Math.sin(a)+(V-v)*Math.cos(a)
+   assert(d>0)
+   return [cx+f*((u-U)*Math.cos(a)-(v-V)*Math.sin(a))/d,cy+f*(eye-z)/d]
+  }
+  for(const [u,v,z,X,Y] of plate.checks){
+   const [x,y]=point(u,v,z)
+   assert(Math.hypot(X-x,Y-y)/w<.031,plate.key+' '+[u,v,z])
+   n++
+  }
+  if(plate.key==='1912-street'){
+   const lines=network(1912),line=lines.find(r=>r.row.bend!=null)
+   assert.equal(line.row.id,'graz')
+   const {x,z}=line.pose(line.row.start).motor
+   const c=Math.cos(.631),s=Math.sin(.631)
+   const position=point((x+3)*c+(z+324)*s,(z+324)*c-(x+3)*s,0)[0]/w
+   assert(Math.abs(position-.38)<.03)
+   assert(lines.some(r=>r.row.path.slice(0,4).join()==='-3,-324,167,-587'))
+   const main=lines.find(r=>r.row.path[0]===-322)
+   assert(line.parts.some(p=>p.x===main.row.path.at(-2)&&p.z===main.row.path.at(-1)))
+   console.log({streetcarPosition:Math.round(1000*position)/10})
+  }
+ }
+ console.log({plates:plates.length,controlPoints:n})
+}

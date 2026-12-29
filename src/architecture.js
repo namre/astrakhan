@@ -3,11 +3,29 @@ import {Kit,hash,PI,TAU,sin,cos} from './figures'
 export const ivory=0xf5dfb3,white=0xfff1d3,sand=0xcf9e6d,wood=0x87512d,umber=0x53392b,coal=0x283238,glass=0x315161,green=0x287067,red=0xb44b31,gold=0xe6a43d
 export const sides=[-1,1]
 const plaster=[0xeabb83,0xf6d8a1,0xe6c79c,0xbe7860,0xffe6c6,0xc3b89c,0xd39865]
-export function words(scene,text,x,y,z,width,height,fg='#fff1c7',bg='#264438',angle=0){
+export function words(scene,text,x,y,z,width,height,fg='#fff1c7',bg='#264438',angle=0,painted=false){
  const canvas=document.createElement('canvas');canvas.width=960;canvas.height=160
  const g=canvas.getContext('2d')
  g.fillStyle=bg;g.fillRect(0,0,960,160);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(9,9,942,142)
- g.font='bold 92px Georgia, serif';g.fillStyle=fg;g.textAlign='center';g.fillText(text,480,112,872)
+ g.font='bold 92px Georgia, serif';g.fillStyle=fg;g.textAlign='center'
+ if(painted){
+  // Separate, spaced capitals. Scale the line by the length of the painted
+  // fascia rather than stretching one short label over an entire house.
+  g.strokeStyle=fg;g.lineWidth=1;g.strokeRect(16,16,928,128)
+  const letters=Array.from(text)
+  const metrics=letters.map(c=>g.measureText(c).width)
+  const sum=metrics.reduce((a,b)=>a+b,0)
+  const factor=Math.min(865/sum,7.3*height/width)
+  const gap=Math.min(56,(868-sum*factor)/(letters.length-1||1))
+  let x=480-(sum*factor+gap*(letters.length-1))/2
+  for(let i=0;i<letters.length;i++){
+   const w=metrics[i]*factor
+   g.save();g.translate(x+w/2,112);g.scale(factor,1)
+   g.fillStyle='rgba(12,9,7,.35)';g.fillText(letters[i],2,4)
+   g.fillStyle=fg;g.fillText(letters[i],0,0)
+   g.restore();x+=w+gap
+  }
+ }else g.fillText(text,480,112,872)
  const tx=new T.CanvasTexture(canvas);tx.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tx}))
  sign.position.set(x,y,z);sign.rotation.y=angle;scene.add(sign)
@@ -213,75 +231,196 @@ export function fort(k,palisade=false){
   k.pop()
  }
 }
-// The Grigoryev house. Both exposed façades are fixed to the two exterior
-// segments of the original parcel. The courtyard is in the base extrusion.
+// Grigoriev. Nine axes on Nikolskaya, four more in the high corner section
+// along Skarzhinskaya. The lateral wing retains its lower cornice.
+// Main sources: the Sharber-era bank card and the theatre's elevation photos.
+function overdoor(k,x,y,arc,detail){
+ const plaster=0xfff0cc
+ k.box(x,y,.23,1.496,.136,.346,ivory)
+ if(arc){
+  for(let i=0;i<9;i++){
+   const t=(i-4)*.243
+   k.box(x+.967*sin(t),y-.245+.693*cos(t),.262,.236,.13,.348,plaster,-.738*t)
+  }
+ }else{
+  for(const s of sides)k.box(x+s*.474,y+.195,.286,1.002,.137,.316,plaster,-s*.386)
+ }
+ for(const s of sides){
+  k.box(x+s*.766,y-.329,.215,.116,.738,.315,plaster)
+  k.part('w',x+s*.769,y-.229,.311,.219,.502,.257,ivory)
+  k.box(x+s*.766,y+.018,.236,.276,.138,.395,white)
+  if(detail){
+   k.box(x+s*.311,y+.432,.311,.392,.113,.163,white,-s*.36)
+   k.part('c',x+s*.383,y+.331,.42,.202,.171,.207,white,0,0,PI/2)
+  }
+ }
+ if(detail){
+  k.part('t',x,y+.293,.358,.638,.466,.264,ivory)
+  k.part('c',x,y+.323,.483,.374,.09,.364,plaster,0,0,PI/2)
+  k.part('c',x,y+.323,.531,.234,.058,.239,0xd6ac87,0,0,PI/2)
+  k.box(x,y+.667,.169,.318,.212,.244,ivory)
+  k.box(x,y+.811,.206,.486,.142,.432,white)
+ }
+}
+function bankBay(k,x,pitch,i,high,rich,arc,detail,entry){
+ const w=Math.min(1.54,pitch*.656)
+ const glassTone=[0x213a43,0x405866,0x2d4149,0x395261][i%4]
+ const lo=entry?.111:.831
+ k.box(x,(lo+3.516)/2,.144,w+.208,3.636-lo,.159,umber)
+ k.box(x,(lo+3.516)/2,.226,w,3.516-lo,.073,glassTone)
+ k.box(x,3.031,.277,w,.073,.064,wood)
+ k.box(x,(lo+3.516)/2,.292,.064,3.516-lo,.062,wood)
+ if(entry){
+  for(const s of sides){
+   k.box(x+s*w/4,.551,.316,w*.446,.795,.13,umber)
+   k.box(x+s*.103,1.246,.366,.043,.382,.072,gold)
+  }
+  k.box(x,.12,.476,w+.318,.212,.946,0xab9b88)
+ }else{
+  k.box(x,.803,.217,w+.3,.127,.361,ivory)
+  k.box(x,1.094,.275,w-.124,.459,.018,i%2?0x8e4732:0xb38a5d)
+  if(i%3===0)k.box(x,1.356,.295,w*.62,.257,.069,0xc9a474)
+ }
+ for(const s of sides){
+  k.box(x+s*w*.517,2.104,.198,.102,2.961,.278,ivory)
+  k.box(x+s*w*.509,3.601,.207,.19,.127,.355,white)
+ }
+ k.box(x,6.314,.145,1.233,2.895,.173,umber)
+ k.box(x,6.305,.247,1.114,2.763,.066,glassTone)
+ k.box(x,6.332,.303,.066,2.788,.054,wood)
+ k.box(x,6.942,.302,1.149,.093,.081,wood)
+ k.box(x,4.883,.247,1.536,.137,.447,white)
+ if(!rich){
+  k.box(x,7.867,.213,1.582,.128,.401,white)
+  return
+ }
+ overdoor(k,x,7.835,arc,detail&&high)
+ if(!high)return
+ k.box(x,9.948,.137,1.273,1.537,.193,ivory)
+ k.box(x,9.948,.259,1.056,1.379,.088,umber)
+ k.box(x,9.948,.322,.931,1.251,.063,glassTone)
+ k.box(x,9.945,.361,.057,1.271,.063,wood)
+ k.box(x,10.775,.24,1.511,.157,.462,white)
+ k.box(x,10.918,.247,1.62,.108,.532,ivory)
+ k.box(x,9.169,.243,1.322,.126,.391,white)
+}
+function finial(k,x,y){
+ k.box(x,y+.381,.092,.52,.756,.557,white)
+ k.box(x,y+.802,.108,.734,.133,.673,ivory)
+ k.part('w',x,y+1.123,.133,.626,.436,.587,ivory)
+ k.egg(x,y+1.404,.135,.323,.307,.341,white)
+ for(let s of sides)k.box(x+.249*s,y+1.354,.105,.106,.424,.235,white,-.593*s)
+}
+function attic(k,H){
+ const pink=0xd88f72,iron=0x46525b
+ for(let s of sides){
+  k.box(s*5.856,H+.366,-.054,2.518,.706,.489,pink)
+  k.box(s*5.856,H+.751,.014,2.681,.098,.526,white)
+  for(const x of [3.224,4.728,7.062])finial(k,s*x,H)
+  k.box(s*2.35,H+1.36,.349,2.431,.174,.548,ivory,-s*.571)
+ }
+ // Barrel roof with standing seams and a short iron crest above the centre.
+ const p=(a,z)=>[3.543*sin(a),H+.347+4.466*cos(a),z]
+ for(let j=0;j<20;j++){
+  const t=(j-10)*PI/20,u=t+PI/20,a=p(t,0),b=p(u,0)
+  k.box((a[0]+b[0])/2,(a[1]+b[1])/2,-2.436,.732,.138,6.018,iron,Math.atan2(b[1]-a[1],b[0]-a[0]))
+  k.rod(p(t,.639),p(u,.639),.126,ivory,'b')
+  k.rod(p(t,.606),p(t,-5.375),.068,0x29383b,'b')
+ }
+ for(const z of [-5.297,-.21])k.part('c',0,H+.387,z,7.059,.106,8.882,iron,0,0,PI/2)
+ for(const s of sides){
+  k.box(s*1.826,H+2.03,.389,3.587,.177,.546,white,-s*.452)
+  k.box(s*1.369,H+2.019,.208,.998,1.107,.231,pink)
+ }
+ k.box(0,H+1.185,.173,4.214,2.245,.34,pink)
+ k.box(0,H+.73,.156,5.749,1.25,.354,pink)
+ k.box(0,H+2.335,.258,3.484,.167,.394,white)
+ k.part('c',0,H+2.232,.189,1.156,.367,1.159,pink,0,0,PI/2)
+ k.part('w',0,H+2.419,.393,.493,.703,.337,white)
+ k.egg(0,H+2.92,.427,.394,.43,.392,ivory)
+ k.box(0,H+4.911,-.857,1.651,.768,1.668,iron)
+ k.box(0,H+5.23,-.857,2.188,.192,2.117,ivory)
+ k.box(0,H+5.391,-.857,2.317,.123,2.276,coal)
+ k.part('p',0,H+6.008,-.857,.154,1.381,.145,coal)
+}
 export function bankFront(k,year,long=false){
- const rich=year>=1912, bays=long?19:6, width=long?Math.hypot(31,46):Math.hypot(14,10)
- const step=width/bays, peach=rich?0xd88b72:0xe7b685, H=rich?12.2:9
- k.box(0,H/2,-.08,width,H,.22,peach)
- for(let [h,d,w,c] of [[.34,.68,.45,0xaa795d],[1.018,.13,.36,ivory],[3.913,.19,.45,white],[4.22,.34,.315,ivory],[4.53,.092,.372,white],[H-.306,.25,.41,white],[H,.237,.74,ivory],[H+.141,.102,.85,umber]]){
-  k.box(0,h,.051,width+.052,d,w,c)
- }
- for(let n=0;n<bays;n++){
-  let u=(n-(bays-1)/2)*step
-  const entry=n===2||long&&n===10
-  k.box(u,entry?1.71:2.041,.094,1.867,entry?3.36:2.583,.142,umber)
-  k.box(u,entry?1.71:2.041,.176,1.667,entry?3.25:2.427,.077,glass)
-  k.box(u,2.92,.225,1.71,.083,.085,umber)
-  k.box(u,1.962,.231,.081,entry?3.42:2.393,.078,umber)
-  for(let a of sides){
-   k.box(u+a*.966,2,.189,.204,3.529,.31,ivory)
-   for(let j=0;j<7;j++)k.box(u+a*1.192,.611+.474*j,.156,.334,.387,.294,white)
-   k.box(u+a*.96,3.48,.189,.407,.266,.422,white)
+ const rich=year>=1912,W=long?Math.hypot(31,46):Math.hypot(14,10)
+ const pink=rich?0xd88e77:0xdfb082,H=rich?12.2:9
+ const parts=long?[[10.19,4,true],[14.57,6,false],[W-24.76,12,false]]:[[W,9,true]]
+ let offset=-W/2
+ for(const [w,n,tall] of parts){
+  const high=rich&&tall,h=high?H:9,pitch=w/n
+  k.push(offset+w/2,0,0)
+  k.box(0,h/2,.006,w,h,.134,pink)
+  for(const [y,b,d,c] of [[.33,.66,.427,0x997861],[3.75,.128,.342,white],[4.471,.198,.291,ivory],[4.681,.097,.424,white],[h-.52,.107,.308,ivory],[h-.246,.175,.479,white],[h,.163,.742,ivory],[h+.119,.068,.903,coal]]){
+   k.box(0,y,.098,w+.052,b,d,c)
   }
-  k.box(u,6.357,.091,1.351,2.81,.177,umber)
-  k.box(u,6.36,.208,1.211,2.699,.095,glass)
-  k.box(u,6.391,.257,.054,2.731,.076,umber)
-  k.box(u,7.021,.272,1.254,.065,.086,umber)
-  k.box(u,4.955,.242,2.013,.149,.498,white)
-  if(!rich)continue
-  k.box(u,10.336,.16,1.178,1.132,.263,white)
-  k.box(u,10.346,.338,.945,.934,.096,glass)
-  k.box(u,10.346,.398,.049,.907,.058,umber)
-  k.box(u,11.106,.259,1.733,.174,.516,ivory)
-  k.box(u,7.861,.257,1.766,.167,.437,white)
-  for(let a of sides){
-   k.box(u+a*.874,6.192,.203,.266,2.294,.408,white)
-   k.box(u+a*.849,7.38,.249,.511,.327,.554,ivory)
-   k.box(u+a*.88,5.066,.244,.398,.4,.512,ivory)
-   k.box(u+a*.484,8.341,.331,1.119,.154,.447,white,-a*.335)
-   k.part('c',u+a*.337,8.557,.431,.442,.24,.442,ivory,0,0,PI/2)
-   k.box(u+a*1.294,9.2,.083,.11,4.781,.192,ivory)
+  if(high)k.box(0,8.981,.149,w,.153,.253,ivory)
+  for(let j=0;j<=n;j++){
+   const x=(j-n/2)*pitch,atEnd=j===0||j===n
+   const gap=pitch-Math.min(1.54,pitch*.656)-.125
+   const f=x+(j===0?.254:j===n?-.254:0)
+   for(let r=0;r<7;r++)k.box(f,.913+r*.425,.153,atEnd?gap*.685:gap,.344,.182,0xd5a186)
+   if(high){
+    k.box(f,10.031,.125,.129,2.307,.188,ivory)
+    k.box(f,11.128,.182,.284,.246,.318,white)
+   }
+   k.box(f,h-.483,.254,.198,.378,.299,white)
+   if(j===n)continue
+   const arc=long?j===0||j===3||!high&&!tall:j%3===0||j===8||j===5
+   bankBay(k,x+pitch/2,pitch,j,high,rich,arc,!long||tall,long?j===2||j===7:j===2||j===6)
   }
-  k.part('t',u,8.103,.302,.572,.522,.528,white)
-  k.egg(u,8.672,.49,.603,.676,.327,ivory)
-  k.box(u,9.21,.144,1.556,.31,.224,white)
-  k.box(u,11.652,.168,.258,.389,.492,white)
- }
- if(!rich)return
- let C=long?-width*.256:0
- k.box(0,H+.429,.017,width,.545,.34,peach)
- for(let i=-1;i<=1;i++)k.box(C,H+.95-.307*Math.abs(i),.11,5+2*Math.abs(i),1.41,.492,peach)
- for(let a of sides){
-  k.box(C+a*2.938,H+1.27,.137,1.979,.182,.633,white,-a*.371)
-  for(let u of [C+a*3.993,a*(width/2-.41)]){
-   k.box(u,H+.806,.032,.765,1.197,.644,white)
-   k.part('w',u,H+1.646,.021,.712,.632,.618,ivory)
-   k.egg(u,H+2.084,.033,.448,.391,.487,ivory)
+  for(const s of sides){
+   const f=s*(w/2-.131)
+   k.box(f,h/2,.138,.253,h-.11,.256,ivory)
+   k.part('c',f,h/2,.339,.121,h-.261,.121,0x70635b)
+   k.part('w',f,h-.521,.341,.302,.473,.299,0x564f45)
+   k.rod([f,.289,.339],[f,.127,.589],.141,0x70635b)
   }
+  if(high&&!long)attic(k,h)
+  if(rich&&long&&tall){
+   k.box(0,h+.317,-.012,w,.598,.495,pink)
+   k.box(0,h+.798,.052,4.146,.552,.517,pink)
+   k.box(0,h+1.047,.096,2.321,.247,.626,ivory)
+   for(const s of sides)k.box(2.011*s,h+.723,.167,.39,.39,.577,white,PI/4)
+  }
+  if(rich&&long&&!tall&&n===12){
+   // Further down Skarzhinskaya a dark projecting balcony and parapet
+   // break the rhythm of the long lateral elevation on the bank card.
+   const f=-w/2+pitch*1.637
+   k.box(f,4.823,.893,pitch*2.412,.174,1.697,ivory)
+   k.box(f,5.814,1.731,pitch*2.429,.084,.093,coal)
+   for(let j=-15;j<=15;j++)k.box(f+j*.173,5.323,1.732,.042,.974,.044,coal)
+   for(const s of sides){
+    k.box(f+s*pitch*1.205,5.81,.928,.086,.084,1.661,coal)
+    k.rod([f+s*pitch,4.773,1.618],[f+s*pitch,4.234,.384],.094,coal,'b')
+    for(let i=1;i<=7;i++)k.box(f+s*pitch*1.205,5.317,.197+i*.192,.043,.983,.042,coal)
+   }
+   k.box(f,h+.354,.004,pitch*2.494,.773,.54,pink)
+   for(let x of [-1,0,1])k.box(f+x*pitch*1.094,h+.544,.113,.371,1.14,.569,white)
+  }
+  if(rich&&long&&!tall&&n===6){
+   for(const s of sides)k.box(s*2.425,h+.966,.073,5.197,.242,.663,white,-s*.306)
+   k.box(0,h+.461,-.041,8.313,.934,.551,pink)
+   k.box(0,h+1.078,-.041,4.32,.633,.551,pink)
+   k.part('c',0,h+.695,.216,1.346,.281,1.346,ivory,0,0,PI/2)
+  }
+  k.pop()
+  offset+=w
  }
- // Shallow rounded attic over the principal bay as seen from Nikolskaya.
- for(let i=0;i<24;i++){
-  let a=i*PI/24
-  k.rod([C+3.99*cos(a),12.93+2.842*sin(a),-2.33],[C+3.99*cos(a+PI/24),12.93+2.842*sin(a+PI/24),-2.33],.143,0x504f53)
- }
- k.egg(C,12.472,-2.603,8.058,6.412,5.19,0x435460)
- k.box(C,13.823,.144,5.076,.226,.724,ivory)
- k.part('c',C,14.03,0,1.37,.433,1.374,peach,0,0,PI/2)
- k.part('t',C,14.314,.287,.607,.876,.432,ivory)
 }
 export function grigoriev(k,year){
- k.push(-11,0,-340,-Math.atan2(10,14));bankFront(k,year);k.pop()
+ k.push(-11,0,-340,-Math.atan2(10,14))
+ if(year>=1912){
+  // The main volume drops to two storeys after the fourth bay. The back
+  // wall of the upper storey remains inside the courtyard outline.
+  k.box(-.014,10.581,-5.067,17.146,3.187,10.101,0xd59377)
+  k.box(-.014,12.167,-5.067,17.12,.134,10.103,0x586165)
+  for(const s of sides)k.box(0,12.816,-5.038+s*2.423,16.98,.136,5.033,0x656969,0,0,s*.236)
+  for(const x of [-6.766,5.722])k.box(x,13.417,-4.571,.716,1.447,.568,0x48464a)
+ }
+ bankFront(k,year)
+ k.pop()
  k.push(11.5,0,-358,Math.atan2(46,31));bankFront(k,year,true);k.pop()
 }
 export function quay(k,path,wooden,greenery=false){

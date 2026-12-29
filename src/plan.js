@@ -1,6 +1,6 @@
 import {network} from './railway'
 import {yards,channelPath,canalAt,roadsAt,buildingsAt,surfaceColours} from './layers'
-import {belt,fortified,banks,lanes,oldLots,isWater} from './fortifications'
+import {core,banks,defensesAt,nikAngle,stores,isWater} from './fortifications'
 export function flatScene(c,D){
  let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false
  function resize(){c.width=innerWidth;c.height=innerHeight}
@@ -21,11 +21,14 @@ export function flatScene(c,D){
    g.beginPath();path(current===1744?channelPath.slice(0,8):channelPath,false);g.strokeStyle='#62949c';g.lineWidth=current===1744?7:16;g.stroke()
   }
   const streets=roadsAt(current,D)
-  paint([-335,209,-258,95,4,-63,222,-136,182,195,-70,208],night?'#437663':'#c6b588')
-  g.lineWidth=7;g.strokeStyle=current===1558?'#68422d':'#fffbe8';g.stroke()
-  if(fortified(current)){
-   g.beginPath();path(belt.flatMap(([x,z])=>[x,z]),false);g.lineWidth=7;g.strokeStyle='#81472b';g.stroke()
-   for(let [x,z,gate] of belt){let a=gate?11:7;g.fillStyle=gate?'#af3a1c':'#81472b';g.fillRect(x-a,z-a,a*2,a*2)}
+  const fort=defensesAt(current),stone=night?'#c7c1af':'#fffbe8'
+  paint(core.slice(0,-1).flat(),night?'#437663':'#c6b588')
+  if(fort.yardHere)for(const [x,z,w,h] of stores){
+   g.save();g.translate(x,z);g.rotate(-.05);g.fillStyle='#885c3c';g.fillRect(-w/2,-h/2,w,h);g.restore()
+  }
+  for(const points of fort.outer){
+   g.beginPath();path(points.flat(),false);g.lineWidth=17;g.strokeStyle='#8c6b4d';g.stroke()
+   g.lineWidth=6;g.strokeStyle='#c19f67';g.stroke()
   }
   for(const [w,b,a,surf] of streets){g.beginPath();path(a,false);g.lineWidth=w;g.strokeStyle=night?'#5c6872':'#'+surfaceColours[surf].toString(16).padStart(6,'0');g.stroke()}
   for(const {key,a,kind} of buildingsAt(current,D,streets))if(Math.abs(v.x-a[0])<c.width/ratio+100&&Math.abs(v.z-a[1])<v.d+100)paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='front'?'#c79f74':'#b8825c',key)
@@ -39,12 +42,35 @@ export function flatScene(c,D){
   if(current>=1875&&current<1943)paint([354,-81,439,-81,439,33,354,33],'#91a36c')
   if(current>=1884)paint([407,-28,415,-28,415,-20,407,-20],'#634f35')
   if(current>=1975)paint([300,-37,308,-37,308,-29,300,-29],'#765442')
-  if(current<1765||current>=1813){
-   const w=current<1710?4:11,h=current>=1910?17:11
-   paint([200-w,36-h,200+w,36-h,200+w,36+h,200-w,36+h],'#286a61')
-   for(const z of current>=1910?[23,36,49]:[36])paint([200-w,z-1.6,200+w,z-1.6,200+w,z+1.6,200-w,z+1.6],wall)
+  for(const {a:[x,z,gate],b:[X,Z],type} of fort.enclosure){
+   g.beginPath();g.moveTo(x,z);g.lineTo(X,Z)
+   g.lineWidth=type==='pale'?2.4:type==='ruin'?4.7:7
+   g.strokeStyle=type==='ruin'?'#9b795a':type==='pale'?'#805031':'#81472b';g.stroke()
+   if((type==='white'||type==='yard')&&gate!==2){
+    let a=gate?8:6;g.fillStyle=gate?'#af3a1c':'#81472b';g.fillRect(x-a,z-a,a*2,a*2)
+   }
   }
-  paint([216,-142,229,-142,228,-130,215,-130],current>=1817&&current<1974?wall:'#386059')
+  for(const {a,b} of fort.curtain){
+   g.beginPath();path([...a,...b],false);g.lineWidth=7;g.strokeStyle=fort.wood?'#68422d':stone;g.stroke()
+  }
+  for(const {i,type,size,p:[x,z]} of fort.towers){
+   g.save();g.translate(x,z)
+   const light=i===3&&current>=1737&&current<1974||i===5&&current>=1791
+   g.fillStyle=fort.wood?'#68422d':light?wall:'#386059'
+   if(i===1&&!fort.wood){
+    g.beginPath();g.arc(0,0,size/2,0,2*Math.PI);g.fill()
+    if(type==='watch'||type==='standard'){g.fillStyle=wall;g.beginPath();g.arc(0,0,4.7,0,2*Math.PI);g.fill()}
+   }else if(i===2&&!fort.wood){
+    g.rotate(nikAngle);g.fillRect(-size/2,-6,size,12)
+    g.fillStyle=wall
+    for(const a of current>=1738&&current<1800?[-7.1,0,7.1]:[0])g.fillRect(a-1.6,-6,3.2,12)
+   }else if(i===4){
+    const w=current<1710?4:11,h=current>=1910?17:11
+    g.fillRect(-w,-h,2*w,2*h);g.fillStyle=wall
+    for(const a of current>=1910?[-13,0,13]:[0])g.fillRect(-w,a-1.6,2*w,3.2)
+   }else g.fillRect(-size/2,-size/2,size,size)
+   g.restore()
+  }
   paint([144,52,174,52,174,82,144,82],'#2a756b')
   if(current>=1858&&current<=1925||[1975,1985].includes(current)){
    g.save();g.translate(-150,-432);g.rotate(-.698);g.fillStyle='#885c3c'

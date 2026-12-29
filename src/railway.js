@@ -109,6 +109,20 @@ export function network(y,ride){
   const row={path,year:y,id:typeAt(y),double:twin,area,wire:y===1900?'earlyArm':y<1930?'earlySpan':area==='center'?'streetSpan':y<1990?'bellSpan':'concreteSpan',lights:area==='pobedy',sections:[]}
   if(y===2007&&area==='pobedy')Object.assign(row,{paint:0x4286b3,number:'136',route:'3'})
   if(y===2007&&area!=='pobedy')row.id='608k'
+  if(y===1912&&path[0]===-322){
+   const market=lineFor(row).parts.find(p=>p.x===225&&p.z===41)
+   if(market)row.start=market.at+68
+  }
+  if(y===1912&&path[0]===-378){
+   // Time the first view for the car emerging at the mouth of Nikolskaya.
+   // Nothing is painted onto the photo, the tram follows the track.
+   const approach=lineFor(row).parts.find(p=>p.x===61&&p.z===-276)
+   if(approach){
+    row.bend=approach.at+approach.len
+    row.start=row.bend+2.55
+   }
+   row.id='graz'
+  }
   return lineFor(row)
  })
 }
@@ -197,7 +211,20 @@ export function layTrack(batch,line,road,buildings){
    k.pop()
   }
  }else{
-  for(let d=8;d<length;d+=30)addFrame(batch(d),line,d,3.54,3.54,0,true)
+  // The suspension follows the curved rail. The adjacent pale upright
+  // is a separate object from the telegraph rack on the corner.
+  if(row.bend!=null){
+   addFrame(batch(row.bend),line,row.bend-3.1,5,5,0,true,buildings)
+   addFrame(batch(row.bend+27),line,row.bend+27,5.15,5.15,0,true,buildings)
+  }
+  for(let d=8;d<length;d+=30){
+   const p=along(d),u=(p.x+3)*.807+(p.z+324)*.590,v=(p.z+324)*.807-(p.x+3)*.590
+   if(row.year===1912&&u>-83&&u<220&&Math.abs(v)<65){
+    // Stay clear of junctions, anchor the span in masonry when possible.
+    if(u>141&&v>-29&&v<16||Math.abs(v)<6&&[0,80,136].some(x=>Math.abs(u-x)<5.4))continue
+    addFrame(batch(d),line,d,5.11,5.11,0,true,buildings)
+   }else addFrame(batch(d),line,d,3.54,3.54,0,true)
+  }
  }
 }
 // Draw the car and, for coupled sets, a separately oriented trailer on its own axles.

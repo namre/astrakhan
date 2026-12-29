@@ -4,7 +4,10 @@ import A from './atlas.json'
 export const axis=-.631
 const c=Math.cos(axis),s=Math.sin(axis)
 function parcel(u,U,v,V){
- return [u,v,U,v,U,V,u,V].map((n,i,a)=>i%2?-324-s*a[i-1]+c*n:-3+c*n+s*a[i+1])
+ return outline([u,v,U,v,U,V,u,V])
+}
+function outline(uv){
+ return uv.map((n,i,a)=>i%2?-324-s*a[i-1]+c*n:-3+c*n+s*a[i+1])
 }
 // [earliest scene, last scene, key, facade height, displaced context masses]
 // The south shop on the Esplanade and the narrow earlier plots are interpretations.
@@ -15,7 +18,9 @@ const plots=[
  [1852,1895,-600004,4.1,[],parcel(13,25,9,18)],
  [1852,1895,-600006,4.2,[],parcel(-101,-88,9,18)],
  [1852,1895,-600007,4.2,[],parcel(57,69,-18,-9)],
- [1896,1925,-600001,11.8,[],parcel(152.5,164.5,9,20)],
+ // The left corner is chamfered on the print and on Sharber’s card.
+ [1896,1925,-600001,11.8,[-595],outline([152.5,9,161.8,9,164.5,11.7,164.5,42.4,152.5,42.4])],
+ [1896,1925,-600008,4.35,[-419],parcel(153.6,164.6,-40.3,-27.5)],
  [1896,Infinity,29685,8.5,[3161]],
  [1896,Infinity,29687,6.6,[-621]],
  [1896,Infinity,29688,6.6,[]],
@@ -50,6 +55,8 @@ export function nikLots(out,year,D){
  const sites=nikSites(year,D).filter(b=>!b.existing)
  if(!sites.length)return
  const displaced=new Set(sites.flatMap(b=>b.replace))
+ // The view from the tower shows open ground in front of both shopfronts.
+ if(year===1896||year===1912)displaced.add(-4)
  const added=new Map(sites.map(b=>[b.key,b]))
  let next=0
  for(const b of out){

@@ -65,6 +65,11 @@ export function streets(rend,D,sky,water){
    const on=(u,side,dir=1,scale=1,vehicle=false)=>{
     if(u<1||u>len-1)return false
     const px=x+dx*u-dz*side,pz=z+dz*u+dx*side
+    if(year===1896||year===1912){
+     const u=(px+3)*.807+(pz+324)*.590,v=(pz+324)*.807-(px+3)*.590
+     // Preserve the pedestrians and carriages posed in the foreground.
+     if(u>159&&u<224&&Math.abs(v)<21||year===1912&&u>-10&&u<10&&v>-16&&v<21) return false
+    }
     const anchor=atYear[year]
     if(anchor?.some(t=>Math.hypot(t.x-px,t.z-pz)<(vehicle?3.4:1.55)))return false
     if(!field.intersectsSphere(bound.set(bound.center.set(px,1.44,pz),4.9)))return false
@@ -132,7 +137,7 @@ export function streets(rend,D,sky,water){
   k.end()
  }
  function render(city,camera,view,now,run,moon){
-  const key=[view.x,view.z,view.angle,view.d,view.h,view.yaw,view.walk,view.map,view.rect?.x,view.rect?.w,view.rect?.h,moon,innerWidth,innerHeight].join('|')
+  const key=[view.x,view.z,view.angle,view.d,view.h,view.yaw,view.walk,view.map,view.rect?.x,view.rect?.y,view.rect?.w,view.rect?.h,moon,innerWidth,innerHeight].join('|')
   if(view.map||view.d>850){
    lastKey='';rend.render(city,camera);return
   }
@@ -156,7 +161,10 @@ export function streets(rend,D,sky,water){
    moving.fog=city.fog;lastKey=view.ride?'':key
   }
   if(view.elapsed!=null)seconds=view.elapsed
-  animate(camera,now,run&&view.elapsed==null,view.ride)
+  const before=seconds
+  if(view.print)seconds=0
+  animate(camera,now,!view.print&&run&&view.elapsed==null,view.ride)
+  if(view.print)seconds=before
   if(!view.ride)rend.render(base,using)
   rend.autoClear=false;rend.render(moving,camera);rend.autoClear=true
  }

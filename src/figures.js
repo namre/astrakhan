@@ -79,12 +79,12 @@ const dyes=[0xa63427,0xd18c2d,0x265b64,0x476992,0xfdedcc,0x64465c,0x4c6446,0xc45
 const city=[0x206076,0xce5433,0xecc563,0x3e668e,0xe4e4cc,0xb33c52,0x38765f,0x283949]
 const faces=[0xe8a475,0xbc7751,0xeabc8c,0xcc8b63,0x9b6244,0xe6a376]
 const sides=[-1,1]
-export function person(k,id,year,t,steps=null,pose='',detail=true){
+export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null){
  const vintage=year<1930,ancient=year<1800,soviet=year>=1930&&year<1992
  const woman=id%3===1&&pose!=='guard'&&pose!=='climb'&&pose!=='work'
  const skirt=woman&&(vintage||soviet||id%2===1),coat=ancient||vintage&&id%2===0
  const skin=faces[(id*7+1)%faces.length],hair=[0x34231e,0x533023,0xb77337,0x2a2022,0x70462f][id%5]
- const fabric=pose==='guard'?0x9f3531:pose==='film'?0x3b5961:pose==='work'?0xeac895:(vintage?dyes:city)[id%(vintage?dyes:city).length]
+ const fabric=coatColor??(pose==='guard'?0x9f3531:pose==='film'?0x3b5961:pose==='work'?0xeac895:(vintage?dyes:city)[id%(vintage?dyes:city).length])
  const legs=vintage?0x423633:id%2?0x303647:0x445f77,band=id%2?gold:0x872827
  const phase=steps===null?0:steps*TAU/1.38+id*1.72,climbing=pose==='climb',sit=pose==='sit'
  const f=t*1.6+id*5.6,hip=(sit?.52:.89)+(steps===null?.007*sin(f):-.023*cos(2*phase))

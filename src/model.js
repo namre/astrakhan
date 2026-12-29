@@ -6,7 +6,7 @@ import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {frontViews,details,lineSide} from './stops'
-import {core,belt,fortified,banks,lanes,lineDistance,oldLots,isWater} from './fortifications'
+import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater} from './fortifications'
 import {Kit} from './figures'
 import {quay} from './architecture'
 import {parade} from './parade'
@@ -303,21 +303,65 @@ export function landmark(which,year){
  M=prev
  return obj
 }
-function posad(){
- for(let j=1;j<belt.length;j++){
-  const [x,z,g]=belt[j-1],[X,Z,G]=belt[j],a=Math.atan2(Z-z,X-x),u=cos(a),v=sin(a)
-  let l=Math.hypot(X-x,Z-z)-(G?5:0),b=g?5:0
-  for(const [h,w,r,k] of [[0,3.7,6.7,0xf2d5a5],[0,4,.9,shade],[6.55,4.1,.63,trim]]){
+function outworks(d){
+ // A low earthwork. Broken traces on the 1744 sheet are left unconnected.
+ for(const path of d.outer)for(let i=1;i<path.length;i++){
+  const [x,z]=path[i-1],[X,Z]=path[i],a=Math.atan2(Z-z,X-x),u=-sin(a),v=cos(a)
+  const levels=[[-9,-.15],[-2,2.7],[2,2.7],[9,-.15]]
+  for(let q=1;q<levels.length;q++){
+   const p=(x,z,[r,h])=>[x+u*r,h,z+v*r]
+   M.quad(p(x,z,levels[q-1]),p(x,z,levels[q]),p(X,Z,levels[q]),p(X,Z,levels[q-1]),[0,0x927145,0xb7a063,0x987749][q])
+  }
+ }
+ if(d.yardHere)for(const [x,z,w,h] of stores){
+  const a=-.05
+  box(x,z,0,w,h,4.2,0xa87246,a)
+  const at=(s,t)=>[x+cos(a)*s-sin(a)*t,t?4.12:6.25,z+sin(a)*s+cos(a)*t]
+  for(const i of [-1,1]){
+   const u=(w+1)*.5,v=(h+1)*.5
+   M.quad(at(-u,0),at(u,0),at(u,v*i),at(-u,v*i),i===1?0x76513a:0x674537)
+   M.tri(at(w*i*.5,-v),at(w*i*.5,0),at(w*i*.5,v),0xa87246)
+  }
+  for(let t=-w*.41;t<w*.46;t+=13)box(x+t,z-.05*t,0,3.8,h+.1,3.2,0x513a2c,a)
+ }
+ const seen=new Set()
+ for(const {a:start,b:end,type} of d.enclosure){
+  const [x,z,g]=start,[X,Z,G]=end
+  const a=Math.atan2(Z-z,X-x),u=cos(a),v=sin(a)
+  const l=Math.hypot(X-x,Z-z)-(G===1?4:0),b=g===1?4:0
+  if(type==='pale'){
+   line(x+u*b,z+v*b,x+l*u,z+l*v,0,.4,2.33,0x926142)
+   for(let i=b;i<l;i+=1.48)box(x+u*i,z+v*i,.03,.35,.47,2.66+.23*sin(i*3),0x6d4935,a)
+   for(const h of [.72,1.97])line(x+u*b,z+v*b,x+l*u,z+l*v,h,.61,.16,0x69402b)
+   continue
+  }
+  if(type==='ruin'){
+   for(let i=b;i<l;i+=5){
+    const t=Math.min(l,i+5),height=1.6+1.1*(1+sin(i*.18+x))+.53*cos(i*2)
+    line(x+u*i,z+v*i,x+u*t,z+v*t,0,3.41,height,0xcfa77a)
+    box(x+u*i,z+v*i,.02,3.61,4.21,.64,0xa9785b,a)
+   }
+   for(const pt of [start,end])if(pt[2]!==2&&!core.includes(pt)&&belt.includes(pt)&&!seen.has(pt)){
+    seen.add(pt)
+    if(pt[2]===1){
+     for(const s of [-1,1])box(pt[0]+u*s*5,pt[1]+v*s*5,0,3.53,10,7.4,0xcda478,a)
+     vault(pt[0],pt[1],a+PI/2,0,6.6,3.4,7.4,10)
+    }else box(pt[0],pt[1],0,9,10,6,0xcba078,a)
+   }
+   continue
+  }
+  const granary=type==='yard',height=granary?4.8:6.7
+  for(const [h,w,r,k] of [[0,3.7,height,0xf2d5a5],[0,4,.9,shade],[height-.15,4.1,.63,trim]])
    line(x+u*b,z+v*b,x+l*u,z+l*v,h,w,r,k)
-  }
   for(let i=b+1.6;i<l;i+=3.75){
-   box(x+u*i,z+v*i,7.15,2.31,3.45,1.44,wall,a)
-   if(i%9<3.75)box(x+u*i,z+v*i,3.9,.46,3.83,1.44,blue,a)
+   box(x+u*i,z+v*i,height+.45,2.31,3.45,1.44,wall,a)
+   if(i%9<3.75)box(x+u*i,z+v*i,height*.56,.46,3.83,1.44,blue,a)
   }
-  if(j===belt.length-1)continue
-  if(G){
+  if(core.includes(end)||G===2||granary&&!G)continue
+  if(G===1){
    for(let side of [-1,1])box(X+side*5*u,Z+side*5*v,0,3.51,12,7,wall,a)
-   box(X,Z,6.61,13.4,12,8.35,wall,a)
+   vault(X,Z,a+PI/2,0,6.5,3.31,7,12)
+   box(X,Z,6.95,13.4,12,8.05,wall,a)
    for(let h of [6.9,13.2,14.7])box(X,Z,h,14.16,12.69,.55,trim,a)
    for(let i of [-4,0,4])box(X+i*u,Z+i*v,9.3,.96,12.3,2.65,blue,a)
    lathe(X,Z,15,[[0,10.7],[1,10.2],[11,.38]],0x684431,4,a+PI/4)
@@ -329,20 +373,151 @@ function posad(){
   }
  }
 }
+// The northern gate has a through-passage. The 1737 drawing described by
+// Vorobyev has two extra walks which had been bricked up by the 19th century.
+function nikolsky(x,z,y){
+ const a=nikAngle,pt=(s,t)=>[x+cos(a)*s-sin(a)*t,z+sin(a)*s+cos(a)*t]
+ const put=(s,t,b,w,d,h,k)=>box(...pt(s,t),b,w,d,h,k,a)
+ const small=y<1738,W=small?12:21,D=small?10:12,open=y>=1738&&y<1800
+ const bays=open?[[-7.1,1.56,2.5],[0,3.15,3.68],[7.1,1.56,2.5]]:[[0,small?2.54:3.15,3.68]]
+ let l=-W/2
+ for(const [s,r,h] of bays){
+  put((s-r+l)/2,0,0,s-r-l,D,8.4,wall)
+  vault(...pt(s,0),a+PI/2,0,r*2,h,8.4,D)
+  l=s+r
+  for(const t of [-1,1])for(const q of [-1,1])put(s+q*(r+.34),t*(D/2+.11),0,.62,.47,h,trim)
+ }
+ put((l+W/2)/2,0,0,W/2-l,D,8.4,wall)
+ for(const [b,r,h,k] of [[7.52,.47,.23,sand],[7.83,.87,.41,trim],[8.24,1.12,.32,roof]])put(0,0,b,W+r,D+r,h,k)
+ if(!small){
+  for(const t of open?[-1,1]:[-1])for(let i=-5;i<=5;i++)put(i*1.94,t*5.46,8.52,.36,.35,2.96,trim)
+  for(const t of [-1,1])put(0,t*5.46,8.53,W,.32,.94,wall)
+  for(const t of open?[-1,1]:[-1])put(0,t*5.14,11.44,W,2.21,.26,roof)
+ }
+ put(0,0,8.5,small?8:11,8.63,7.44,wall)
+ for(const side of [-1,1]){
+  const dir=a+side*PI/2
+  for(let j of [-3,0,3]){
+   arch(...pt(j,side*4.33),11.66,1.74,3.22,dir,sand)
+   arch(...pt(j,side*4.37),11.82,1.19,2.77,dir,blue)
+   put(j,side*4.4,11.74,.073,.12,2.52,trim)
+  }
+ }
+ put(0,0,15.57,small?9:12,9.5,.57,trim)
+ lathe(x,z,16.14,[[0,small?6.92:8.03],[2.67,1.5]],roof,4,a+PI/4,.9)
+ cyl(x,z,18,1.84,2.98,trim,16);dome(x,z,20.86,2.21)
+ if(y>=1900){
+  put(-7.42,0,8.52,4.26,7.91,5.55,wall);put(-7.42,0,14.05,4.77,8.33,.47,roof)
+  for(const t of [-1,1]){
+   const [u,v]=pt(-7.53,t*2.83)
+   cyl(u,v,14.5,.66,1.66,trim);dome(u,v,16.1,.82)
+   for(let i=0;i<3;i++)arch(...pt(-9.58,t*(i+.54)),13.13,1.19,1.83,a+PI,sand)
+  }
+  if(y<1958){
+   put(-7.56,7.41,.03,4.2,3.1,8.49,wall)
+   for(let i=0;i<43;i++)put(-7.56,9.12+i*.333,0,2.87,.34,8.52-.194*i,i%2?trim:wall)
+  }
+ }
+}
+// The flagstaff pavilion and later fire lookout occupied the same location
+// as the Red Gate until restoration in 1958–1966.
+function pavilion(x,z,type){
+ const fire=type==='watch'
+ lathe(x,z,0,[[0,9.2],[1,9.1],[1.22,8.3],[9.1,8.29],[9.26,8.73],[9.66,8.66],[9.66,0]],wall,24)
+ if(type==='base')return
+ cyl(x,z,9.64,7.01,4.35,sand,24)
+ for(let i=0;i<12;i++){
+  const a=2*PI*i/12
+  const p=r=>[x+r*cos(a),z+r*sin(a)]
+  arch(...p(6.99),10,1.58,2.85,a,blue)
+  box(...p(8.27),5.6,.24,.31,1.29,dark,a)
+ }
+ cyl(x,z,13.83,7.36,.63,trim,24)
+ if(!fire){
+  lathe(x,z,14.4,[[0,7.4],[2.87,.63]],0x714332,24);cyl(x,z,17.2,.15,9,shade,8);return
+ }
+ lathe(x,z,14.45,[[0,7.16],[2.52,3.44],[2.64,3.44],[11,2.19]],0x99583e,12)
+ cyl(x,z,25.39,3.41,.41,shade,16)
+ for(let i=0;i<12;i++){
+  const a=2*PI*i/12
+  box(x+3.26*cos(a),z+3.26*sin(a),25.73,.11,.11,1.21,dark,a)
+  box(x+2.01*cos(a),z+2.01*sin(a),25.78,.2,.13,2.42,shade,a)
+ }
+ lathe(x,z,26.98,[[0,3.38],[.13,3.38]],dark,16)
+ lathe(x,z,28.09,[[0,2.92],[2.91,.16]],0x5c4234,12)
+ cyl(x,z,30.94,.09,3.6,dark,8)
+}
+// Fixed tower centres, dimensions to the merlons, four or five crenels per side.
+function blindTower(x,z,id,year){
+ const old=id===5&&year<1843,crimea=id===0,grain=id===6,weak=old&&year>=1791
+ const w=crimea?12.8:grain?9.3:old?14:8.4,d=crimea?13.2:grain?9.4:w
+ const H=crimea?17:grain?12.7:old?15.6:15,n=crimea||old?5:4,h=H-1.72,start=M.p.length
+ box(x,z,0,w,d,h,wall)
+ for(const [b,r,t,k] of [[.06,.5,.98,sand],[h*.37,.34,.19,trim],[h-1.32,.64,.29,sand],[h-.45,.47,.45,trim]])box(x,z,b,w+r,d+r,t,k)
+ if(!old&&!grain&&!crimea)for(const b of [4,8,11])box(x,z,b,w+.37,d+.37,.19,sand)
+ for(let j=0;j<4;j++){
+  const a=j*PI/2,r=(j%2?d:w)*.5,l=j%2?w:d
+  const p=(u,v)=>[x+cos(a)*v-sin(a)*u,z+sin(a)*v+cos(a)*u]
+  if(grain&&year>=1893&&year<1958&&j%2)for(let s of [-1,1])box(...p(s*2.88,r+.47),0,1.04,1.18,3.54,wall,a)
+  if(!weak)for(let i=0;i<n;i++){
+   const u=(l-1.26)*(i/(n-1)-.5)
+   box(...p(u,r-.56),h,1.26,1.39,1.72,trim,a)
+   if(i>0&&i<n-1)box(...p(u,r+.07),h+.35,.09,.21,.7,blue,a)
+   if(crimea&&(year<1750||year>=1974))box(...p(u,r+.076),h-.96,.15,1.67,.43,0x38727f,a)
+  }
+  const holes=crimea?[[2.15,0],[6.3,-2.61],[6.3,2.61],[10.23,-3.39],[10.23,3.39]]:
+    grain?[[3.64,0],[7.25,-2.41],...(j===1?[[7.25,2.41]]:[])]:[[2.56,0],[7.53,-2.32],[7.53,2.32]]
+  for(const [y,u] of holes){
+   arch(...p(u,r+.07),y,1.14,1.71,a,shade)
+   arch(...p(u,r+.108),y+.24,.49,1.05,a,dark)
+  }
+ }
+ if((year<1760||year>=1974)&&(grain||old||crimea)){
+  const r=w*.79
+  lathe(x,z,H,[[0,r],[.3,r],[w*.73,r*.23]],year<1760?0x76513a:roof,4,PI/4)
+  lathe(x,z,H+w*.73,[[0,r*.225],[1.24,r*.23],[1.26,r*.32],[3.91,.094]],year<1760?0x684431:green,4,PI/4)
+ }
+ if(crimea)for(let i=start;i<M.p.length;i+=3)M.p[i]-=.411*(M.p[i+2]-z)
+}
+function easternShops(year){
+ // The stalls touching the curtain are independent of the later trading rows.
+ if(year<1790||year>1838)return
+ const a=Math.atan2(331,-40)
+ for(let i=-16;i<=15;i++){
+  if(i>=-2&&i<=1||year>=1813&&i>=-3&&i<=2||year>=1835&&i< -8)continue
+  const t=(i+.5)*9.44,x=200+t*cos(a),z=36+t*sin(a)
+  const p=(s,d)=>[x+s*cos(a)+d*sin(a),z+s*sin(a)-d*cos(a)]
+  box(...p(0,6.53),0,9.43,8.48,6.47,i%3===0?0xc99265:0xceae7d,a)
+  box(...p(0,6.54),6.47,9.44,9.16,.64,0x805645,a)
+  box(...p(0,6.54),7.1,9.44,6.92,.68,0x885735,a)
+  for(const s of [-2.7,0,2.7]){
+   arch(...p(s,10.8),.07,2.25,3.01,a-PI/2,0x553826)
+   box(...p(s,10.81),4.13,1.56,.09,1.63,trim,a)
+   box(...p(s,10.89),4.21,1.3,.09,1.45,blue,a)
+  }
+ }
+}
 // Museum dimensions refer to the tip of the merlons, not the top of the tent.
 // Fifteen embrasures and four faces with five merlons each. Distribution by
 // register, and the skew of the footprint, are schematic.
-function artillery(x,z,year){
+function artillery(x,z,year,teeth){
  const start=M.p.length
  box(x,z,0,12.7,12.3,14,wall)
  for(const [y,extra,H,k] of [[0,.66,1.52,sand],[1.5,.51,.28,trim],[5.3,.24,.14,sand],[9.1,.3,.28,sand],[9.4,.49,.21,trim],[12.9,.45,.4,sand],[13.31,.69,.32,trim],[13.64,.35,.36,wall]])box(x,z,y,12.7+extra,12.3+extra,H,k)
  for(let q=0;q<4;q++){
   const a=q*PI/2,r=q%2?6.15:6.35,w=q%2?12.7:12.3
   const p=(u,v)=>[x+cos(a)*v-sin(a)*u,z+sin(a)*v+cos(a)*u]
-  for(let i=-2;i<=2;i++){
-   const u=i*(w-1.6)/4
+  if(year>=1893&&year<1958)for(const s of [-1,1]){
+   const u=s*(w/2-1.63)
+   for(let j=0;j<3;j++)box(...p(u,r+.57-.15*j),j*1.41,1.19-.26*j,1.67,1.45,wall,a)
+  }
+  for(let i=0;i<teeth;i++){
+   if(year>=1737&&year<1791&&q===3&&i===1)continue
+   const u=(i-2)*(w-1.6)/4
    box(...p(u,r-.71),14,1.43,1.62,1.88,trim,a)
    box(...p(u,r-.71),15.88,1.58,1.74,.12,sand,a)
+   if((year<1791||year>=1958)&&i>0&&i<4)box(...p(u,r+.017),14.45,.12,.19,.81,dark,a)
+   if(year<1737||year>=1958)box(...p(u,r+.018),13.1,.71,1.59,.23,0x38717f,a)
   }
   for(const [y,u] of [[2.24,0],[6.19,.24],[10.49,-2.81],[10.49,2.81]]){
    if(q===1&&y===2.24)continue
@@ -352,8 +527,9 @@ function artillery(x,z,year){
    box(...p(u,r+.09),y-.07,.4,1.57,.156,trim,a)
   }
  }
- if(year<1817||year>=1974){
-  const k=year<1817?0x795338:0x426762
+ if(year>=1893&&year<1958)lathe(x,z,14,[[0,7.77],[1.24,.1]],0x625754,4,PI/4)
+ if(year<1737||year>=1974){
+  const k=year<1737?0x795338:0x426762
   lathe(x,z,16,[[0,10.48],[.35,10.39],[8.49,3.32],[8.68,3.55],[8.9,3.53],[9.84,2.66]],k,4,PI/4)
   for(const i of [-1,1])for(const j of [-1,1])box(x+i*1.72,z+j*1.72,25.72,.35,.35,1.67,shade)
   lathe(x,z,27.28,[[0,4.12],[.36,3.91],[3.73,.09]],k,4,PI/4)
@@ -361,11 +537,12 @@ function artillery(x,z,year){
  }
  for(let i=start;i<M.p.length;i+=3)M.p[i]-=.117*(M.p[i+2]-z)
 }
-function kremlin(year){
+export function kremlin(year){
+ const prev=M
  M=new Batch()
- const wooden=year===1558
- const outline=core
- if(fortified(year))posad()
+ const d=defensesAt(year),wooden=d.wood
+ outworks(d)
+ easternShops(year)
  if(year>=1710&&year<1817){
   // Trading courts and outskirts, separately from the military enclosure.
   for(let [x,z] of [[653,-35]]){
@@ -385,13 +562,12 @@ function kremlin(year){
    box(x,z,0,6,9,3,0xb78855);box(x,z,3,7,10,1,0x7d4835)
   }
  }
- for(let j=1;j<outline.length;j++){
-  let [x,z]=outline[j-1],[X,Z]=outline[j],L=Math.hypot(X-x,Z-z),a=Math.atan2(Z-z,X-x),h=wooden?6:9.2
-  const clear=year>=1910?17.42:4.51,f=j===5?clear:0,to=L-(j===4?clear:0)
-  const span=(y,w,h,k)=>line(x+cos(a)*f,z+sin(a)*f,x+cos(a)*to,z+sin(a)*to,y,w,h,k)
+ for(const {a:[x,z],b:[X,Z]} of d.curtain){
+  const to=Math.hypot(X-x,Z-z),a=Math.atan2(Z-z,X-x),h=wooden?6:9.2
+  const span=(y,w,h,k)=>line(x,z,X,Z,y,w,h,k)
   span(0,4,h,wooden?0x845236:wall)
   span(h-1,4.4,1,wooden?0x583b30:trim)
-  for(let i=f+1;i<to-.5;i+=wooden?1.5:3.3){
+  for(let i=1;i<to-.5;i+=wooden?1.5:3.3){
    let u=x+i*cos(a),v=z+i*sin(a)
    if(wooden){box(u,v,0,1.1,4.3,h+.35,0x96653d,a);continue}
    box(u,v,h,2.05,3.96,1.21,trim,a)
@@ -401,14 +577,22 @@ function kremlin(year){
     M.quad(p(0,-1.98,1.21),p(0,1.98,1.21),p(1.025,1.98,1.93),p(1.025,-1.98,1.93),trim)
     M.quad(p(1.025,-1.98,1.21),p(1.025,1.98,1.21),p(1.025,1.98,1.93),p(1.025,-1.98,1.93),trim)
    }
-   if(i%2<1)box(u,v,5,.46,4.09,1.48,shade,a)
+   if(i%2<1){
+    box(u,v,5,.46,4.09,1.48,shade,a)
+    box(u,v,h+.22,.19,4.031,.54,dark,a)
+   }else if(i%13<6.6)box(u,v,1.4,.85,4.12,1.01,shade,a)
    if(i%7<3.3)arch(u-2.05*sin(a),v+2.05*cos(a),.2,4.8,6.2,a+PI/2,0xd4b89c)
   }
  }
- for(let [id,h,r] of [[0,15,8.3],[1,17,10],[3,16,8],[5,13,6.6],[6,14,6.5],[2,13,7.8]]){
-  let [x,z]=outline[id],n=id===1?12:4
-  if(id===3&&!wooden){artillery(x,z,year);continue}
-  if(wooden){h=9;r=6}
+ for(const {i:id,p:[x,z],type} of d.towers){
+  if(id===4)continue
+  if(!wooden){
+   if(id===3){artillery(x,z,year,d.artTeeth);continue}
+   if(id===2){nikolsky(x,z,year);continue}
+   if(id!==1){blindTower(x,z,id,year);continue}
+   if(type!=='red'){pavilion(x,z,type);continue}
+  }
+  const n=wooden?4:12,r=wooden?6:10,h=wooden?9:14.5
   const angle=PI/n
   lathe(x,z,0,[[0,r*1.1],[2,r],[h-2,r],[h-1,r*1.12],[h,r*1.12],[h,0]],wooden?0xa4764c:wall,n,angle)
   for(let y of [h-2,h-.3])lathe(x,z,y,[[0,r*1.15],[.5,r*1.15]],wooden?0x654b36:trim,n,angle)
@@ -416,8 +600,11 @@ function kremlin(year){
    let a=i*2*PI/n,t=r*cos(angle)+.07
    box(x+cos(a)*t-sin(a)*j,z+sin(a)*t+cos(a)*j,h*q,.2,.77,1.9,blue,a)
   }
-  if(id===2&&year>=1738){drum(x,z,h,4,8,8);dome(x,z,h+8,4.2)}
-  else if(id!==5||wooden||year<1793){
+  if(!wooden)for(let i=0;i<12;i++){
+   const f=i*PI/6
+   box(x+9.84*cos(f),z+9.84*sin(f),h-1.5,1.68,2.1,1.43,trim,f)
+  }
+  {
    lathe(x,z,h,[[0,r*1.28],[.6,r*1.29],[r*.7,r*.58],[r*1.95,.28]],wooden?0x693c28:roof,n,angle)
    cyl(x,z,h+r*1.94,.18,2.8,gold,6)
   }
@@ -448,7 +635,9 @@ function kremlin(year){
    box(X-2.36,Z,h,.31,.43,.98,trim)
   }
  }
- return M.mesh()
+ const mesh=M.mesh()
+ M=prev
+ return mesh
 }
 function flat(batch,ar,y,k){
  const points=ar.flat(),holes=[];let len=0;for(let i=0;i<ar.length-1;i++){len+=ar[i].length/2;holes.push(len)}
@@ -503,7 +692,7 @@ export function buildScene(canvas,D){
  float hash(vec2 p){return fract(sin(dot(mod(p,300.),vec2(23.12,78.95)))*4834.15);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 v=normalize(ray);float y=max(.001,v.y);vec2 p=v.xz/(y+.092)*vec2(1.2,1.9);
- vec3 toSun=normalize(vec3(-.861,.127,-.44));float s=distance(v,toSun);
+ vec3 toSun=normalize(vec3(-.84,.231,-.43));float s=distance(v,toSun);
  vec3 color=mix(vec3(1.,.802,.645),vec3(.27,.57,.76),pow(smoothstep(-.025,.34,y),.6));
  float n=.5*noise(p)+.25*noise(p*2.35)+.14*noise(p*5.)+.08*noise(p*9.);
  color=mix(color,vec3(1.,.814,.71),.81*smoothstep(.445,.72,n)*smoothstep(.0,.08,y));
@@ -513,23 +702,48 @@ export function buildScene(canvas,D){
  gl_FragColor=vec4(color,1.);}
  `}))
  scene.add(sky)
- // The pre-revolutionary bank postcard shows an uneven stone street.
- // Break up the plane only at pedestrian distance, using the street axis.
- const pavement=mat.clone()
- pavement.onBeforeCompile=shader=>{
-  shader.vertexShader='varying vec2 roadway;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nroadway=position.xz;')
-  shader.fragmentShader='varying vec2 roadway;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  vec2 p=mat2(.807,-.59,.59,.807)*(roadway+vec2(3.,324.));
-  float row=floor(p.x*4.5);
-  vec2 cell=vec2(p.x*4.5,p.y*3.1+.5*mod(row,2.));
-  vec2 grid=abs(fract(cell)-.5);
-  float aa=clamp(fwidth(cell.y),.04,.21);
-  float joint=smoothstep(.34-aa,.51+aa,length(pow(grid,vec2(2.)))*2.);
-  float grain=fract(sin(dot(mod(floor(cell),113.),vec2(12.98,78.233)))*43758.);
-  float fade=1.-smoothstep(24.,94.,distance(roadway,cameraPosition.xz));
-  diffuseColor.rgb*=1.+fade*(.22*(grain-.38)-.27*joint);
-  `)
+ // The bank card shows a broken, uneven paving. No identification of
+ // stone is made for 1896. The earlier square has only mottling and wear.
+ function surfacing(paved){
+  const m=mat.clone()
+  m.customProgramCacheKey=()=>paved?'kosa-stone':'kosa-square'
+  m.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec2 roadway;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nroadway=position.xz;')
+   shader.fragmentShader=`varying vec2 roadway;
+   float chip(vec2 p){
+    vec3 n=fract(p.xyx*vec3(.1031,.1030,.0973));
+    n+=dot(n,n.yzx+33.33);
+    return fract((n.x+n.y)*n.z);
+   }
+   float weather(vec2 p){
+    vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(chip(i),chip(i+vec2(1.,0.)),f.x),mix(chip(i+vec2(0.,1.)),chip(i+1.),f.x),f.y);
+   }
+   `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec2 p=mat2(.807,-.59,.59,.807)*(roadway+vec2(3.,324.));
+    float fade=1.-smoothstep(52.,165.,distance(roadway,cameraPosition.xz));
+    float patina=weather(p*.36)*.38+weather(p*1.45)*.34+weather(p*4.67)*.28;
+    float grit=weather(p*17.);
+    float edge=abs(p.y-.01*min(79.,p.x));
+    float wear=1.-smoothstep(0.,.28,abs(abs(edge-2.05)-.69+patina*.27));
+    diffuseColor.rgb*=1.+fade*(.77*(patina-.49)+.23*(grit-.5)-.13*wear);
+    ${paved?`
+    vec2 cell=p*vec2(4.58,3.98);
+    float aa=clamp(length(fwidth(cell)),.03,1.);
+    cell.x+=.26*patina+.086*grit;
+    float row=floor(cell.x);
+    cell.y+=chip(vec2(row,35.))*1.74+.071*grit;
+    vec2 offset=fract(cell)-.5;
+    float joint=smoothstep(.33-aa*.18,.501+aa*.35,2.*length(offset*offset));
+    float grain=chip(floor(cell));
+    float shine=smoothstep(.16,.43,offset.x+.28*offset.y);
+    diffuseColor.rgb*=1.+fade*(1.-aa*.85)*(.66*(grain-.54)-.54*joint+.29*shine);
+    `:""}
+   `)
+  }
+  return m
  }
+ const pavement=surfacing(true),squareFace=surfacing(false)
  const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0}},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
  varying vec3 P;uniform float night;
  void main(){vec3 V=P-cameraPosition;float d=length(V);vec3 v=normalize(V);vec2 p=P.xz;
@@ -581,7 +795,7 @@ export function buildScene(canvas,D){
    }
   }
   if(year>=1975)for(const points of D.g)flat(gr,[points],-.07,choose([0x92a568,0x739547,0xabc16c,0xa7ab62]))
-  flat(gr,[[-334,209,-254,97,5,-60,222,-135,181,192,-70,208]],-.04,year<1858?0xcbab79:0xa1ad64)
+  flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
   if(year>=1900&&year<=1925)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
@@ -634,7 +848,19 @@ export function buildScene(canvas,D){
     for(const obj of Object.values(chunk.parts)){obj.computeBoundingSphere();obj.frustumCulled=true}
    }
   }
-  put(st);put(stones,pavement)
+  if(year===1896||year===1912){
+   // Areas visible between the arcades and the street are continuous on
+   // both prints. Tie the edges into the side streets instead of a hard T.
+   const pad=(l,r,b,t,h)=>{
+    const point=(u,v)=>[-3+u*.8074-v*.59,h,-324+u*.59+v*.8074]
+    const colour=year===1912?0xa69783:0xb59c7d
+    stones.quad(point(l,b),point(l,t),point(r,t),point(r,b),colour)
+   }
+   pad(164.8,222,-24,24,-.006);pad(139,165,-7.3,9,-.005)
+   pad(-8.1,9.3,-62,32,-.004)
+   pad(-75,139,-5.27,5.23,-.003)
+  }
+  put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
   for(const {key,a,h,kind,style} of buildings){
    if(key===2685&&year<=1925){
@@ -664,7 +890,7 @@ export function buildScene(canvas,D){
    if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
    if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
-   tiles.get(k).arr.push([a,h,1.71+(seed%19)*.087,hue,type===3?0x797875:tops[u],yards(key),type])
+   tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:tops[u],yards(key),type])
   }
   grid=[...tiles.values()]
   city.add(kremlin(year))
@@ -689,6 +915,11 @@ export function buildScene(canvas,D){
     return
    }
    lathe(x,z,0,[[h*.23,.19],[h*.44,w*.91],[h*.68,w,hi],[h*.92,w*.61,hi],[h*1.04,.01,hi]],lo,6,rand(),.72+rand()*.34)
+  }
+  // Evening market postcard 25f0ff86a7. Restrict foliage to the visible
+  // row at the stalls, away from the parapet and tram wire.
+  if(year===1912)for(const z of [-19,-26,-33,-42,-51,-57,-68,-74,-83,-88]){
+   tree(215.3-.128*z,z,8.45+2.01*rand())
   }
   lineSide(period,year,tree)
   depot(period,year,tree)
@@ -724,7 +955,7 @@ export function buildScene(canvas,D){
   rend.shadowMap.needsUpdate=true
  }
  function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
- let lastX=0,lastZ=0
+ let lastX=0,lastZ=0,streetLight=false
  function render(view,now=0,run=true){
   const {x,z,yaw,angle,d,walk,map}=view
   const cut=view.ride?.cut
@@ -747,8 +978,17 @@ export function buildScene(canvas,D){
   for(const t of grid){const ds=Math.hypot(t.x-x,t.z-z);const vis=ds<Math.max(1460,d*1.18+480);
    if(vis&&!t.m){let b=new Batch();for(const args of t.arr)house(b,...args);t.m=putTile(b)}
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
-  if(Math.abs(lastX-x)+Math.abs(lastZ-z)>145||mapMode!==map){
-   lastX=x;lastZ=z;sun.position.set(x-165,380,z+650);sun.target.position.set(x,0,z);rend.shadowMap.needsUpdate=true;mapMode=map
+  const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
+  if(close!==streetLight){
+   streetLight=close
+   const span=close?76:410
+   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span})
+   sun.shadow.camera.updateProjectionMatrix()
+   sun.shadow.normalBias=close?.059:.56;sun.shadow.bias=close?-.000039:-.00022
+   mapMode=null
+  }
+  if(Math.abs(lastX-x)+Math.abs(lastZ-z)>(close?33:145)||mapMode!==map){
+   lastX=x;lastZ=z;sun.position.set(x+(close?383:-165),close?625:380,z+(close?118:650));sun.target.position.set(x,0,z);rend.shadowMap.needsUpdate=true;mapMode=map
   }
   life.render(scene,camera,view,now,run,moon)
  }

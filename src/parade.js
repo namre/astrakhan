@@ -1,6 +1,6 @@
 // Fixed points are in the same east / south metre grid as the city.
 // For image references, the historical intervals and inferred details see PARADE.md.
-import {PI, sin, cos, TAU, hash, person} from './figures'
+import {PI, sin, cos, TAU, hash, person, cart} from './figures'
 import {lamp, crate, wood, ivory, white, coal, umber, glass, red, green, gold, sides} from './architecture'
 
 const iron=0x343b3c, stone=0x998975, plaster=0xedd4a1, bronze=0x493f3b, dark=0x362e31
@@ -572,11 +572,52 @@ function garden(k,year,D){
  for(const [x,z,id,yaw] of [[420,-20,23,2.97],[421,-19,31,2.76],[390,-24,18,3],[389,-25,19,2.93],[370,-28,6,-.21],[371,-27,7,.1]])guest(k,year,x,z,yaw,id)
  if(west)for(const [x,z,id,yaw] of [[414,-4,37,1.48],[414,-3,44,1.53],[333,-28,57,.23],[335,-29,46,3.18],[318,-22,74,2.61]])guest(k,year,x,z,yaw,id)
 }
+// View along Sobornaya towards the Artillery Tower, PastVu 197439.
+// Local X runs along the row. Keep the arcade and the tracks clear.
+function eveningMarket(k,year){
+ k.push(224.5,0,-51.8,Math.PI/2-.128)
+ for(let [j,u] of [-26,-11,6,21].entries()){
+  k.push(u,0,0)
+  const l=j===1?10:7.5
+  k.shade(0,0,l+1,4.31)
+  for(const z of [-1.46,1.46]){
+   k.box(0,2.77,z,l,.154,.177,wood)
+   for(let x of [-l/2,0,l/2]){
+    k.box(x,1.42,z,.148,2.84,.151,wood)
+    for(let s of sides)k.rod([x,2.12,z],[x+s*.658,2.83,z],.086,umber)
+   }
+  }
+  for(const s of sides){
+   k.box(0,3.159,s*.979,l+.953,.116,2.193,j%2?0x82766b:0x687372,0,0,s*.422)
+   for(let i=0;i<8;i++)k.box((i-3.5)*l/7,3.218,s*.978,.047,.05,2.237,0xb7b19c,0,0,s*.422)
+   k.box(s*l/2,1.368,0,.074,2.636,2.91,wood)
+   k.rod([s*l/2,3.609,0],[s*l/2,2.709,0],.123,ivory)
+  }
+  k.box(0,3.637,0,l+.933,.088,.171,stone)
+  k.box(0,1.25,-1.41,l,2.42,.122,0x77523e)
+  k.box(0,.481,1.21,l,.872,.654,0xb5916f)
+  k.box(0,.953,1.24,l+.141,.121,.77,wood)
+  for(let i=-2;i<=2;i++){
+   crate(k,i*1.41,-.97,.016,.687,i%2===0)
+   k.part('w',i*1.38,1.128,1.199,.595,.314,.536,i%2?0x8e552b:0xb48237)
+  }
+  for(let s of sides){
+   guest(k,year,s*1.021,.12,-1.57,6+j*2+s,'trade')
+   guest(k,year,s*1.31,2.21,1.78,20+j*3+s)
+  }
+  k.pop()
+ }
+ for(let [x,z,id] of [[15,5.1,12],[-5,4.3,17],[-23,5.7,15]]){
+  k.push(x,.054,z,PI+.115);cart(k,id,year,0,0,true,true);k.pop()
+ }
+ k.pop()
+}
 export function parade(k,year,D){
  if(year<1670)return
  if(year<1817){court(k,year);return}
  governor(k)
  if(year>=1838&&year<=1925)tradingRows(k,year)
+ if(year===1912)eveningMarket(k,year)
  if(year<1875)place(k,year)
  else garden(k,year,D)
 }

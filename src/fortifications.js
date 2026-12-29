@@ -1,8 +1,79 @@
-// North is -Z. Kremlin and adjoining posad share the eastern Kremlin wall.
-// Leontyev, 1873, pp. 26–27 and the 1744 plan. Gate locations are schematic.
+// X east, Z south, metres. See FORTIFICATIONS.md for sources and uncertainties.
+// The stone Kremlin, the adjoining posad, the grain yard and the outer rampart
+// are independent works. Do not scale one to simulate expansion of another.
 export const core=[[-335,209],[-258,95],[4,-63],[222,-136],[200,36],[182,195],[-70,208],[-335,209]]
-export const belt=[[222,-136],[386,-216],[537,-220,1],[677,-210],[812,-179,1],[960,-122],[1136,-58],[1110,55,1],[1084,189],[920,230,1],[748,255],[593,279,1],[441,291,1],[306,299,1],[219,281],[182,195]]
-export const fortified=y=>y>=1636&&y<1793
+// 1777 survey + project, registered on the three Kremlin corners. 1 = opening,
+// 2 = bend without a tower. The seven gates are the c.1722 interpretation.
+export const belt=[core[3],[433,-220,1],[564,-214,2],[713,-183],[894,-150,1],[1090,-128],[1150,-48,2],[1172,41,1],[1184,176],[937,209,1],[691,243,1],[495,281,1],[407,293,2],[256,309,1],[191,280],core[5]]
+export const fortified=y=>y>=1631&&y<1760
+const earthWest=[[-799,702],[-548,988],[-459,1129],[-106,1064],[209,806],[320,850],[647,800],[980,936]]
+const earthEast=[[1128,940],[1263,815],[1636,672],[1792,552],[1934,448]]
+const yard=[core[6],[-67,242,1],[-65,275],[104,266], [181,268],core[5]]
+export const stores=[[-12,220,82,11],[106,217,96,11],[22,251,76,10],[112,245,65,11]]
+export const nikAngle=-.431
+const split=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+// Supply the same wall runs to the 2D plan and the mesh builder. Openings
+// remove actual wall fabric. The original ground plan is not a clipping mask.
+export function defensesAt(y){
+ const wood=y<1582,full=fortified(y)
+ const outer=y>=1722&&y<=1744?[earthWest,earthEast]:[]
+ const yardHere=y>=1631&&y<1825
+ const enclosure=[],curtain=[],towers=[]
+ const add=(a,b,type)=>enclosure.push({a,b,type})
+ if(full)for(let j=1;j<belt.length;j++)add(belt[j-1],belt[j],'white')
+ else if(y>=1760&&y<1826){
+  // The junctions still appear on the 1798 and 1810 plans. Vorobyev
+  // dates removal of the adjoining southern masonry specifically to 1825.
+  if(y<1825){
+   add(belt[14],belt[15],'ruin')
+   if(y<1817)add(belt[13],belt[14],'ruin')
+  }
+  add(belt[0],y<1817?belt[1]:split(belt[0],belt[1],.21),'ruin')
+  if(y<1817){
+   add(belt[1],split(belt[1],belt[2],.54),'ruin')
+   add(belt[3],belt[4],'ruin')
+   add(belt[4],split(belt[4],belt[5],.69),'ruin')
+   add(belt[5],belt[6],'ruin')
+   add(belt[6],belt[7],'ruin')
+   add(belt[7],split(belt[7],belt[8],.68),'ruin')
+   if(y<1805)for(let j=9;j<=13;j++)add(belt[j-1],belt[j],'pale')
+  }
+ }
+ if(yardHere)for(let j=1;j<yard.length;j++){
+  const type=y<1760?'yard':j===1||j===5?'ruin':'pale'
+  add(yard[j-1],yard[j],type)
+ }
+ const gone=y>=1765&&y<1813
+ const cuts=[[],[],[],[],[],[],[]]
+ // Distances are along the segment, measured from its first point.
+ const cut=(j,d,r)=>cuts[j].push([d-r,d+r])
+ const len=j=>Math.hypot(core[j+1][0]-core[j][0],core[j+1][1]-core[j][1])
+ const gateClear=wood?3.4:y>=1910?17.42:gone?7:4.51
+ cut(3,len(3),gateClear);cut(4,0,gateClear)
+ if(!wood){
+  const half=y>=1738?10.35:5.7
+  cut(1,len(1),half);cut(2,0,half)
+  if(y>=1790&&y<1813)cut(3,len(3)-32,6)
+  if(y>=1765&&y<1813)cut(5,63,8)
+  if(y>=1835&&y<1843){cut(6,43,21);cut(5,80,37)}
+ }
+ for(let j=0;j<7;j++){
+  const d=len(j)
+  let t=0
+  for(const [a,b] of [...cuts[j],[d,d]].sort((a,b)=>a[0]-b[0])){
+   if(a>t)curtain.push({a:split(core[j],core[j+1],t/d),b:split(core[j],core[j+1],a/d),j})
+   t=Math.max(t,b)
+  }
+ }
+ for(const i of [0,1,2,3,4,5,6]){
+  if(i===5&&y>=1828&&y<1843||i===4&&gone)continue
+  const type=wood?'timber':i===1?(y>=1958&&y<1966?'base':y>=1896&&y<1958?'watch':y>=1800&&y<1896?'standard':'red'):
+    i===3?'artillery':i===2?'nikolsky':i===4?'bell':i===5?'bishop':i===6?'grain':'crimea'
+  const size=wood?9:[13,18,y>=1738?21:11,12.7,y>=1910?34.6:13,y>=1843?8.4:14,9.3][i]
+  towers.push({i,type,size,p:core[i]})
+ }
+ return {wood,full,outer,yardHere,enclosure,curtain,towers,artTeeth:y>=1791&&y<1843?0:5}
+}
 export const banks=[[-1350,-260,-280,-980,390,-1030,210,-375,50,-182,-207,-22,-480,170,-900,370],
  [227,514,281,443,368,389,459,391,505,426,505,566,449,627,371,655,275,620],
  [492,463,509,399,622,342,726,357,782,414,790,484,716,531,598,554,501,532]]
@@ -10,8 +81,9 @@ export const banks=[[-1350,-260,-280,-980,390,-1030,210,-375,50,-182,-207,-22,-4
 export function lanes(y,D){
  if(y>=1817)return D.r
  let roads=[[4,false,[-151,152,-8,140,60,121,121,68,200,36]],[4,false,[77,-15,94,76,93,125,108,193]]]
- if(y>=1582)roads.push([10,false,[225,41,435,62,549,75,672,84,846,102,1110,55]],[8,false,[244,-112,225,41,212,162,306,299]])
- if(y>=1636)roads.push([8,false,[246,-60,450,-69,715,-58,942,-30,1110,55]],[8,false,[255,165,475,185,701,171,905,142,1090,118]],[7,false,[537,-220,519,-67,503,68,441,291]],[7,false,[812,-179,800,97,920,230]],[7,false,[655,-199,640,80,593,279]],[6,false,[306,299,350,55,368,-184]])
+ if(y>=1582)roads.push([10,false,[225,41,435,62,549,75,672,84,846,102,1172,41]],[8,false,[244,-112,225,41,212,162,256,309]])
+ if(y>=1636)roads.push([8,false,[246,-60,450,-69,715,-58,942,-30,1172,41]],[8,false,[255,165,475,185,701,171,905,142,1090,118]],[7,false,[433,-220,441,-67,467,68,495,281]],[7,false,[894,-150,876,97,937,209]],[7,false,[655,-175,640,80,691,243]],[6,false,[256,309,350,55,368,-174]])
+ if(y>=1631)roads.push([6,false,[4,-63,36,-8,94,76]])
  return roads
 }
 export function lineDistance(x,z,points){

@@ -75,7 +75,24 @@ export const onRails=(y,i)=>corridors(y).some(c=>A.railsOn[c].includes(i))
 export function tracksAt(y){
  if(y>=1975)return corridors(y).map(key=>A.late[key])
  if(y===1900)return [[-322,319,-156,309,146,293,157,257,207,205,215,124,225,41,251,-146]]
- if(y>=1903&&y<=1912)return A.tram
+ if(y>=1903&&y<=1912){
+  // The coloured line on Moskvich's centre plans runs down Prodolnaya,
+  // then turns into Nikolskaya. No through line past the bank on the south.
+  const [main,east,north]=A.tram
+  const junction=main.findIndex((x,i)=>!(i%2)&&x===141&&main[i+1]===-223)
+  const toBridge=main.slice(junction+2)
+  // Tangencies inferred from the track axes and Sharber's broadside view.
+  // The atlas only gives the street, not the radius of this curve.
+  const along=[-378,76,-234,-128,-67,-371,-3,-324,61,-276]
+  const c=Math.cos(.631),s=Math.sin(.631)
+  for(let i=0;i<=16;i++){
+   const a=i*Math.PI/32,u=159.4+16*Math.sin(a),v=-14.25+16*Math.cos(a)
+   along.push(-3+c*u-s*v,-324+s*u+c*v)
+  }
+  const toKosa=[...main.slice(0,junction),...along.slice(-2)]
+  const link=[-3,-324,167,-587,238,-542,337,-520]
+  return [toKosa,east,north,[...along,...toBridge],link]
+ }
  if(y===1925)return A.tram25
  return []
 }

@@ -1,13 +1,15 @@
+import {shopCorner,drain,showcase} from './nikolskayaShops'
+import {streetPlate} from './streetPlate'
 import {nikSites,axis} from './nikolskayaLots'
 import {grigoriev,lamp,crate,words,ivory,white,wood,umber,coal,glass,green,gold} from './architecture'
 import {person,cart,car,hash,PI} from './figures'
 
-const steel=0x46525b,cream=0xeed4a5,ochre=0xd3a56f,brick=0xb86046,burgundy=0x852f27
+const steel=0x46525b,cream=0xeed4a5,ochre=0xd3a56f,brick=0xa85a47,burgundy=0x852f27
 const sides=[-1,1]
 function board(k,text,x,y,z,w,h,bg='#203a41',fg='#ffe6b7'){
  k.box(x,y,z,w+.14,h+.12,.114,umber)
  if(!k.root||typeof document==='undefined')return
- const mesh=words(k.root,text,x,y,z+.065,w,h,fg,bg)
+ const mesh=words(k.root,text,x,y,z+.065,w,h,fg,bg,0,/[ѢІЪ]/.test(text))
  mesh.applyMatrix4(k.stack[k.depth])
  mesh.geometry.addEventListener('dispose',()=>{mesh.material.map.dispose();mesh.material.dispose()})
 }
@@ -44,11 +46,18 @@ function belvedere(k,h,width){
    arch(k,0,1.76,.86,ivory,5)
    k.pop()
   }
+  for(let dx of [-2.344,2.344])for(let q=0;q<5;q++)k.box(dx,.548+.431*q,2.749,.436,.247,.184,ivory)
+  for(let q=0;q<14;q++)k.box((q-6.5)*.371,2.327,2.737,.17,.253,.207,white)
   k.box(0,2.55,2.64,5.57,.246,.31,ivory)
   k.box(0,.35,2.64,5.57,.19,.31,ivory)
   k.pop()
  }
- k.egg(0,2.51,0,5.48,3.98,5.48,steel)
+ k.egg(0,2.475,0,5.284,3.885,5.284,steel)
+ for(let j=0;j<12;j++){
+  const t=j*PI/6
+  const p=a=>[2.656*Math.cos(t)*Math.cos(a),2.475+1.958*Math.sin(a),2.656*Math.sin(t)*Math.cos(a)]
+  for(let i=0;i<5;i++)k.rod(p(PI*i/10),p(PI*(i+1)/10),.063,coal,'b')
+ }
  k.part('c',0,5.03,0,.087,2.03,.087,coal)
  k.egg(0,4.76,0,.29,.29,.29,gold)
  k.part('p',0,6.12,0,.16,.68,.16,coal)
@@ -72,7 +81,7 @@ function frontage(k,year,site,edge,bays,levels,color,style='plain',side=false){
  const i=edge*2,j=(i+2)%a.length,x=a[i],z=a[i+1],X=a[j],Z=a[j+1]
  const width=Math.hypot(X-x,Z-z),pitch=width/bays,rise=h/levels
  const tav=style==='striped',ag=style==='round',old=year<1918
- const bank=style==='bank',grand=style==='shops',corner=style==='corner',rich=tav||ag||bank||grand||corner
+ const bank=style==='bank',grand=style==='shops',rich=tav||ag||bank||grand
  const trim=style==='red'?0xd68361:rich?white:ivory
  k.push((x+X)/2,0,(z+Z)/2,-Math.atan2(z-Z,x-X))
  k.box(0,h/2,.016,width,h,.112,color)
@@ -84,7 +93,10 @@ function frontage(k,year,site,edge,bays,levels,color,style='plain',side=false){
   if(rich)k.box(0,l*rise+.207,.124,width,.122,.248,ivory)
  }
  if(tav){
-  for(let l=0;l<levels;l++)for(let r=1;r<9;r++)k.box(0,(l+r/9)*rise,.078,width,.117,.052,0xf5c7a2)
+  for(let l=0;l<levels;l++)for(let r=1;r<9;r++)k.box(0,(l+r/9)*rise,.078,width,.105,.052,0xf2bc9e)
+  const n=Math.floor(width/.512)
+  for(let j=0;j<n;j++)k.box(width*((j+.5)/n-.5),h-.358,.258,.224,.233,.236,white)
+  for(let i=2;i<bays;i+=5)drain(k,pitch*(i-bays/2),h,.417)
  }
  if(rich)for(let s of sides){
   const u=s*(width/2-.353)
@@ -95,7 +107,7 @@ function frontage(k,year,site,edge,bays,levels,color,style='plain',side=false){
   const u=(n-(bays-1)/2)*pitch
   const door=bays===1||n===Math.floor((bays-1)/2)||(bays>8&&n%5===1)
   for(let l=0;l<levels;l++){
-   const entry=!l&&door,arched=l&&(tav||ag),pediment=l===1&&(corner||grand||bank)
+   const entry=!l&&door,arched=l&&(tav||ag),pediment=l===1&&(grand||bank)
    const w=Math.min(l?1.56:2.678,pitch*(l?.482:.643)),lo=l*rise+(entry?.083:l?.673:.531)
    const hi=(l+1)*rise-(arched?.68:pediment?.986:l?.65:year<1871?.64:.946),a=hi-lo,b=(hi+lo)/2
    const frame=entry?umber:rich?white:0xf5eacb
@@ -104,6 +116,15 @@ function frontage(k,year,site,edge,bays,levels,color,style='plain',side=false){
     const y=hi-w/2
     k.part('c',u,y,.155,w,.122,w,pane,0,0,PI/2)
     arch(k,u,y,w+.142,trim)
+    if(tav){
+     for(const a of [-.927,0,.927])k.rod([u,y,.295],[u+Math.sin(a)*w*.458,y+Math.cos(a)*w*.458,.295],.047,ivory,'b')
+     for(const s of sides)k.box(u+s*w*.5,y,.252,.304,.187,.245,white)
+     for(const s of sides)k.box(u+s*.195,lo-.351,.131,.148,.326,.208,ivory)
+    }
+   }
+   if(!l&&old&&year>=1896&&!side&&[3151,3153,15265,29687,3247,3248].includes(key)){
+    showcase(k,u,w,hi-.04,door,n)
+    continue
    }
    const shift=arched?w/2:0
    k.box(u,b-shift/2,.114,w+.189,a+.138-shift,.156,frame)
@@ -134,20 +155,10 @@ function frontage(k,year,site,edge,bays,levels,color,style='plain',side=false){
   }
  }
  if(!side&&tav)belvedere(k,h,width)
- if(corner){
-  const u=(side?1:-1)*(width*.5-pitch*.5)
-  k.box(u,h+.36,.026,pitch+.26,.683,.446,color)
-  k.box(u,h+.717,.18,pitch+.49,.171,.544,ivory)
-  k.part('c',u,h+.691,.175,1.967,.44,1.967,color,0,0,PI/2)
-  k.part('c',u,h+.691,.422,1.133,.127,1.133,ivory,0,0,PI/2)
-  k.box(u,h+.286,.483,pitch,.491,.168,color)
-  for(const s of sides)k.part('p',u+s*pitch*.438,h+1.031,.083,.237,.752,.237,steel)
- }
  if(ag&&edge===11){
   k.part('c',0,h+.25,-.67,5.83,.545,3.477,cream)
   k.part('c',0,h+.566,-.67,5.98,.166,3.559,white)
  }
- if(grand&&year>=1900&&old&&edge!==4)board(k,side?'ОТДѢЛЕНІЕ':'ТОРГОВЫЙ ДОМЪ',0,h+.782,.37,width-.5,1.37,'#362824')
  if(!side){
   if(old&&year>=1896){
    const label={3151:'КОЛОНІАЛЬНЫЕ ТОВАРЫ',3153:'БАКАЛЕЯ',15265:'ПОРТНОЙ',3247:'ТОРГОВЫЙ РЯДЪ',29687:'АПТЕКАРСКІЙ МАГАЗИНЪ',1848:'АЗОВСКО-ДОНСКОЙ БАНКЪ'}[key]
@@ -156,17 +167,19 @@ function frontage(k,year,site,edge,bays,levels,color,style='plain',side=false){
     for(let n of [-1,1])drape(k,pitch*n*2,rise-.897,pitch*1.35,key===3247?green:burgundy)
    }
   }
-  if((key===29685||key===3248)&&year>=1896)board(k,year<1920?'НИКОЛЬСКАЯ':year<2007?'РОЗЫ ЛЮКСЕМБУРГ':'НИКОЛЬСКАЯ',(width/2-1.6)*(key===29685?1:-1),3.14,.383,2.431,.455,'#264061')
+  if((key===29685||key===3248)&&year>=1896)board(k,year<1920?'НИКОЛЬСКАЯ':year<2007?'РОЗЫ ЛЮКСЕМБУРГ':'НИКОЛЬСКАЯ',(width/2-1.952)*(key===29685?1:-1),rise-.463,.428,2.454,.53,'#264061')
  }
  k.pop()
 }
 function facades(k,year,D){
  for(const site of nikSites(year,D)){
   const face=(...args)=>frontage(k,year,site,...args)
+  if(year===1896&&site.key===-600002)shopCorner(k,site,year,board)
+  if(year<=1925&&[-600001,-600008,29685].includes(site.key)){shopCorner(k,site,year,board);continue}
   switch(site.key){
    case 3248:
-    face(1,17,3,brick,'striped')
-    face(2,11,3,brick,'striped',true)
+    face(1,19,3,brick,'striped')
+    face(2,12,3,brick,'striped',true)
     face(0,13,3,brick,'striped',true)
     break
    case 3891:
@@ -186,9 +199,18 @@ function facades(k,year,D){
     face(11,18,2,0xe4c79d,'bank')
     face(0,16,2,0xe4c79d,'bank',true)
     break
-   case 3153:face(1,6,2,0x952f24,'red');break
-   case 15265:face(1,11,2,0xa94732,'red');break
-   case 3247:face(3,13,1,0xdbc899);break
+   case 3153:
+    face(1,6,2,0x952f24,'red')
+    if(year<=1925)face(0,4,2,0x952f24,'red',true)
+    break
+   case 15265:
+    face(1,11,2,0xa94732,'red')
+    if(year<=1925)face(2,10,2,0xa94732,'red',true)
+    break
+   case 3247:
+    face(3,13,1,0xdbc899)
+    if(year<=1925)face(2,11,1,0xdbc899,'plain',true)
+    break
    case 29685:{
     const count=year>=1975?3:2,c=count===3?0xcf9767:cream
     face(5,7,count,c,'shops')
@@ -196,7 +218,6 @@ function facades(k,year,D){
     face(3,5,count,c,'shops',true)
     break
    }
-   case -600001:face(0,3,3,0xb78056,'corner');face(1,3,3,0xb78056,'corner',true);break
    case 29604:face(1,3,2,0xdb9560);break
    case 29687:face(1,6,2,0xe7be82);break
    case 29688:face(1,4,2,0xcd8766);break
@@ -222,29 +243,10 @@ function pole(k,u,v,rows){
  }
  k.pop()
 }
-function booth(k){
- k.push(190,0,6.6,.24)
- k.box(0,1.279,0,2.1,2.56,2.1,wood)
- for(let j=0;j<4;j++){
-  k.push(0,0,0,j*PI/2)
-  k.box(0,1.31,1.06,1.928,2.36,.137,cream)
-  for(const s of sides){
-   k.box(s*.48,1.551,1.141,.759,.771,.052,green,PI/4)
-   k.box(s*.48,1.551,1.181,.46,.464,.047,ivory,PI/4)
-   k.box(s*.48,1.551,1.212,.188,.183,.043,burgundy,PI/4)
-   k.box(s*.974,1.371,1.119,.094,2.57,.132,umber)
-  }
-  for(const h of [.119,.771,2.309,2.586])k.box(0,h,1.19,2.312,.131,.147,green)
-  k.box(0,2.885,.704,2.925,.11,1.572,steel,0,0,.37)
-  k.pop()
- }
- k.part('p',0,3.54,0,.19,.749,.19,gold)
- k.pop()
-}
 function walk(k,year){
  const late=year>=1975
  const segments=[[-156,-86,-2.36,-.37],[-71,-9,-.17,0],[9,72,.112,.9],
-  [87,131,late?.95:.64,late?.63:-1.38],[143,164,late?.57:-1.97,late?.42:-2.95]]
+  [87,131,late?.95:.64,late?.63:year===1912?.13:-1.38],[143,164,late?.57:year===1912?.1:-1.97,late?.42:year===1912?.16:-2.95]]
  for(const [u,U,v,V] of segments){
   const l=Math.hypot(U-u,V-v)
   k.push((u+U)/2,0,(v+V)/2,-Math.atan2(V-v,U-u))
@@ -265,7 +267,7 @@ function walk(k,year){
  }
  if(year>=1896&&year<1926){
   for(const [u,v] of [[-142,5.07],[-95,-5.7],[-48,5.76],[20,-5.01],[66,-5.6],[124,6.13],[149,6.02]])lamp(k,u,v)
-  if(year>=1900){
+  if(year>=1900&&year!==1912){
    pole(k,-8.34,-6.47,12)
    pole(k,167,-8.17,11)
    pole(k,76,-6.44,8)
@@ -297,7 +299,7 @@ function walk(k,year){
 }
 function streetLife(k,year){
  const old=year<=1925
- if(year===1896)booth(k)
+ const plate=year===1896||year===1912
  // Print advertisement, not an attribution of today's parcel number.
  if(year===1925){
   k.push(-71.46,0,6.035,PI-.59)
@@ -307,9 +309,11 @@ function streetLife(k,year){
   k.pop()
  }
  if(old){
-  k.push(148,.033,4.09,PI)
-  cart(k,62,year,0,0,false,true)
-  k.pop()
+  if(!plate){
+   k.push(148,.033,4.09,PI)
+   cart(k,62,year,0,0,false,true)
+   k.pop()
+  }
   for(let [u,v] of [[-18,6.45],[36,-5],[108,7.48]]){
    crate(k,u,v,.05,.79,true)
    crate(k,u+.961,v,.05,.972)
@@ -324,9 +328,8 @@ function streetLife(k,year){
  }
  const groups=[[-133,-5.43,1],[-92,4.72,2],[-55,-4.99,2],[-40,6.556,1],[-14,-6.33,2],
   [15,6.31,2],[43,-5.37,2],[61,3.93,1],[98,6.73,2],[116,-6.457,1],[152,7.4,2],[158,-5.36,2]]
- if(year===1896||year===1912)groups.push([167,9.3,3],[185,6.52,2],[190,-12.1,3],[168,-13.1,2])
  for(const [j,[u,v,count]] of groups.entries()){
-  if(year<1896&&j%2)continue
+  if(plate&&u>95||year<1896&&j%2)continue
   for(let n=0;n<count;n++){
    const id=71+j*5+n+year%19
    k.push(u+n*.904,.041,v+.176*Math.cos(id),count===1?-Math.sign(v)*PI*.5:n===0?.178:PI-.164,.922+hash(id)*.122)
@@ -355,8 +358,13 @@ function works(k,D){
     k.box(i*p,2.38,v,.134,4.76,.135,wood)
     k.rod([i*p,.43,v],[(i+1)*p,3.49,v],.093,wood,'b')
    }
-   for(let h of [2.41,3.81])k.box((i+.5)*p,h,-1.06,p,.13,1.29,0xbb8b57)
+   for(let h of [2.41,3.81])for(let j=0;j<4;j++)k.box((i+.5)*p,h,-.592-.317*j,p,.13,.299,j%2?0xa87a4f:0xbb8b57)
+   if(i===2){
+    for(let s of sides)k.rod([i*p+s*.29,0,-2.262],[i*p+s*.29,2.975,-1.073],.083,wood,'b')
+    for(let j=1;j<=9;j++)k.box(i*p,.295*j,-2.26+.117*j,.669,.066,.094,0xb48154)
+   }
    if(i%4===0){
+    for(let n=0;n<3;n++)for(const r of [0,1])k.box(i*p+1.555+.293*n+.063*r,2.535+.118*r,-1.172,.28,.105,.157,r?0xa9503d:0xc27252)
     k.push(i*p+.65,2.47,-1.01,i*.76)
     person(k,19+i,1896,0,null,'work',true)
     k.pop()
@@ -373,14 +381,28 @@ export function nikolskaya(k,year,D){
   grigoriev(k,year)
   k.push(-11,0,-340,-Math.atan2(10,14))
   if(year<1918){
-   board(k,'КАРДАНАХЪ',-3.57,4.191,.446,7.33,.827,'#442d28')
-   board(k,'ВЫСОЦКІЙ И К°',3.76,4.191,.446,7.024,.827,'#442d28')
+   k.box(-7.233,4.135,.417,2.473,1.067,.141,0x321f1d)
+   board(k,'КАРДАНАХЪ',-3.38,4.135,.495,5.442,.974,'#321f1d')
+   board(k,'Т-во В. ВЫСОЦКІЙ и К°',3.989,4.135,.495,8.97,.974,'#321f1d')
+   if(year>=1912)board(k,'РУССКО-АЗІАТСКІЙ БАНКЪ',0,12.872,.466,6.247,.622,'#9b7955','#fff5d4')
+   k.rod([8.264,5.144,.322],[8.892,5.144,.953],.114,coal)
+   k.push(8.944,5.424,1.015,.641)
+   k.part('c',0,0,0,1.202,.184,1.33,coal,0,0,PI/2)
+   k.part('c',0,0,.106,1.103,.045,1.221,0x926f48,0,0,PI/2)
+   k.part('c',0,0,.139,.989,.047,1.112,0x302a2b,0,0,PI/2)
+   k.pop()
   }
   if(year>=1991)board(k,'ТЕАТР КУКОЛ',-1.42,4.191,.447,5.77,.68,'#872d26')
   k.pop()
+  if(year<1918){
+   k.push(-4,0,-335,Math.atan2(46,31))
+   board(k,'Т-во В. ВЫСОЦКІЙ и К°',5.239,4.135,.495,10.137,.921,'#321f1d')
+   k.pop()
+  }
  }
  k.push(-3,0,-324,axis)
  walk(k,year)
+ if(year===1896||year===1912)streetPlate(k,year)
  streetLife(k,year)
  k.pop()
 }
