@@ -1,158 +1,230 @@
 {
-  "home": [
-    "К городу",
-    "Back to the city"
-  ],
-  "share": [
-    "Поделиться",
-    "Share"
-  ],
-  "photo": [
-    "Фото",
-    "Photo"
-  ],
-  "both": [
-    "Сравнить",
-    "Compare"
-  ],
-  "model": [
-    "Реконструкция",
-    "Reconstruction"
-  ],
-  "slide": [
-    "Граница фотографии и реконструкции",
-    "Photo and reconstruction divider"
-  ],
-  "detail": [
-    "Рассмотреть деталь",
-    "Look closer"
-  ],
-  "reset": [
-    "Общий план",
-    "Full view"
-  ],
-  "refs": [
-    "Источники",
-    "Sources"
-  ],
-  "close": [
-    "Закрыть",
-    "Close"
-  ],
-  "more": [
-    "Во весь экран",
-    "Expand"
-  ],
-  "less": [
-    "Свернуть",
-    "Collapse"
-  ],
-  "prev": [
-    "Предыдущий кадр",
-    "Previous frame"
-  ],
-  "next": [
-    "Следующий кадр",
-    "Next frame"
-  ],
-  "again": [
-    "Сначала",
-    "Start over"
-  ],
-  "play": [
-    "Начать экскурсию",
-    "Start the tour"
-  ],
-  "pause": [
-    "Пауза",
-    "Pause"
-  ],
-  "resume": [
-    "Продолжить",
-    "Resume"
-  ],
-  "mute": [
-    "Выключить звук",
-    "Mute"
-  ],
-  "listen": [
-    "Включить звук",
-    "Unmute"
-  ],
-  "filmLabel": [
-    "Оживить",
-    "Play scene"
-  ],
-  "stopFilm": [
-    "Остановить",
-    "Stop scene"
-  ],
-  "archive": [
-    "Снимок в архиве",
-    "Photo in the archive"
-  ],
-  "book": [
-    "Книга Нансена · Осло, 1929",
-    "Nansen’s book · Oslo, 1929"
-  ],
-  "library": [
-    "Национальная библиотека Норвегии",
-    "National Library of Norway"
-  ],
-  "directory": [
-    "«Астрахань в кармане» · 1925, с. 36",
-    "Astrakhan in Your Pocket · 1925, p. 36"
-  ],
-  "card": [
-    "Открытка · Воздвиженский мост",
-    "Postcard · Vozdvizhensky Bridge"
-  ],
-  "original": [
-    "Фотография на Wikimedia Commons",
-    "View on Wikimedia Commons"
-  ],
-  "author": [
-    "Встреча с Нансеном в городе",
-    "Meet Nansen in the city"
-  ],
-  "date": [
-    "13 июля 1925",
-    "13 July 1925"
-  ],
-  "credit": [
-    "Фото Фритьофа Нансена · Национальная библиотека Норвегии",
-    "Photographs by Fridtjof Nansen · National Library of Norway"
-  ],
-  "copied": [
-    "Ссылка скопирована",
-    "Link copied"
-  ],
-  "finished": [
-    "Экскурсия завершена",
-    "End of the tour"
-  ],
-  "info": [
-    "Фритьоф Нансен, Астрахань. Норвежский фотоархив и рассказ путешественника датируют поездку 13 июля 1925 года. Снимки расположены по архивным номерам.",
-    "Fridtjof Nansen, Astrakhan. The Norwegian photographic archive and Nansen’s account both date the visit to 13 July 1925. The photographs follow the sequence of their archive numbers."
-  ],
-  "walk": [
-    "Открыть Астрахань 1925 года",
-    "Explore Astrakhan in 1925"
-  ],
-  "scene": [
-    "Оригиналы — общественное достояние. Цветные виды иллюстрируют фотографии. Цвета и расстояния приблизительны. Голоса и звуки — художественная интерпретация.",
-    "The original photographs are in the public domain. The colour views are illustrations with approximate colours and distances. Narration and soundscapes are interpretive."
-  ],
-  "failed": [
-    "Не удалось загрузить файл",
-    "A file could not be loaded"
-  ],
-  "compare": [
-    "Сравнение видов",
-    "Compare views"
-  ],
-  "chapter": [
-    "Все 15 фотографий",
-    "All 15 photographs"
-  ]
+ "home": [
+  "К городу",
+  "Back to the city"
+ ],
+ "share": [
+  "Поделиться",
+  "Share"
+ ],
+ "detail": [
+  "Деталь",
+  "Detail"
+ ],
+ "reset": [
+  "Весь снимок",
+  "Full photo"
+ ],
+ "refs": [
+  "Источники",
+  "Sources"
+ ],
+ "close": [
+  "Закрыть",
+  "Close"
+ ],
+ "more": [
+  "Во весь экран",
+  "Expand"
+ ],
+ "less": [
+  "Свернуть",
+  "Collapse"
+ ],
+ "prev": [
+  "Предыдущий кадр",
+  "Previous frame"
+ ],
+ "next": [
+  "Следующий кадр",
+  "Next frame"
+ ],
+ "again": [
+  "Сначала",
+  "Start over"
+ ],
+ "play": [
+  "Начать экскурсию",
+  "Start the tour"
+ ],
+ "pause": [
+  "Пауза",
+  "Pause"
+ ],
+ "resume": [
+  "Продолжить",
+  "Resume"
+ ],
+ "mute": [
+  "Выключить звук",
+  "Mute"
+ ],
+ "listen": [
+  "Включить звук",
+  "Unmute"
+ ],
+ "filmLabel": [
+  "Оживить",
+  "Animate"
+ ],
+ "stopFilm": [
+  "Остановить",
+  "Stop"
+ ],
+ "archive": [
+  "Снимок в архиве",
+  "Photo in the archive"
+ ],
+ "book": [
+  "Через Кавказ на Волгу",
+  "Through the Caucasus to the Volga"
+ ],
+ "library": [
+  "Национальная библиотека Норвегии",
+  "National Library of Norway"
+ ],
+ "directory": [
+  "«Астрахань в кармане» · 1925, с. 36",
+  "Astrakhan in Your Pocket · 1925, p. 36"
+ ],
+ "card": [
+  "Открытка · Воздвиженский мост",
+  "Postcard · Vozdvizhensky Bridge"
+ ],
+ "original": [
+  "Фотография на Wikimedia Commons",
+  "View on Wikimedia Commons"
+ ],
+ "author": [
+  "Встреча с Нансеном в городе",
+  "Meet Nansen in the city"
+ ],
+ "date": [
+  "13 июля 1925",
+  "13 July 1925"
+ ],
+ "credit": [
+  "Фотографии Фритьофа Нансена · Национальная библиотека Норвегии",
+  "Photographs by Fridtjof Nansen · National Library of Norway"
+ ],
+ "copied": [
+  "Ссылка скопирована",
+  "Link copied"
+ ],
+ "finished": [
+  "Экскурсия завершена",
+  "End of the tour"
+ ],
+ "info": [
+  "Норвежское издание «Через Кавказ на Волгу», Осло, 1929. Рассказ от первого лица — сокращённая адаптация книги с синтезированной озвучкой. Снимки расположены по архивным номерам.",
+  "Gjennem Kaukasus til Volga, Oslo, 1929. The narration is an abridged first-person adaptation read by a synthetic voice. Photographs are in archive order."
+ ],
+ "walk": [
+  "Открыть Астрахань 1925 года",
+  "Explore Astrakhan in 1925"
+ ],
+ "failed": [
+  "Не удалось загрузить файл",
+  "A file could not be loaded"
+ ],
+ "chapter": [
+  "Все 15 фотографий",
+  "All 15 photographs"
+ ],
+ "mapHeading": [
+  "Места съёмки",
+  "Photo locations"
+ ],
+ "plan": [
+  "План Астрахани · 1925",
+  "Astrakhan city plan · 1925"
+ ],
+ "mapSource": [
+  "План из справочника «Астрахань в кармане»",
+  "Plan from Astrakhan in Your Pocket"
+ ],
+ "cityLink": [
+  "На карте города",
+  "Explore on the city map"
+ ],
+ "allMap": [
+  "Весь план",
+  "Full map"
+ ],
+ "landmark": [
+  "Ориентир",
+  "Landmark"
+ ],
+ "likely": [
+  "Гипотеза",
+  "Tentative"
+ ],
+ "area": [
+  "Район съёмки",
+  "Approximate area"
+ ],
+ "unknown": [
+  "Без привязки",
+  "Unplaced"
+ ],
+ "zoomIn": [
+  "Приблизить",
+  "Zoom in"
+ ],
+ "zoomOut": [
+  "Отдалить",
+  "Zoom out"
+ ],
+ "scan": [
+  "Полный скан",
+  "Full scan"
+ ],
+ "resetScan": [
+  "Без обработки",
+  "Original tones"
+ ],
+ "toned": [
+  "Усилить контраст",
+  "Enhance contrast"
+ ],
+ "by": [
+  "По книге Фритьофа Нансена",
+  "From Fridtjof Nansen’s book"
+ ],
+ "pages": [
+  "с. ",
+  "p. "
+ ],
+ "edition": [
+  "Синтезированная озвучка",
+  "Synthetic narration"
+ ],
+ "still": [
+  "Остановить движение",
+  "Stop motion"
+ ],
+ "motion": [
+  "Движение камеры",
+  "Camera motion"
+ ],
+ "clipInfo": [
+  "Анимация по фотографии · ИИ",
+  "AI animation from the photograph"
+ ],
+ "mapNote": [
+  "Указаны ориентиры и районы. Точные места камеры неизвестны.",
+  "Markers show landmarks and areas. Exact camera positions are unknown."
+ ],
+ "plate": [
+  "Иллюстрация в книге",
+  "Plate in the book"
+ ],
+ "openShot": [
+  "К фотографии",
+  "View photo"
+ ],
+ "mapFailed": [
+  "Не удалось загрузить план. Выберите место из списка.",
+  "Map unavailable. Choose a location below."
+ ]
 }

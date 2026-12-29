@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id)
-const {shots,labels}=JSON.parse($('data').textContent)
+const {shots,labels,places}=JSON.parse($('data').textContent)
 const en=document.documentElement.lang==='en'
-const lang=en?'en':'ru',path='/nansen/',prefix=en?'/en/':'/',query=en?'':'?lang=ru'
-const {home,share,photo,both,model,slide,detail,reset,refs,close,more,less,prev,next,again,play,pause,resume,mute,listen,filmLabel,stopFilm,archive,book,library,directory,card,original,author,date,credit,copied,finished,info,walk,scene,failed,compare,chapter}=labels
+const path='/nansen/',prefix=en?'/en/':'/',query=en?'':'?lang=ru'
+const {home,share,detail,reset,refs,close,more,less,prev,next,again,play,pause,resume,mute,listen,filmLabel,stopFilm,archive,book,library,directory,card,original,author,date,credit,copied,finished,info,walk,failed,chapter}=labels
 const icons={
  prev:'M20 12H4m7-7-7 7 7 7',next:'M4 12h16m-7-7 7 7-7 7',
  play:'M6 4v16l13-8Z',pause:'M8 5v14M16 5v14',
@@ -15,7 +15,7 @@ const icons={
  share:'M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2',
  mute:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6',
  volume:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14',
- film:'M3 5h18v14H3ZM10 9l5 3-5 3Z',link:'M5 19 19 5M5 5h14v14'
+ map:"M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17", tone:"M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20v20M12 7h8M12 11h10M12 15h9M12 19h7", film:'M3 5h18v14H3ZM10 9l5 3-5 3Z',link:'M5 19 19 5M5 5h14v14'
 }
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 function button(id,k,title,show=true){
@@ -25,172 +25,256 @@ function button(id,k,title,show=true){
  b.innerHTML=(k?icon(k):'')+(show?'<span>'+title+'</span>':'')
 }
 function notice(msg){
+ (atlas.open?atlas:document.body).append($('toast'))
  $('toast').textContent=msg;$('toast').hidden=false
  clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('toast').hidden=true,3200)
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),saver=navigator.connection?.saveData
-let current=-1,split=60,zoom=false,playing=false,muted=false,ended=false,autoview=false,movie=false,time=0,start=0,tick,ms=0,ready=true,mode='both',narration=false
-const voice=$('voice'),bed=$('ambience'),film=$('film'),glass=$('glass'),slider=$('divider'),reel=$('reel')
+const voice=$('voice'),bed=$('ambience'),film=$('film'),glass=$('glass'),lens=$('lens'),reel=$('reel')
 const num=i=>String(i+1).padStart(2,'0')
 const find=()=>Math.max(0,shots.findIndex(x=>location.hash==='#6d'+x.n))
 const bar=document.querySelector('.rail i')
-const sleepMedia=()=>{voice.pause();bed.pause();film.pause()}
-function setZoom(value){
- zoom=value;glass.classList.toggle('near',zoom)
- button('detail',zoom?'reset':'zoom',zoom?reset:detail)
- $('detail').setAttribute('aria-pressed',zoom)
- $('text').textContent=shots[current].copy[zoom?2:1]
-}
-function expand(value){
- document.body.classList.toggle('expanded',value)
- button('expand',value?'less':'more',value?less:more,false)
-}
-function position(value){
- glass.style.setProperty('--split',value+'%')
- slider.value=value
- slider.setAttribute('aria-valuetext',photo+' '+Math.round(value)+'% · '+model+' '+(100-Math.round(value))+'%')
-}
-function select(key){
- mode=key
- glass.classList.toggle('split',key==='both')
- for(const id of ['photo','both','model'])$(id).setAttribute('aria-pressed',id===key)
- position(key==='both'?split:key==='photo'?100:0)
-}
-function stopMovie(){
- movie=false;film.pause();film.hidden=true
- button('moviePlay','film',filmLabel)
-}
-function playMovie(){
- if(!shots[current].video)return
- select('model')
- const src=path+shots[current].n+'.mp4'
- if(film.getAttribute('src')!==src)film.src=src
- film.currentTime=0;film.muted=true
- movie=true
- button('moviePlay','pause',stopFilm)
- film.play().then(()=>{if(movie)film.hidden=false}).catch(e=>{if(e.name!=='AbortError'&&movie)stopMovie()})
-}
-film.onended=()=>{stopMovie();if(playing&&autoview)select('photo')}
-function read(){
- if(!playing||muted)return
- bed.volume=narration ? .125 : .35
- bed.play().catch(()=>{})
- if(!narration)return
- const sec=time/1000
- if(sec>=voice.duration)return
- if(Math.abs(voice.currentTime-sec)>.18)voice.currentTime=sec
- voice.play().catch(e=>{if(e.name!=='AbortError'&&playing&&!muted)notice(failed)})
-}
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
+const ease=v=>.5-.5*Math.cos(Math.PI*clamp(v,0,1))
+const indexOf=n=>shots.findIndex(x=>x.n===n)
+const placeOf=n=>places.find(p=>p.shots.includes(n))
+const scan=n=>path+'scans/'+n+'.jpg'
+let current=-1,playing=false,muted=false,ended=false,movie=false,time=0,start=0,tick,ms=0,ready=false
+let animating=false,solo=false,startedAt=0,toned=true,hi=false,token=0,motion=true
+let scale=1,x=0,y=0,drag=null,stalled=false
 function controls(){
  button('play',playing?'pause':'play',playing?pause:ended?again:time>0?resume:play)
  button('mute',muted?'mute':'volume',muted?listen:mute,false)
  $('mute').setAttribute('aria-pressed',muted)
+ button('moviePlay',movie||solo?'pause':'film',movie||solo?stopFilm:playing&&motion?labels.still:shots[current].video?filmLabel:labels.motion)
+ $('moviePlay').setAttribute('aria-pressed',movie||solo||(playing&&motion))
+}
+function expand(value){
+ document.body.classList.toggle('expanded',value)
+ button('expand',value?'less':'more',value?less:more,false)
+ if(value)loadFull()
+}
+function tone(){
+ const n=shots[current].n
+ glass.style.setProperty('--tone',n===237?'brightness(1.37) contrast(1.06)':n===230||n===231?'contrast(1.04)':'contrast(1.17) brightness(.98)')
+ glass.classList.toggle('toned',toned)
+ button('tone','tone',toned?labels.resetScan:labels.toned)
+ $('tone').setAttribute('aria-pressed',toned)
+}
+function loadFull(){
+ const id=token,im=$('original')
+ if(hi)return
+ hi=true
+ const src=scan(shots[current].n),full=new Image()
+ full.src=src
+ full.decode().then(()=>{
+  if(id===token){im.src=src;glass.dataset.quality='full';ready=true}
+ }).catch(()=>{if(id===token){hi=false;if(!ready)notice(failed)}})
+}
+function loadPhoto(row){
+ ready=false;hi=false
+ const id=++token,im=$('original')
+ glass.dataset.quality='preview'
+ glass.style.setProperty('--aspect',row.aspect)
+ im.alt=row.copy[0]+' · 6d'+row.n
+ im.src='/img/'+row.id+'.webp'
+ im.decode().then(()=>{
+  if(id!==token)return
+  ready=true
+  if(!saver&&glass.clientWidth*devicePixelRatio>1400)loadFull()
+  const next=shots[current+1]
+  if(!saver&&next)setTimeout(()=>{
+   if(id!==token)return
+   const img=new Image();img.fetchPriority='low';img.src='/img/'+next.id+'.webp'
+  },900)
+ }).catch(()=>{if(id===token)loadFull()})
+ if(document.body.classList.contains('expanded'))loadFull()
+}
+function transform(z,dx,dy){
+ lens.style.transform='translate3d('+dx*100+'%,'+dy*100+'%,0) scale('+z+')'
+}
+function zoom(z,fx=.5,fy=.5){
+ const to=clamp(z,1,6)
+ x=clamp(fx-(fx-x)*to/scale,1-to,0)
+ y=clamp(fy-(fy-y)*to/scale,1-to,0)
+ scale=to;transform(scale,x,y)
+ glass.classList.toggle('zoomed',scale>1)
+ button('detail',scale>1?'reset':'zoom',scale>1?reset:detail)
+ $('detail').setAttribute('aria-pressed',scale>1)
+ $('out').disabled=scale===1;$('in').disabled=scale===6
+ if(scale>1)loadFull()
+}
+function changeZoom(z,fx,fy){
+ halt()
+ motion=false
+ if(solo||movie||scale===1)stopMotion()
+ if(!reduce.matches)lens.style.transition='transform .32s ease'
+ zoom(z,fx,fy)
+}
+glass.onpointerdown=e=>{
+ if(e.button!==0||!film.hidden)return
+ if(scale>1){glass.setPointerCapture(e.pointerId);lens.style.transition='none'}
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:x,startY:y}
+}
+glass.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId||scale<=1)return
+ x=clamp(drag.startX+(e.clientX-drag.x)/glass.clientWidth,1-scale,0)
+ y=clamp(drag.startY+(e.clientY-drag.y)/glass.clientHeight,1-scale,0)
+ transform(scale,x,y)
+}
+glass.onpointercancel=()=>{drag=null}
+glass.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ const d=drag;drag=null
+ if(Math.hypot(d.x-e.clientX,d.y-e.clientY)>6)return
+ const r=glass.getBoundingClientRect()
+ changeZoom(scale===1?2.45:1,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+}
+glass.addEventListener('wheel',e=>{
+ if(scale===1&&!e.ctrlKey&&!document.body.classList.contains('expanded'))return
+ e.preventDefault()
+ const r=glass.getBoundingClientRect()
+ changeZoom(scale*Math.exp(-e.deltaY*.002),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+},{passive:false})
+// Subtle reflected highlights only inside the open water in the original print.
+const water={
+ 226:[[.27,.85,.44,.79,.51,.99,.25,1]],228:[[.48,.29,.69,.27,.68,.34,.54,.33]],
+ 232:[[0,.62,1,.62,1,1,0,1]],234:[[0,.64,.27,.64,.47,.77,.71,.64,1,.63,1,1,0,1]],
+ 235:[[0,.61,.32,.72,.68,.83,1,.86,1,1,0,1]],236:[[.11,.48,.29,.46,.29,.51,.11,.52]]
+}
+const canvas=$('ripples'),ctx=canvas.getContext('2d')
+canvas.width=640;canvas.height=640
+let lastRipple=0
+function ripple(t,n){
+ if(!water[n]||t-lastRipple<50)return
+ lastRipple=t;canvas.hidden=false
+ ctx.clearRect(0,0,640,640);ctx.save();ctx.beginPath()
+ for(const a of water[n]){
+  ctx.moveTo(640*a[0],640*a[1]);for(let i=2;i<a.length;i+=2)ctx.lineTo(640*a[i],640*a[i+1])
+  ctx.closePath()
+ }
+ ctx.clip()
+ for(let i=0;i<620;i++){
+  const phase=t*.002+i*17.84,X=(i*.618034%1)*640+Math.sin(phase*.42)*6,Y=(i*.42784%1)*640
+  const w=(.6+Y/180)*(2+Math.cos(phase))
+  ctx.beginPath();ctx.moveTo(X-w,Y);ctx.quadraticCurveTo(X,Y+Math.sin(phase)*2,X+w,Y)
+  ctx.strokeStyle=i%3?'#fff6dd':'#4c3019';ctx.globalAlpha=(.28+.26*Math.cos(phase))*.9
+  ctx.lineWidth=.4+Y/700;ctx.stroke()
+ }
+ ctx.restore()
+}
+function camera(p,t=p*ms){
+ const r=shots[current],a=r.camera,b=r.focus
+ const sweep=ease((p-.08)/.77),push=ease(p/.73)
+ const z=1+(a[2]-1)*push
+ const fx=a[0]+(b[0]-a[0])*sweep,fy=a[1]+(b[1]-a[1])*sweep
+ transform(z,(1-z)*fx,(1-z)*fy)
+ ripple(t,r.n)
+}
+function stopMotion(){
+ cancelAnimationFrame(animating)
+ solo=false;movie=false;film.pause();film.hidden=true
+ $('clipTag').hidden=true;canvas.hidden=true;lastRipple=0
+ lens.style.transition='none'
+ zoom(1);controls()
+}
+function playFilm(){
+ const id=token
+ movie=true;film.muted=true
+ if(!film.hasAttribute('src'))film.src=path+'kutum.mp4'
+ else film.currentTime=0
+ film.play().then(()=>{
+  if(id!==token||!movie)return
+  film.hidden=false;$('clipTag').hidden=false
+ }).catch(e=>{if(id===token&&e.name!=='AbortError'){motion=false;stopMotion();notice(failed)}})
+ controls()
+}
+film.onended=()=>{stopMotion();motion=false;controls()}
+function preview(){
+ if(solo||movie||(playing&&motion)){motion=false;stopMotion();return}
+ stopMotion();motion=true
+ if(shots[current].video){playFilm();return}
+ if(playing){controls();return}
+ solo=true;startedAt=performance.now();controls()
+ function pan(now){
+  if(!solo)return
+  const p=(now-startedAt)/11000
+  if(p>=1){stopMotion();return}
+  camera(ease(p<.6?p/.6:(1-p)/.4),now-startedAt)
+  animating=requestAnimationFrame(pan)
+ }
+ animating=requestAnimationFrame(pan)
+}
+function read(){
+ if(!playing||muted)return
+ bed.volume=.1;bed.play().catch(()=>{})
+ if(time/1000>=voice.duration){stalled=true;return}
+ if(Math.abs(voice.currentTime-time/1000)>.16)voice.currentTime=time/1000
+ voice.play().catch(e=>{if(e.name!=='AbortError'&&playing&&!muted){notice(failed);stalled=true}})
 }
 function frame(now){
  if(!playing)return
  const row=shots[current]
- if((!ready&&now-start<4500)||(!muted&&narration&&voice.readyState<3&&!voice.error&&!voice.ended&&now-start<4500)){
-  tick=requestAnimationFrame(frame);return
- }
- time=Math.max(0,now-start)
- // Keep the filmstrip and narration in sync if a download stalls.
- if(narration&&!muted&&!voice.error&&!voice.ended&&!voice.paused&&Math.abs(time-voice.currentTime*1000)>450){
+ const voiced=!muted&&!voice.error&&!stalled
+ if(voiced&&!voice.ended){
   time=voice.currentTime*1000;start=now-time
- }
- let p=Math.min(1,time/ms)
+ }else time=Math.max(0,now-start)
+ const p=clamp(time/ms,0,1)
  bar.style.transform='scaleX('+p+')'
- if(autoview&&!reduce.matches){
-  if(row.video&&!saver){
-   if(p>.32&&autoview===true){autoview='film';playMovie()}
-  }else{
-   const mix=p<.24?0:p<.53?(p-.24)/.29:p<.71?1:p<.94?1-(p-.71)/.23:0
-   if(mode==='both')select('photo')
-   position(100*(.5+.5*Math.cos(Math.PI*mix)))
-  }
+ if(motion&&ready&&!movie){
+  if(row.video&&!saver){if(time>=850&&time<ms-5100)playFilm()}
+  else camera(p)
  }
- if(time>=ms&&(!narration||muted||voice.ended||voice.error||voice.paused)){
+ if(p===1&&(!voiced||voice.ended)){
   if(current<shots.length-1)return openShot(current+1,true)
-  halt();time=0;ended=true;controls();notice(finished);return
+  halt();time=0;ended=true;motion=false;stopMotion();notice(finished);return
  }
  tick=requestAnimationFrame(frame)
 }
 function halt(){
  if(!playing)return
- playing=false;cancelAnimationFrame(tick);sleepMedia();controls()
- if(autoview&&!movie&&mode==='photo'&&+slider.value>0&&+slider.value<100){
-  split=+slider.value;select('both')
- }
+ playing=false;cancelAnimationFrame(tick);voice.pause();bed.pause()
+ if(movie)film.pause()
+ controls()
 }
 function run(){
- if(ended){openShot(0);ended=false}
+ if(ended)openShot(0)
  if(playing)return halt()
- if(time===0){stopMovie();setZoom(false);select(reduce.matches?'both':'photo');autoview=true}
- if(!reduce.matches && !saver && shots[current].video && !movie){
-  film.preload='auto';film.src=path+shots[current].n+'.mp4'
- }
+ if(time===0||solo){stopMotion();motion=!reduce.matches}
  playing=true;start=performance.now()-time
- if(movie)film.play().catch(()=>stopMovie())
- read();controls()
- tick=requestAnimationFrame(frame)
-}
-function loadPair(row){
- ready=false
- const src='/img/'+row.id+'.webp',render=path+row.n+'.webp'
- $('render').src=render;$('original').src=src
- $('original').alt=row.copy[0]+' · '+photo;$('render').alt=row.copy[0]+' · '+model
- const as=$('original')
- let i=current
- Promise.allSettled([as.decode(),$('render').decode()]).then(()=>{
-  if(i!==current)return
-  ready=true
-  if(as.naturalWidth)glass.style.setProperty('--aspect',as.naturalWidth/as.naturalHeight)
-  if(playing&&time===0&&!narration)start=performance.now()
-  if(!as.naturalWidth||!$('render').naturalWidth){select(as.naturalWidth?'photo':'model');notice(failed)}
-  if(saver||i+1>=shots.length)return
-  window.setTimeout(()=>{
-   if(i!==current)return
-   const next=shots[i+1]
-   for(const url of ['/img/'+next.id+'.webp',path+next.n+'.webp']){
-    const img=new Image();img.fetchPriority='low';img.src=url
-   }
-  },800)
- })
+ if(movie)film.play().catch(()=>{motion=false;stopMotion()})
+ read();controls();tick=requestAnimationFrame(frame)
 }
 function openShot(i,go=false){
  if(!shots[i])return
- halt();stopMovie()
- if(film.hasAttribute('src')){film.removeAttribute('src');film.load()}
+ halt()
  const row=shots[i],n=row.n
- if((go||current!==-1)&&scrollY>0)window.scrollTo(0,0)
- current=i;time=0;ended=false;autoview=false;bar.style.transform='scaleX(0)'
+ current=i;time=0;ended=false;motion=false;stalled=false;drag=null
+ stopMotion();bar.style.transform='scaleX(0)'
+ if(film.hasAttribute('src')){film.removeAttribute('src');film.load()}
+ if(scrollY>0)window.scrollTo(0,0)
  history.replaceState(null,'','#6d'+n)
  $('counter').textContent=num(i)+' / '+shots.length
  $('serial').textContent='6d'+n
- $('title').textContent=row.copy[0]
- $('place').innerHTML=icon('pin')+row.copy[3]
- $('moviePlay').hidden=!row.video
+ $('title').textContent=row.copy[0];$('text').textContent=row.copy[1]
+ button('place','pin',row.copy[2]);$('place').title=labels.mapHeading
+ $('reading').textContent=labels.by+' · '+(en&&row.pages.length>1?'pp. ':labels.pages)+row.pages.join(', ')
  $('previous').disabled=i===0
  button('next','next',i===shots.length-1?again:next,false)
  for(let j=0;j<shots.length;j++)reel.children[j].setAttribute('aria-current',i===j)
  const b=reel.children[i]
  reel.scrollLeft=b.offsetLeft-reel.offsetLeft-(reel.clientWidth-b.clientWidth)/2
- glass.style.setProperty('--origin',row.focus.map(v=>v*100+'%').join(' '))
- glass.style.setProperty('--aspect',row.aspect)
- setZoom(false);select(go?'photo':mode);loadPair(row)
- narration=!!row.track
- voice.pause()
- if(narration)voice.src=path+row.track
- else voice.removeAttribute('src')
- if(!narration)voice.load()
- const bg=path+(n===224||n===225||n===227?'town':'water')+'.mp3'
+ tone();loadPhoto(row)
+ voice.src=path+row.track
+ const bg=path+([224,225,227].includes(n)?'town':'water')+'.mp3'
  if(bed.getAttribute('src')!==bg)bed.src=bg
- ms=Math.max(15500,row.copy[1].length*(en?59:70))
- voice.onloadedmetadata=()=>{if(current===i&&narration&&isFinite(voice.duration))ms=Math.max(ms,voice.duration*1000+1200)}
+ ms=15000
+ voice.onloadedmetadata=()=>{if(current===i&&isFinite(voice.duration))ms=Math.max(9500,voice.duration*1000+1200)}
  controls()
  if(go)run()
 }
 function sources(){
- halt();stopMovie()
+ halt();motion=false;stopMotion()
  const r=shots[current]
  $('refSerial').textContent='6d'+r.n+' · '+date
  $('refTitle').textContent=r.copy[0]
@@ -202,38 +286,152 @@ function sources(){
   a.insertAdjacentHTML('beforeend',icon('link'))
   list.append(a)
  }
+ for(const p of r.pages)add(book+' · '+labels.pages+p,'https://runeberg.org/gjennemkau/0'+(p+(p>=145?30:28))+'.html')
+ if(r.plate)add(labels.plate,'https://runeberg.org/gjennemkau/0'+r.plate+'.html')
+ add(labels.scan,scan(r.n))
  add(archive,prefix+'archive.html'+query+'#'+r.id)
  add(original,r.url)
  add(library+' · '+(3009+r.n),'https://api.nb.no/catalog/v1/metadata/URN:NBN:no-nb_nansen_'+(3009+r.n)+'/mods')
- add(book,'https://runeberg.org/gjennemkau/0'+r.page+'.html')
  if(r.n>=233&&r.n!==234)add(directory,'https://archive.org/details/01006806619/page/n237/mode/1up')
  if(r.extra)add(card,prefix+'archive.html'+query+'#'+r.extra)
+ add(labels.mapSource,prefix+'archive.html'+query+'#leaf3-399')
  add(author,prefix+query+'#life-nansen')
  add(walk,prefix+query+'#nansen')
- $('note').textContent=scene
+ $('note').textContent=credit+(r.video?' · '+labels.clipInfo:'')
  $('refs').showModal()
+}
+const atlas=$('atlas'),box=$('mapbox'),paper=$('paper')
+function mapAddress(n){
+ const url=new URL(location.href)
+ if(n)url.searchParams.set('map','1')
+ else url.searchParams.delete('map')
+ url.hash='6d'+(n||shots[current].n)
+ history.replaceState(null,'',url)
+}
+atlas.addEventListener('close',()=>{if(!atlas.open)mapAddress()})
+let area,ratio=1,mx=0,my=0,pan=null
+function distribute(){
+ const w=box.clientWidth,h=box.clientHeight
+ mx=clamp(mx,Math.min(w-963*ratio,0),Math.max(w-963*ratio,0))
+ my=clamp(my,Math.min(h-1250*ratio,0),Math.max(h-1250*ratio,0))
+ Object.assign(paper.style,{width:963*ratio+'px',height:1250*ratio+'px',left:mx+'px',top:my+'px'})
+}
+function mapZoom(f,cx=box.clientWidth/2,cy=box.clientHeight/2){
+ const r=clamp(ratio*f,Math.min(box.clientWidth/963,box.clientHeight/1250),5)
+ mx=cx+(mx-cx)*r/ratio;my=cy+(my-cy)*r/ratio;ratio=r;distribute()
+}
+function placePaper(full=false){
+ // Coordinates in the 963 × 1250 reference copy of plate 399, not geodetic coordinates.
+ const w=box.clientWidth,h=box.clientHeight
+ const [x,y]=full?[412,448]:area.plan
+ ratio=full?Math.min((w-26)/686,(h-45)/601):Math.min(3.2,w/285,h/250)
+ mx=w/2-x*ratio;my=(h-25)/2-y*ratio;distribute()
+}
+function showArea(a,n,center=false){
+ area=a;mapAddress(n)
+ $('area').textContent=a.name;$('reason').textContent=a.note
+ $('precision').textContent=labels[a.kind]
+ for(const b of document.querySelectorAll('[data-district]'))b.setAttribute('aria-current',a.key===b.dataset.district)
+ const city=$('openCity')
+ city.hidden=!a.xz
+ if(a.xz)city.href=prefix+query+'#photo-6d'+n
+ else city.removeAttribute('href')
+ $('nearby').replaceChildren()
+ for(const id of a.shots){
+  const i=indexOf(id),b=thumb(shots[i],i)
+  b.setAttribute('aria-current',n===id)
+  b.setAttribute('aria-label',labels.openShot+' · '+b.title)
+  b.onclick=()=>{atlas.close();openShot(i)}
+  $('nearby').append(b)
+ }
+ const pts=p=>p.map(x=>x.join(',')).join(' ')
+ $('traces').innerHTML=places.filter(p=>p.plan).map(p=>{
+  const head=p.key==='bank'?' 211,566 190,561 198,582':''
+  const points=pts(p.trace)+head
+  return '<polyline class="lead" points="'+pts([p.label,p.plan])+'"/><polyline class="line'+(p===a?' selected':'')+'" points="'+points+'"/>'+(p===a?'<polyline class="line hot" points="'+points+'"/>':'')
+ }).join('')
+ $('mapSide').scrollTop=0
+ if(center||!a.plan){placePaper(!a.plan);atlas.scrollTop=0}
+}
+function showMap(){
+ halt();motion=false;stopMotion()
+ if(!$('plan').hasAttribute('src')){
+  $('plan').onerror=()=>{box.hidden=true;$('caution').textContent=labels.mapFailed}
+  $('plan').src=path+'plan-1925.jpg'
+ }
+ atlas.showModal();atlas.scrollTop=0
+ const n=shots[current].n
+ showArea(placeOf(n),n);placePaper(true)
+}
+box.onpointerdown=e=>{
+ if(e.target.closest('button'))return
+ box.setPointerCapture(e.pointerId)
+ pan=[e.clientX-mx,e.clientY-my,e.pointerId]
+}
+box.onpointermove=e=>{if(pan&&pan[2]===e.pointerId){mx=e.clientX-pan[0];my=e.clientY-pan[1];distribute()}}
+box.onpointerup=box.onpointercancel=()=>{pan=null}
+box.addEventListener('wheel',e=>{
+ e.preventDefault();const r=box.getBoundingClientRect()
+ mapZoom(Math.exp(clamp(-e.deltaY*.002,-.5,.5)),e.clientX-r.left,e.clientY-r.top)
+},{passive:false})
+window.addEventListener('resize',()=>{if(atlas.open)placePaper(true)})
+function thumb(s,i){
+ const b=document.createElement('button')
+ b.title=num(i)+' · '+s.copy[0];b.setAttribute('aria-label',b.title)
+ b.style.backgroundImage='url(/nansen/roll.webp)'
+ b.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*50)+'%'
+ b.innerHTML='<span>'+num(i)+'</span>'
+ return b
+}
+places.forEach(p=>{
+ const list=p.shots.map(n=>num(indexOf(n)))
+ const compact=list.length>2?list[0]+' · '+list[1]+'–'+list.at(-1):list.join(' · ')
+ const show=()=>showArea(p,p.shots.includes(shots[current].n)?shots[current].n:p.shots[0],true)
+ const b=document.createElement('button')
+ b.innerHTML=p.name+'<span>'+compact+'</span>'
+ b.dataset.district=p.key;b.onclick=show;$('districts').append(b)
+ if(!p.label)return
+ const marker=document.createElement('button')
+ marker.style.left=p.label[0]/963*100+'%';marker.style.top=p.label[1]/1250*100+'%'
+ marker.dataset.district=p.key;marker.title=p.name;marker.textContent=compact
+ marker.setAttribute('aria-label',p.name+' · '+compact)
+ marker.onclick=show;$('pins').append(marker)
+})
+$('mapHeading').textContent=labels.mapHeading+' · 1925'
+$('plan').alt=labels.plan
+$('oldPlan').href=prefix+'archive.html'+query+'#leaf3-399';$('oldPlan').textContent=labels.mapSource
+$('caution').textContent=labels.mapNote
+$('openCity').innerHTML=icon('map')+labels.cityLink+icon('next')
+button('mapShare','share',share,false)
+$('mapShare').onclick=()=>$('share').click()
+$('mapClose').setAttribute('aria-label',close)
+$('mapReset').textContent=labels.allMap
+$('mapReset').onclick=()=>placePaper(true)
+for(const [id,f] of [['mapIn',1.45],['mapOut',.69],['in',1.6],['out',.625]]){
+ const b=$(id)
+ b.textContent=f>1?'+':'−';b.title=f>1?labels.zoomIn:labels.zoomOut;b.setAttribute('aria-label',b.title)
+ b.onclick=()=>id.startsWith('map')?mapZoom(f):changeZoom(scale*f)
 }
 $('home').href=prefix+query+'#nansen'
 $('homeLabel').textContent=home;$('home').setAttribute('aria-label',home)
-$('date').textContent=date;$('credit').textContent=credit
+$('date').textContent=date;$('credit').textContent=labels.edition+' · '+credit
+$('clipTag').textContent=labels.clipInfo
 button('share','share',share)
 button('previous','prev',prev,false)
 button('sources','refs',refs)
-$('close').setAttribute('aria-label',close);slider.setAttribute('aria-label',slide)
+button('mapOpen','map',labels.mapHeading)
+$('close').setAttribute('aria-label',close)
 expand(false)
 $('sources').onclick=sources
+$('place').onclick=$('mapOpen').onclick=showMap
 $('expand').onclick=()=>expand(!document.body.classList.contains('expanded'))
 $('previous').onclick=()=>openShot(current-1,playing)
 $('next').onclick=()=>openShot((current+1)%shots.length,playing)
 $('play').onclick=run
-$('detail').onclick=()=>{halt();autoview=false;stopMovie();setZoom(!zoom)}
+$('detail').onclick=()=>changeZoom(scale===1?2.45:1,...shots[current].focus)
+$('tone').onclick=()=>{toned=!toned;tone();loadFull()}
 $('mute').onclick=()=>{muted=!muted;if(muted){bed.pause();voice.pause()}else read();controls()}
-$('moviePlay').onclick=()=>{autoview=false;if(movie){stopMovie();select('photo')}else playMovie()}
-for(const [id,title] of [['photo',photo],['both',both],['model',model]]){
- button(id,null,title)
- $(id).onclick=()=>{autoview=false;stopMovie();select(id)}
-}
-slider.oninput=()=>{autoview=false;split=+slider.value;position(split)}
+$('moviePlay').onclick=preview
 $('share').onclick=async()=>{
  const url=new URL(location.href)
  if(!en)url.searchParams.set('lang','ru')
@@ -243,25 +441,20 @@ $('share').onclick=async()=>{
  }catch(e){if(e.name!=='AbortError')window.prompt(share,url.href)}
 }
 window.addEventListener('keydown',e=>{
- if($('refs').open||e.altKey||e.ctrlKey||e.metaKey||e.target===slider&&e.key!=='Escape')return
- if(e.key==='Escape'){expand(false);if(zoom)setZoom(false)}
+ if($('refs').open||atlas.open||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='Escape'){expand(false);if(scale>1)changeZoom(1)}
  if(e.key==='ArrowRight')$('next').click()
  if(e.key==='ArrowLeft')$('previous').click()
  if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();run()}
 })
-window.addEventListener('hashchange',()=>openShot(find()))
-document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();if(movie)stopMovie()}})
-window.addEventListener('pagehide',()=>{halt();sleepMedia()})
+window.addEventListener('hashchange',()=>{atlas.close();$('refs').close();openShot(find())})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();if(movie||solo)stopMotion()}})
+window.addEventListener('pagehide',()=>{halt();stopMotion()})
 reel.setAttribute('aria-label',chapter)
-$('modes').setAttribute('aria-label',compare)
 shots.forEach((s,i)=>{
- const b=document.createElement('button')
- b.title=num(i)+' · '+s.copy[0]
- b.setAttribute('aria-label',b.title)
- b.style.backgroundImage='url(/nansen/roll.webp)'
- b.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*50)+'%'
- b.innerHTML='<span>'+num(i)+'</span>'
+ const b=thumb(s,i)
  b.onclick=()=>openShot(i,playing)
  reel.append(b)
 })
 openShot(find())
+if(new URL(location.href).searchParams.get('map')==='1')showMap()

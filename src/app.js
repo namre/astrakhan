@@ -1,3 +1,4 @@
+import photoAreas from './nansen/places.json'
 import {latin} from '../locales/addresses.js'
 const useEnglish=document.documentElement.lang==='en'
 import {plates,pose,cameraFrame} from './plateViews'
@@ -193,7 +194,50 @@ function personPin(r){
  personPins.set(r.id,pin)
  return pin
 }
+// The same groups drive the annotated 1925 plate and the city's map.
+// These polylines identify subjects or stretches of water, never camera GPS.
+const nansenIndex=n=>String(n-223-(n>229?1:0)).padStart(2,'0')
+const nansenPath=n=>(useEnglish?'/en/nansen/':'/nansen/?lang=ru')+'#6d'+n
+const locatePhoto=n=>photoAreas.find(a=>a.xz&&a.shots.includes(n))
+const photoOverlay=document.createElement('div')
+photoOverlay.id='photoWater';photoOverlay.hidden=true;$('#points').append(photoOverlay)
+function projectPhotos(){
+ const a=state==='photos'&&view.map&&locatePhoto(selected?.number)
+ photoOverlay.hidden=!a
+ if(!a)return
+ const pts=a.line.map(([x,z])=>scene.pos(x,z,0))
+ const p=scene.pos(...a.xz,0)
+ if(!p||pts.some(point=>!point)){photoOverlay.hidden=true;return}
+ const xy=pts.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' ')
+ const key=selected.number+':'+xy
+ if(photoOverlay.dataset.key===key)return
+ photoOverlay.dataset.key=key
+ // Show the railway crossing as a map symbol, using the present bridge axis.
+ const bridge=a.bridge?.map(([x,z])=>scene.pos(x,z,0))
+ const cross=bridge?.every(Boolean)?'<g stroke-linecap="butt"><path d="M'+bridge.join(' L')+'" stroke="#2b3734" stroke-width="8"/><path d="M'+bridge.join(' L')+'" stroke="#fff4d8" stroke-width="4" stroke-dasharray="7 6"/></g>':''
+ const line='<polyline points="'+xy+'"/>'
+ photoOverlay.innerHTML='<svg width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">'+cross+'<g stroke="#14373c" stroke-width="8">'+line+'</g><g stroke="#ffca78" stroke-width="4" '+(a.kind==='landmark'?'':'stroke-dasharray="6 8"')+'>'+line+'</g></svg>'+
+  '<a href="'+nansenPath(selected.number)+'" style="left:'+p[0]+'px;top:'+p[1]+'px" class="photo-badge" aria-label="'+escape(a.name[useEnglish?1:0])+'">'+icon('Camera',15)+nansenIndex(selected.number)+'</a>'
+}
+function photoMap(n){
+ const a=locatePhoto(n)
+ if(!a)return
+ const lang=useEnglish?1:0
+ closePanel(false)
+ const name=a.name[lang]
+ selected={id:'photo-6d'+n,number:n,tag:'Фотографии',title:name}
+ pinFilter=false
+ const links=a.shots.map(k=>'<a class="photo-thumb" aria-current="'+(k===n)+'" href="'+nansenPath(k)+'" style="background-position:'+((+nansenIndex(k)-1)%5*25)+'% '+(Math.floor((+nansenIndex(k)-1)/5)*50)+'%"> '+nansenIndex(k)+'</a>').join('')
+ const groups=photoAreas.filter(o=>o.xz).map(o=>'<button data-region="'+o.shots[0]+'" class="'+(o===a?'active':'')+'">'+escape(o.name[lang])+'</button>').join('')
+ sheet('photos',icon('ChevronLeft',15)+' Астрахань глазами Нансена','<div class="label">13 · 07 · 1925</div><h2>'+escape(name)+'</h2><p>'+escape(a.note[lang])+'</p>'+
+ '<div class="photo-row">'+links+'</div><a class="life-link nansen-tour" href="'+nansenPath(n)+'">'+icon('Camera',17)+' К фотографии · '+nansenIndex(n)+icon('ArrowRight',16)+'</a><div class="options">'+groups+'</div>')
+ changeYear(1925);syncHash(selected.id)
+ const r=walkRect()
+ const d=Math.max(a.span*.68,a.span*r.h/r.w)/(flat?1:.728)
+ fly({x:a.xz[0],z:a.xz[1],h:0,d,yaw:0,walk:false,map:true,angle:1.57078},false)
+}
 function positionPins(){
+ projectPhotos()
  marker.hidden=true
  if((state==='house'||state==='moment')&&selected?.x!=null){
   let pos=scene.pos(selected.x,selected.z,view.map?0:selected.h)
@@ -265,7 +309,7 @@ function tick(t){
   view.z-=(Math.sin(view.yaw)*dx+Math.cos(view.yaw)*f)*step;draw()
  }
  view.x=limit(view.x,-4900,5500);view.z=limit(view.z,-5300,5900)
- const camera=state==='place'?placeCamera(t,dt):state==='walk'?walkCamera():state==='walls'?wallCamera():view
+ const camera=state==='photos'&&view.map?walkCamera():state==='place'?placeCamera(t,dt):state==='walk'?walkCamera():state==='walls'?wallCamera():view
  scene.setYear(year,selected?.car);scene.render(camera,t,running);positionPins();walkPlan()
  markBelt(overviewYear(year)&&!view.walk&&view.d>=990&&(panel.hidden||state==='walls'||atWallStop()||selected?.id==='white')&&Math.hypot(view.x-400,view.z-83)<1100)
  clearTimeout(refresh)
@@ -284,6 +328,7 @@ function modeUI(){
  $('#steps').hidden=!view.walk;move=0
 }
 function mode(type){
+ if(state==='photos'&&type!=='map')closePanel(false)
  if(state==='walls'){
   if(type==='walk')closePanel()
   else return fly({...fortressView(),map:type==='map',angle:type==='map'?1.57075:.745,d:1310,x:424,z:45,yaw:0},false)
@@ -384,6 +429,7 @@ $('#night').onclick=()=>{night=!night;put('#night',icon(night?'Sun':'Moon'));sce
 $('#zoomIn').onclick=()=>zoom(.75);$('#zoomOut').onclick=()=>zoom(1.33);$('#compass').onclick=()=>fly({yaw:0})
 function closePanel(reset=true){
  dismissPlate(false)
+ if(state==='photos')photoOverlay.hidden=true
  const wasWalking=state==='walk'
  $('#printLayer').hidden=true
  document.body.classList.remove('walking')
@@ -412,7 +458,7 @@ function sheet(page,label,html){
  if(state==='place'&&reading&&page!=='place'&&view.d<7&&!view.walk&&portraits[reading.dataset.person])focusPerson(placeById(reading.dataset.person),false)
  stopReading()
  if(show)toggleStage(false)
- stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place','walk','walls'].includes(page))
+ stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place','walk','walls','photos'].includes(page))
  document.body.classList.add('panel-open');put('#backList',label);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
 }
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -1013,6 +1059,7 @@ function openHouse(code,date){
  changeYear(y);syncHash(uid+'-'+y)
 }
 function backToList(){
+ if(state==='photos'){location.assign(nansenPath(selected.number));return}
  if(state==='walk'){mode('map');return}
  if(state==='place')return lifeMenu()
  if(state==='ride')return fleetMenu()
@@ -1051,6 +1098,7 @@ function focusSpot(s){
 }
 function story(s){
  if(!s)return
+ const filmed=!flat&&s.id!=='nansen'
  if(tab!=='Все'&&tab!==s.tag)tab='Все'
  selected=s;pinFilter=false;syncHash(s.id)
  let route=filtered(),i=route.indexOf(s),same=stories.filter(t=>t.place===s.place)
@@ -1062,9 +1110,9 @@ function story(s){
  const guests=people.filter(r=>r.story===s.id)
  const meeting=guests.length?'<h3>Люди и события</h3>'+guests.map(visitPerson).join(''):''
  const next='<div class="next"><button data-story="'+route[(i+route.length-1)%route.length].id+'">'+icon('ArrowLeft',15)+' Назад</button><button data-story="'+route[(i+1)%route.length].id+'">'+(i===route.length-1?'С начала':'Дальше')+' '+icon('ArrowRight',15)+'</button></div>'
- sheet('story',icon('ChevronLeft',15)+(tab==='Все'?'Все истории':tab)+' · '+(i+1)+' из '+route.length,'<div class="label">'+s.y+' · '+s.tag+(flat?'':' · Реконструкция')+'</div><h2>'+s.title+'</h2><div class="minor">'+icon('MapPin',14)+' '+s.where+'</div>'+(s.id==='nansen'?nansenTour():'')+(flat?'':'<button id="watchAgain" class="cta">'+icon('Play',14)+' Смотреть сцену</button>')+'<p>'+s.text+'</p>'+(!flat&&['nik','bank'].includes(s.id)?'<button class="cta" data-plate="'+(s.id==='nik'?0:2)+'">'+icon('Camera',16)+' Сопоставить с городом</button>':'')+meeting+'<button class="source" data-lib="'+s.refs[0]+'">'+icon('BookOpen',15)+' '+escape(lib[s.refs[0]][0])+'</button>'+next+jumps+f+'<h3>Откуда мы это знаем</h3>'+s.refs.map(ref).join('')+(s.pic&&!lib[s.pic]?.[3]&&!s.refs.includes(s.pic)?ref(s.pic):'')+'<button class="cta" id="compare">'+icon('Layers2',15)+' Сравнить с сегодняшним видом</button>')
+ sheet('story',icon('ChevronLeft',15)+(tab==='Все'?'Все истории':tab)+' · '+(i+1)+' из '+route.length,'<div class="label">'+s.y+' · '+s.tag+(filmed?' · Реконструкция':'')+'</div><h2>'+s.title+'</h2><div class="minor">'+icon('MapPin',14)+' '+s.where+'</div>'+(s.id==='nansen'?nansenTour()+'<button class="cta" data-region="224">'+icon('Map',16)+' Места съёмки</button>':'')+(!filmed?'':'<button id="watchAgain" class="cta">'+icon('Play',14)+' Смотреть сцену</button>')+'<p>'+s.text+'</p>'+(!flat&&['nik','bank'].includes(s.id)?'<button class="cta" data-plate="'+(s.id==='nik'?0:2)+'">'+icon('Camera',16)+' Сопоставить с городом</button>':'')+meeting+'<button class="source" data-lib="'+s.refs[0]+'">'+icon('BookOpen',15)+' '+escape(lib[s.refs[0]][0])+'</button>'+next+jumps+f+'<h3>Откуда мы это знаем</h3>'+s.refs.map(ref).join('')+(s.pic&&!lib[s.pic]?.[3]&&!s.refs.includes(s.pic)?ref(s.pic):'')+'<button class="cta" id="compare">'+icon('Layers2',15)+' Сравнить с сегодняшним видом</button>')
  changeYear(s.y);focusSpot(s)
- if(!flat){
+ if(filmed){
   $('#watchAgain').onclick=()=>toggleStage(true)
   toggleStage(true)
  }
@@ -1078,6 +1126,7 @@ body.addEventListener('click',e=>{
   e.preventDefault();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='Astrakhan-OSM-ODbL.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return
  }
  let item=e.target.closest('button')?.dataset;if(!item)return
+ if(item.region)return photoMap(+item.region)
  if(item.walls)return wallPanel(+item.walls)
  if('plate' in item)return goPlate(plates[+item.plate])
  if('walkStart' in item)return startWalk()
@@ -1145,7 +1194,7 @@ $('#help').onclick=$('#accuracy').onclick=()=>{
  sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
 canvas.onpointerdown=e=>{
- if(mobile()&&!panel.hidden&&state!=='story'&&state!=='ride'&&state!=='place'&&state!=='walk'&&state!=='walls')closePanel()
+ if(mobile()&&!panel.hidden&&state!=='story'&&state!=='ride'&&state!=='place'&&state!=='walk'&&state!=='walls'&&state!=='photos')closePanel()
  stop();motion=null;canvas.setPointerCapture(e.pointerId)
  pt.set(e.pointerId,[e.clientX,e.clientY]);panning=e.shiftKey||e.button!==0
 }
@@ -1223,6 +1272,8 @@ modeUI();changeYear(2026)
 function route(){
  let id=location.hash.slice(1)
  try{id=decodeURIComponent(id)}catch{return}
+ const photo=id.match(/^photo-6d(2[23]\d)$/)
+ if(photo&&locatePhoto(+photo[1]))return photoMap(+photo[1])
  const street=id.match(/^nik-(1896|1912)-([a-z]+)$/)
  const walls=id.match(/^walls-(\d{4})$/)
  const walk=id.match(/^walk-(\d{4})-([a-z]+)$/)
