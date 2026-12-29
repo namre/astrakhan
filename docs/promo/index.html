@@ -1,6 +1,47 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
+<meta charset="utf-8"><script>// Run before parsing the page. A shared, explicit URL always wins.
+// Only an actual press of the language switch changes the stored preference.
+(() => {
+  const here = new URL(location.href)
+  const english = document.documentElement.lang === 'en'
+  const requested = here.searchParams.get('lang')
+  const valid = value => value === 'en' || value === 'ru'
+  const key = 'astrakhan.language'
+  let saved
+  try { saved = localStorage.getItem(key) } catch {}
+  const primary = navigator.languages?.[0] || navigator.language || ''
+  const automatic = /^ru(?:-|$)/i.test(primary) ? 'ru' : 'en'
+  const language = valid(requested) ? requested : english ? 'en' : valid(saved) ? saved : automatic
+  function urlFor(lang) {
+    const target = new URL(location.href)
+    const page = target.pathname.replace(/^\/en\//, '/')
+    target.pathname = (lang === 'en' ? '/en' : '') + page
+    if (lang === 'ru') target.searchParams.set('lang', 'ru')
+    else target.searchParams.delete('lang')
+    return target
+  }
+  if ((language === 'en') !== english) {
+    location.replace(urlFor(language))
+    return
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('language')
+    if (!button) return
+    const other = english ? 'ru' : 'en'
+    button.onclick = () => {
+      try { localStorage.setItem(key, other) } catch {}
+      const target = urlFor(other)
+      if (button.dataset.archive) target.searchParams.set('archive', '1')
+      const video = document.querySelector('#movie')
+      if (video && video.currentTime) target.hash = 't=' + video.currentTime.toFixed(2)
+      if (window.parent !== window && document.querySelector('#detail')) {
+        window.parent.postMessage({language: other}, location.origin)
+      } else location.assign(target)
+    }
+  })
+})()
+</script><link rel="alternate" hreflang="ru" href="https://astrakhan.namre.app/promo/?lang=ru"><link rel="alternate" hreflang="en" href="https://astrakhan.namre.app/en/promo/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b202a">
 <title>Астрахань · Город во времени — минутный фильм</title>
@@ -92,12 +133,16 @@ footer{margin-top:24px}
 @media(max-width:700px){.actions{gap:10px}.actions .home{display:none}#share{font-size:14px;padding:9px 13px;gap:7px}#caption{min-height:0}nav button{min-height:47px}#go{min-height:49px}.brand{font-size:21px}.brand small{font-size:7.8px}#watch small{right:4%}#watch svg{left:10%}header{gap:6px}}
 @media(max-width:350px){.brand small{letter-spacing:1.3px}.brand{font-size:19px}#share{font-size:13px;padding:8px 10px}.brand svg{height:35px;width:25px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#language{border:1px solid #ffffff50;background:#ffffff06;color:var(--gold);border-radius:24px;padding:10px 13px;font:800 13px Manrope;cursor:pointer}
+#language:hover{background:#ffcf8912}
+@media(max-width:470px){header{gap:4px}.actions{gap:6px}.brand{gap:5px}.brand small{letter-spacing:1.1px}.brand svg{display:none}#share{padding:9px 10px;font-size:13px}#language{padding:9px}}
+@media(max-width:360px){#share svg{display:none}.brand small{font-size:7px;letter-spacing:1px}.brand{font-size:18px}}
 </style>
 <body>
 <main>
 <header>
-<a class="brand" href="/"><svg width="35" height="51" viewBox="0 0 42 61" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 0v9m-3-6h6M10 26l11-18 11 18H10Zm9 0 2-17 3 17M11 26v14m20-14v14M8 40h26v3H8zM10 43v11m22-11v11M16 54v-5q5-7 10 0v5M7 54h28M1 59q5-4 10-1t10 0 10 0 10 0"/><circle cx="21" cy="33" r="4.3"/><path d="M21 30v3l2 1m-9-5v8m14-8v8"/></svg><div>Астрахань<small>Город во времени</small></div></a>
-<div class="actions"><a class="home" href="/">Открыть город ↗</a>
+<a class="brand" href="/?lang=ru"><svg width="35" height="51" viewBox="0 0 42 61" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 0v9m-3-6h6M10 26l11-18 11 18H10Zm9 0 2-17 3 17M11 26v14m20-14v14M8 40h26v3H8zM10 43v11m22-11v11M16 54v-5q5-7 10 0v5M7 54h28M1 59q5-4 10-1t10 0 10 0 10 0"/><circle cx="21" cy="33" r="4.3"/><path d="M21 30v3l2 1m-9-5v8m14-8v8"/></svg><div>Астрахань<small>Город во времени</small></div></a>
+<div class="actions"><button id="language" type="button" class="glass" lang="en" aria-label="Switch to English" title="English">EN</button><a class="home" href="/?lang=ru">Открыть город ↗</a>
 <button id="share" type="button" aria-label="Поделиться ссылкой на фильм"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.85" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>Поделиться</button></div>
 </header>
 <div id="feedback" role="status" aria-live="polite"></div>
@@ -108,13 +153,14 @@ footer{margin-top:24px}
 <video id="movie" controls playsinline poster="cover.jpg" preload="none" width="1280" height="720" style="height:auto" aria-label="Астрахань. Город во времени. Одна минута.">
 <source type="video/mp4" src="astrakhan.mp4">
 <track kind="captions" srclang="ru" label="Русский" src="ru.vtt">
+<track kind="subtitles" srclang="en" label="English" src="subtitles-en.vtt">
 <a href="astrakhan.mp4">Открыть видео MP4</a>
 </video>
 <button type="button" id="watch" hidden aria-label="Смотреть фильм, одна минута"><svg viewBox="0 0 84 84" aria-hidden="true"><path fill="currentColor" d="M34 25 Q31 23 31 27 V57 Q31 61 34 59 L60 44 Q63 42 60 40Z"/></svg><small>1:00</small></button>
 </div>
 <p id="posterFail" hidden>Если плеер не запустился, <a href="astrakhan.mp4">откройте видео напрямую</a>.</p>
 <div class="row"><div><small id="label">Фильм · 1 минута</small><h1 id="place">Следующая остановка — Астрахань</h1><p id="caption">От старой Никольской до Комсомольской набережной. Смотрите фильм или выбирайте сцену, чтобы продолжить прогулку в 3D.</p></div>
-<a id="go" href="/"><span>Открыть город</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<a id="go" href="/?lang=ru"><span>Открыть город</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 </article>
 <aside id="chapters" hidden><h2>Сцены фильма <span>01 / 12</span></h2><nav aria-label="Перейти к сцене"></nav></aside>
 </section>
@@ -122,6 +168,7 @@ footer{margin-top:24px}
 <span>Астрахань · Город во времени</span>
 <a rel="noopener" target="_blank" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
 <a rel="noopener" target="_blank" href="https://commons.wikimedia.org/wiki/File:Астрахань_Перекресток_Эспланадной_ул_Никольской_ул.jpg">Открытка Л. Шарбера · Wikimedia Commons</a>
+<a href="short.mp4" id="short">Короткий ролик · 36 с</a>
 <a href="/licenses.txt">Лицензии</a>
 <span>Исторические сцены реконструированы. Рассказы от первого лица озвучены с помощью ИИ.</span>
 </footer>
@@ -143,7 +190,7 @@ const shots=[
 ]
 const $ = selector => document.querySelector(selector)
 const movie = $('#movie'), watch = $('#watch'), go = $('#go')
-const link = $('link[rel=canonical]').href
+const link = new URL('?lang=ru', $('link[rel=canonical]').href).href
 let previous = -1, timer
 function notice(text) {
   clearTimeout(timer)
@@ -184,7 +231,7 @@ function selectScene(index) {
   $('#place').textContent = title
   $('#caption').textContent = description
   $('#go span').textContent = action
-  go.href = '/' + (destination ? '#' + destination : '')
+  go.href = '/?lang=ru' + (destination ? '#' + destination : '')
 }
 function update() {
   let index = 0
@@ -216,7 +263,15 @@ const markers = shots.map(([t,name],index) => {
 $('#chapters').hidden = false
 watch.hidden = false
 movie.controls = false
-watch.onclick = () => { selectScene(0); playback() }
+const position = Number(location.hash.match(/^#t=([0-9.]+)$/)?.[1])
+if (position>0 && position<60) {
+  movie.preload = "auto"
+  movie.currentTime = position
+  movie.controls = true
+  watch.hidden = true
+  update()
+}
+watch.onclick = () => { update(); playback() }
 movie.addEventListener('timeupdate', update)
 movie.addEventListener('seeking', update)
 movie.addEventListener('play', () => { watch.hidden = true; movie.controls = true; update() })
