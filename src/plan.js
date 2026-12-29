@@ -30,8 +30,28 @@ export function flatScene(c,D){
   for(const [w,b,a,surf] of streets){g.beginPath();path(a,false);g.lineWidth=w;g.strokeStyle=night?'#5c6872':'#'+surfaceColours[surf].toString(16).padStart(6,'0');g.stroke()}
   for(const {key,a,kind} of buildingsAt(current,D,streets))if(Math.abs(v.x-a[0])<c.width/ratio+100&&Math.abs(v.z-a[1])<v.d+100)paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='front'?'#c79f74':'#b8825c',key)
   for(const {row:{path:a}} of lines){g.beginPath();path(a,false);g.lineWidth=2.7;g.strokeStyle='#9a3219';g.stroke()}
-  if(current>=1838&&current<=1912)paint([321,-47,335,-47,335,9,321,9],'#a04b2d')
-  paint([130,50,175,50,175,86,130,86],'#2a756b')
+  if(current>=1838&&current<=1917)paint([321,-47,335,-47,335,9,321,9],'#a04b2d')
+  const wall=night?'#868f8c':'#efe3c1'
+  if(current>=1670&&current<1817){
+   paint([276,-49,330,-49,330,-41,284,-41,284,1,330,1,330,8,276,8],'#985a3a')
+  }
+  if(current>=1838&&current<=1925)paint([252,-86,318,-86,318,-78,262,-78,262,9,322,9,322,18,252,18],current===1925?'#b49d81':'#aa805a')
+  if(current>=1875&&current<1943)paint([354,-81,439,-81,439,33,354,33],'#91a36c')
+  if(current>=1884)paint([407,-28,415,-28,415,-20,407,-20],'#634f35')
+  if(current>=1975)paint([300,-37,308,-37,308,-29,300,-29],'#765442')
+  if(current<1765||current>=1813){
+   const w=current<1710?4:11,h=current>=1910?17:11
+   paint([200-w,36-h,200+w,36-h,200+w,36+h,200-w,36+h],'#286a61')
+   for(const z of current>=1910?[23,36,49]:[36])paint([200-w,z-1.6,200+w,z-1.6,200+w,z+1.6,200-w,z+1.6],wall)
+  }
+  paint([216,-142,229,-142,228,-130,215,-130],current>=1817&&current<1974?wall:'#386059')
+  paint([144,52,174,52,174,82,144,82],'#2a756b')
+  if(current>=1858&&current<=1925||[1975,1985].includes(current)){
+   g.save();g.translate(-150,-432);g.rotate(-.698);g.fillStyle='#885c3c'
+   if(current<=1925)g.fillRect(current===1858?-4.5:-9.5,-10,current===1858?9:19,14)
+   else {g.fillRect(72.5,-13,3,17);g.fillRect(60,-18,28,10);g.fillRect(-81,-13,15,5);g.fillRect(-75,-11,2,14)}
+   g.restore()
+  }
   if(o.ride){
    const p=lines[0].along(o.ride.d)
    g.translate(p.x,p.z);g.rotate(-p.a)

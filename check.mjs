@@ -263,3 +263,66 @@ for(const [key,first] of [[3618,1909],[16536,1885],[3673,1919]]){
  }
 }
 console.log({people:people.length,figures:Object.keys(portraits).length,images:Object.keys(likenesses).length,audio:sounds.size})
+
+// The walk uses shared years, stable lots, non-degenerate framing and real archive keys.
+{
+ const {trail,years,angles}=load('volgaWalk')
+ const {nikSites}=load('nikolskayaLots')
+ const {landmark}=load('model')
+ const builders=['parade','nikolskaya','kosa'].map(k=>load(k)[k])
+ assert.deepEqual(years,[1670,1793,1858,1896,1912,1925,1975,1985,2026])
+ assert.equal(new Set(trail.map(t=>t.id)).size,7)
+ const vis=new Set(),words=new Set()
+ for(const step of trail){
+  assert.deepEqual(step.scenes.map(s=>s.year),years)
+  for(const s of step.scenes){
+   assert(s.title&&s.text.length>60&&!words.has(s.text));words.add(s.text)
+   const links=[s.pic,...s.refs]
+   assert.equal(new Set(links).size,links.length)
+   for(const key of links){assert(ids.has(key),key);vis.add(key)}
+   const views=angles(step,s)
+   assert.notDeepEqual(views[0],views[1])
+   for(const v of views)assert(v.length===6&&v.every(Number.isFinite)&&v[5]>0)
+  }
+ }
+ const {Kit}=load('figures'),T=require('three')
+ for(const year of years){
+  const lots=buildingsAt(year,D),all=new Map(lots.map(b=>[b.key,b]))
+  assert.equal(lots.length,all.size)
+  const sites=nikSites(year,D)
+  if(year<1800)assert(!sites.length)
+  for(const b of sites)if(b.key>0){
+   assert.deepEqual(all.get(b.key)?.a,footprint(D,b.key),year+' site '+b.key)
+  }
+  for(const [key,from] of [[3890,1900],[3891,1909],[3248,1903],[1848,1910]]){
+   assert.equal(all.has(key),year>=from,year+' site '+key)
+   if(all.has(key))assert.deepEqual(all.get(key).a,footprint(D,key))
+  }
+  for(const build of builders){
+   const kit=new Kit(new T.Group(),true);build(kit,year,D);kit.end()
+   assert.equal(kit.depth,0)
+   for(const obj of Object.values(kit.parts)){
+    obj.computeBoundingSphere()
+    assert(Number.isFinite(obj.boundingSphere.radius))
+    assert(obj.instanceMatrix.array.subarray(0,obj.count*16).every(Number.isFinite))
+   }
+   kit.dispose()
+  }
+  const b=landmark('tower',year)
+  if(year===1793){assert.equal(b,null);continue}
+  b.geometry.computeBoundingBox()
+  const top=b.geometry.boundingBox.max.y
+  if(year>=1910)assert(Math.abs(top-(year>=1930&&year<1990?73:80))<.1)
+  if(year===1858||year===1896)assert(Math.abs(top-53)<.1)
+  // Trace each actual entrance across the masonry at pedestrian height.
+  const ray=new T.Raycaster()
+  for(const z of year>=1910?[-13,0,13]:[0]){
+   ray.set(new T.Vector3(40,1.7,z),new T.Vector3(-1,0,0))
+   assert.equal(ray.intersectObject(b).length,0,year+' gate '+z)
+  }
+  b.geometry.dispose()
+ }
+ assert.equal(roadsAt(1858,D).find(r=>r[4]==='Никольская')[3],'earth')
+ assert.equal(roadsAt(1912,D).find(r=>r[4]==='Никольская')[3],'stone')
+ console.log({walk:words.size,views:2*words.size,references:vis.size})
+}

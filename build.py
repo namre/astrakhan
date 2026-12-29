@@ -43,7 +43,9 @@ if __name__=='__main__':
  library['photos']=dict(sorted(library['photos'].items()))
  rows={r['id']:r for r in library['rows']}
  assert not set(links)-set(rows),set(links)-set(rows)
- mini={k:[r['title'],r['author'],r['page'],library['photos'].get(k,'')] for k,r in rows.items() if k in links or k in {t.get('pic') for t in stories}}
+ walk_ids=set(json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {trail} from './src/volgaWalk.js';console.log(JSON.stringify(trail.flatMap(t=>t.scenes.flatMap(s=>[s.pic,...s.refs]))))"])))
+ assert not walk_ids-set(rows),walk_ids-set(rows)
+ mini={k:[r['title'],r['author'],r['page'],library['photos'].get(k,''),r['date'],r['url']] for k,r in rows.items() if k in walk_ids or k in links or k in {t.get('pic') for t in stories}}
  (s/'small.json').write_text(json.dumps(mini,ensure_ascii=False))
  loader="""async function unpack(parts){
  let data=await Promise.all(parts.map(async url=>{let r=await fetch(url);if(!r.ok)throw Error(url);return r.arrayBuffer()}))

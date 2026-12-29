@@ -1,3 +1,4 @@
+import {trail,years,angles} from './volgaWalk'
 import {portraits,likenesses} from './portraits'
 import {riversideRoute} from './raf'
 import {groups,places,placeById,followPlace,people,guides,walks,sourceLabels,buildingsByPerson} from './cityLife'
@@ -209,7 +210,7 @@ function tick(t){
   view.z-=(Math.sin(view.yaw)*dx+Math.cos(view.yaw)*f)*step;draw()
  }
  view.x=limit(view.x,-4900,5500);view.z=limit(view.z,-5300,5900)
- scene.setYear(year,selected?.car);scene.render(state==='place'?placeCamera(t,dt):view,t,running);positionPins();markBelt(fortified(year)&&view.d>=990&&(panel.hidden||selected?.id==='white')&&Math.hypot(view.x-400,view.z-83)<1100)
+ scene.setYear(year,selected?.car);scene.render(state==='place'?placeCamera(t,dt):state==='walk'?walkCamera():view,t,running);positionPins();walkPlan();markBelt(fortified(year)&&view.d>=990&&(panel.hidden||selected?.id==='white')&&Math.hypot(view.x-400,view.z-83)<1100)
  clearTimeout(refresh)
  if(running&&!flat&&!view.map&&view.d<=850&&!document.hidden&&$('#library').hidden)refresh=setTimeout(draw,Math.max(1,38-(performance.now()-t)))
 }
@@ -227,6 +228,21 @@ function modeUI(){
 }
 function mode(type){
  stop()
+ if(state==='walk'&&type==='map'){
+  $('#printLayer').hidden=true
+  const r=walkRect(),d=Math.max(635,766*r.h/r.w)*(flat?1:1.38)
+  fly({x:125,z:-186,h:0,d,yaw:0,walk:false,map:true,angle:1.57078},false)
+  all('#walkViews button').forEach(b=>b.setAttribute('aria-pressed','false'))
+  return
+ }
+ if(state==='walk'&&type==='fly')return resetWalk(walkAngle)
+ if(state==='walk'&&type==='walk'){
+  const walkingSpots=[[233,36,1.57],[year<1800?318:year<1875?355:year<1975||year===1985?430:325,year<1875?-20:year<1975||year===1985?-23:-30,1.55],
+   [241,-149,2.2],[132,-229,.94],[1,-320,.74],[-55,-362,.94],year===1985||year===1975?[-89,-474,.698]:[-141,-421,.698]]
+  const [x,z,yaw]=walkingSpots[walkIndex]
+  if(year<1800&&walkIndex>=3){toast('Здесь в те годы была река. Выберите более поздний год.');return}
+  fly({x,z,yaw,h:0,angle:-.114,d:0,map:false,walk:true},false);return
+ }
  if(motion)view=motion.to
  motion=null
  if(type==='map')fly({...view,map:true,walk:false,angle:1.57078,h:0,d:Math.max(view.d,1570),yaw:0},false)
@@ -240,7 +256,7 @@ function zoom(f){
  if(show){orbit.zoom=limit(orbit.zoom*f,.57,1.67);draw();return}
  motion=null;stop()
  if(view.walk){view.x+=Math.sin(view.yaw)*(f>1?6:-6);view.z+=Math.cos(view.yaw)*(f>1?6:-6)}
- else view.d=limit(view.d*f,view.map?170:state==='place'?4:55,view.map?8200:4400)
+ else view.d=limit(view.d*f,view.map?170:['place','walk'].includes(state)?4:55,view.map?8200:4400)
  draw()
 }
 function stop(){if(tour){clearInterval(tour);tour=null;put('#play',icon('Play'));$('#play').title='Смотреть смену эпох';$('#play').setAttribute('aria-label',$('#play').title)}}
@@ -298,6 +314,9 @@ $('#brand').onclick=()=>{pick(2026);fly(homeView())}
 $('#night').onclick=()=>{night=!night;put('#night',icon(night?'Sun':'Moon'));scene.light(night);draw()}
 $('#zoomIn').onclick=()=>zoom(.75);$('#zoomOut').onclick=()=>zoom(1.33);$('#compass').onclick=()=>fly({yaw:0})
 function closePanel(reset=true){
+ const wasWalking=state==='walk'
+ $('#printLayer').hidden=true
+ document.body.classList.remove('walking')
  stopReading()
  if(show)toggleStage(false)
  if(selected?.id==='white'&&reset)fly(fortressView(),false)
@@ -313,18 +332,114 @@ function closePanel(reset=true){
  if(selected||['list','buildings','chronicle','fleet','life'].includes(state))syncHash(year===2026?'':year)
  panel.hidden=true;document.body.classList.remove('panel-open');selected=null;state='';pinFilter=true
  if(reset&&keep&&keep.y===year){let v=keep.view;keep=null;fly(v)}
+ if(wasWalking&&reset)changeYear(year)
  keep=null;draw()
 }
 function sheet(page,label,html){
+ $('#printLayer').hidden=true
+ document.body.classList.toggle('walking',page==='walk')
  if(state==='place'&&reading&&page!=='place'&&view.d<7&&!view.walk&&portraits[reading.dataset.person])focusPerson(placeById(reading.dataset.person),false)
  stopReading()
  if(show)toggleStage(false)
- stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place'].includes(page))
- document.body.classList.add('panel-open');put('#backList',label);body.innerHTML=html;body.scrollTop=0;draw()
+ stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place','walk'].includes(page))
+ document.body.classList.add('panel-open');put('#backList',label);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
 }
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(s)=>'<button class="item" data-story="'+s.id+'"><b>'+s.y+'</b><span>'+s.title+'<small>'+s.place+' · '+s.tag+'</small></span>'+icon('ChevronRight',16)+'</button>'
 const filtered=()=>stories.filter(s=>tab==='Все'||s.tag===tab)
+let walkIndex=0,walkAngle=0,locked=false
+function walkPlan(){
+ const el=$('#walkPath')
+ el.hidden=!(state==='walk'&&view.map&&(!flat||view.d>590))
+ if(el.hidden)return
+ const early=year<1817
+ // Stop selectors use the same positions as the model. The broken part is a
+ // sight line across open water before the Kosa street grid was established.
+ const coords=[[200,36],[year<1800?304:year<1975||year===1985?411:304,-24],[222,-136],...(early?
+  [[86,-176],[59,-48],[-99,-159],[-152,-96]]:[[141,-223],[-3,-324],[-67,-371],[-150,-432]])]
+ const pts=coords.map(([x,z])=>scene.pos(x,z,0))
+ if(pts.some(p=>!p)){el.hidden=true;return}
+ const key=pts.flat().map(n=>n.toFixed(2)).join()+':'+year+':'+walkIndex
+ if(el.dataset.key===key)return
+ el.dataset.key=key
+ const draw=points=>points.map(([x,z])=>x+','+z).join(' ')
+ const route=early?pts.slice(0,3):pts
+ let line='<polyline points="'+draw(route)+'"/>'
+ if(early)line+='<polyline stroke-dasharray="4 7" points="'+draw(pts.slice(2))+'"/>'
+ el.innerHTML='<svg width="100%" height="100%" fill="none" stroke="#ffe0a2" stroke-width="3">'+line+'</svg>'+pts.map(([x,y],j)=>'<button style="left:'+x+'px;top:'+y+'px" data-stop="'+j+'" aria-label="'+escape(trail[j].name)+'" aria-current="'+(j===walkIndex)+'">'+(j+1)+'</button>').join('')
+}
+$('#walkPath').onclick=e=>{const b=e.target.closest('button');if(b)walkMenuAt(+b.dataset.stop,year)}
+
+const walkId=(i,y)=>'walk-'+y+'-'+trail[i].id
+function walkRect(){
+ const r=panel.getBoundingClientRect(),portrait=mobile()&&innerHeight>550
+ const x=portrait?0:r.right+11,y=portrait?112:70
+ return {x,y,w:Math.max(100,innerWidth-x-(portrait?0:64)),h:Math.max(80,(portrait?r.top:innerHeight-85)-y)}
+}
+function walkCamera(){
+ const rect=walkRect()
+ if(flat)return {...view,rect,d:view.d*innerHeight/rect.h}
+ return {...view,rect}
+}
+function resetWalk(n=0){
+ walkAngle=n
+ const stop=trail[walkIndex],scene=stop.scenes[years.indexOf(year)]
+ const [x,z,h,yaw,angle,d]=angles(stop,scene)[n]
+ fly(flat?{x,z,h:0,yaw:0,angle:1.57078,d:Math.max(94,d*1.35),walk:false,map:true}:{x,z,h,yaw,angle,d,walk:false,map:false},false)
+ all('#walkViews button').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
+}
+function walkMenuAt(i,y,hold=false){
+ const step=trail[i],idx=years.indexOf(y)
+ if(!step||idx<0)return
+ const entry=step.scenes[idx],next=trail[(i+1)%trail.length]
+ const [title,,,img,date]=lib[entry.pic]
+ const cap=escape(entry.caption||title.replace(' ('+date+')',''))
+ const primary=img?'<button class="walk-photo" id="comparePrint"><img src="'+img+'" alt="'+cap+'"><span>'+icon('Layers2',15)+' Сравнить с видом</span></button>':''
+ const ref=id=>{
+  const [name,author,,pic,date,source]=lib[id]
+  const text='<span>'+escape(name)+'<small>'+escape(author)+' · '+escape(date)+'</small></span>'+icon('ArrowUp',14)
+  return pic?'<button class="item ref" data-lib="'+id+'">'+text+'</button>':'<a class="item ref" target="_blank" rel="noopener" href="'+escape(source)+'">'+text+'</a>'
+ }
+ const options=trail.map((s,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+(k+1)+' / '+trail.length+' · '+s.name+'</option>').join('')
+ const top='<div class="walk-head"><button id="prevWalk" aria-label="Предыдущая остановка" '+(i===0?'disabled':'')+'>'+icon('ChevronLeft',17)+'</button><select id="walkStop" aria-label="Остановка">'+options+'</select><button id="nextWalk" aria-label="'+(i===trail.length-1?'К началу прогулки':'Дальше · '+next.name)+'">'+icon(i===trail.length-1?'RotateCcw':'ChevronRight',18)+'</button></div>'
+ const views='<div id="walkViews"><button>'+icon('Camera',15)+' К месту</button><button>'+icon('RotateCcw',14)+' Другой вид</button></div>'
+ const text='<div class="walk-copy"><div class="label">'+y+' год</div><h2>'+entry.title+'</h2><p>'+entry.text+'</p>'+views+'</div>'
+ const source=img?'<figcaption><button data-lib="'+entry.pic+'">'+cap+' · '+escape(date)+' '+icon('BookOpen',14)+'</button></figcaption>':ref(entry.pic)
+ sheet('walk',icon('Map',16)+' От кремля до Волги',top+text+'<figure>'+primary+source+'</figure><details id="walkRefs"><summary>Источники · '+(entry.refs.length+1)+'</summary>'+[entry.pic,...entry.refs].map(ref).join('')+'</details><button class="walk-go">'+(i===trail.length-1?'Вернуться к кремлю':'Дальше · '+next.name)+icon('ArrowRight',17)+'</button>')
+ walkIndex=i
+ pinFilter=false;selected={id:walkId(i,y),tag:'От кремля до Волги',title:entry.title,where:step.name}
+ changeYear(y,false);syncHash(selected.id)
+ all('#walkYears [data-year]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.year===y)))
+ $('#walkStop').onchange=e=>walkMenuAt(+e.target.value,year)
+ $('#prevWalk').onclick=()=>walkMenuAt(i-1,year)
+ $('#nextWalk').onclick=$('.walk-go').onclick=()=>walkMenuAt((i+1)%trail.length,year)
+ all('#walkViews button').forEach((b,j)=>b.onclick=()=>resetWalk(j))
+ if(img)$('#comparePrint').onclick=()=>{
+  const over=$('#printLayer')
+  over.innerHTML='<img alt="'+cap+'" src="'+img+'"><div class="glass"><button id="readPrint">'+icon('BookOpen',14)+' '+escape(date)+'</button><input type="range" min="0" max="100" value="94" aria-label="Непрозрачность изображения"><button id="closePrint" aria-label="Закрыть сравнение">'+icon('X',17)+'</button></div>'
+  over.hidden=false
+  $('#printLayer input').oninput=e=>$('#printLayer img').style.opacity=+e.target.value/100
+  $('#closePrint').onclick=()=>over.hidden=true;$('#readPrint').onclick=()=>library(entry.pic)
+ }
+ if(!hold)resetWalk()
+ else motion=null
+ if((y===1985&&step.id==='bank'||y===1912&&step.id==='street')&&!hold)scene.restart?.()
+}
+function startWalk(){
+ locked=false;updateLock()
+ walkMenuAt(0,years.includes(year)&&year!==2026?year:1896)
+}
+function updateLock(){
+ const el=$('#walkLock')
+ el.innerHTML=icon('LocateFixed',15)+(locked?'Ракурс закреплён':'Закрепить ракурс')
+ el.setAttribute('aria-pressed',String(locked))
+}
+put('#walkYears','<button id="walkLock"></button><div>'+years.map(y=>'<button data-year="'+y+'">'+y+'</button>').join('')+'</div>')
+$('#walkLock').onclick=()=>{locked=!locked;updateLock();if(!locked)resetWalk()}
+updateLock()
+all('#walkYears [data-year]').forEach(b=>b.onclick=()=>walkMenuAt(walkIndex,+b.dataset.year,locked||view.map&&(!flat||view.d>590)))
+$('#startWalk').onclick=startWalk
+
 function sections(active){
  return '<div class="sections">'+[['list','Истории'],['chronicle','Хроника'],['buildings','Здания']].map(([key,name])=>'<button data-section="'+key+'" aria-pressed="'+(key===active)+'">'+name+'</button>').join('')+'</div>'
 }
@@ -695,6 +810,7 @@ function openHouse(code,date){
  changeYear(y);syncHash(uid+'-'+y)
 }
 function backToList(){
+ if(state==='walk'){mode('map');return}
  if(state==='place')return lifeMenu()
  if(state==='ride')return fleetMenu()
  if(state==='story')return list()
@@ -704,7 +820,7 @@ function backToList(){
 }
 function list(){
  syncHash('stories');selected=null;pinFilter=true
- sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2><button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
+ sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2><button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
 }
 function focusSpot(s){
  if(s.id==='white'){
@@ -754,6 +870,7 @@ body.addEventListener('click',e=>{
   e.preventDefault();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='Astrakhan-OSM-ODbL.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return
  }
  let item=e.target.closest('button')?.dataset;if(!item)return
+ if('walkStart' in item)return startWalk()
  if(item.place)return openPlace(placeById(item.place))
  if(item.group){
   if(item.group==='people')directory={...defaults}
@@ -777,7 +894,7 @@ function library(id=''){
  reading?.pause()
  stop();then=0;let div=$('#library');div.hidden=false
  let frame=div.querySelector('iframe')
- if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html#'+encodeURIComponent(id)}
+ if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=volga1#'+encodeURIComponent(id)}
  else frame.contentWindow.postMessage({openRecord:id},'*')
  frame.focus()
 }
@@ -813,7 +930,7 @@ $('#help').onclick=$('#accuracy').onclick=()=>{
  sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
 canvas.onpointerdown=e=>{
- if(mobile()&&!panel.hidden&&state!=='story'&&state!=='ride'&&state!=='place')closePanel()
+ if(mobile()&&!panel.hidden&&state!=='story'&&state!=='ride'&&state!=='place'&&state!=='walk')closePanel()
  stop();motion=null;canvas.setPointerCapture(e.pointerId)
  pt.set(e.pointerId,[e.clientX,e.clientY]);panning=e.shiftKey||e.button!==0
 }
@@ -851,11 +968,12 @@ window.addEventListener('keydown',e=>{
  if($('dialog[open]'))return
  if(e.key==='Escape'){
   if(!$('#library').hidden){$('#library').hidden=true;draw()}
+  else if(!$('#printLayer').hidden)$('#printLayer').hidden=true
   else if(show)toggleStage(false)
   else closePanel()
   return
  }
- if(e.target.tagName==='INPUT'||!$('#library').hidden)return
+ if(['INPUT','SELECT'].includes(e.target.tagName)||!$('#library').hidden)return
  if(e.code==='Slash'){e.preventDefault();search();return}
  if(show){
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#replay').click()}
@@ -881,7 +999,10 @@ modeUI();changeYear(2026)
 function route(){
  let id=location.hash.slice(1)
  try{id=decodeURIComponent(id)}catch{return}
- if(find(id))story(find(id))
+ const walk=id.match(/^walk-(\d{4})-([a-z]+)$/)
+ if(id==='walk')walkMenuAt(0,1896)
+ else if(walk&&years.includes(+walk[1])&&trail.some(s=>s.id===walk[2]))walkMenuAt(trail.findIndex(s=>s.id===walk[2]),+walk[1])
+ else if(find(id))story(find(id))
  else if(id==='life'){directory={...defaults};lifeMenu('people')}
  else if(id.startsWith('life-')&&placeById(id.slice(5)))openPlace(placeById(id.slice(5)))
  else if(id.startsWith('life-')&&groups.some(g=>g.id===id.slice(5)))lifeMenu(id.slice(5))

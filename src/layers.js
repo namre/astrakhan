@@ -1,3 +1,4 @@
+import {nikLots} from './nikolskayaLots'
 import {blocksAt,streetsAt} from './blocks'
 import {frontViews} from './stops'
 // Reuse one immutable outline per site in every time slice and on both maps.
@@ -33,7 +34,7 @@ export function roadsAt(y,D){
   const isBridge=label.endsWith('мост'),avenue=label.includes('набережная')
   if(y<1871&&A.early.length&&!A.early.includes(i)&&!avenue&&![0,4,31].includes(i))continue
   if(y<1852&&i>=34&&i<=40)continue
-  let surface='unclassified'
+  let surface=label==='Никольская'?(y<=1880?'earth':y>=1910&&y<=1925?'stone':'unclassified'):'unclassified'
   if(label==='Сапожниковский мост')surface=y>=1896&&y<=1909?'stone':y===1817?'wood':surface
   if(y>=1852&&y<=1864&&label==='Варвациевская набережная')surface='wood'
   const width=surface==='wood'&&avenue?3.7:isBridge?6:avenue?6:i===4?7.5:i===22?9:[0,1,3,34].includes(i)?10:7
@@ -141,5 +142,6 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   if(year>=1893&&(site.key===-200735||site.key===-200736))continue
   out.push(site)
  }
+ nikLots(out,year,D)
  return out
 }

@@ -115,7 +115,7 @@ export function streets(rend,D,sky,water){
   excavate(k,year,t,cp,visible)
   flotilla(k,year,t,cp,visible,D)
   // Visitors on the pedestrian paths inside the walls.
-  const lanes=[[12,140,151,140],[-162,152,-29,150],[108,27,178,32],[44,56,94,58]]
+  const lanes=[[12,140,151,140],[-162,152,-29,150],[108,27,178,32],[44,56,94,58],[175,35,226,37]]
   for(let [i,[x,z,X,Z]] of lanes.entries()){
    for(let n=0;n<(year<1817?4:10);n++){
     let dir=n%2?-1:1,dist=t*1.29,u=mod(hash(200*i+n)+dir*dist/(X-x),1)

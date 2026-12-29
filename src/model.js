@@ -8,7 +8,10 @@ import {canalWorks} from './dig'
 import {frontViews,details,lineSide} from './stops'
 import {core,belt,fortified,banks,lanes,lineDistance,oldLots,isWater} from './fortifications'
 import {Kit} from './figures'
-import {quarter,quay} from './architecture'
+import {quay} from './architecture'
+import {parade} from './parade'
+import {nikolskaya} from './nikolskaya'
+import {kosa} from './kosa'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion} from './railway'
@@ -148,18 +151,24 @@ function church(x,z,base,scale){
     arch(...loc(u,15),base+28*s,s*8.6,s*6.8,a,trim);arch(...loc(u,15.1),base+29.7*s,s*6.8,s*4.4,a,green)
   }
  }
- for(let u of [-10,0,10]){
-  const X=x+14*s,Z=z+u*s
-  cyl(X,Z,base,5*s,s*24,wall,16)
-  for(let j of [9,20,23])cyl(X,Z,base+j*s,5.3*s,.85*s,trim,16)
-  for(let k=-1;k<=1;k++)for(let y of [2,12])arch(X+5.1*s*cos(k*.78),Z+5.1*s*sin(k*.78),base+y*s,1.8*s,6*s,k*.78,blue)
-  lathe(X,Z,base+24*s,[[0,5.6*s],[3*s,4*s],[5*s,.1]],roof,16)
+ const R=s===1?3:5
+ for(let u of (s===1?[-12,-6,0,6,12]:[-10,0,10])){
+  const X=x+14.7*s,Z=z+u*s
+  cyl(X,Z,base,R*s,s*24,wall,16)
+  for(let j of [9,20,23])cyl(X,Z,base+j*s,(R+.26)*s,.85*s,trim,16)
+  for(let k=-1;k<=1;k++)for(let y of [2,12]){
+   const a=k*.85
+   arch(X+(R+.04)*s*cos(a),Z+(R+.04)*s*sin(a),base+y*s,1.81*s,6*s,a,sand)
+   arch(X+(R+.09)*s*cos(a),Z+(R+.09)*s*sin(a),base+(y+.27)*s,1.33*s,5.37*s,a,blue)
+  }
+  lathe(X,Z,base+24*s,[[0,(R+.38)*s],[3*s,.82*R*s],[5*s,.1]],roof,16)
  }
  for(let u of [-9,9])for(let v of [-9,9]){
   drum(x+u*s,z+v*s,base+33*s,3.75*s,10*s,8);dome(x+u*s,z+v*s,base+43*s,4.65*s)
  }
- drum(x,z,base+33*s,5.7*s,14*s)
- dome(x,z,base+47*s,6.6*s)
+ const top=s===1?53:47
+ drum(x,z,base+33*s,5.7*s,(top-33)*s)
+ dome(x,z,base+top*s,(s===1?7.4:6.6)*s)
 }
 function clock(x,z,y,a,r){
  function disc(rad,k,t){
@@ -173,54 +182,118 @@ function clock(x,z,y,a,r){
  box(x+.16*cos(a),z+.16*sin(a),y,.09,.13,r*.78,trim,a)
  box(x+.16*cos(a)-.3*r*sin(a),z+.16*sin(a)+.3*r*cos(a),y,.1,r*.67,.13,trim,a)
 }
+// The masonry above the opening is a barrel vault with an actual soffit.
+// Local u runs across the opening, v along the passage.
+function vault(x,z,a,base,w,rise,top,depth){
+ const pt=(u,v,h)=>[x+v*cos(a)-u*sin(a),base+h,z+v*sin(a)+u*cos(a)]
+ const r=w/2,d=depth/2
+ const arc=(i,v,e=0)=>pt((r+e)*cos(i*PI/18),v,rise+(r+e)*sin(i*PI/18))
+ for(let i=0;i<18;i++){
+  M.quad(arc(i,-d),arc(i,d),arc(i+1,d),arc(i+1,-d),0xdaaf87)
+  for(const s of [-1,1]){
+   const v=d*s
+   M.quad(arc(i,v),arc(i+1,v),pt(r*cos((i+1)*PI/18),v,top),pt(r*cos(i*PI/18),v,top),wall)
+   for(const [e,E,p,k] of [[0,.22,.025,trim],[.22,.47,.045,sand],[.47,.65,.065,trim]])
+    M.quad(arc(i,v+s*p,e),arc(i+1,v+s*p,e),arc(i+1,v+s*p,E),arc(i,v+s*p,E),k)
+  }
+ }
+}
 function bell(x,z,year){
  if(year>=1765&&year<1813)return
- if(year<1710){box(x,z,0,8,23,14,wall);box(x,z,14,9,24,1,roof)
-  for(let side of [-1,1]){
-   arch(x+side*4.06,z,.04,9.13,10.43,0,sand)
-   arch(x+side*4.14,z,.04,7.36,9.74,0,dark)
-   for(let j of [-7,7])arch(x+side*4.16,z+j,8,1.48,3.98,0,blue)
+ const start=M.p.length,ornate=year>=1910,chapel=year<1710,bronze=0x9b6946
+ const width=chapel?8:ornate?22:21,height=chapel?14:ornate?17:15
+ const bays=ornate?[[-13,2.1,3.8],[0,4,5.25],[13,2.1,3.8]]:[[0,3.75,4.7]]
+ for(const [u,r,rise] of bays){
+  const center=u===0,d=center?width:13,h=center?height:11
+  vault(x,z+u,0,0,r*2,rise,h,d)
+  for(const sign of [-1,1]){
+   const span=(center?(chapel?11.5:width/2):4.5)-r
+   box(x,z+u+sign*(r+span/2),0,d,span,h,wall)
+   for(const side of [-1,1]){
+    let X=x+side*d/2,Z=z+u+sign*(r+.32)
+    box(X,Z,0,.29,.62,rise,trim)
+    for(const y of [.34,rise-.26])box(X,Z,y,.69,.97,.32,sand)
+    if(!center)continue
+    for(const e of (chapel?[6.6]:[r+1.23,d/2-2,d/2-.65])){
+     const Z=z+sign*e
+     cyl(X,Z,.51,.51,h-2.6,trim,10)
+     for(const y of [.4,2.3,rise,h-4,h-3])box(X,Z,y,.98,1.31,.45,sand)
+    }
+    const mid=z+sign*(chapel?8.6:7.11)
+    for(const y of [1,h-8]){
+     arch(X+side*.04,mid,y,2.55,4.1,0,sand)
+     arch(X+side*.08,mid,y+.13,2.07,3.68,0,trim)
+     arch(X+side*.12,mid,y+.25,1.61,3.23,0,blue)
+     box(X+side*.15,mid,y+.25,.13,.11,3.18,trim)
+     box(X+side*.15,mid,y+2.55,.14,1.62,.12,trim)
+    }
+    arch(X+side*.05,z,h-6.47,3.6,4.08,0,sand)
+    arch(X+side*.11,z,h-6.25,2.95,3.54,0,year>=1930&&year<1991?wall:0x674338)
+   }
   }
+  if(!center){
+   box(x,z+u,h-.63,d+.85,9,.63,trim)
+   lathe(x,z+u,h,[[0,9.7],[3,.22]],roof,4,PI/4,.7)
+  }
+ }
+ if(chapel){
+  box(x,z,14,9,24,1,roof)
   if(year>=1636)dome(x,z,15,2.7)
   else lathe(x,z,15,[[0,8],[9,.19]],roof,4,PI/4,2)
-  return}
- let ornate=year>=1910
- for(let [bot,width,h] of (ornate?[[0,22,17],[17,17.4,14],[31,14,13],[44,11,11]]:[[0,21,15],[15,15,13],[28,11,11]])){
-  let r=width/2
-  box(x,z,bot,width,width,h,wall)
-  for(let [offset,extra,H,k] of [[0,1.5,.9,sand],[1,1,.6,trim],[h-3,.9,.45,sand],[h-2.2,1.4,.65,trim],[h-1.5,2.1,.8,trim],[h-.7,2.55,.7,roof]])
-   box(x,z,bot+offset,width+extra,width+extra,H,k)
+  return
+ }
+ const tiers=ornate?[[0,22,17],[17,17.4,14],[31,14,13],[44,11,11]]:[[0,21,15],[15,15,13],[28,11,11]]
+ for(const [bot,w,h] of tiers){
+  const r=w/2,opening=w*.46,b=(w-opening)/2
+  for(const [offset,extra,H,k] of [[h-2.45,.7,.42,sand],[h-2.03,1.4,.74,trim],[h-1.29,2.1,.78,trim],[h-.51,2.55,.51,roof]])
+   box(x,z,bot+offset,w+extra,w+extra,H,k)
+  if(bot){
+   for(const i of [-1,1])for(const j of [-1,1])box(x+i*(r-b/2),z+j*(r-b/2),bot,b,b,h-2.4,wall)
+   if(year<1930||year>=1991){
+    const R=opening*.24,y=bot+h*.31
+    box(x,z,y+R*1.89,w*.8,.54,.5,0x523c30)
+    lathe(x,z,y,[[0,R],[.15*R,R],[.26*R,.84*R],[1.41*R,.58*R],[1.62*R,.36*R],[1.8*R,.1]],bronze,20)
+    cyl(x,z,y-.55,.09,1,bronze)
+    cyl(x,z,y-.55,.26,.27,bronze)
+   }
+  }
   for(let q=0;q<4;q++){
    const a=q*PI/2
    const pt=(u,v)=>[x+v*cos(a)-u*sin(a),z+v*sin(a)+u*cos(a)]
-   let w=width*.39
-   arch(...pt(0,r+.01),bot+.3,w+1.8,h-2.8,a,sand)
-   arch(...pt(0,r+.08),bot+.4,w+1,h-3.5,a,trim)
-   arch(...pt(0,r+.13),bot+.45,w,h-4.1,a,bot>1?dark:0x594638)
-   if(bot>1)lathe(...pt(0,r+.18),bot+3,[[0,w*.26],[.55,w*.21],[3,w*.14],[3.3,0]],0xa07846,10)
-   for(let u of [-.9,-.65,.65,.9]){
-    cyl(...pt(u*r,r+.12),bot+.5,r*.076,h-2.8,trim,8)
-    for(let j of [1,h-4.1])box(...pt(u*r,r+.19),bot+j,r*.22,r*.22,1.3,sand)
+   if(bot){
+    vault(...pt(0,r-b/2),a,bot,opening,h-2.9-opening/2,h-2.43,b)
+    for(const y of [.05,1.24])box(...pt(0,r+.39),bot+y,1.01,opening+1,.16,sand,a)
+    for(let i=-6;i<=6;i++)cyl(...pt(i*opening/13,r+.54),bot+.16,.084,1.11,trim,6)
    }
-   for(let u of [-.9,.9])lathe(...pt(u*r,r),bot+h,[[0,.9],[1.1,.83],[3,.08]],trim,6)
+   for(const u of [-.9,-.65,.65,.9]){
+    if(bot||q%2){
+     cyl(...pt(u*r,r+.12),bot+.5,r*.069,h-2.8,trim,8)
+     for(const j of [.1,1,h-4.1,h-3.23])box(...pt(u*r,r+.19),bot+j,r*.19,r*.19,.68,sand,a)
+    }
+    if(Math.abs(u)===.9)lathe(...pt(u*r,r),bot+h,[[0,.81],[1.1,.72],[2.65,.08]],trim,6)
+   }
+   for(let j=-7;j<=7;j++)box(...pt(r*j/7.6,r+.37),bot+h-2.82,.81,w/35,.44,trim,a)
   }
  }
  if(year<1765){
   box(x,z,39,9.21,9.21,5.21,wall)
   for(let j=0;j<4;j++)clock(x+4.622*cos(j*PI/2),z+4.622*sin(j*PI/2),41.63,j*PI/2,1.94)
-  lathe(x,z,44.21,[[0,7],[1,7],[9,1.295]],green,8);dome(x,z,53.21,2.034)
-  return
- }
- if(!ornate){
+  lathe(x,z,44.21,[[0,7],[1,7],[9,1.295]],green,8);dome(x,z,53.21,3.29)
+ }else if(!ornate){
   lathe(x,z,39,[[0,6.1],[1,6.1],[4,2.4],[5,1.9]],roof,12)
-  cyl(x,z,44,1.55,3.8,wall);dome(x,z,47.8,2.18)
-  return
+  cyl(x,z,44,1.55,3.8,wall);dome(x,z,47.8,1.76)
+ }else{
+  box(x,z,55,9.4,9.4,6,wall)
+  if(year>=1912)for(let j=0;j<4;j++)clock(x+4.71*cos(j*PI/2),z+4.71*sin(j*PI/2),58,j*PI/2,2.1)
+  lathe(x,z,61,[[0,7],[1,6.2],[3,4.7],[5,4],[6,3],[7,2.6],[7.3,3,gold],[8,2.4],[11,.75],[12,.5,gold]],green,8,PI/8)
+  if(year<1930||year>=1990)cross(x,z,73,1.75)
  }
- let Y=55
- box(x,z,Y,9.4,9.4,6,wall)
- for(let j=0;j<4;j++)clock(x+4.71*cos(j*PI/2),z+4.71*sin(j*PI/2),Y+3,j*PI/2,2.1)
- lathe(x,z,Y+6,[[0,7],[1,6.2],[3,4.7],[5,4],[6,3],[7,2.6],[7.3,3,gold],[8,2.4],[14,.75],[16,.5,gold]],green,8,PI/8)
- cross(x,z,Y+22,1.3)
+ // Keep the foot fixed. The displacement of the earlier belfry is illustrative.
+ const lean=ornate?.52/Math.sqrt(2)/80:year>=1890?.97/53:0
+ for(let i=start;lean&&i<M.p.length;i+=3){
+  M.p[i]+=M.p[i+1]*lean
+  if(ornate)M.p[i+2]+=M.p[i+1]*lean
+ }
 }
 export function landmark(which,year){
  const prev=M;M=new Batch()
@@ -256,6 +329,38 @@ function posad(){
   }
  }
 }
+// Museum dimensions refer to the tip of the merlons, not the top of the tent.
+// Fifteen embrasures and four faces with five merlons each. Distribution by
+// register, and the skew of the footprint, are schematic.
+function artillery(x,z,year){
+ const start=M.p.length
+ box(x,z,0,12.7,12.3,14,wall)
+ for(const [y,extra,H,k] of [[0,.66,1.52,sand],[1.5,.51,.28,trim],[5.3,.24,.14,sand],[9.1,.3,.28,sand],[9.4,.49,.21,trim],[12.9,.45,.4,sand],[13.31,.69,.32,trim],[13.64,.35,.36,wall]])box(x,z,y,12.7+extra,12.3+extra,H,k)
+ for(let q=0;q<4;q++){
+  const a=q*PI/2,r=q%2?6.15:6.35,w=q%2?12.7:12.3
+  const p=(u,v)=>[x+cos(a)*v-sin(a)*u,z+sin(a)*v+cos(a)*u]
+  for(let i=-2;i<=2;i++){
+   const u=i*(w-1.6)/4
+   box(...p(u,r-.71),14,1.43,1.62,1.88,trim,a)
+   box(...p(u,r-.71),15.88,1.58,1.74,.12,sand,a)
+  }
+  for(const [y,u] of [[2.24,0],[6.19,.24],[10.49,-2.81],[10.49,2.81]]){
+   if(q===1&&y===2.24)continue
+   arch(...p(u,r+.014),y,1.23,1.87,a,sand)
+   arch(...p(u,r+.04),y+.061,.92,1.63,a,0xae9177)
+   arch(...p(u,r+.069),y+.19,.41,1.16,a,dark)
+   box(...p(u,r+.09),y-.07,.4,1.57,.156,trim,a)
+  }
+ }
+ if(year<1817||year>=1974){
+  const k=year<1817?0x795338:0x426762
+  lathe(x,z,16,[[0,10.48],[.35,10.39],[8.49,3.32],[8.68,3.55],[8.9,3.53],[9.84,2.66]],k,4,PI/4)
+  for(const i of [-1,1])for(const j of [-1,1])box(x+i*1.72,z+j*1.72,25.72,.35,.35,1.67,shade)
+  lathe(x,z,27.28,[[0,4.12],[.36,3.91],[3.73,.09]],k,4,PI/4)
+  cyl(x,z,30.99,.084,2.17,gold,6)
+ }
+ for(let i=start;i<M.p.length;i+=3)M.p[i]-=.117*(M.p[i+2]-z)
+}
 function kremlin(year){
  M=new Batch()
  const wooden=year===1558
@@ -263,7 +368,7 @@ function kremlin(year){
  if(fortified(year))posad()
  if(year>=1710&&year<1817){
   // Trading courts and outskirts, separately from the military enclosure.
-  for(let [x,z] of [[304,-24],[653,-35]]){
+  for(let [x,z] of [[653,-35]]){
    for(let side of [-1,1]){
     for(let [u,v,w,d] of [[x,z+side*23,62,11],[x+side*26,z,10,37]]){
      box(u,v,0,w,d,7,wall);box(u,v,7,w+1,d+1,1.27,0x864e32)
@@ -282,27 +387,27 @@ function kremlin(year){
  }
  for(let j=1;j<outline.length;j++){
   let [x,z]=outline[j-1],[X,Z]=outline[j],L=Math.hypot(X-x,Z-z),a=Math.atan2(Z-z,X-x),h=wooden?6:9.2
-  if(j===4||j===5){
-   const f=j===5?4.51:0,to=L-(j===4?4.51:0)
-   line(x+cos(a)*f,z+sin(a)*f,x+cos(a)*to,z+sin(a)*to,0,4,h,wooden?0x845236:wall)
-   if(year>=1765&&year<1813){
-    line(x+cos(a)*f,z+sin(a)*f,x+cos(a)*to,z+sin(a)*to,h-.7,4.4,.7,trim)
-    for(let i=f+1;i<to;i+=3.3)box(x+cos(a)*i,z+sin(a)*i,h,2.1,4,1.76,trim,a)
-    continue
-   }
-  }else line(x,z,X,Z,0,4,h,wooden?0x845236:wall)
-  line(x,z,X,Z,h-1,4.4,1,wooden?0x583b30:trim)
-  for(let i=0;i<L;i+=wooden?1.5:3.3){
+  const clear=year>=1910?17.42:4.51,f=j===5?clear:0,to=L-(j===4?clear:0)
+  const span=(y,w,h,k)=>line(x+cos(a)*f,z+sin(a)*f,x+cos(a)*to,z+sin(a)*to,y,w,h,k)
+  span(0,4,h,wooden?0x845236:wall)
+  span(h-1,4.4,1,wooden?0x583b30:trim)
+  for(let i=f+1;i<to-.5;i+=wooden?1.5:3.3){
    let u=x+i*cos(a),v=z+i*sin(a)
    if(wooden){box(u,v,0,1.1,4.3,h+.35,0x96653d,a);continue}
-   box(u,v,h,2.05,3.96,1.65,trim,a)
-   box(u,v,h+1.65,2.17,4,.21,sand,a)
+   box(u,v,h,2.05,3.96,1.21,trim,a)
+   for(const dir of [-1,1]){
+    const p=(s,w,y)=>[u+dir*s*cos(a)-w*sin(a),h+y,v+dir*s*sin(a)+w*cos(a)]
+    for(const w of [-1.98,1.98])M.tri(p(0,w,1.21),p(1.025,w,1.21),p(1.025,w,1.93),trim)
+    M.quad(p(0,-1.98,1.21),p(0,1.98,1.21),p(1.025,1.98,1.93),p(1.025,-1.98,1.93),trim)
+    M.quad(p(1.025,-1.98,1.21),p(1.025,1.98,1.21),p(1.025,1.98,1.93),p(1.025,-1.98,1.93),trim)
+   }
    if(i%2<1)box(u,v,5,.46,4.09,1.48,shade,a)
    if(i%7<3.3)arch(u-2.05*sin(a),v+2.05*cos(a),.2,4.8,6.2,a+PI/2,0xd4b89c)
   }
  }
  for(let [id,h,r] of [[0,15,8.3],[1,17,10],[3,16,8],[5,13,6.6],[6,14,6.5],[2,13,7.8]]){
   let [x,z]=outline[id],n=id===1?12:4
+  if(id===3&&!wooden){artillery(x,z,year);continue}
   if(wooden){h=9;r=6}
   const angle=PI/n
   lathe(x,z,0,[[0,r*1.1],[2,r],[h-2,r],[h-1,r*1.12],[h,r*1.12],[h,0]],wooden?0xa4764c:wall,n,angle)
@@ -330,8 +435,18 @@ function kremlin(year){
   if(year>=1677){cyl(42,-2,0,4,7,wall);dome(42,-2,7,3.6)}
  }
  if(year>=1710){
-  cyl(120,69,0,9,7,wall,16);cyl(120,69,7,9.4,.75,trim,16)
-  for(let i=0;i<15;i++)box(102+i,69,0,1,6,i*.5+.25,sand)
+  const [x,z]=CATHEDRAL
+  cyl(120,69,0,7.5,10.38,wall,24);cyl(120,69,10.38,7.86,.8,trim,24)
+  box(x-24,z,0,19,6,11.18,wall)
+  for(let i=0;i<24;i++){
+   const a=PI*i/12
+   if(cos(a)<.89)cyl(120+7.3*cos(a),69+7.3*sin(a),11.17,.23,1.12,trim,8)
+  }
+  for(const d of [-1,1])for(let i=0;i<44;i++){
+   const h=11.18*(44-i)/44,X=x-19,Z=z+d*(3+i*.42)
+   box(X,Z,0,5,.43,h,i%2?sand:0xd9bc98)
+   box(X-2.36,Z,h,.31,.43,.98,trim)
+  }
  }
  return M.mesh()
 }
@@ -398,6 +513,23 @@ export function buildScene(canvas,D){
  gl_FragColor=vec4(color,1.);}
  `}))
  scene.add(sky)
+ // The pre-revolutionary bank postcard shows an uneven stone street.
+ // Break up the plane only at pedestrian distance, using the street axis.
+ const pavement=mat.clone()
+ pavement.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 roadway;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nroadway=position.xz;')
+  shader.fragmentShader='varying vec2 roadway;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  vec2 p=mat2(.807,-.59,.59,.807)*(roadway+vec2(3.,324.));
+  float row=floor(p.x*4.5);
+  vec2 cell=vec2(p.x*4.5,p.y*3.1+.5*mod(row,2.));
+  vec2 grid=abs(fract(cell)-.5);
+  float aa=clamp(fwidth(cell.y),.04,.21);
+  float joint=smoothstep(.34-aa,.51+aa,length(pow(grid,vec2(2.)))*2.);
+  float grain=fract(sin(dot(mod(floor(cell),113.),vec2(12.98,78.233)))*43758.);
+  float fade=1.-smoothstep(24.,94.,distance(roadway,cameraPosition.xz));
+  diffuseColor.rgb*=1.+fade*(.22*(grain-.38)-.27*joint);
+  `)
+ }
  const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0}},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
  varying vec3 P;uniform float night;
  void main(){vec3 V=P-cameraPosition;float d=length(V);vec3 v=normalize(V);vec2 p=P.xz;
@@ -417,7 +549,7 @@ export function buildScene(canvas,D){
   era=year;seed=248134
   city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[]
   const put=(batch,m,cast=false)=>{let item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
-  const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch()
+  const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch(),stones=new Batch()
   for(let x=-9200;x<9200;x+=400)for(let z=-9200;z<9200;z+=400){
    ground.quad([x,-.14,z],[x,-.14,z+400],[x+400,-.14,z+400],[x+400,-.14,z],year<1710?0xadab71:0xc8b086)
   }
@@ -450,7 +582,6 @@ export function buildScene(canvas,D){
   }
   if(year>=1975)for(const points of D.g)flat(gr,[points],-.07,choose([0x92a568,0x739547,0xabc16c,0xa7ab62]))
   flat(gr,[[-334,209,-254,97,5,-60,222,-135,181,192,-70,208]],-.04,year<1858?0xcbab79:0xa1ad64)
-  if(year>=1838&&year<=1912)flat(gr,[[365,-60,421,-60,421,33,365,29]],-.073,0x819651)
   if(year>=1900&&year<=1925)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
@@ -461,7 +592,8 @@ export function buildScene(canvas,D){
     let x=a[i-2],z=a[i-1],X=a[i],Z=a[i+1],y=bridge?.135:w<3?-.012:w>=8?-.024:-.03
     let tone=surfaceColours[surface]
     if(w>5)strip(st,x,z,X,Z,wid+(year>=1975?4:2.25),y-.008,year>=1975?0xd3c4b1:0xd2b389)
-    strip(st,x,z,X,Z,wid,y,tone)
+    if(name==='Никольская'&&surface==='stone')strip(stones,x,z,X,Z,wid,-.008,tone)
+    else strip(st,x,z,X,Z,wid,y,tone)
     if(w>=10&&year>=1975&&a!==D.r[1727][2])strip(st,x,z,X,Z,.22,y+.032,0xf7ecc9)
     if((surface==='stone'||surface==='wood')&&bridge&&year<1975){
      let L=Math.hypot(X-x,Z-z)
@@ -502,8 +634,8 @@ export function buildScene(canvas,D){
     for(const obj of Object.values(chunk.parts)){obj.computeBoundingSphere();obj.frustumCulled=true}
    }
   }
-  put(st)
-  const tiles=new Map(),restored=(x,z)=>year>=1838&&year<=1912&&x>275&&x<450&&z>-85&&z<47
+  put(st);put(stones,pavement)
+  const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
   for(const {key,a,h,kind,style} of buildings){
    if(key===2685&&year<=1925){
     period.push(696.5,0,82.08,-Math.atan2(2,31),2.22)
@@ -526,7 +658,7 @@ export function buildScene(canvas,D){
    let hue=kind==='timber'?[0xb78252,0xb78761,0x97623e,0xce9a64][v%4]:kind==='front'?[0xccac85,0xc09770,0xd4ab81,0xdcb996][v%4]:fac[v]
 
    if(style==='photo'){hue=frontViews.get(key)[2];details(period,key,a,h,year)}
-   if(style==='bank'||key===-200001)details(period,key,a,h,year)
+   if(key===-200001)details(period,key,a,h,year)
    if(style==='bank')hue=0xcc8269
    const type=style==='timber'||kind==='timber'?1:style==='brick'?2:style==='slab'||h>=15?3:0
    if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
@@ -536,11 +668,19 @@ export function buildScene(canvas,D){
   }
   grid=[...tiles.values()]
   city.add(kremlin(year))
-  quarter(period,year)
+  // Static detail is batched per neighbourhood, so a close view can cull the rest.
+  for(const build of [parade,nikolskaya,kosa]){
+   const kit=new Kit(city,true)
+   build(kit,year,D);kit.end()
+   for(const obj of Object.values(kit.parts))if(obj.count){
+    obj.computeBoundingSphere();obj.frustumCulled=true
+   }
+  }
   M=new Batch()
   const trees=[[0x294e39,0x4b783d],[0x587539,0x899f42],[0x526132,0x798c39],[0x3c613e,0x5d8052],[0x678442,0x91a446],[0x74863d,0xc0ad40]]
   function tree(x,z,size){
    if(onTrack(x,z,1.65)||restored(x,z)||year<1900&&lineDistance(x,z,core)<32)return
+   if(z<-360&&z>-460&&x>-156&&x<-75&&Math.abs((z+324)*.807-(x+3)*.59)<6)return
    let [lo,hi]=choose(trees),h=size||5+rand()*7,w=h*(.24+rand()*.21)
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
    cyl(x,z,0,.24,h*.51,0x564738,5)

@@ -284,19 +284,6 @@ export function grigoriev(k,year){
  k.push(-11,0,-340,-Math.atan2(10,14));bankFront(k,year);k.pop()
  k.push(11.5,0,-358,Math.atan2(46,31));bankFront(k,year,true);k.pop()
 }
-export function quarter(k,year){
- if(year>=1838&&year<=1912){
-  // Western edge of the square. The main frontage faces east.
-  k.push(335,0,-19,PI/2,1.9)
-  house(k,0,0,0,13,'library',1)
-  house(k,22.074,0,0,6,'arcade',4)
-  house(k,-21.666,0,0,6,'plain',2)
-  k.pop()
-  for(let i=-3;i<=3;i++)for(let side of sides)tree(k,391+side*17,-16+i*10.74,year>=1864?6:3.2)
-  for(let x of [366,417])k.box(x,.361,-16,.171,.72,79,umber)
- }
- if(year>=1900)grigoriev(k,year)
-}
 export function quay(k,path,wooden,greenery=false){
  for(let j=2;j<path.length;j+=2){
   let dx=path[j]-path[j-2],dz=path[j+1]-path[j-1],L=Math.hypot(dx,dz),ang=-Math.atan2(dz,dx)
