@@ -15,6 +15,8 @@ import {kosa} from './kosa'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion} from './railway'
+import {sites} from './temples'
+import {formOf} from './dated'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
 import * as T from "three"
@@ -869,6 +871,7 @@ export function buildScene(canvas,D){
   put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
   for(const {key,a,h,kind,style} of buildings){
+   if(formOf(key,year))continue
    if(key===2685&&year<=1925){
     period.push(696.5,0,82.08,-Math.atan2(2,31),2.22)
     realSchool(period);period.pop()
@@ -898,7 +901,7 @@ export function buildScene(canvas,D){
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
    tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:tops[u],yards(key),type])
   }
-  grid=[...tiles.values()]
+  grid=[...tiles.values(),...sites(year,D,roads)]
   city.add(kremlin(year))
   // Static detail is batched per neighbourhood, so a close view can cull the rest.
   for(const build of [parade,nikolskaya,kosa]){
@@ -980,6 +983,7 @@ export function buildScene(canvas,D){
   sky.position.copy(camera.position)
   scene.fog.density=map?.000048:Math.min(.00091,(angle>.5?.34:.64)/d)
   for(const t of grid){const ds=Math.hypot(t.x-x,t.z-z);const vis=ds<Math.max(1460,d*1.18+480);
+   if(vis&&t.make&&!t.m)city.add(t.m=t.make())
    if(vis&&!t.m){let b=new Batch();for(const args of t.arr)house(b,...args);t.m=putTile(b)}
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
   const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235

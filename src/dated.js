@@ -1,23 +1,78 @@
 // First years that OpenStreetMap does not give, one row per site with its source.
 // Keep them here only: later phases of a building belong in the same row.
 const sobory='https://sobory.ru/article/?object='
+const arkanon='https://jarkanon.ru/',kirche='https://astrakult.ru/astrahan-perekryostok-religij-evangelichesko-lyuteranskaya-tserkov/',persian='https://islam30.ru/mosques/49-persian'
 // Contour index in D.b → current building. `at` is the label or address that
 // lies inside the contour: neighbours are easily confused, check.mjs tests it.
 // St Vladimir and the Kazan cathedral were consecrated in 1902 and 1907.
-// 1776 is the drum of the Old Believer church at 1775.
+// 1776 is the drum of the Old Believer church at 1775, 522 the dome of 526.
+// `phases` name the form in temples.js by first year. An empty form is a plain
+// house: the shape of those years is unknown. `guess` tells what the source of
+// a phase does not cover, and stays out of the interface.
 export const temples=new Map([
- [4031,{from:1902,at:'улица Генерала Армии Епишева 4',source:sobory+'02861'}],
+ [4031,{from:1902,at:'улица Генерала Армии Епишева 4',source:sobory+'02861',phases:[
+  {from:1902,form:'church',source:sobory+'02861'},
+  {from:1967,form:'station',source:sobory+'02861',guess:'which openings were walled up, and whether the crosses stood'},
+  {from:1999,form:'church',source:sobory+'02861'}]}],
  [1460,{from:1907,at:'Собор Казанской иконы Божией Матери',source:sobory+'01042'}],
  [1775,{from:1845,at:'улица Калинина 54',source:sobory+'02866'}],
  [1776,{from:1845,at:'улица Калинина 54',source:sobory+'02866'}],
- [524,{from:1826,at:'Церковь Иоанна Златоуста',source:sobory+'03238'}],
+ [524,{from:1826,at:'Церковь Иоанна Златоуста',source:sobory+'03238',phases:[
+  {from:1826,form:'shaft',source:sobory+'03238',guess:'form of the first bell tower, wall colour, the smaller plan before 1864 and 1877'},
+  {from:1919,form:'bare',source:sobory+'03238'},
+  {from:1923,form:'shaft',source:sobory+'03238',guess:'form of the second bell tower'},
+  {from:1938,form:'bare',source:sobory+'03238',guess:'the timber belfry of about 1948-1956 is left out'},
+  {from:2002,form:'tower',source:sobory+'03238',guess:'place of the tower within the contour'}]}],
  [23931,{from:1885,at:'Печенегская улица 20/36/21',source:sobory+'08633'}],
- [523,{from:1810,at:'Белая мечеть',source:'https://putidorogi-nn.ru/evropa/1287-belaya-mechet-v-astrakhani'}],
- [525,{from:1816,at:'Чёрная мечеть',source:'https://ru.wikipedia.org/wiki/Чёрная_мечеть_(Астрахань)'}],
- [528,{from:1898,at:'Красная мечеть',source:'https://islam-astrakhan.ru/categories/glavnye-stati-s-glavnoj/kazakovskaya-krasnaya-vagabiya-mechet'}],
+ [523,{from:1810,at:'Белая мечеть',source:'https://putidorogi-nn.ru/evropa/1287-belaya-mechet-v-astrakhani',phases:[
+  {from:1810,form:'dark',source:arkanon+'whitemosque',guess:'roof colour, the old postcards are black and white'},
+  {from:1930,form:'cut',source:arkanon+'whitemosque',guess:'year of the loss: closed about 1930, no minaret or apse at the return in 1990'},
+  {from:2008,form:'blue',source:arkanon+'whitemosque'}]}],
+ [525,{from:1816,at:'Чёрная мечеть',source:'https://ru.wikipedia.org/wiki/Чёрная_мечеть_(Астрахань)',phases:[
+  {from:1816,form:'',source:arkanon+'blackmosque',guess:'no picture seen of the mosque before 1930 or of the later ruin'},
+  {from:2008,form:'new',source:arkanon+'blackmosque'}]}],
+ [528,{from:1898,at:'Красная мечеть',source:'https://islam-astrakhan.ru/categories/glavnye-stati-s-glavnoj/kazakovskaya-krasnaya-vagabiya-mechet',phases:[
+  {from:1898,form:'brick',source:'https://islam30.ru/images/mosques/1.jpg',guess:'no picture before the 2000s, the minaret in 1941-1950'},
+  {from:2026,form:'painted',source:'https://dzen-tour.ru/stories/1651/',guess:'year of the repainting, some time after the older photo'}]}],
  [3559,{from:1900,at:'улица Красная Набережная 112',source:'https://vatravel.ru/%EF%BB%BFkrasnaya-mechet-astraxani/'}],
- [526,{from:1909,at:'Бакинская улица 141',source:'https://nosh-i.livejournal.com/158388.html'}]
+ [526,{from:1909,at:'Бакинская улица 141',source:'https://nosh-i.livejournal.com/158388.html',phases:[
+  {from:1909,form:'whole',source:arkanon+'kriuschinskayamosque',guess:'drawn after the restoration project, 1932-2004 not documented'}]}],
+ [522,{from:1909,at:'Бакинская улица 141',source:'https://nosh-i.livejournal.com/158388.html',part:526}],
+ [4598,{from:1892,at:'Казанская улица 100/107',source:kirche,phases:[
+  {from:1892,form:'church',source:kirche,guess:'the tower at the west end'},
+  {from:1941,form:'flats',source:kirche}]}],
+ // The address identifies the contour, no plan confirms it.
+ [4251,{from:1860,at:'улица Кирова 40 литА',source:persian,phases:[
+  {from:1860,form:'domed',source:persian,guess:'1859 on the plaque, colour, the fourth corner turret, the contour itself'},
+  {from:1939,form:'plain',source:persian,guess:'year of the loss of the dome and turrets, after 1939'}]}]
 ])
+export function formOf(key,year){
+ const row=temples.get(key)
+ if(row?.part)return formOf(row.part,year)
+ return row?.phases?.findLast(p=>p.from<=year)?.form||''
+}
+// Crossings of the Varvatsi canal with the names of the 1896 plan. All nine are
+// marked on the plans of 1896 and 1925, their axes are those of today's streets.
+// `early`: also shown in 1817-1895. That is an assumption. The chronicle counts
+// six bridges in 1817 without naming them, so the two footbridges and the one
+// over the Admiralty basin are left out. After 1925 the street layer takes over.
+// The timber trestle is known for the Police bridge and for one bridge in the
+// Armenian quarter in 1903. The look of the others, all widths and the rise are
+// guesses. No bridge survives on the Armenian site, its place is within 30 m.
+// Catalogue: plan sh183, views 2e8a640e50 and 9accac7e72, docs/nansen/plan-1925.jpg.
+// [name, x, z, direction x, z, water from and to along it, width, early]
+export const crossings=[
+ ['Таможенный',-782,650,43,36,-22,23,6,0],
+ ['Земляной',-619,594,-28,31,-17,13,6,1],
+ ['Татарский',-97,643,12,43,-12,16,6,1],
+ ['пешеходный «и»',171,564,8,53,-12,23,2.4,0],
+ ['Полицейский',490,530,5,47,-16,18,6,1],
+ ['пешеходный «к»',776,498,-7,-51,-17,16,2.4,0],
+ ['Армянский',1072,465,5,-42,-17,16,6,1],
+ ['Троицкий',1423,500,-26,33,-12,16,6,1],
+ ['Ивановский',1698,722,-25,33,-13,11,6,1]
+]
+export const crossingsAt=year=>year<1817||year>1925?[]:crossings.filter(c=>year>=1896||c[8])
 // Indices in D.r. The New Bridge opened on 29 December 1988: every segment that
 // carries its name, viaducts and the road over the island included. The
 // Militseysky bridge dates from the 1950s, 2021 is only the end of its repair.

@@ -275,7 +275,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   for(let x=Math.min(...xs)+.25;x<Math.max(...xs);x+=.5)for(let z=Math.min(...zs)+.25;z<Math.max(...zs);z+=.5)if(inside(x,z,p)&&inside(x,z,q))n+=.25
   return n
  }
- const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909}
+ const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909,522:1909,4598:1892,4251:1860}
  assert.deepEqual(Object.fromEntries([...temples].map(([i,t])=>[i,t.from])),expected)
  const points=[...D.n,...D.a.map(([q,n,x,z])=>[D.q[q]+' '+n,x,z])]
  for(const [i,{from,at,source}] of temples){
@@ -325,6 +325,79 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   wetBy[y]=Math.round(dropped/4)
  }
  console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
+}
+
+// Shapes of the mosques and churches by year, crossings of the canal.
+{
+ const {temples,formOf,crossings,crossingsAt}=load('dated'),{sizes,buildTemple,crossing,sites}=load('temples'),{inside,waterAt}=load('fortifications')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
+ const forms={
+  523:{1809:'',1810:'dark',1912:'dark',1929:'dark',1930:'cut',1975:'cut',1985:'cut',2007:'cut',2008:'blue',2026:'blue'},
+  4031:{1901:'',1902:'church',1966:'church',1967:'station',1985:'station',1998:'station',1999:'church'},
+  4598:{1891:'',1892:'church',1940:'church',1941:'flats',2026:'flats'},
+  524:{1825:'',1826:'shaft',1912:'shaft',1919:'bare',1922:'bare',1925:'shaft',1937:'shaft',1938:'bare',1975:'bare',1985:'bare',2001:'bare',2007:'tower',2026:'tower'},
+  528:{1897:'',1898:'brick',2007:'brick',2026:'painted'},
+  4251:{1859:'',1860:'domed',1925:'domed',1939:'plain',2026:'plain'},
+  525:{1816:'',1912:'',1985:'',2007:'',2008:'new',2026:'new'},
+  526:{1908:'',1909:'whole',2026:'whole'},522:{1908:'',1909:'whole',2026:'whole'},
+  3559:{1900:'',2026:''},1460:{1912:''}
+ }
+ for(const [key,years] of Object.entries(forms))for(const [y,form] of Object.entries(years))assert.equal(formOf(+key,+y),form,key+' in '+y)
+ // The highest solid point within r metres of a place, by form.
+ const top=(m,x=0,z=0,r=1e9)=>{let h=0;for(let i=0;i<m.p.length;i+=3)if(Math.hypot(m.p[i]-x,m.p[i+2]-z)<r)h=Math.max(h,m.p[i+1]);return h}
+ const model={},triangles={}
+ for(const [key,{phases}] of temples)if(phases){
+  assert(phases.every((p,i)=>/^https:/.test(p.source)&&(!i||p.from>phases[i-1].from))&&phases[0].from===temples.get(key).from,key)
+  for(const {from,form} of phases)if(form&&!model[key+form]){
+   const m=model[key+form]=buildTemple(key,from,D),outline=pairs(D.b[key][2]),n=m.p.length/9
+   assert(n>200&&n<=4000&&m.p.length===m.c.length&&m.p.every(Number.isFinite),key+form)
+   triangles[key+form]=n
+   const reach=key===526?3.2:1.7
+   for(let i=0;i<m.p.length;i+=3){
+    const [x,y,z]=m.p.slice(i,i+3)
+    assert(y>-.3&&(inside(x,z,outline)||outline.some(([a,b],j)=>{
+     const [c,d]=outline[(j+1)%outline.length],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)))
+     return Math.hypot(a+(c-a)*t-x,b+(d-b)*t-z)<reach
+    })),[key,form,x,y,z].join(' '))
+   }
+  }
+ }
+ // Every level printed in a source is a level of the model.
+ const has=(m,h)=>m.p.some((y,i)=>i%3===1&&Math.abs(y-h)<.02)
+ for(const [name,key] of [['523dark',523],['523blue',523],['526whole',526],['4031church',4031]])for(const [what,h] of Object.entries(sizes[key].stated))assert(has(model[name],h-sizes[key].ground),name+' '+what)
+ for(const [name,h] of [['523dark',28.75],['523blue',28.75],['523cut',23.65],['526whole',32.52],['4031church',50.1],['4031station',50.1],['4598church',32],['4598flats',13.5]])assert(Math.abs(top(model[name])-h)<.02,name+' '+top(model[name]))
+ // The dome of St Vladimir is 12 m across at its springing.
+ const ring=model['4031church'].p.flatMap((y,i,p)=>i%3===1&&Math.abs(y-37.3)<.01?[Math.hypot(p[i-1]+1153.5,p[i+1]-1202.5)]:[])
+ assert(ring.some(r=>Math.abs(r-6)<.01))
+ // Losses: minaret and apse, tower of the kirche, bell tower, dome and turrets.
+ assert(top(model['523dark'],-40.8,796.7,3)>28&&top(model['523cut'],-40.8,796.7,3)<8)
+ const south=m=>m.p.reduce((a,z,i)=>i%3===2?Math.max(a,z):a,0)
+ assert(south(model['523dark'])-south(model['523cut'])>1.5)
+ for(const f of ['shaft','tower'])assert(top(model['524'+f],-519.3,958.7,2)>18)
+ assert(top(model['524bare'],-519.3,958.7,2)<9&&top(model['524bare'])===24)
+ assert(top(model['4251domed'])>15&&top(model['4251plain'])<12)
+ // A modelled contour stays in the shared list for the flat map and the
+ // search, and the city leaves out its generic house.
+ assert(read('src/model.js').includes('if(formOf(key,year))continue'))
+ for(const y of dates){
+  const lots=buildingsAt(y,D),roads=roadsAt(y,D),shown=lots.filter(b=>formOf(b.key,y)).map(b=>b.key)
+  assert.deepEqual(shown.sort(),Object.keys(forms).map(Number).filter(k=>formOf(k,y)).sort(),y)
+  assert.equal(sites(y,D,roads).length,shown.filter(k=>k!==522).length+crossingsAt(y).length)
+ }
+ for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
+ for(const y of [1817,1858,1871,1896,1912,1925]){
+  const wet=waterAt(y,D),roads=roadsAt(y,D)
+  for(const c of crossingsAt(y)){
+   const [name,x,z,dx,dz,a,b]=c,l=Math.hypot(dx,dz),m=crossing(c,roads),on=t=>wet(x+dx*t/l,z+dz*t/l)
+   // Both ends rest on land, the span covers the water.
+   assert(on((a+b)/2)&&!on(a-2)&&!on(b+2),name+' '+y)
+   const drawn=roads.some(([,bridge,p])=>bridge&&pairs(p).some(([X,Z],i,q)=>i&&Math.hypot((X+q[i-1][0])/2-x,(Z+q[i-1][1])/2-z)<8))
+   assert.equal(m.over==='rail',drawn,name+' '+y)
+   assert(m.p.length/9<1000&&m.p.every(Number.isFinite))
+  }
+ }
+ assert(crossings.every(([,x,z],i)=>crossings.every(([,X,Z],j)=>i===j||Math.hypot(x-X,z-Z)>100)))
+ console.log({templeForms:Object.keys(model).length,triangles:Math.max(...Object.values(triangles)),crossings:crossings.length})
 }
 
 // The walk uses shared years, stable lots, non-degenerate framing and real archive keys.
