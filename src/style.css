@@ -409,3 +409,18 @@ dialog.seven a{color:#15494b;text-decoration:underline}
  #content .wall-years{grid-template-columns:repeat(3,1fr)}
  #go #wallTools button{height:28px;font-size:11px}
 }
+/* Locale switch sits beside Search. Keep the primary map controls clear on narrow phones. */
+#actions #language{padding:0;width:45px;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--gold)}
+@media(max-width:1460px){#actions #fleet{width:45px;padding:0}#fleet span{display:none}}
+@media(max-width:1220px){#actions #archive{width:45px;padding:0}#archive span{display:none}}
+@media(max-width:1130px){#actions #stories{width:45px;padding:0}#actions #stories span{display:none}}
+@media(max-width:890px) and (min-width:801px){nav button{padding:0 10px}#actions{gap:4px}#actions button,#actions #search,#actions #language,#actions #stories,#actions #archive,#actions #fleet{width:39px;height:39px}}
+@media(max-width:800px){#actions #language,#actions #stories,#actions #archive,#actions #fleet{width:37px;font-size:12px}}
+@media(max-width:420px){#brand{font-size:20px;gap:4px}#brand small{font-size:6.4px;letter-spacing:1.3px}#actions{gap:3px}}
+@media(max-width:365px){#brand span{display:none}#actions{gap:5px}}
+@media(max-height:550px) and (max-width:640px){nav button{padding:0 7px}nav{left:34%}#actions{gap:2px}}
+@media(max-height:550px) and (max-width:500px){nav{left:50%;top:44px}}
+html[lang=en] #brand small{letter-spacing:1.45px}
+html[lang=en] .life-tabs button{padding-inline:6px}
+html[lang=en] #walkViews button{white-space:normal}
+@media(max-width:390px){html[lang=en] #go button{padding-inline:8px;font-size:11px}}

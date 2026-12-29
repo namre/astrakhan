@@ -463,3 +463,47 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  }
  console.log({plates:plates.length,controlPoints:n})
 }
+
+// Both static editions must work without third-party translation or speech services.
+{
+ const {runInNewContext}=await import('node:vm')
+ const {latin}=await import('./locales/addresses.js')
+ assert.equal(latin('Никольская улица 7/12'),'Nikolskaya Street 7/12')
+ assert.equal(latin('улица Фиолетова / Никольская улица'),'Fioletova Street / Nikolskaya Street')
+ const source=read('locales/language.js')
+ function destination(primary, path='/', saved=null, press=false) {
+  let lang=path.startsWith('/en/')?'en':'ru', result=path, button={dataset:{}}
+  const move=u=>{result=u.pathname+u.search+u.hash}
+  const location={href:'https://astrakhan.namre.app'+path,replace:move,assign:move}
+  const document={documentElement:{lang},querySelector:()=>null,getElementById:()=>button,addEventListener:(_,fn)=>fn()}
+  const localStorage={getItem:()=>saved,setItem:(_,v)=>{saved=v}}
+  runInNewContext(source,{URL,document,location,navigator:{languages:[primary,'ru'],language:primary},localStorage,window:{}})
+  if(press)button.onclick()
+  return [result,saved]
+ }
+ for(const l of ['ru','RU-ru','ru-KZ'])assert.deepEqual(destination(l),['/',null])
+ for(const l of ['de','fr','en-US','it','tr','zh-CN','rue',''])assert.deepEqual(destination(l),['/en/',null])
+ assert.deepEqual(destination('ru','/promo/','en'),['/en/promo/','en'])
+ assert.deepEqual(destination('ru','/en/archive.html#123','ru'),['/en/archive.html#123','ru'])
+ assert.deepEqual(destination('de','/?lang=ru#1912','en'),['/?lang=ru#1912','en'])
+ assert.deepEqual(destination('de','/en/#life-kustodiev',null,true),['/?lang=ru#life-kustodiev','ru'])
+ assert.deepEqual(destination('ru','/?lang=ru#nik-1912-seven',null,true),['/en/#nik-1912-seven','en'])
+ for(const lang of ['ru','en']){
+  const dir=lang==='ru'?'docs':'docs/en'
+  for(const name of ['index.html','archive.html','promo/index.html']){
+   const page=read(dir+'/'+name)
+   assert(page.includes('<html lang="'+lang+'">') && page.includes(source))
+   assert.equal(page.match(/id="language"/g)?.length,1)
+  }
+  for(const file of ['astrakhan.mp4','short.mp4','cover.jpg',lang+'.vtt','subtitles-'+(lang==='ru'?'en':'ru')+'.vtt']){
+   assert(fs.statSync(dir+'/promo/'+file).size>100)
+   assert(read(dir+'/promo/index.html').includes(file))
+  }
+ }
+ const mp3=folder=>fs.readdirSync(folder).filter(f=>f.endsWith('.mp3')).sort()
+ assert.deepEqual(mp3('docs/en/people'),mp3('docs/people'))
+ const library=JSON.parse(read('docs/en/archive.html').split('let library=')[1].split(';records=library.rows;')[0])
+ const catalog=json('catalog.json')
+ assert.deepEqual(library.rows.map(({id,url,direct})=>[id,url,direct]),catalog.map(({id,url,direct})=>[id,url,direct]))
+ console.log({languages:['ru','en'],records:catalog.length,englishTracks:mp3('docs/en/people').length})
+}

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><script>// Run before parsing the page. A shared, explicit URL always wins.
+// Only an actual press of the language switch changes the stored preference.
+(() => {
+  const here = new URL(location.href)
+  const english = document.documentElement.lang === 'en'
+  const requested = here.searchParams.get('lang')
+  const valid = value => value === 'en' || value === 'ru'
+  const key = 'astrakhan.language'
+  let saved
+  try { saved = localStorage.getItem(key) } catch {}
+  const primary = navigator.languages?.[0] || navigator.language || ''
+  const automatic = /^ru(?:-|$)/i.test(primary) ? 'ru' : 'en'
+  const language = valid(requested) ? requested : english ? 'en' : valid(saved) ? saved : automatic
+  function urlFor(lang) {
+    const target = new URL(location.href)
+    const page = target.pathname.replace(/^\/en\//, '/')
+    target.pathname = (lang === 'en' ? '/en' : '') + page
+    if (lang === 'ru') target.searchParams.set('lang', 'ru')
+    else target.searchParams.delete('lang')
+    return target
+  }
+  if ((language === 'en') !== english) {
+    location.replace(urlFor(language))
+    return
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('language')
+    if (!button) return
+    const other = english ? 'ru' : 'en'
+    button.onclick = () => {
+      try { localStorage.setItem(key, other) } catch {}
+      const target = urlFor(other)
+      if (button.dataset.archive) target.searchParams.set('archive', '1')
+      const video = document.querySelector('#movie')
+      if (video && video.currentTime) target.hash = 't=' + video.currentTime.toFixed(2)
+      if (window.parent !== window && document.querySelector('#detail')) {
+        window.parent.postMessage({language: other}, location.origin)
+      } else location.assign(target)
+    }
+  })
+})()
+</script><link rel="alternate" hreflang="ru" href="https://astrakhan.namre.app/promo/?lang=ru"><link rel="alternate" hreflang="en" href="https://astrakhan.namre.app/en/promo/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b202a">
+<title>Astrakhan · A City Through Time — a one-minute film</title>
+<meta name="description" content="From old Nikolskaya to Komsomolskaya Embankment. Watch the film and explore each scene on the interactive map of Astrakhan.">
+<link rel="canonical" href="https://astrakhan.namre.app/en/promo/">
+<meta property="og:url" content="https://astrakhan.namre.app/en/promo/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:site_name" content="Astrakhan · A City Through Time">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Next stop — Astrakhan, 1912">
+<meta property="og:description" content="Ride a tram, walk along Nikolskaya and hear the stories of Astrakhan. A one-minute film and an interactive 3D walk.">
+<meta property="og:image" content="https://astrakhan.namre.app/en/promo/cover.jpg">
+<meta property="og:image:secure_url" content="https://astrakhan.namre.app/en/promo/cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Astrakhan Kremlin and the Volga at sunset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Astrakhan · A City Through Time">
+<meta name="twitter:description" content="One minute in Astrakhan’s history. Explore any scene in 3D.">
+<meta name="twitter:image" content="https://astrakhan.namre.app/en/promo/cover.jpg">
+<link rel="icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 61"%3E%3Crect width="42" height="61" fill="%230b202a" rx="8"/%3E%3Cpath d="M21 3v6m-3-3h6M10 26l11-18 11 18H10Zm1 0v19m20-19v19M8 45h26M10 45v9m22-9v9M7 54h28" fill="none" stroke="%23ffce89" stroke-width="2"/%3E%3C/svg%3E'>
+<link rel="preload" href="cover.jpg" as="image">
+<style>
+@font-face{font-display:swap;font-family:Lora;font-weight:400;src:url(/promo/lora-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-052F,U+2116;}
+@font-face{font-display:swap;font-family:Lora;font-weight:400;src:url(/promo/lora-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-03FF,U+1E00-20FF,U+2117-FFFF;}
+@font-face{font-display:swap;font-family:Manrope;font-weight:200 800;src:url(/promo/manrope-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0400-052F,U+2116;}
+@font-face{font-display:swap;font-family:Manrope;font-weight:200 800;src:url(/promo/manrope-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-03FF,U+1E00-20FF,U+2117-FFFF;}
+:root{color-scheme:dark;--gold:#ffce89;--cream:#fff6e0;--muted:#9bb0b3;--rule:#ffffff30}
+*{box-sizing:border-box}
+body{margin:0;color:var(--cream);font:500 16px Manrope,system-ui,sans-serif;background:radial-gradient(ellipse at 15% 0,#1a3941,transparent 64%),#091e27;min-height:100vh}
+main{max-width:1540px;margin:auto;width:91%;padding-bottom:30px}
+header,footer,section,.row,nav button,.brand,a{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between;gap:16px}header{padding:26px 0 24px}
+.brand{gap:13px;font:27px Lora,serif;line-height:1.04}
+header .brand svg{width:38px;height:56px;color:var(--gold)}
+small{font:700 11px Manrope,system-ui;letter-spacing:2.6px;color:var(--gold);display:block;text-transform:uppercase}
+.brand small{margin-top:6px;font-size:9.6px;letter-spacing:2.38px}
+a,button{color:inherit;text-decoration:none;cursor:pointer;transition:color .2s,background .2s}
+a{gap:10px;font-weight:650;font-size:15px}
+a:hover{color:var(--gold)}
+button{font:inherit;letter-spacing:inherit;background:none;border:0}
+:is(a,button):focus-visible{outline:3px solid #f5c484;outline-offset:3px}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,22vw,344px);gap:3.3vw;align-items:start}
+video{width:100%;aspect-ratio:16/9;background:#071923;border-radius:6px;display:block;box-shadow:0 17px 46px #0003;object-fit:contain}
+video::cue{color:#fff8ea;background:#021017ca;font-family:Manrope,sans-serif;font-size:85%}
+aside{align-self:stretch;display:flex;gap:10px;flex-direction:column}
+aside h2{font:27px Lora,serif;letter-spacing:-.4px;margin:0 0 4px}
+nav{display:grid;flex:1;grid-template-rows:repeat(12,1fr)}
+nav button{width:100%;text-align:left;gap:16px;border-top:1px solid #ffffff1a;padding:9px 0;font-size:clamp(13px,1.09vw,17px);font-weight:550}
+nav time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:36px}
+nav button:hover,nav button:hover time,nav button[aria-current=true],nav [aria-current=true] time{color:var(--gold)}
+nav button:after{content:'';height:6px;width:6px;transform:rotate(45deg);margin-left:auto;flex-shrink:0}
+nav button[aria-current=true]:after{background:var(--gold)}
+.row{padding-top:23px}
+h1{font:clamp(21px,2.1vw,35px)/1.2 Lora,Georgia,serif;margin:7px 0;letter-spacing:-.4px}
+p{max-width:69ch;color:#c1d0d2;font-size:15px;line-height:1.55;margin:0}
+#go{flex-shrink:0;padding:17px 22px;color:#09252e;background:var(--gold);border-radius:5px;font-size:15px;font-weight:780}
+#go:hover{background:#ffe2b7}
+#go svg{width:20px;height:20px}
+footer{border-top:1px solid var(--rule);padding-top:17px;margin-top:32px;flex-wrap:wrap;justify-content:flex-start;gap:6px 22px}
+footer, footer a{color:var(--muted);font-size:12px;line-height:1.6;font-weight:500}
+footer a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1120px){section{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,1fr);column-gap:32px;grid-auto-flow:column}nav button{min-height:42px;font-size:15px}.row{padding-bottom:12px}article{min-width:0}}
+@media(max-width:700px){main{width:92%}header{padding:17px 0}.brand{font-size:22px;gap:7px}.brand small{font-size:8px;letter-spacing:1.8px}header .brand svg{width:30px;height:43px}header .home{font-size:13px}.row{flex-direction:column;align-items:flex-start;gap:14px;padding:20px 0}h1{font-size:25px}p{font-size:14px}#go{font-size:15px;width:100%;padding:14px 16px;justify-content:space-between}aside h2{font-size:23px}nav{display:block}nav button{font-size:15px;min-height:45px}footer{margin-top:22px;display:block}footer a{display:block;margin:8px 0}}
+
+.actions{display:flex;align-items:center;gap:24px}
+#share{display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 18px;font:700 15px Manrope,sans-serif;line-height:20px;border:1px solid #ffce89aa;color:var(--gold);border-radius:24px}
+#share:hover{background:#ffcf8912}
+#share svg{width:18px;height:18px}
+#feedback{position:fixed;z-index:5;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;box-shadow:0 6px 40px #0005;background:var(--cream);padding:11px 19px;font-weight:700;color:#0b2833;border-radius:20px}
+#feedback:empty{display:none}
+#fallback{width:100%;margin-bottom:20px;padding:12px;border-radius:8px;font:600 16px Manrope,sans-serif;background:#f7edd1;color:#0b212b}
+.stage{position:relative;isolation:isolate}
+#watch{position:absolute;inset:0;display:grid;place-items:center;width:100%;border-radius:6px}
+#watch[hidden]{display:none}
+#watch svg{position:relative;left:9%;display:block;width:clamp(48px,5.9vw,92px);height:auto;color:#102b33;box-shadow:0 5px 24px #071a2555;border-radius:50%;background:#ffda99ef;transition:transform .23s}
+#watch:hover svg{transform:scale(1.07);background:#ffdda2}
+#watch small{position:absolute;bottom:5%;right:3.3%;font-size:clamp(12px,1.1vw,16px);background:#08191cca;letter-spacing:1px;border-radius:5px;padding:5px 10px;color:var(--cream)}
+#posterFail{padding:15px 0}
+#posterFail a{color:var(--gold);display:inline;text-decoration:underline}
+#caption{min-height:4.65em}
+aside h2{color:var(--cream);display:flex;justify-content:space-between;align-items:baseline}
+aside h2 span{color:var(--muted);font:500 14px Manrope,sans-serif}
+article{min-width:0}
+nav button{line-height:1.35;min-height:40px}
+footer{margin-top:24px}
+@media(min-width:1121px) and (max-width:1340px){nav button{min-height:38px;padding:7px 0}.row{align-items:flex-start}#go{margin-top:24px}}
+@media(max-width:700px){.actions{gap:10px}.actions .home{display:none}#share{font-size:14px;padding:9px 13px;gap:7px}#caption{min-height:0}nav button{min-height:47px}#go{min-height:49px}.brand{font-size:21px}.brand small{font-size:7.8px}#watch small{right:4%}#watch svg{left:10%}header{gap:6px}}
+@media(max-width:350px){.brand small{letter-spacing:1.3px}.brand{font-size:19px}#share{font-size:13px;padding:8px 10px}.brand svg{height:35px;width:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#language{border:1px solid #ffffff50;background:#ffffff06;color:var(--gold);border-radius:24px;padding:10px 13px;font:800 13px Manrope;cursor:pointer}
+#language:hover{background:#ffcf8912}
+@media(max-width:470px){header{gap:4px}.actions{gap:6px}.brand{gap:5px}.brand small{letter-spacing:1.1px}.brand svg{display:none}#share{padding:9px 10px;font-size:13px}#language{padding:9px}}
+@media(max-width:360px){#share svg{display:none}.brand small{font-size:7px;letter-spacing:1px}.brand{font-size:18px}}
+</style>
+<body>
+<main>
+<header>
+<a class="brand" href="/en/"><svg width="35" height="51" viewBox="0 0 42 61" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 0v9m-3-6h6M10 26l11-18 11 18H10Zm9 0 2-17 3 17M11 26v14m20-14v14M8 40h26v3H8zM10 43v11m22-11v11M16 54v-5q5-7 10 0v5M7 54h28M1 59q5-4 10-1t10 0 10 0 10 0"/><circle cx="21" cy="33" r="4.3"/><path d="M21 30v3l2 1m-9-5v8m14-8v8"/></svg><div>Astrakhan<small>A City Through Time</small></div></a>
+<div class="actions"><button id="language" type="button" class="glass" lang="ru" aria-label="На русском" title="На русском">RU</button><a class="home" href="/en/">Explore the city ↗</a>
+<button id="share" type="button" aria-label="Share a link to this film"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.85" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>Share</button></div>
+</header>
+<div id="feedback" role="status" aria-live="polite"></div>
+<input id="fallback" hidden readonly aria-label="Copy link to film">
+<section>
+<article>
+<div class="stage">
+<video id="movie" controls playsinline poster="cover.jpg" preload="none" width="1280" height="720" style="height:auto" aria-label="Astrakhan. A City Through Time. One minute.">
+<source type="video/mp4" src="astrakhan.mp4">
+<track kind="captions" srclang="en" label="English" src="en.vtt">
+<track kind="subtitles" srclang="ru" label="Русский" src="subtitles-ru.vtt">
+<a href="astrakhan.mp4">Open MP4</a>
+</video>
+<button type="button" id="watch" hidden aria-label="Watch the one-minute film"><svg viewBox="0 0 84 84" aria-hidden="true"><path fill="currentColor" d="M34 25 Q31 23 31 27 V57 Q31 61 34 59 L60 44 Q63 42 60 40Z"/></svg><small>1:00</small></button>
+</div>
+<p id="posterFail" hidden>If playback fails, <a href="astrakhan.mp4">open the video directly</a>.</p>
+<div class="row"><div><small id="label">Film · 1 minute</small><h1 id="place">Next stop — Astrakhan</h1><p id="caption">From old Nikolskaya to Komsomolskaya Embankment. Watch the film or choose a scene to continue your walk in 3D.</p></div>
+<a id="go" href="/en/"><span>Explore the city</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+</article>
+<aside id="chapters" hidden><h2>Chapters <span>01 / 12</span></h2><nav aria-label="Jump to a chapter"></nav></aside>
+</section>
+<footer>
+<span>Astrakhan · A City Through Time</span>
+<a rel="noopener" target="_blank" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+<a rel="noopener" target="_blank" href="https://commons.wikimedia.org/wiki/File:Астрахань_Перекресток_Эспланадной_ул_Никольской_ул.jpg">Postcard by L. Sharber · Wikimedia Commons</a>
+<a href="short.mp4" id="short">Short film · 36 seconds</a>
+<a href="/licenses.txt">Licences</a>
+<span>Historical scenes are reconstructions. The first-person stories use AI-generated voices.</span>
+</footer>
+</main>
+<script>
+const shots=[
+ [
+  0,
+  "Tram No. 13",
+  "1900 · Tram ride",
+  "By the Kremlin Garden",
+  "Ride one of the first electric trams in Astrakhan. Choose from ten tram rides on the map.",
+  "Ride the tram",
+  "ride-graz"
+ ],
+ [
+  3.5,
+  "Above the Kremlin",
+  "1912 · Aerial view",
+  "From the Kremlin to the Volga",
+  "Pass under the bell tower arches and head towards Nikolskaya. Change years along the way.",
+  "Visit the Kremlin",
+  "walk-1912-gate"
+ ],
+ [
+  7,
+  "Postcard to 3D",
+  "Early 1900s",
+  "The corner of Esplanadnaya",
+  "Drag the divider across L. Sharber’s postcard. Count the windows of the Gurbolikov House behind the tram.",
+  "Compare views",
+  "plate-1912-street"
+ ],
+ [
+  11.5,
+  "Along Nikolskaya",
+  "1896 · 11 stops",
+  "From the city scales to the Volga",
+  "Start in the square by the Kremlin. Stop by each shop to find out who owned it and what they sold.",
+  "Start the walk",
+  "nik-1896-square"
+ ],
+ [
+  14.5,
+  "One corner, two eras",
+  "1896 and 1912 · Skarzhinskaya",
+  "Grigoryev House",
+  "Switch to 1912. Shop signs now fill the building site, with the bank windows above.",
+  "Compare years",
+  "nik-1896-grigoriev"
+ ],
+ [
+  18,
+  "Walls of the White City",
+  "1744 – 1826",
+  "Where did the walls go?",
+  "Find the second line of fortifications on the map and see how it was gradually dismantled.",
+  "Trace the walls",
+  "walls-1744"
+ ],
+ [
+  23,
+  "People of Astrakhan",
+  "Voices of the city",
+  "Whose story shall we hear?",
+  "Look someone up by surname, year or street. Open a portrait to visit the place and listen to the story.",
+  "Meet the people",
+  "life"
+ ],
+ [
+  25.08,
+  "Boris Kustodiev",
+  "1896 · Esplanadnaya",
+  "At the seminary",
+  "Who taught the future artist to paint in Astrakhan? Open his story and select Listen.",
+  "Meet Kustodiev",
+  "life-kustodiev"
+ ],
+ [
+  34.5,
+  "Pavel Dogadin",
+  "1918 · 39 Krasnaya Embankment",
+  "A gallery in his own home",
+  "Hear how the art collector opened his gallery and read a passage from his letter.",
+  "Meet Dogadin",
+  "life-dogadin"
+ ],
+ [
+  40.75,
+  "The pier and the Meteor",
+  "1965 · Volga",
+  "On hydrofoils",
+  "Take a closer look at Meteor 15. In 1965 this hydrofoil sailed between Astrakhan and Vladimirovka.",
+  "Visit the Volga",
+  "life-meteor"
+ ],
+ [
+  45.75,
+  "Minibus to the stadium",
+  "1980s · Komsomolskaya Embankment",
+  "From Savushkina to the stadium",
+  "Follow a RAF minibus along the river on a route reconstructed from a local resident’s childhood memories.",
+  "Take the ride",
+  "life-raf"
+ ],
+ [
+  51.25,
+  "Astrakhan today",
+  "A City Through Time",
+  "What do you remember?",
+  "Find a street you know. Travel back in time and compare it with the city you remember.",
+  "Explore the city",
+  ""
+ ]
+]
+const $ = selector => document.querySelector(selector)
+const movie = $('#movie'), watch = $('#watch'), go = $('#go')
+const link = $('link[rel=canonical]').href
+let previous = -1, timer
+function notice(text) {
+  clearTimeout(timer)
+  $('#feedback').textContent = text
+  timer = setTimeout(() => { $('#feedback').textContent = '' }, 2800)
+}
+$('#share').onclick = async () => {
+  $('#fallback').hidden = true
+  if (navigator.share) {
+    try {
+      await navigator.share({title: 'Astrakhan · A City Through Time', url: link})
+      return
+    } catch (error) {
+      if (error.name === 'AbortError') return
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(link)
+    notice('Link copied')
+  } catch {
+    const field = $('#fallback')
+    field.value = link
+    field.hidden = false
+    field.focus()
+    field.select()
+    field.setSelectionRange(0, link.length)
+    notice('Copy the selected link')
+  }
+}
+function selectScene(index) {
+  if (index === previous) return
+  const [,,label,title,description,action,destination] = shots[index]
+  if (previous >= 0) markers[previous].removeAttribute('aria-current')
+  markers[index].setAttribute('aria-current','true')
+  $('#chapters h2 span').textContent = String(index+1).padStart(2,'0') + ' / ' + shots.length
+  previous = index
+  $('#label').textContent = label
+  $('#place').textContent = title
+  $('#caption').textContent = description
+  $('#go span').textContent = action
+  go.href = '/en/' + (destination ? '#' + destination : '')
+}
+function update() {
+  let index = 0
+  for (let j = 1; j < shots.length; j++) if (movie.currentTime >= shots[j][0]) index = j
+  selectScene(index)
+}
+function playback() {
+  movie.controls = true
+  watch.hidden = true
+  $('#posterFail').hidden = true
+  movie.play().catch(error => {
+    if (error.name !== 'AbortError') $('#posterFail').hidden = false
+  })
+}
+const markers = shots.map(([t,name],index) => {
+  const button = document.createElement('button'), clock = document.createElement('time')
+  clock.textContent = '0:' + String(Math.floor(t)).padStart(2,'0')
+  clock.dateTime = 'PT'+t+'S'
+  button.append(clock, name)
+  button.onclick = () => {
+    selectScene(index)
+    movie.currentTime = t + .045
+    playback()
+    if (innerWidth <= 1120) movie.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  }
+  $('nav').append(button)
+  return button
+})
+$('#chapters').hidden = false
+watch.hidden = false
+movie.controls = false
+const position = Number(location.hash.match(/^#t=([0-9.]+)$/)?.[1])
+if (position>0 && position<60) {
+  movie.preload = "auto"
+  movie.currentTime = position
+  movie.controls = true
+  watch.hidden = true
+  update()
+}
+watch.onclick = () => { update(); playback() }
+movie.addEventListener('timeupdate', update)
+movie.addEventListener('seeking', update)
+movie.addEventListener('play', () => { watch.hidden = true; movie.controls = true; update() })
+movie.addEventListener('error', () => { $('#posterFail').hidden = false })
+for (const a of document.links) a.addEventListener('click', () => movie.pause())
+
+</script>
+</body>
+</html>

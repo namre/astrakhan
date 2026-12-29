@@ -1,8 +1,19 @@
 {
-  "name":"astrakhan",
-  "private":true,
-  "type":"module",
-  "scripts":{"test":"node check.mjs","build":"python3 build.py","start":"python3 -m http.server 3000 --directory docs"},
-  "dependencies":{"three":"0.180.0","earcut":"3.3.0","lucide":"1.96.0"},
-  "devDependencies":{"esbuild":"0.28.2"}
+  "name": "astrakhan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node check.mjs",
+    "build": "python3 build.py",
+    "start": "python3 -m http.server 3000 --directory docs"
+  },
+  "dependencies": {
+    "earcut": "3.3.0",
+    "lucide": "1.96.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "esbuild": "0.28.2"
+  }
 }

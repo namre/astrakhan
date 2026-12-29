@@ -74,3 +74,4 @@ if __name__=='__main__':
  for f in (dst/'data').glob('*.bin'):
   if 'data/'+f.name not in geo+books:f.unlink()
  print(len(stories),'stories,',len(rows),'archive records,',len(library['photos']),'images')
+ subprocess.run(['node','locales/build.mjs',str(dst)],check=True)

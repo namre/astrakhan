@@ -1,3 +1,5 @@
+import {latin} from '../locales/addresses.js'
+const useEnglish=document.documentElement.lang==='en'
 import {plates,pose,cameraFrame} from './plateViews'
 import {trail,years,angles,nikRoute} from './volgaWalk'
 import {portraits,likenesses} from './portraits'
@@ -909,7 +911,7 @@ function photoLabel(url){
  if(u.host==='transphoto.org')return u.pathname.includes('photo')?'Фотография · TransPhoto '+u.pathname.split('/')[2]:'Подвижной состав · TransPhoto'
  if(u.host==='arbuztoday.ru')return 'По следам астраханского трамвая · Арбуз '+(u.pathname.match(/chast-(\d+)/)?.[1]||'')
  if(u.host==='astmuseum.ru')return 'Астраханский музей-заповедник'
- if(u.host==='ru.wikipedia.org')return 'Справка · '+decodeURIComponent(u.pathname.split('/').pop()).replaceAll('_',' ')
+ if(u.host==='ru.wikipedia.org')return 'Справка · '+(useEnglish?latin: String)(decodeURIComponent(u.pathname.split('/').pop()).replaceAll('_',' '))
  return u.pathname.includes('/map/')?'Схема линий':u.pathname.endsWith('/lines.html')?'История маршрутов':u.pathname.endsWith('/line.html')?'Пути и контактная сеть':u.pathname.endsWith('/cars.html')?'Вагоны астраханского трамвая':'Фотолетопись электротранспорта'
 }
 function openRide(row){
@@ -1098,18 +1100,22 @@ function library(id=''){
  reading?.pause()
  stop();then=0;let div=$('#library');div.hidden=false
  let frame=div.querySelector('iframe')
- if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nik3#'+encodeURIComponent(id)}
+ if(!frame){frame=document.createElement('iframe');frame.title='Исторический архив Астрахани';div.append(frame);frame.src='archive.html?v=nik3&lang='+document.documentElement.lang+'#'+encodeURIComponent(id)}
  else frame.contentWindow.postMessage({openRecord:id},'*')
  frame.focus()
 }
 $('#archive').onclick=()=>library()
 window.addEventListener('message',e=>{
  if(e.source!==$('#library iframe')?.contentWindow)return
+ if(e.origin===location.origin && e.data?.language===(useEnglish?'ru':'en')){
+  $('#language').dataset.archive='1'
+  $('#language').click()
+ }
  if(e.data==='close-archive'){$('#library').hidden=true;(matching?$('#readPrint'):canvas).focus();draw()}
  if(e.data?.goStory){$('#library').hidden=true;story(find(e.data.goStory))}
 })
 const norm=t=>t.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').replace(/\b(улица|ул)\b/g,'').trim()
-const address=[...D.n,...D.s,...D.a.map(([i,num,x,z])=>[D.q[i]+' '+num,x,z])].map(([n,x,z])=>[n,x,z,norm(n)])
+const address=[...D.n,...D.s,...D.a.map(([i,num,x,z])=>[D.q[i]+' '+num,x,z])].map(([n,x,z])=>[useEnglish?latin(n):n,x,z,norm(n+' '+latin(n))])
 function search(){
  if(state==='search'){closePanel();return}
  sheet('search',icon('Search')+' Найти в городе','<input type="search" aria-label="Адрес, место или событие" id="term" placeholder="Например, Никольская, 7"><div id="results"></div>')
@@ -1236,4 +1242,10 @@ function route(){
  }else if(state||year!==2026)pick(2026)
 }
 route()
+const initialURL=new URL(location.href)
+if(initialURL.searchParams.get('archive')==='1'){
+ initialURL.searchParams.delete('archive')
+ history.replaceState(null,'',initialURL)
+ library()
+}
 window.addEventListener('hashchange',route)
