@@ -194,6 +194,8 @@ def run(browser,mode):
     page.wait_for_function("document.querySelector('#library iframe').contentDocument.querySelector('#query').value==='1942'")
     frame.locator('#back').click()
     assert term.input_value()=='1942'
+    # Closing the archive steps back in the history; let that finish before a new address.
+    page.wait_for_function("history.state?.stack?.at(-1)<3")
    print(mode,'archive → place → search → archive OK')
    open_at('house-3010032002-1912')
   pick_house()
