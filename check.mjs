@@ -927,19 +927,26 @@ if(part(2)){
  assert(!roadsAt(1793,D).some(([,,p])=>pairs(p).some(v=>covered(...v))))
  for(const [y,n] of [[1810,19],[1817,18]]){const names=roadsAt(y,D).map(r=>r[4]);assert.equal(plan.streets.filter(s=>s.years.includes(y)).length,n);for(const s of ['Ахматовская','Спасская','Почтовая','Знаменская','Смоленская'])assert(names.includes(s),s+' '+y)}
  assert(read('src/model.js').includes('year>=1710&&year<1777'))
- const stand={nativity:[1722,1932],exaltation:[1734,1930],smolenskaya:[1737,1930],entry:[1703,1928],gate:[1756,1930],belfry:[1907,1930]}
+ const stand={nativity:[1722,1932],exaltation:[1734,1930],smolenskaya:[1737,1930],entry:[1703,1928],gate:[1756,1930],belfry:[1907,1930],nikola:[1721,1974],annunciation:[1699,1930],theologian:[1865,1929],ascension:[1897,1930],peterpaul:[1814,1935],baptist:[1697,1930],warrior:[1697,1930]}
  for(const [id,[from,to]] of Object.entries(stand))for(const [y,here] of [[from-1,false],[from,true],[1925,true],[to-1,true],[to,false],[1975,false],[2026,false]]){
   if(y>=from&&y<to!==here)continue
   assert.equal(churchesAt(y).some(c=>c.id===id),here,id+' '+y)
   assert.equal(buildingsAt(y,D).some(b=>b.kind==='church'&&b.style===id),here,id+' '+y)
  }
- for(const y of [1703,1722,1744,1757,1793,1810,1817,1831,1838,1858,1880,1896,1900,1909,1912,1918,1925,1927,1929,1931]){
+ for(const y of [1703,1722,1744,1757,1793,1810,1817,1831,1838,1858,1880,1896,1900,1909,1912,1918,1925,1927,1929,1931,1942,1958]){
   const all=buildingsAt(y,D),roads=roadsAt(y,D)
   for(const c of churchesAt(y))for(const a of footprints(c,y)){
    for(const b of all)if(b.kind!=='church')assert(!clash(a,b.a),[y,c.id,b.key,b.kind].join('/'))
    for(const [w,,p] of roads)assert(pairs(a).every(v=>lineDistance(...v,pairs(p))>w*(y<1817?.31:.5)),[y,c.id,'road'].join('/'))
    for(const p of tracksAt(y))assert(pairs(a).every(v=>lineDistance(...v,pairs(p))>4),y+' '+c.id+' track')
   }
+ }
+ // The last of them outlived the war: before the belfry, before the aisles, and after.
+ {
+  const c=churchesAt(1942).find(c=>c.id==='nikola'),parts=y=>footprints(c,y).length
+  assert(c&&churchesAt(1975).every(c=>c.id!=='nikola'))
+  assert.deepEqual([1863,1864,1874,1875,1942].map(parts),[3,4,4,5,5])
+  for(const y of [1722,1810,1942])assert(hit(y,336,-114.7),'nikola '+y)
  }
  // One church at a time: size of the mesh and the height given in the table.
  const triangles={}
@@ -948,7 +955,7 @@ if(part(2)){
   const flat=footprints(c,y).map(a=>smaller(a,1.35)).map(pairs),m=town(y,[]).flatMap(part=>[...part.geometry.toNonIndexed().attributes.position.array])
   for(let i=0;i<m.length;i+=9)if(flat.some(a=>inside(m[i],m[i+2],a))){tri++;for(const j of [1,4,7])top=Math.max(top,m[i+j])}
   assert(tri>200&&tri<=(c.id==='armenian'?3700:3000),c.id+' '+tri)
-  const h=c.id==='entry'?Math.max(c.height,22.4):c.height
+  const h=c.id==='entry'?Math.max(c.height,22.4):c.before&&y<c.before[0]?c.before[1]:c.height
   assert(Math.abs(top-h)<.25,c.id+' '+top)
   triangles[c.id]=tri
  }
@@ -1466,10 +1473,11 @@ if(part(3)){
  // 1957, 1970 and 1975 changed again with the theatre of leisure.js, the only new house.
  // All six changed with research/after-1991: the forms of the opera house, the waterworks and
  // the pavilion by the lake, and the years of the houses corrected on 2026-12-30.
+  // 1957 and 1970 changed on purpose with St Nicholas of the Merchant Court, which stood into the 1970s.
  // 1970, 1975 and 2011 changed once more with the vanished houses of gone.json: +3, +3 and +1.
  // 1957-2011 changed with parishes.js: the timber mosque, the only new rows.
  // And with the houses that got their own names, the waterworks at its real place among them.
- for(const [y,hash] of [[1957,'8f831ad7f1388882'],[1970,'6b8ac316ea0081b1'],[1975,'618d1be009ff496e'],[2011,'fc85565f3ee07533'],[2023,'dcd3b3f984c4eef8'],[2026,'a74f896491d0f05c']])
+ for(const [y,hash] of [[1957,'de28d57aa798a3fc'],[1970,'1d6c3d8b9be45bcc'],[1975,'618d1be009ff496e'],[2011,'fc85565f3ee07533'],[2023,'dcd3b3f984c4eef8'],[2026,'a74f896491d0f05c']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
