@@ -6,6 +6,7 @@ import {temples,formOf,crossingsAt} from './dated'
 import {overRoad,crossingRise} from './bridges'
 import {lostAt,summerTheatre} from './leisure'
 import {shrines} from './shrines20'
+import {survivors} from './survivors'
 import {stationsAt,circus,hotel,fireHouse} from './landmarks20'
 const {PI,sin,cos,hypot,atan2}=Math
 // Levels by drawing or photo and how each is known. stated: printed in a source
@@ -408,9 +409,9 @@ function kriusha(){
  return s
 }
 const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,22282:waterworks,4413:pavilion,4634:presentation,3083:form=>circus(form),12:(...a)=>hotel(...a),23171:form=>fireHouse(form)}
-// The Black mosque before its rebuilding and the shrines without a builder here are in shrines20.js.
+// The Black mosque before its rebuilding and the shrines without a builder here are in shrines20.js and survivors.js.
 export function buildTemple(key,year,D){
- const form=formOf(key,year),build=key===525&&form!=='new'?shrines[key]:builders[key]||shrines[key]
+ const form=formOf(key,year),build=key===525&&form!=='new'?shrines[key]:builders[key]||shrines[key]||survivors[key]
  return build(form,D.b[key][2])
 }
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking

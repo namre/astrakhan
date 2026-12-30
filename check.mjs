@@ -311,7 +311,7 @@ if(part(1)){
   for(let x=Math.min(...xs)+.25;x<Math.max(...xs);x+=.5)for(let z=Math.min(...zs)+.25;z<Math.max(...zs);z+=.5)if(inside(x,z,p)&&inside(x,z,q))n+=.25
   return n
  }
- const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909,522:1909,4598:1892,4251:1860,3093:2011,22282:1911,4413:1958,4634:1826,3083:1960,12:1971,23171:1917}
+ const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909,522:1909,4598:1892,4251:1860,3093:2011,22282:1911,4413:1958,4634:1826,3083:1960,12:1971,23171:1917,3525:1900,727:1903,1615:1907,27927:1778,1813:1725}
  assert.deepEqual(Object.fromEntries([...temples].map(([i,t])=>[i,t.from])),expected)
  const {files,readBase,local}=await import('./register/register.mjs')
  // The map has no address inside some contours, the register does.
@@ -529,6 +529,9 @@ if(part(4)){
   23931:{1884:'',1885:'domes',1937:'domes',1938:'shorn',1942:'shorn',1945:'caps',2010:'caps',2011:'domes'},22282:{1910:'',1911:'works',2026:'works'},4413:{1957:'',1958:'pavilion'},
   3083:{1958:'',1975:'dome',2007:'dome',2026:'circus'},12:{1958:'',1975:'lotos',1985:'lotos',2007:'azimut'},23171:{1912:'',1942:'lookout',1975:'lookout',1985:'stump',2026:'stump'},
   3093:{2010:'',2011:'opera',2026:'opera'},
+  3525:{1899:'',1900:'brick',1942:'brick',1985:'brick',2007:'brick',2026:'gold'},727:{1902:'',1903:'domes',1925:'domes',1930:'shorn',1958:'shorn',2026:'shorn'},
+  1615:{1906:'',1907:'chapel',1942:'chapel',1958:'blue',2007:'blue',2026:'brown'},1813:{1724:'',1744:'tent',2026:'tent'},
+  27927:{1777:'',1793:'church',1958:'church',1975:'shop',1985:'shop',2007:'church',2026:'church'},
   4634:{1825:'',1826:'drum',2026:'drum'},
   3559:{1899:'',1900:'river',1925:'river',1935:'house',1985:'house',2007:'twin',2026:'twin'},
   1460:{1906:'',1907:'five',1925:'five',1930:'single',2007:'single',2011:'tower',2026:'gold'},
@@ -580,6 +583,7 @@ if(part(4)){
  assert(top(model['525light'])>28&&top(model['525school'])<13&&top(model['525ruin'])<11&&top(model['3559river'])>30&&top(model['3559house'],1897.7,527.2,4)<14)
  const rows=(m,z)=>m.p.reduce((a,v,i)=>i%3===2?Math.min(a,v):a,z)
  assert(rows(model['3559house'],999)>524&&rows(model['3559twin'],999)<512)
+ assert(top(model['727domes'])>35&&top(model['727shorn'])<17&&top(model['3525brick'])===top(model['3525gold'])&&top(model['1615blue'])>top(model['1615chapel'])+3)
  assert(top(model['23931shorn'])<top(model['23931caps'])-2)
  // Porch, tower and apses outside the contour keep off the neighbouring lots.
  for(const y of dates)if(formOf(1775,y)){
@@ -1482,7 +1486,8 @@ if(part(3)){
  // 1957, 1970 and 1975 lost the assumed houses on the ground of the monuments (monuments20.js).
  // Once more with landmarks20.js: 3083, 12 and 23171 have forms of their own, the station
  // stands in 1957-1975.
- for(const [y,hash] of [[1957,'edeab0921f72ce4c'],[1970,'fd64b64612fdd08c'],[1975,'87a3949a2147af65'],[2011,'fdf3ff3ce53289ca'],[2023,'d0e8daedb62610ce'],[2026,'c4961b25ff8c095a']])
+ // Once more with survivors.js: 727 and 1615 have their years, 1813 is a temple by kind.
+ for(const [y,hash] of [[1957,'8cf39d5a98e87e91'],[1970,'d0b1c12c9e9c7f3e'],[1975,'e4c339141a468d1b'],[2011,'fac56177d817a361'],[2023,'5aa6284b1d4ab396'],[2026,'b4ad406d5b6058fd']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
@@ -1504,7 +1509,7 @@ if(part(3)){
  const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[heightOf(i,D),own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
  assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[86,70])
  let last=new Set()
- for(const [y,n,m] of [[1975,0,10169],[1985,7435,10985],[1991,7986,11526],[2003,8691,13105],[2005,null],[2007,8849,14052],[2010,9073,14660]]){
+ for(const [y,n,m] of [[1975,0,10166],[1985,7435,10982],[1991,7986,11523],[2003,8691,13102],[2005,null],[2007,8849,14049],[2010,9073,14657]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
   assert.equal(keys.size,all.length)
   if(m)assert.deepEqual([loose.length,dated.length],[n,m],String(y))

@@ -74,6 +74,23 @@ export const temples=new Map([
  // The bell tower at its west end is a row of parishes.js.
  [4634,{from:1826,at:'улица Белинского 14/25',source:'https://uspenskiysobor.narod.ru/html/1_41.html',phases:[
   {from:1826,form:'drum',source:'https://uspenskiysobor.narod.ru/html/1_41.html',guess:'the consecration was in 1822, 1826 is the end of the works in the list of monuments; the walls before 1902, when the refectory was widened; all sizes'}]}],
+ // Churches that survived the closures, forms of survivors.js.
+ [3525,{from:1900,at:'Магнитогорская улица 9',source:sobory+'01043',phases:[
+  {from:1900,form:'brick',source:pastvu+'197943',guess:'consecrated in 1899, the catalogue has 1900; all sizes, the colours before the photograph of 1987. The domes were never taken down: they are on photographs of 1984 and 1987'},
+  {from:2009,form:'gold',source:sobory+'01043',guess:'the year: grey domes in 2005, gilded on a photograph of September 2009'}]}],
+ [727,{from:1903,at:'улица Ленина 7',source:sobory+'37983',phases:[
+  {from:1903,form:'domes',source:pastvu+'1787623',guess:'all sizes, the north side, the lower part of the bell tower, the colours'},
+  {from:1930,form:'shorn',source:'https://ast-news.ru/node/vozrozhdyennaya-svyatynya-astrakhani-istoriya-tserkvi-ikony-bozhiey-materi-znamenie/',guess:'the gable roof, the plaster and the two rows of windows are known from photographs of 2016-2023, when they appeared is not'}]}],
+ [1615,{from:1907,at:'улица Софьи Перовской 98/1',source:churches+'104',phases:[
+  {from:1907,form:'chapel',source:churches+'104',guess:'no photograph before the timber nave: the stone part as it was later, its colour, its west door'},
+  {from:1947,form:'blue',source:pastvu+'716637',guess:'colours of 1984; the north aisle of 1958-1959 is not told apart'},
+  {from:2012,form:'brown',source:sobory+'21502',guess:'the year: brown with green domes on photographs of 2012, brick red with green on an undated one'}]}],
+ [27927,{from:1778,at:'улица Бабушкина 81',source:pastvu+'1361437',phases:[
+  {from:1778,form:'church',source:pastvu+'1361437',guess:'no picture before 1976, the colours are those of today'},
+  {from:1975,form:'shop',source:pastvu+'1361440',guess:'the year: photographed as a joiner\'s shop in 1976, when it was closed is unknown'},
+  {from:1992,form:'church',source:'https://ru.wikipedia.org/wiki/Храм_Успения_Богородицы_(Астрахань)',guess:'given back in 1992, scaffolding and one white tower in 1987'}]}],
+ [1813,{from:1725,at:'Советская улица / Коммунистическая улица 15/5',source:'https://love-astrakhan.ru/sgt/bashnya-spaso-preobrazhenskogo-monastyrya',phases:[
+  {from:1725,form:'tent',source:sobory+'07254',guess:'the year: "early 18th century", 1707 by some, a new wall with four towers was begun in 1731; all sizes'}]}],
  // Forms of landmarks20.js: circus, hotel and fire house.
  [3083,{from:1960,h:20,at:'Астраханский государственный цирк',source:arena,phases:[
   {from:1960,form:'dome',source:arena,guess:'the canvas roof of the first two seasons is left out, colours after a photograph of 2000'},
