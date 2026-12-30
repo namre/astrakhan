@@ -1,6 +1,6 @@
 # Город до 1800 года
 
-Собрано 30 декабря 2026 года. 346 находок в [finds.json](finds.json), контуры слобод в [slobodas-outlines.geojson](slobodas-outlines.geojson), разбор по темам в [notes](notes). Самые важные для постройки утверждения сверены со страницами книг: [что подтвердилось и что нет](notes/verification.md).
+Собрано 30 декабря 2026 года. 376 находок в [finds.json](finds.json), контуры слобод в [slobodas-outlines.geojson](slobodas-outlines.geojson), разбор по темам в [notes](notes). Самые важные для постройки утверждения сверены со страницами книг: [что подтвердилось и что нет](notes/verification.md).
 
 ## Главное
 

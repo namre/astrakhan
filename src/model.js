@@ -14,16 +14,19 @@ import {core,belt,defensesAt,stores,nikAngle,watersAt,lineDistance,waterAt} from
 import {Kit} from './figures'
 import {neighbourhoods,settle} from './tiles'
 import {buildTown} from './whitetown'
+import {buildOldTown} from './oldTown'
 import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
+import {kalmykBazaar} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
 import {yearOf} from './register'
 import {sites} from './temples'
+import {groundsAt,hillAt} from './grounds'
 import {parkOpen,lawn,alleys,forecourt,parkTrees,gardenBeds} from './leisure'
 import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
@@ -422,7 +425,9 @@ export function landmark(which,year){
 // Lost churches, courts and enclosures of the White Town, see whitetown.js.
 export function town(year,lots){
  const prev=M;M=new Batch()
- buildTown({box,line,lathe,arch,vault,cross,tri:(...a)=>M.tri(...a),quad:(...a)=>M.quad(...a),next:()=>M.next()},year,lots)
+ const g={box,line,lathe,arch,vault,cross,tri:(...a)=>M.tri(...a),quad:(...a)=>M.quad(...a),next:()=>M.next()}
+ buildTown(g,year,lots)
+ buildOldTown(g,year)
  const parts=M.meshes()
  M=prev
  return parts
@@ -681,16 +686,6 @@ export function kremlin(year){
     for(let k=-4;k<=4;k++)arch(x+k*6.66,z+side*28.62,.1,4.87,5.66,PI/2,0x70412a)
    }
   }
-  for(let i=0;i<34&&year<=1722;i++){
-   M.next()
-   let x=1141+(i%7)*11+sin(i)*3,z=82+Math.floor(i/7)*12
-   lathe(x,z,0,[[0,3.54],[2.12,3.51],[3.79,.81],[3.81,.06,0x30271f]],i%2?0xd4bf98:0xf9dfb1,10)
-  }
-  for(let j=0;j<3&&year<=1722;j++)for(let k=0;k<8;k++){
-   M.next()
-   let x=1051-j*9,z=241+13*k
-   box(x,z,0,6,9,3,0xb78855);box(x,z,3,7,10,1,0x7d4835)
-  }
  }
  for(const {a:[x,z],b:[X,Z]} of d.curtain){
   M.next()
@@ -782,6 +777,14 @@ function flat(batch,ar,y,k){
 }
 const fac=[0xefd2a6,0xc38261,0xf2dfa8,0xe3aa7a,0xf2e5cb,0xeaac86,0xe9c291,0xf6e3bc,0xc6cead,0xe4c3a9],tops=[0x97513e,0x804940,0xa26046,0x657876,0x617575,0x873f32,0xc07d58,0x80544a,0x49736c]
 function house(b,{a:outline},h,r,k,top,holes,type){
+ // A round felt tent: no windows, a cone with an open crown.
+ if(type===4){
+  const n=outline.length/2,p=(i,y,s=1)=>{const j=i%n;return [x+(outline[2*j]-x)*s,y,z+(outline[2*j+1]-z)*s]}
+  const x=(outline[0]+outline[n])/2,z=(outline[1]+outline[n+1])/2
+  for(let i=0;i<n;i++){b.quad(p(i,0),p(i+1,0),p(i+1,h),p(i,h),k);b.quad(p(i,h,1.05),p(i+1,h,1.05),p(i+1,h+r*.8,.2),p(i,h+r*.8,.2),k)}
+  for(let i=1;i<n-1;i++)b.tri(p(0,h+r*.8,.2),p(i,h+r*.8,.2),p(i+1,h+r*.8,.2),0x30271f)
+  return
+ }
  for(const points of [outline,...holes]){
  const n=points.length
  for(let i=0;i<n;i+=2){
@@ -935,7 +938,8 @@ export function buildScene(canvas,D){
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   const wet=waterAt(year,D)
   decks=bridgesAt(year,roads);wetAt=wet;stood=null
-  life.set(year,land,radius,roads,lines,onTrack,decks)
+  // Nobody walks inside the mound: the streets of the passers-by lie on level ground.
+  life.set(year,land,radius,roads.filter(([,,a])=>!hillAt(year,(a[0]+a.at(-2))/2,(a[1]+a.at(-1))/2)),lines,onTrack,decks)
   if(year<1817){
    if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
    for(let [x,z] of [[300,520],[645,448],[778,483],[433,360],[567,598],[200,626]]){
@@ -1053,12 +1057,15 @@ export function buildScene(canvas,D){
    if(style==='bank')hue=0xcc8269
    if(style==='range')hue=0xeadbbb
    const type=style==='timber'||kind==='timber'?1:style==='brick'?2:style==='slab'||h>=15?3:0
+   if(style==='adobe')hue=[0xc9ab7c,0xbf9f70,0xd2b88c][v%3]
+   if(style==='yurt'){tiles.get(k).arr.push([lot,h,1.7,[0xd4bf98,0xe6d2ab,0xc9b48f][v%3],0x8d7a5c,[],4]);continue}
    if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
+   if(kind==='old'&&type===1)hue=[0xb98a5c,0xa87c55,0xc49a6a,0xa98a68][v%4]
    if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
-   tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
+   tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:style==='adobe'?0xa88d61:kind==='old'&&type===1?[0x8f6a49,0x7d5a40,0x9c7b56][u%3]:tops[u],yards(key),type])
   }
-  grid=[...tiles.values(),...landmarks,...bridgeSites(decks,wet,year,roads)]
+  grid=[...tiles.values(),...landmarks,...groundsAt(year),...bridgeSites(decks,wet,year,roads)]
   fortress=kremlin(year)
   add(fortress)
   for(const build of [parade,nikolskaya,kosa])build(period,year,D)
@@ -1099,6 +1106,7 @@ export function buildScene(canvas,D){
   roadside(period,year,D,tree)
   canalWorks(period,year)
   works42(period,year)
+  kalmykBazaar(period,year)
   gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)
@@ -1118,14 +1126,6 @@ export function buildScene(canvas,D){
    }
   }
   if(parkOpen(year))for(const p of parkTrees)if(!wet(p[0],p[1]))tree(...p)
-  if(year<1817){
-   for(let j=0;j<4;j++)for(let i=0;i<9;i++){
-    let x=-135+i*31,z=65+j*32
-    if(Math.abs(x-90)<23||Math.abs(z-143)<17||z<-.56*x-12||Math.sin(j*71+i*17)<-.54||year>=1805)continue
-    M.next()
-    box(x,z,0,10,7,4,0xc79b68);lathe(x,z,4,[[0,8],[4,.3]],0x774632,4,PI/4,.7)
-   }
-  }
   add(M.meshes())
   M=new Batch()
   rend.shadowMap.needsUpdate=true
@@ -1136,6 +1136,8 @@ export function buildScene(canvas,D){
  // too long for a step means that the walker is put down afresh.
  function ground(x,z,walk){
   if(!walk){stood=null;return 0}
+  const hill=hillAt(era,x,z)
+  if(hill){stood=[x,z];return floor=hill}
   const jump=!stood||Math.hypot(stood[0]-x,stood[1]-z)>9
   floor=floorAt(floor,decks.at(x,z),{solid:decks.solid(x,z),jump,wet:jump&&wetAt(x,z)})
   stood=[x,z];return floor

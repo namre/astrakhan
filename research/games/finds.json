@@ -1,0 +1,283 @@
+[
+ {
+  "id": "games-horde-alchiki",
+  "title": "Альчики со свинцом внутри",
+  "place": {
+   "precision": "city"
+  },
+  "from": null,
+  "to": null,
+  "when": "Золотая Орда",
+  "change": "На золотоордынских городищах находят бараньи косточки, залитые свинцом: такая бита тяжелее остальных альчиков.",
+  "sources": [
+   {
+    "title": "Г. А. Лосев, М. А. Кирокосьян, Астраханские словечки, 2007, статья «Альчик»",
+    "url": "https://archive.org/details/2007_20221130",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new",
+  "note": "Сказано о городищах края, а не о самом городе."
+ },
+ {
+  "id": "games-falconry-1636",
+  "title": "Соколиная охота",
+  "place": {
+   "precision": "city"
+  },
+  "from": 1636,
+  "to": 1636,
+  "change": "В версте от города у каждой ногайской кибитки сидел сокол или орёл. С соколами и ястребами татары брали гусей и красных уток. Ногайский мурза привёз посольству гусей, пойманных соколом, и позвал на охоту.",
+  "sources": [
+   {
+    "title": "А. Олеарий, Ausführliche Beschreibung, 1663, с. 373 и 383",
+    "url": "https://archive.org/details/OleariusAusfuehrliche1663",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "site": "new"
+ },
+ {
+  "id": "games-falconry-1770",
+  "title": "Соколиная охота вокруг Астрахани",
+  "place": {
+   "precision": "city"
+  },
+  "from": 1769,
+  "to": 1770,
+  "change": "Любители, больше татары, каждый день забавлялись под Астраханью охотой с ловчими птицами.",
+  "sources": [
+   {
+    "title": "С. Г. Гмелин, Reise durch Russland, ч. 2, 1774",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ },
+ {
+  "id": "games-wrestling-1828",
+  "title": "Борьба и кулачный бой на учуге",
+  "place": {
+   "precision": "city"
+  },
+  "from": "<1828",
+  "to": null,
+  "change": "На рыбном промысле Всеволожских под Астраханью гостям показали калмыцкую борьбу и пляски и татарский кулачный бой. В бою победил русский.",
+  "sources": [
+   {
+    "title": "Учуги и взгляд на рыболовство в Астрахани, «Отечественные записки», октябрь 1828, с. 207–208",
+    "url": "https://archive.org/details/1828_20260228",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ },
+ {
+  "id": "games-chess-persians",
+  "title": "Шахматы у персиян",
+  "place": {
+   "precision": "city"
+  },
+  "from": 1824,
+  "to": 1835,
+  "change": "Астраханские персияне играли в шахматы в садах и в праздник Байрама.",
+  "sources": [
+   {
+    "title": "А. Павлов, О персиянах, водворившихся в Астрахани, 1845, с. 29 и 31",
+    "url": "https://archive.org/details/pavlovamrazgovorspustynnikomvhizhineio53",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ },
+ {
+  "id": "games-cossack-ride",
+  "title": "Казачья скачка 19 августа",
+  "place": {
+   "district": "za-boldoy",
+   "precision": "district"
+  },
+  "from": "<1841",
+  "to": null,
+  "change": "На равнине у Казачьего бугра, напротив Покрово-Болдинского монастыря, казаки стреляли и на полном скаку поднимали с земли монеты. Зрители сидели в палатках.",
+  "sources": [
+   {
+    "title": "М. С. Рыбушкин, Записки об Астрахани, 1841, с. 177",
+    "url": "https://archive.org/details/zapiskiobastrahani9",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new",
+  "note": "Место на карте определено только по описанию."
+ },
+ {
+  "id": "games-alchiki-1904",
+  "title": "Альчики на Калмыцком базаре",
+  "place": {
+   "district": "forpost",
+   "precision": "district"
+  },
+  "from": "<1904",
+  "to": null,
+  "change": "Среди кибиток дети «с азартом играли и бросали бараньи кости». Круковская называет альчики любимой игрой калмыцких детей. Правил она не описывает.",
+  "sources": [
+   {
+    "title": "С. К. Круковская, Астраханский край, 1904, с. 89–95",
+    "url": "https://archive.org/details/astrahanskijkraj28/page/n98/mode/1up",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "present"
+ },
+ {
+  "id": "games-races-1904",
+  "title": "Скачки на Калмыцком базаре",
+  "place": {
+   "district": "forpost",
+   "precision": "district"
+  },
+  "from": "<1904",
+  "to": null,
+  "change": "У базара устраивали скачки с призами, на них приезжали пароходиком из города.",
+  "sources": [
+   {
+    "title": "С. К. Круковская, Астраханский край, 1904, с. 89–95",
+    "url": "https://archive.org/details/astrahanskijkraj28/page/n98/mode/1up",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ },
+ {
+  "id": "games-diving-1930s",
+  "title": "Вышки для прыжков в Волгу",
+  "place": {
+   "address": "набережная Волги напротив улицы Свердлова",
+   "precision": "street"
+  },
+  "from": null,
+  "to": null,
+  "when": "1930-е годы",
+  "change": "На водной станции «Динамо» стояли вышки для прыжков в воду.",
+  "sources": [
+   {
+    "title": "Астрахань: набережная",
+    "url": "https://astrakhan.su/news/istorija-astrahani/naberezhnaya/",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ },
+ {
+  "id": "games-arcade-1980s",
+  "title": "Игровые автоматы в парке и «Октябре»",
+  "place": {
+   "precision": "city"
+  },
+  "from": null,
+  "to": null,
+  "when": "конец 1970-х и 1980-е годы",
+  "change": "Зал автоматов открылся в павильоне парка имени Горького в конце 1970-х. Потом автоматы перевезли на второй этаж кинотеатра «Октябрь» и в парк имени Карла Маркса.",
+  "sources": [
+   {
+    "title": "Призраки астраханского парка имени Горького",
+    "url": "https://ast-news.ru/node/prizraki-astrakhanskogo-parka-imeni-gorkogo-ot-lebedinki-do-volgi/",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "present",
+  "note": "Источник говорит об «эпохе легендарного „Морского боя“», а какие автоматы стояли, не перечисляет."
+ },
+ {
+  "id": "games-kila",
+  "title": "«Стенка на стенку» и кила",
+  "place": {
+   "precision": "city"
+  },
+  "from": 2023,
+  "to": 2023,
+  "when": "объявление от 12 октября 2023 года",
+  "change": "На Покров выходили стенка на стенку и играли в килу, старинную русскую игру с мячом.",
+  "sources": [
+   {
+    "title": "В Астрахани готовятся к массовому бою",
+    "url": "https://arbuztoday.ru/v-astraxani-gotovyatsya-k-massovomu-boyu/",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ },
+ {
+  "id": "games-fists-1906",
+  "title": "Кулачные бои Криуши и Ямгурчева на льду Кутума",
+  "place": {
+   "address": "Кутум у бывших Алексеевских бань, Ямгурчев",
+   "precision": "street"
+  },
+  "from": 1906,
+  "to": 1910,
+  "change": "Каждый зимний праздник на Кутуме криушинцы бились с ямгурчевцами, смотреть приходили и женщины с детьми. После газетных заметок бой перешёл от церкви Михаила Архангела к бывшим Алексеевским баням. В феврале 1910 года вице-губернатор запретил бои на Адмиралтейском затоне, толпа встречала полицию комьями снега.",
+  "sources": [
+   {
+    "title": "Чем жили. Азарт по-астрахански, выдержки из «Астраханского листка» 1906 года",
+    "url": "https://prozhektor.info/%D0%B1%D0%B5%D0%B7-%D1%80%D1%83%D0%B1%D1%80%D0%B8%D0%BA%D0%B8/chem-zhili-azart-po-astrahanski/",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new",
+  "note": "Газету читали в пересказе. Одна из последних массовых драк, по тому же рассказу, была в начале 1970-х."
+ },
+ {
+  "id": "games-skating-1900s",
+  "title": "Катание на льду Кутума и Канавы",
+  "place": {
+   "address": "Кутум и Варвациевский канал",
+   "precision": "street"
+  },
+  "from": null,
+  "to": null,
+  "when": "начало XX века",
+  "change": "Зимой дети катались на льду Кутума и канала.",
+  "sources": [
+   {
+    "title": "Чем жили. Азарт по-астрахански, выдержки из «Астраханского листка» 1906 года",
+    "url": "https://prozhektor.info/%D0%B1%D0%B5%D0%B7-%D1%80%D1%83%D0%B1%D1%80%D0%B8%D0%BA%D0%B8/chem-zhili-azart-po-astrahanski/",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ },
+ {
+  "id": "games-street-1906",
+  "title": "Альчики и орлянка на улицах",
+  "place": {
+   "precision": "city"
+  },
+  "from": 1906,
+  "to": 1906,
+  "change": "На улицах, особенно на окраинах, играли в орлянку, альчики и карты. Для орлянки собирались на Стрелке, у купеческой пристани, в Обжорном ряду и у Эллинга.",
+  "sources": [
+   {
+    "title": "Чем жили. Азарт по-астрахански, выдержки из «Астраханского листка» 1906 года",
+    "url": "https://prozhektor.info/%D0%B1%D0%B5%D0%B7-%D1%80%D1%83%D0%B1%D1%80%D0%B8%D0%BA%D0%B8/chem-zhili-azart-po-astrahanski/",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "site": "new"
+ }
+]
