@@ -2,11 +2,12 @@ import {PI,TAU,sin,cos,mod,cream,gold,black,leather,sides} from './kit'
 import {person,handOf} from './people'
 import {wheel} from './vehicles'
 // Gait: stride in metres, share of the stride a foot is planted, lag of the fore
-// foot behind the hind one on its side (horse and dog walk, camel nearly paces),
+// foot behind the hind one on its side (horse, bull and dog walk, camel nearly paces),
 // body height, bob, and the bit on the head.
 export const walk={
  horse:{stride:1.7,plant:.62,lag:.25,h:1.29,bob:.028,bit:[.905,.51]},
  camel:{stride:1.9,plant:.62,lag:.07,h:1.49,bob:.035,bit:[1.133,.925]},
+ bull:{stride:1.52,plant:.64,lag:.25,h:1.17,bob:.02,bit:[.83,.1]},
  dog:{stride:.72,plant:.6,lag:.25,h:.385,bob:.008,bit:[0,0]}
 }
 export function gait(id,type,t,distance=null){
@@ -83,9 +84,47 @@ function dog(k,id,t,distance,collar){
  k.rod([-.285,y-.01,0],[...a,wag*.5],.062,patch,'t');k.rod([...a,wag*.5],[...b,wag],.05,tail==='curl'?pale:patch,'t')
  k.pop()
 }
-// harness: false for saddle or pack, true for a horse in shafts, 'collar' for a dog.
+// Breed, coats and yoke of the town bull are условно.
+const bulls=[[0x7a4630,0x4a2d24],[0xb98d5e,0x6a4a34],[0x3c3230,0x26211f],[0xcdbb9c,0x7a6650]]
+function bull(k,id,t,distance,detail,harness){
+ const {turn,h,nod}=gait(id,'bull',t,distance),[coat,dark]=bulls[mod(id,4)],horn=0xe0d2b0
+ k.shade(0,0,2.35,.9,.032)
+ k.egg(-.05,h,0,2.02,.9,.84,coat);k.egg(.5,h+.1,0,.94,.92,.78,coat)
+ k.egg(-.72,h+.1,0,.66,.72,.72,coat)
+ for(let front of sides)for(let side of sides){
+  const [step,lift]=distance==null?[0,0]:pace(walk.bull,turn,front,side)
+  const x=front*.6-(front<0?.06:0),z=side*.215,foot=[x+step-(front<0?.04:0),.097+lift*.12]
+  const knee=joint([x,h],foot,h*(front>0?.5:.55),h*(front>0?.425:.415),front)
+  if(front>0)k.rod([x,h,z],[...knee,z],.3,coat,'t')
+  else{
+   const stifle=[(x+knee[0])/2+.14,(h+knee[1])/2]
+   k.rod([x,h,side*.17],[...stifle,z],.42,coat,'t');k.rod([...stifle,z],[...knee,z],.27,coat,'t')
+  }
+  k.rod([...knee,z],[...foot,z],.135,dark,'t');k.egg(...knee,z,.165,.17,.15,coat)
+  k.part('t',foot[0]+.025,foot[1]-.024,z,.225,.146,.19,0x2c2422,-.6*lift)
+ }
+ k.push(.59,h+.037,0,0,1,nod)
+ k.rod([.02,.1,0],[.5,.24,0],.6,coat,'t');k.rod([.12,-.2,0],[.48,-.02,0],.26,coat,'t')
+ k.egg(.56,.27,0,.42,.42,.36,coat);k.rod([.55,.26,0],[.84,-.03,0],.36,coat,'t')
+ k.egg(.86,-.04,0,.23,.21,.27,dark);k.part('l',.5,.47,0,.22,.12,.2,dark)
+ for(let s of sides){
+  k.rod([.52,.42,s*.1],[.54,.5,s*.31],.085,horn,'t');k.rod([.54,.5,s*.31],[.62,.68,s*.35],.062,horn,'p')
+  k.part('p',.46,.33,s*.27,.11,.24,.07,coat,0,0,s*1.75);k.egg(.67,.33,s*.155,.05,.055,.04,black)
+  if(detail)k.rod([.5,.42,s*.17],[.83,.1,s*.145],.03,leather)
+ }
+ k.pop()
+ if(harness){
+  // Wooden yoke over the neck.
+  k.rod([.76,h+.56,-.36],[.76,h+.56,.36],.11,0x8a552c)
+  for(let s of sides)k.rod([.76,h+.56,s*.34],[.82,h-.24,s*.34],.055,0x8a552c,'b')
+ }
+ const swing=.1*sin(t*2.1+id)
+ k.rod([-.94,h+.32,0],[-1.09,h-.35,swing*.5],.09,coat,'t');k.egg(-1.1,h-.5,swing,.13,.36,.13,dark)
+}
+// harness: false for saddle or pack, true for an animal in shafts, 'collar' for a dog.
 export function animal(k,id,type,t,distance=null,detail=true,harness=false){
  if(type==='dog')return dog(k,id,t,distance,harness)
+ if(type==='bull')return bull(k,id,t,distance,detail,harness)
  const camel=type==='camel',{turn,h,nod}=gait(id,type,t,distance)
  const coat=camel?id%2?0xc38a51:0xdbac71:[0x884327,0xab6942,0x6a3828,0xcba078,0x604137][id%5]
  const dark=camel?0x865538:0x3a2521
@@ -106,7 +145,7 @@ export function animal(k,id,type,t,distance=null,detail=true,harness=false){
  }
  k.push(.59,h+.037,0,0,1,nod)
  if(camel){
-  k.rod([.095,.13,0],[.58,-.157,0],.456,coat,'t');k.egg(.58,-.086,0,.376,.41,.38,coat)
+  k.rod(harness?[-.1,-.02,0]:[.095,.13,0],[.58,-.157,0],.456,coat,'t');k.egg(.58,-.086,0,.376,.41,.38,coat)
   k.rod([.58,-.15,0],[.876,1.036,0],.347,coat,'t')
   k.egg(.947,1.038,0,.46,.36,.33,coat);k.egg(1.191,.96,0,.362,.185,.255,0xa96b41)
   k.egg(.938,1.196,0,.283,.122,.252,dark)
@@ -124,13 +163,21 @@ export function animal(k,id,type,t,distance=null,detail=true,harness=false){
  }
  k.pop()
  if(camel){
-  for(let x of [-.472,.387])k.egg(x,h+.404,0,.73,.752,.656,coat)
+  for(let x of [-.472,.387])harness?k.egg(x,h+.4,0,.64,.78,.54,coat,.1):k.egg(x,h+.404,0,.73,.752,.656,coat)
+  if(harness){
+   // Breast band, and a strap between the humps that carries the shafts.
+   for(let s of sides){
+    k.rod([.36,h+.1,s*.42],[.98,h-.03,s*.31],.085,leather,'b');k.rod([.98,h-.03,s*.31],[1.13,h-.09,0],.085,leather,'b')
+    k.rod([-.04,h+.44,0],[-.04,h+.27,s*.33],.09,leather,'b');k.rod([-.04,h+.27,s*.33],[-.04,h-.14,s*.41],.09,leather,'b')
+   }
+  }else{
   k.part('r',-.016,h+.373,0,.583,.287,.946,0x952b24)
   for(let s of sides){
    k.part('r',0,h+.164,s*.417,.895,.632,.328,0xa33628)
    for(let a of [-.354,0,.354])k.box(a,h+.171,s*.429,.056,.643,.338,gold)
    k.box(0,h+.181,s*.592,.875,.062,.025,0x23505b)
    k.rod([-.35,h+.545,s*.33],[.356,h+.545,s*.33],.28,cream)
+  }
   }
  }else if(harness){
   // Collar with wooden hames, a small back pad and its girth.
@@ -157,24 +204,64 @@ export function walkDog(k,id,t,distance){
 }
 // Hands of a seated person(), in that person's own frame.
 export const grip=(id,t)=>{const f=sin(t*1.6+id*5.6);return [.43+.06*f,.85+.052*f]}
-// A horse at x between two shafts. The bow joins their tips over the neck and
-// the tugs tie them to the collar. root and hand are points on the carriage.
-export function hitch(k,x,id,t,path,root,hand,wood=0x7b4a2a){
- k.push(x,0,0);animal(k,id,'horse',t,path,true,true);k.pop()
- const {h,bit}=gait(id,'horse',t,path),X=x+.74,Y=1.17
- const bow=a=>[X-.09*sin(a),Y+1.27*sin(a)**.8,.52*cos(a)]
- for(let i=0;i<10;i++)k.rod(bow(i*PI/10),bow((i+1)*PI/10),.07,wood,'b')
+// An animal at x between two shafts. A horse has a bow that joins their tips over
+// the neck, and tugs that tie them to the collar. Camels and bulls go without the
+// bow (условно). root and hand are points on the carriage.
+// tip: shaft end from x, height, half width. tug: where the harness takes it.
+// back: strap over the back. rein: points the reins pass, from x and h.
+const shafts={
+ horse:{tip:[.74,1.17,.525],tug:[.75,-.02,.31],back:[.08,.4,.17],rein:[[.1,.48,.15],[.7,.42,.31]],bit:.13},
+ camel:{tip:[.62,1.22,.56],tug:[.42,.09,.42],back:[-.04,-.14,.41],rein:[[-.05,.36,.46],[.55,.34,.4]],bit:.14},
+ bull:{tip:[.78,1.08,.56],tug:[.8,-.1,.34],back:null,rein:[[-.3,.5,.3],[.66,.62,.3]],bit:.15}
+}
+export function hitch(k,x,id,t,path,root,hand,wood=0x7b4a2a,type='horse'){
+ const {tip,tug,back,rein,bit:wide}=shafts[type]
+ k.push(x,0,0);animal(k,id,type,t,path,true,true);k.pop()
+ const {h,bit}=gait(id,type,t,path),X=x+tip[0],Y=tip[1],w=tip[2]
+ if(type==='horse'){
+  const bow=a=>[X-.09*sin(a),Y+1.27*sin(a)**.8,.52*cos(a)]
+  for(let i=0;i<10;i++)k.rod(bow(i*PI/10),bow((i+1)*PI/10),.07,wood,'b')
+ }
  for(let s of sides){
-  k.rod([root[0],root[1],s*root[2]],[X+.12,Y+.02,s*.525],.085,wood,'t')
-  k.rod([X,Y,s*.53],[x+.75,h-.02,s*.31],.06,black,'b')
-  k.rod([x+.08,h+.4,s*.17],[x+.08,1.1,s*.52],.035,black,'b')
-  const pad=[x+.1,h+.48,s*.15],neck=[x+.7,h+.42,s*.31]
+  k.rod([root[0],root[1],s*root[2]],[X+.12,Y+.02,s*w],.085,wood,'t')
+  k.rod([X,Y,s*(w+.005)],[x+tug[0],h+tug[1],s*tug[2]],.06,black,'b')
+  if(back)k.rod([x+back[0],h+back[1],s*back[2]],[x+back[0],1.1,s*(w-.005)],.035,black,'b')
+  const [pad,neck]=rein.map(p=>[x+p[0],h+p[1],s*p[2]])
   k.rod([hand[0],hand[1],s*.134],pad,.026,leather,'b');k.rod(pad,neck,.026,leather,'b')
-  k.rod(neck,[x+bit[0],bit[1],s*.13],.026,leather,'b')
+  k.rod(neck,[x+bit[0],bit[1],s*wide],.026,leather,'b')
  }
 }
-export function cart(k,id,y,t,path,cargo=true,harness=true){
- const wood=0x9b582d
+const loads={
+ sacks(k){for(let i=0;i<4;i++)k.egg(-1.07+(i%2)*.632,1.105,Math.floor(i/2)*.43-.215,.872,.568,.569,i%2?0xd4a551:0xe6bf78)},
+ carriage(k){
+  k.part('r',-.548,1.394,0,1.65,1.215,1.2,0x363637)
+  k.part('r',-.546,2,0,1.71,.122,1.28,leather)
+  for(let s of sides){k.box(-.54,1.544,.607*s,1.339,.663,.033,gold);k.box(-.54,1.544,.631*s,1.23,.579,.035,0x43505c)}
+ },
+ // The water carrier's cask lies along the cart, with a bung and a tap.
+ barrel(k){
+  k.part('c',-.5,1.33,0,.98,1.5,.98,0x9a6a3c,PI/2)
+  for(let x of [-1.17,-.72,-.28,.17])k.part('c',x,1.33,0,1.005,.06,1.005,0x4a4644,PI/2)
+  k.box(-.5,1.84,0,.26,.08,.26,wood);k.rod([-1.24,.98,0],[-1.42,.95,0],.06,0x4a4644)
+  for(let x of [-1.05,.05])k.box(x,.87,0,.12,.14,.98,wood)
+ },
+ bales(k){
+  for(let [x,y,z] of [[-1.02,1.09,0],[-.1,1.09,0],[-.56,1.58,0]]){
+   k.part('r',x,y,z,.86,.5,1,x<-.9?0xb9a27a:0xa98f68)
+   for(let a of [-.22,.22])k.box(x+a,y,z,.035,.515,1.015,0x5b4630)
+  }
+ },
+ // Astrakhan watermelons.
+ melons(k){
+  for(let i=0;i<20;i++){
+   const top=i>14,x=top?-1.05+(i-15)*.26:-1.25+(i%5)*.37,z=top?.13*(i%2?1:-1):(Math.floor(i/5)-1)*.35
+   k.part('l',x,top?1.27:.99,z,.35,.34,.34,[0x3f6b35,0x55803f,0x2f5630][i%3],i,i*2)
+  }
+ }
+}
+const wood=0x9b582d
+// options are described at the top of people.js. The driver sits on the front box.
+export function cart(k,id,y,t,path,cargo=true,harness=true,{animal:type='horse',driver=null,load=cargo?'sacks':'carriage'}={}){
  k.shade(-.24,0,3.8,1.52)
  k.box(-.25,.737,0,2.52,.164,1.153,wood)
  for(let s of sides){
@@ -182,20 +269,14 @@ export function cart(k,id,y,t,path,cargo=true,harness=true){
   if(!harness)k.box(1.84,.92,s*.55,2.583,.081,.072,wood)
   for(let a of [-1.02,.64])wheel(k,a,.474,s*.687,.475,path/.475,true)
  }
- if(cargo){
-  for(let i=0;i<4;i++)k.egg(-1.07+(i%2)*.632,1.105,Math.floor(i/2)*.43-.215,.872,.568,.569,i%2?0xd4a551:0xe6bf78)
- }else{
-  k.part('r',-.548,1.394,0,1.65,1.215,1.2,0x363637)
-  k.part('r',-.546,2,0,1.71,.122,1.28,leather)
-  for(let s of sides){k.box(-.54,1.544,.607*s,1.339,.663,.033,gold);k.box(-.54,1.544,.631*s,1.23,.579,.035,0x43505c)}
- }
+ loads[load](k)
  k.box(.673,1.051,0,.4,.455,.956,leather)
  k.box(1.12,.865,0,.34,.05,.9,wood)
  if(!harness)return
- k.push(.703,.885,0,0,.97);person(k,id*3,y,t,null,'sit');k.pop()
+ k.push(.703,.885,0,0,.97);person(k,id*3,y,t,null,'sit',true,null,driver);k.pop()
  const [x,h]=grip(id*3,t)
- // A cart that has not moved is parked: its horse stands.
- hitch(k,2.57,id,t,path||null,[.66,.72,.5],[.703+.97*x,.885+.97*h])
+ // A cart that has not moved is parked: its animal stands.
+ hitch(k,type==='camel'?2.68:2.57,id,t,path||null,[.66,.72,.5],[.703+.97*x,.885+.97*h],undefined,type)
 }
 export function bird(k,t,white=true){
  for(let s of sides){

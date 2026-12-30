@@ -1,6 +1,7 @@
 import {atYear} from './portraits'
 import {rafTraffic,isQuayStreet} from './raf'
 import {flotilla} from './river'
+import {folk,passer,harnessed} from './folk'
 import {platformLife} from './platforms'
 import {traffic,transportLane} from './mobility'
 import {excavate} from './dig'
@@ -43,7 +44,7 @@ export function streets(rend,D,sky,water){
     let rail=((y===1985||y===1987)&&isQuayStreet(a,D))||(y>=1975&&!!street)||onTrack(x+dx*.5,z+dz*.5,1.5)
     let vehicle=y>=1975||y>=1862&&y<=1925&&['Соборная','Никольская','Екатерининская','Полицейская','Большие Исады'].includes(street)
     if(y===1925&&street==='Соборная')vehicle=false
-    roads.push({vehicle,x,z,len,dx:dx/len,dz:dz/len,az,w:w*(y<1817?.52:1),walk:w<6||surface==="wood",rail,central,seed:roads.length+1})
+    roads.push({vehicle,x,z,len,dx:dx/len,dz:dz/len,az,w:w*(y<1817?.52:1),walk:w<6||surface==="wood",rail,central,seed:roads.length+1,street})
    }
   }
 
@@ -70,7 +71,7 @@ export function streets(rend,D,sky,water){
   let count=0
   const dogs=dogYears.find(d=>year>=d.from&&year<=d.to)
   for(let a of relevant){
-   let {vehicle,x,z,az,dx,dz,w,len,walk,rail,central,seed}=a
+   let {vehicle,x,z,az,dx,dz,w,len,walk,rail,central,seed,street}=a
    const on=(u,side,dir=1,scale=1,vehicle=false)=>{
     if(u<1||u>len-1)return false
     const px=x+dx*u-dz*side,pz=z+dz*u+dx*side
@@ -97,7 +98,8 @@ export function streets(rend,D,sky,water){
       let u=mod(j*per+shift+dir*speed*t,Math.ceil(len/per)*per)
       if(!on(u,w<6.8?0:dir*w*.217,dir,1,true))continue
       if(modern)car(k,n,year,t*speed,year>=1970&&w>=9&&n%6===0)
-      else cart(k,n,year,t,t*speed,n%2===1)
+      // The leg from x 1746 leads to the market at Большие Исады.
+      else cart(k,n,year,t,t*speed,n%2===1,true,harnessed(year,n,n%2===1,x===1746&&dir>0&&j<2))
       k.pop()
      }
     }
@@ -111,10 +113,10 @@ export function streets(rend,D,sky,water){
      // Steps are counted in the figure's own scale, or the feet slide.
      const size=.927+.089*hash(n)
      if(!on(u,off,dir,size))continue
-     person(k,n,year,t,dist/size,'',a.near<52**2)
+     person(k,n,year,t,dist/size,'',a.near<52**2,null,passer(year,street,n,x))
      if(dogs&&!dogs.stray&&n%dogs.every===0)walkDog(k,n,t,dist/size)
      else if(n%4===0){
-      k.push(.29,0,.68,0,.953);person(k,n+1,year,t,dist/size/.953,'',a.near<52**2);k.pop()
+      k.push(.29,0,.68,0,.953);person(k,n+1,year,t,dist/size/.953,'',a.near<52**2,null,passer(year,street,n+1,x));k.pop()
      }
      k.pop()
     }
@@ -140,6 +142,7 @@ export function streets(rend,D,sky,water){
   rafTraffic(k,D,year,t,cp,visible)
   excavate(k,year,t,cp,visible)
   flotilla(k,year,t,cp,visible,D)
+  folk(k,year,t,cp,visible)
   // Visitors on the pedestrian paths inside the walls.
   const lanes=[[12,140,151,140],[-162,152,-29,150],[108,27,178,32],[44,56,94,58],[175,35,226,37]]
   for(let [i,[x,z,X,Z]] of lanes.entries()){

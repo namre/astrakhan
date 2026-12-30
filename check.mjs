@@ -666,6 +666,73 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  for(const [y,n] of [[1871,0],[1880,0],[1896,15],[1908,15],[1909,16]]){const all=keys(y);assert.equal(gone.filter(k=>all.has(k)).length,n,'houses '+y)}
  console.log({kriusha:count,returned:gone.length})
 }
+// People of 1896-1900: on land, clear of houses, walls, rails, streets and posed figures.
+{
+ const {groups,members,floor,folk,passer,harnessed}=load('folk'),{roles}=load('people'),{inside,lineDistance,waterAt,isWater,defensesAt}=load('fortifications')
+ const {network,exclusion}=load('railway'),{Kit}=load('figures'),T=require('three')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),count={}
+ assert.equal(new Set(groups.map(g=>g.id)).size,groups.length)
+ for(const g of groups)assert(g.years[0]>=1896&&g.years[1]<=1900&&g.place&&g.who&&g.source&&[g.role].flat().every(r=>r===null||roles[r]),g.id)
+ // Signs are painted on a canvas. Their picture does not matter here.
+ const blank=new Proxy(function(){},{get:(t,key)=>key===Symbol.toPrimitive?()=>10:key==='width'||key==='height'?10:blank,set:()=>true,apply:()=>blank,construct:()=>blank})
+ const posed=y=>{
+  const out=[],m=new T.Matrix4(),box=new T.Box3(),page=globalThis.document
+  globalThis.document={createElement:()=>blank}
+  for(const id of ['parade','nikolskaya','kosa','river']){
+   const k=new Kit(new T.Group()),f=load(id);(f[id]||f.riverbank)(k,y,D)
+   for(const [shape,part] of Object.entries(k.parts))if(shape!=='s'){
+    part.geometry.computeBoundingBox()
+    for(let i=0;i<part.count;i++){
+     part.getMatrixAt(i,m);const {min:a,max:b}=box.copy(part.geometry.boundingBox).applyMatrix4(m)
+     // Paving, roofs and wires do not block. Slanted decks have empty box corners.
+     if(b.y>.2&&a.y<1.9&&b.x-a.x<4&&b.z-a.z<4)out.push([a.x,a.z,b.x,b.z])
+    }
+   }
+   k.dispose()
+  }
+  globalThis.document=page;return out
+ }
+ for(const y of [1896,1900]){
+  const roads=roadsAt(y,D),wet=waterAt(y,D),shores=D.w.filter(w=>isWater(y,...w)).flatMap(w=>w[1]).map(a=>pairs(a)),onTrack=exclusion(network(y))
+  const near=(a,r=60)=>groups.some(g=>a.some(([x,z],i)=>Math.min(lineDistance(g.x,g.z,[a[i?i-1:a.length-1],[x,z]]))<r))
+  const houses=buildingsAt(y,D,roads).map(b=>[b.key,pairs(b.a)]).filter(b=>near(b[1])),walls=defensesAt(y).curtain,things=posed(y),taken=[]
+  count[y]=[0,0]
+  for(const g of groups.filter(g=>y>=g.years[0]&&y<=g.years[1])){
+   const mine=[];count[y][0]++;count[y][1]+=g.count
+   for(let t=0;t<(g.form==='haul'?60:1);t+=1)for(const p of members(g,t))for(const [x,z,r] of floor(p)){
+    const say=[y,g.id,p.what,Math.round(x),Math.round(z)].join(' ')
+    assert(!wet(x,z)&&shores.every(a=>lineDistance(x,z,[...a,a[0]])>r),say+' water')
+    for(const [key,a] of houses)assert(!inside(x,z,a)&&lineDistance(x,z,[...a,a[0]])>r,say+' house '+key)
+    for(const w of walls)assert(lineDistance(x,z,[w.a,w.b])>3+r,say+' wall')
+    assert(!onTrack(x,z,r),say+' rails')
+    // Beyond the lane of carts and the two rows of walkers.
+    for(const [w,,a,,name] of roads)assert(lineDistance(x,z,pairs(a))>w/2+.7+r,say+' '+name)
+    for(const [l,b,R,f] of things)assert(x+r<l||x-r>R||z+r<b||z-r>f,say+' posed figure')
+    if(!t||g.form==='haul')mine.push([x,z,r])
+   }
+   for(const [x,z,r] of mine)for(const [X,Z,q,id] of taken)assert(Math.hypot(x-X,z-Z)>r+q-.15,[y,g.id,'meets',id].join(' '))
+   taken.push(...mine.map(a=>[...a,g.id]))
+  }
+ }
+ // Porters go where they look, at the pace of their steps.
+ for(const g of groups.filter(g=>g.form==='haul'))for(let t=0;t<60;t+=.37)members(g,t).forEach((p,i)=>{
+  if(p.what!=='person')return
+  const q=members(g,t+.01)[i],d=q.steps-p.steps,dx=q.x-p.x,dz=q.z-p.z
+  assert(d>0&&Math.abs(Math.hypot(dx,dz)-d)<1e-3&&dx*Math.cos(p.heading)-dz*Math.sin(p.heading)>.99*d,g.id)
+ })
+ const eye={x:1867,y:3,z:300},drawn=(y,cp=eye,seen=()=>true)=>{const k=new Kit(new T.Group());folk(k,y,3,cp,seen);assert.equal(k.depth,0);const n=Object.values(k.parts).reduce((a,p)=>a+p.count,0);k.dispose();return n}
+ assert(drawn(1896)>200&&drawn(1900)>200)
+ for(const y of dates.filter(y=>y<1896||y>1900))assert.equal(drawn(y),0,'people of 1896 in '+y)
+ assert.equal(drawn(1896,{x:1867,y:3,z:900}),0);assert.equal(drawn(1896,eye,()=>false),0)
+ let camels=0,cast=0,home=0
+ for(let n=0;n<6000;n++){
+  camels+=harnessed(1896,n,n%2===1).animal==='camel'
+  cast+=!!passer(1896,'Соборная',n);home+=!!passer(1896,'Бело-Мечетная и Кирочная',n,300)
+  for(const y of [1895,1901,2026])assert(passer(y,'Соборная',n)===null&&harnessed(y,n,true)===undefined)
+ }
+ assert(Math.abs(camels/6000-1/6)<.02&&Math.abs(cast/6000-1/4)<.02&&Math.abs(home/6000-1/2)<.03)
+ console.log({folk:count,camels:camels/6000})
+}
 {
  const {plates,pose,cameraFrame}=load('plateViews')
  const {trail}=load('volgaWalk'),{network}=load('railway')
