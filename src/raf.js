@@ -83,19 +83,24 @@ export function raf(k,d){
  k.box(2.541,1.167,0,.013,.087,.022,ivory);k.box(2.541,1.211,0,.013,.019,.101,ivory)
 }
 const wireBlue=0x385562
-// Entrance and terraces of the former stadium. PastVu 213405, 276766
-// and 15 Sept 1979. The 21st-century reconstruction has a different bowl.
-function stadium(k,tree){
+// Entrance and terraces of the stadium. PastVu 213405, 276766 and 15 Sept 1979.
+// The bowl was closed in 1980. Before that only the sides had concrete stands (1974),
+// how the ends looked is not known, here they are turf. The masts are from 1968.
+// The earth bank of 1955 is in landmarks20.js. The bowl kept its shape until the
+// works of 2013: https://volgar-fc.ru/stadium.
+function stadium(k,tree,y){
+ const closed=y>=1980
  k.push(1514,0,-3452,-.12)
  const cream=0xf5dfb2,body=0xb3a282
- k.box(0,.134,0,116,.06,174,0xb36a43)
+ k.box(0,.134,0,closed?116:96,.06,closed?174:112,0xb36a43)
+ if(!closed)for(const z of [-56,56])k.part('c',0,.134,z,97,.06,97,0xb36a43)
  k.box(0,.19,0,72,.025,105,0x78914d)
  for(const s of [-1,1]){
   for(let i=0;i<11;i++)k.box(s*(48+i*1.86),.4+i*.52,0,2.1,1.13,112,i%2?body:0xa79172)
   for(let j=0;j<20;j++){
    const a=(j+.5)*PI/20
    k.push(57*Math.cos(a),0,s*(56+48*Math.sin(a)),-s*a)
-   for(let i=0;i<6;i++)k.box(3.21*i-8,.46+i*.92,0,3.8,1.31,10.65,i%2?body:0xaf9e88)
+   for(let i=0;i<(closed?6:3);i++)k.box(3.21*i-8,.46+i*.92,0,3.8,1.31,10.65,closed?i%2?body:0xaf9e88:0x81955a)
    k.pop()
   }
   for(const z of [-71,71]){
@@ -121,7 +126,7 @@ function stadium(k,tree){
 }
 export function avenue(k,D,y,tree){
  if(y<1975)return
- if(y<2002)stadium(k,tree)
+ if(y<2013)stadium(k,tree,y)
  const {at,length,parts}=riversideRoute(D)
  for(let p of parts){
   if(p.i!==1727)continue
