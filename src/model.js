@@ -24,6 +24,7 @@ import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
 import {yearOf} from './register'
 import {sites} from './temples'
+import {parkOpen,lawn,alleys,forecourt,parkTrees,gardenBeds} from './leisure'
 import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
 import {formOf} from './dated'
@@ -931,7 +932,7 @@ export function buildScene(canvas,D){
   const buildings=cinemaBlock(buildingsAt(year,D,roads),year)
   // Houses beyond the plans and photographs and the added monuments are new to the street
   // scenes up to 2010, so are the houses of 1942: no tree or passer-by stands inside them.
-  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.key>=0&&yearOf(b.key,D).by==='monument'))
+  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   const wet=waterAt(year,D)
   decks=bridgesAt(year,roads);wetAt=wet;stood=null
@@ -947,6 +948,7 @@ export function buildScene(canvas,D){
   }
   if(year>=1975)for(const points of D.g)flat(gr,[points],-.07,choose([0x92a568,0x739547,0xabc16c,0xa7ab62]))
   flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
+  if(parkOpen(year))flat(gr,[lawn],-.066,0x8f9d5c)
   for(const b of buildings)if(b.kind==='site')flat(gr,[b.a],-.05,0xa88a64)
   if(year>=1900&&year<1958)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
@@ -1008,6 +1010,7 @@ export function buildScene(canvas,D){
    pad(-8.1,9.3,-62,32,-.004)
    pad(-157,139,-5.27,5.23,-.003)
   }
+  if(parkOpen(year))for(const [x,z,X,Z] of [...alleys,...forecourt])strip(st,x,z,X,Z,4.4,-.05,0xd8bd8f)
   put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
   const landmarks=sites(year,D,roads,decks.at)
@@ -1038,6 +1041,7 @@ export function buildScene(canvas,D){
     for(let a of [-1,1])period.box(58,.164,-11.592+a*.762,231,.131,.113,0x413a32)
     period.pop();continue
    }
+   if(kind==='lost'){landmarks.find(t=>t.key===key).lot=lot;continue}
    if(kind==='church'||style==='mass')continue
    if(kind==='site'){extras.push(lot);buildingSite(period,a);continue}
    let dx=Math.floor(a[0]/500),dz=Math.floor(a[1]/500),k=dx+' '+dz
@@ -1096,6 +1100,7 @@ export function buildScene(canvas,D){
   roadside(period,year,D,tree)
   canalWorks(period,year)
   works42(period,year)
+  gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)
   historicFigure(period,year)
@@ -1113,6 +1118,7 @@ export function buildScene(canvas,D){
     for(let i=0;i<l;i+=6.5)tree(x+(X-x)*i/l+rand()*3,z+(Z-z)*i/l+rand()*3)
    }
   }
+  if(parkOpen(year))for(const p of parkTrees)if(!wet(p[0],p[1]))tree(...p)
   if(year<1817){
    for(let j=0;j<4;j++)for(let i=0;i<9;i++){
     let x=-135+i*31,z=65+j*32
