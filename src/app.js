@@ -1065,34 +1065,37 @@ function openHouse(code,date){
  if(!same)pinPlace(uid,title,[x,z],D.b[i][0])
  changeYear(y);syncHash(uid+'-'+y)
 }
-const satelliteNote=y=>'Место застроено к '+y+' году по спутниковым данным. Год постройки дома неизвестен.'
-const builtNote=({state,value,by})=>(state==='before'?'Год постройки: до ':'Год постройки: ')+value+(by==='dataset'?', по данным how-old-is-this.house':by==='osm'?', по данным OpenStreetMap':'')
-// Floors, flats and names load with the first search, see register/.
+const builtNote=({state,value})=>(state==='before'?'Построен до ':'Год постройки: ')+value
+// Names and links load with the first search, see register/.
 let factsLoad
 const loadFacts=()=>factsLoad??=unpack([(useEnglish?'../':'')+'data/houses.bin']).then(addFields).catch(()=>{factsLoad=null})
 const factText=({type,values},v)=>values?values[v][useEnglish?'en':'ru']:type==='text'&&useEnglish?latin(v):v
-const factRows=i=>{const all=houseFacts(i,D);return Object.entries(houseFields).filter(([k,f])=>f.card&&all[k].state==='known').map(([k,f])=>({...all[k],text:f.card[useEnglish?'en':'ru']+': '+factText(f,all[k].value)}))}
+const factRows=i=>{const all=houseFacts(i,D);return Object.entries(houseFields).filter(([k,f])=>f.card&&all[k].state==='known').map(([k,f])=>({...all[k],field:k,text:(f.card[useEnglish?'en':'ru']?f.card[useEnglish?'en':'ru']+': ':'')+factText(f,all[k].value)}))}
 const factLinks=i=>{const all=houseFacts(i,D);return Object.entries(houseFields).filter(([k,f])=>f.link&&all[k].state==='known').map(([k,f])=>linkOut(all[k].value,f.link[useEnglish?'en':'ru']))}
-const factSource=({by,source})=>by==='dataset'?linkOut(source,'how-old-is-this.house · ODbL'):by==='satellite'?linkOut(source,'World Settlement Footprint Evolution · © DLR'):by==='osm'?linkOut(source,'OpenStreetMap · ODbL'):/^https?:/.test(source)?linkOut(source,new URL(source).hostname.replace('www.','')):'<span>'+escape(source)+'</span>'
-// A house without a card in our catalogue stays in the year on the scale, with a word
-// on what is known.
-function openAddressHouse(title,x,z){
- const house=houseNote(year,D,x,z)
- if(!house)return false
+const factSource=({by,source})=>by==='dataset'?linkOut(source,'how-old-is-this.house · ODbL'):by==='osm'?linkOut(source,'OpenStreetMap · ODbL'):/^https?:/.test(source)?linkOut(source,new URL(source).hostname.replace('www.','')):'<span>'+escape(source)+'</span>'
+// Only a listed monument has something to tell: it has a link in the register. Any
+// other house gets no text beyond its address. The assumed houses never do.
+function openAddressHouse({key,h,year:built,note},title,x,z){
+ const links=note==='mass'?[]:factLinks(key)
+ if(!links.length)return false
  returnList=null
- const {note,key}=house
- const text=note==='place'?satelliteNote(year):note==='undated'?'Год постройки дома неизвестен.':(note==='mass'?'Условный дом по старому плану. На его месте теперь стоит другой. ':'')+builtNote(house.year)+'.'
- sheet('house',icon('ChevronLeft',15)+' Здания','<div class="label">'+year+' год</div><h2>'+escape(title)+'</h2><p>'+text+'</p><div id="houseFacts"></div>')
- // The register describes the house of today, not the assumed one before it.
- const place=$('#houseFacts'),fill=()=>{
-  const rows=note==='mass'?[]:factRows(key),links=note==='mass'?[]:factLinks(key)
-  const sources=[...new Set([...(note==='undated'?[]:[house.year]),...rows].map(factSource)),...links]
-  if(place.isConnected)place.innerHTML=(rows.length?'<div class="minor">'+rows.map(r=>escape(r.text)).join('<br>')+'</div>':'')+(sources.length?'<h3>Источники</h3><div class="origins">'+sources.join('')+'</div>':'')
- }
- fill();loadFacts().then(fill)
- pinPlace('house-at-'+key,title,[x,z],house.h)
- changeYear(year);syncHash(String(year))
+ // The names exist only in Russian, so the English card keeps to the address.
+ const rows=factRows(key).filter(r=>!useEnglish||r.field!=='name'),name=rows.find(r=>r.field==='name'),dated=note==='dated'||note==='before'
+ const sources=[...new Set([...(dated?[built]:[]),...rows].map(factSource)),...links]
+ sheet('house',icon('ChevronLeft',15)+' Здания','<div class="label">'+(year===2026?'Сегодня':year+' год')+'</div><h2>'+escape(name?name.text:title)+'</h2>'+(name?'<div class="minor">'+icon('MapPin',14)+' '+escape(title)+'</div>':'')+rows.filter(r=>r!==name).map(r=>'<p>'+escape(r.text)+'</p>').join('')+(dated?'<p>'+builtNote(built)+'</p>':'')+'<h3>Источники</h3><div class="origins">'+sources.join('')+'</div>')
+ pinPlace('house-at-'+key,title,[x,z],h)
+ changeYear(year);syncHash(year===2026?'':String(year))
  return true
+}
+// The answer waits for the names and links, unless another one was asked for since.
+let asked=0
+async function goToAddress(title,x,z){
+ const turn=++asked
+ await loadFacts()
+ if(turn!==asked||state!=='search')return
+ const house=year>=1975&&houseNote(year,D,x,z)
+ if(house&&openAddressHouse(house,title,x,z))return
+ pick(house?year:2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64});toast(title,4600)
 }
 const hoith='https://how-old-is-this.house'
 const wsf='https://geoservice.dlr.de/web/datasets/wsf_evo'
@@ -1191,11 +1194,7 @@ body.addEventListener('click',e=>{
  else if('lib' in item)library(item.lib)
  else if(item.pos){
   const [x,z]=item.pos.split(',').map(Number)
-  if(year>=1975&&year<2026&&openAddressHouse(item.label,x,z))return
-  pick(2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64})
-  const today=houseNote(2026,D,x,z)
-  const say=()=>toast([item.label,...(today?[today.year.by&&today.year.by!=='satellite'?builtNote(today.year):'Год постройки дома неизвестен',...factRows(today.key).map(r=>r.text)]:[])].join('. '),4600)
-  today?loadFacts().then(say):say()
+  goToAddress(item.label,x,z)
  }
 })
 function library(id=''){
@@ -1256,7 +1255,7 @@ async function share(){
 for(const b of all('[data-share]'))b.onclick=share
 $('#help').onclick=$('#accuracy').onclick=()=>{
  if(state==='help'){closePanel();return}
- sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>С 1975 года почти 17 400 из 30 тысяч домов показаны по годам постройки из набора how-old-is-this.house, версия 2023 года. Из них 3475 отмечены просто как построенные до 1917 года. Набор собран из открытых источников и ошибается: у старого дома в нём иногда стоит год перестройки. Файл выпущен в 2023 году, но дома в нём показаны примерно на начало 2022 года. Более новых, снесённых и прежних домов на том же месте в нём нет. Этажи, квартиры и названия в карточке тоже взяты из него. Памятники, старые планы и датированные фотографии важнее этого набора. В 1985–2010 годах дом без даты появляется, когда место под ним отмечено на спутниковой карте как застроенное. Карта не различает дома внутри старых кварталов: из 2938 домов, построенных после 2007 года, она отнесла к уже застроенным местам 2595. Высотки от 36 метров без даты показаны с 2011 года: из 63 таких домов с известным годом 53 построены после 2007-го.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
+ sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
 canvas.onpointerdown=e=>{
  if(mobile()&&!panel.hidden&&state!=='story'&&state!=='ride'&&state!=='place'&&state!=='walk'&&state!=='walls'&&state!=='photos')closePanel()

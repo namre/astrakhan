@@ -1080,8 +1080,10 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  }
  assert(told>300)
  for(const [i] of listed){const [x,z]=inner(D.b[i][2]);if(x!==undefined)assert.equal(houseNote(2007,D,x,z),null)}
- for(const [dir,line] of [['docs','по спутниковым данным. Год постройки дома неизвестен'],['docs','по данным how-old-is-this.house'],['docs','Год постройки: до '],['docs/en','according to satellite data. The year the house was built is unknown'],['docs/en','according to how-old-is-this.house'],['docs/en','Year built: before ']]){
+ for(const [dir,line] of [['docs','how-old-is-this.house'],['docs','Построен '],['docs/en','how-old-is-this.house'],['docs/en','Built ']]){
   const app=read(dir+'/app.js').replace(/\\u([\da-f]{4})|\\x([\da-f]{2})/gi,(_,a,b)=>String.fromCharCode(parseInt(a||b,16)));assert(app.includes(line)&&app.includes('© DLR'),dir)
+  // Ordinary houses carry no text.
+  for(const extra of ['Год постройки дома неизвестен','Условный дом','Этажей','Квартир:'])assert(!app.includes(extra),extra)
  }
  // The register with an invented correction and a new field. Nothing here is a fact.
  {
@@ -1100,7 +1102,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   addFields(more)
   const h=house(id,D)
   assert.deepEqual(h.year,{state:'known',value:1964,by:'correction',source:'https://example.org/house-passport'})
-  assert.deepEqual([h.floors.state,h.material.value,h.material.source,h.architect.state],['unknown','brick','Invented for the tests','unknown'])
+  assert.deepEqual([h.material.value,h.material.source,h.architect.state],['brick','Invented for the tests','unknown'])
   // It counts in every year on the scale, the dataset only from 1975 on.
   assert.deepEqual([1957,1970,1975,2026].map(y=>!!at(y,id)),[false,true,true,true])
   assert.deepEqual([1970,1975,1985].map(y=>buildingsAt(y,D).some(b=>b.key===id)),[false,false,true])
@@ -1111,7 +1113,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   // Without the example everything comes from the base.
   const plain=load('register',bare);plain.addFields(ready.more)
   assert(!/жилой дом\t|\tбул\. Победы/i.test(ready.more.name))
-  assert.deepEqual([plain.house(id,D).year.value,plain.house(id,D).floors],[1982,{state:'known',value:4,by:'dataset',source:F.meta.source}])
+  assert.deepEqual([plain.house(id,D).year.value,plain.house(id,D).floors],[1982,undefined])
   // What a correction cannot change here: these years and scenes have their own file.
   for(const [i,h] of register.readCorrections(F).found)assert(!h.set.year||!own0(i),'corrections.json: record ('+h.address+'), field "year" is already set in src/atlas.json, src/dated.js, src/register.js or src/nikolskayaLots.js, change it there')
  }
