@@ -1613,10 +1613,11 @@ window.addEventListener('message',e=>{
  if(e.data==='close-archive'){$('#library').hidden=true;remember();(matching?$('#readPrint'):canvas).focus();draw()}
  if(e.data?.goStory){$('#library').hidden=true;story(find(e.data.goStory))}
 })
-import {normal,queryOf,addressList,findAddresses,makeIndex,findRows} from './search'
+import {normal,queryOf,addressList,findAddresses,makeIndex,findRows,formerStreets,findFormer} from './search'
 const norm=normal
 let addressRows,searchData,searchTask,cityIndex
 const addresses=()=>addressRows??=addressList(D,useEnglish)
+let formerRows
 function buildIndex(data){
  const add=makeIndex(data?.names)
  return {
@@ -1657,6 +1658,8 @@ function search(){
   group('Исторические прогулки',findRows(index.walks,query),r=>item('place',r.ids[0],'Footprints',r.title,r.caption||placeById(r.ids[0])?.title))
   group('Архив',findRows(index.archive,query),([id,title,date,kind])=>item('lib',id,'BookOpen',title,kind+' · '+date),1)
   if(query.text.length>1&&!isYear){
+   const old=findFormer(formerRows??=formerStreets(D,useEnglish),query)
+   if(old.length)groups.push({title:'Прежние названия улиц',rows:old,score:1.5,view:({street,name,door:[title,x,z],years})=>'<button class="item" data-label="'+escape(title)+'" data-pos="'+x+','+z+'">'+icon('MapPin')+'<span>'+escape(street)+'<small>'+escape(name)+', '+years+'</small></span></button>'})
    const skip=new Set(spots.map(({item:p})=>p.x+','+p.z))
    const hits=findAddresses(addresses(),query,skip)
    if(hits.length)groups.push({title:'На современной карте',rows:hits,score:query.number?2.5:5,view:([name,x,z])=>'<button class="item" data-label="'+escape(name)+'" data-pos="'+x+','+z+'">'+icon('MapPin')+'<span>'+escape(name)+'</span></button>'})
