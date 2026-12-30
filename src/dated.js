@@ -101,6 +101,14 @@ export const temples=new Map([
  [23171,{from:1917,h:11,at:'улица Красная набережная 67',source:'https://pastvu.com/p/1364960',phases:[
   {from:1917,form:'lookout',source:'https://pastvu.com/p/1364960',guess:'year of building, the register only says before 1917'},
   {from:1976,form:'stump',source:'https://pastvu.com/p/1364960',guess:'the month of the fire of 1975, so 1975 still shows the lookout; the roof over the brick base'}]}],
+ // Forms of soviet20.js. The house of 1937 has its year from the catalogue.
+ [1480,{from:1937,h:22,at:'Советская улица 25/10',source:'https://ast-news.ru/node/sovetskie-simvoly-astrakhanskoy-mentalnosti/',phases:[
+  {from:1937,form:'communal',source:pastvu+'2610931',guess:'colours of 1984 for all years, the yard, how many balconies on Sovetskaya'}]}],
+ [156,{from:1963,h:15,at:'улица Татищева 20А',source:'https://prozhektor.info/culture/moi-universitety-kak-v-astrahani-chut-ne-poyavilsya-institut-imeni-maksima-gorkogo/',phases:[
+  {from:1963,form:'institute',source:pastvu+'1790559',guess:'1963 is the year of the move, the house may be a little older; PastVu says 1946-1950, but the house of 1961 next door is on the same picture; colours, the yard'}]}],
+ [17167,{from:1969,h:12,at:'улица Космонавта Комарова 57',source:'https://how-old-is-this.house',phases:[
+  {from:1969,form:'club',source:pastvu+'2236033',guess:'the look after 1991, the sides and the yard'},
+  {from:2024,form:'',source:pastvu+'2236033'}]}],
  // Not a temple, but the same kind of row: a building with a form of its own.
  [3093,{from:2011,at:'улица Марии Максаковой 2',source:'https://www.astoperahouse.ru/page/istoriya',phases:[
   {from:2011,form:'opera',source:'https://www.astoperahouse.ru/page/istoriya',guess:'all heights and the colours, taken from photographs'}]}],
