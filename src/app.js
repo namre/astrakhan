@@ -19,8 +19,8 @@ import {flatScene} from './plan'
 import {eras,stories} from './stories'
 const D=window.cityData
 import lib from './small.json'
-import {Maximize,Minimize,RotateCcw,Send,Footprints,Map as MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd} from 'lucide'
-const icons={Maximize,Minimize,RotateCcw,Send,Footprints,Map:MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd}
+import {Maximize,Minimize,RotateCcw,Send,Footprints,Map as MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2} from 'lucide'
+const icons={Maximize,Minimize,RotateCcw,Send,Footprints,Map:MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2}
 function icon(n,w=18){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n].map(([tag,attr])=>'<'+tag+' '+Object.entries(attr).map(([k,v])=>k+'="'+v+'"').join(' ')+' />').join('')+'</svg>'}
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)], put=(q,t)=>$(q).innerHTML=t
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n)),find=id=>stories.find(t=>t.id===(id==='painting'?'kutum1894':id))
@@ -459,7 +459,7 @@ function sheet(page,label,html){
  stopReading()
  if(show)toggleStage(false)
  stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place','walk','walls','photos'].includes(page))
- document.body.classList.add('panel-open');put('#backList',label);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
+ document.body.classList.add('panel-open');put('#backList',label);$('#sharePanel').hidden=['help','search'].includes(page);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
 }
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(s)=>'<button class="item" data-story="'+s.id+'"><b>'+s.y+'</b><span>'+s.title+'<small>'+s.place+' · '+s.tag+'</small></span>'+icon('ChevronRight',16)+'</button>'
@@ -1072,9 +1072,12 @@ function nansenTour(){
  const path=useEnglish?'/en/nansen/':'/nansen/?lang=ru'
  return '<a class="life-link nansen-tour" href="'+path+'#6d224">'+icon('Camera',19)+'<span>Астрахань глазами Нансена<small>Аудиоэкскурсия · 15 фотографий</small></span>'+icon('ArrowRight',17)+'</a>'
 }
+function filmLink(){
+ return '<a class="life-link nansen-tour" href="'+(useEnglish?'/en/promo/':'/promo/?lang=ru')+'">'+icon('Film',19)+'<span>Астрахань за минуту<small>Фильм · 12 сцен</small></span>'+icon('ArrowRight',17)+'</a>'
+}
 function list(){
  syncHash('stories');selected=null;pinFilter=true
- sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2>'+nansenTour()+'<button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-nik="0">Никольская · 11 остановок '+icon('Map',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
+ sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2>'+nansenTour()+filmLink()+'<button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-nik="0">Никольская · 11 остановок '+icon('Map',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
 }
 function focusSpot(s){
  if(s.id==='white'){
@@ -1189,6 +1192,20 @@ function search(){
  q.oninput();q.focus()
 }
 $('#search').onclick=search
+// The address already names the open story, place or year. Pin the language in
+// the shared copy, so that the recipient sees the page the sender was reading.
+async function share(){
+ const url=new URL(location.origin+(useEnglish?'/en/':'/?lang=ru'))
+ url.hash=location.hash
+ const heading=!panel.hidden&&body.querySelector('h2')?.textContent.trim()
+ if(navigator.share){
+  try{await navigator.share({title:(heading?heading+' · ':'')+document.title,url:url.href});return}
+  catch(e){if(e.name==='AbortError')return}
+ }
+ try{await navigator.clipboard.writeText(url.href);toast('Ссылка скопирована')}
+ catch{toast('Скопируйте ссылку из адресной строки')}
+}
+for(const b of all('[data-share]'))b.onclick=share
 $('#help').onclick=$('#accuracy').onclick=()=>{
  if(state==='help'){closePanel();return}
  sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
