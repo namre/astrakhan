@@ -1,6 +1,6 @@
 import {stopsFor} from './platforms'
 import {kinds} from './rolling'
-import {isWater} from './fortifications'
+import {watersAt} from './fortifications'
 import {isOpen} from './dated'
 
 export const distance=m=>m<995?Math.round(m)+' м':(m/1000).toFixed(1).replace('.',',')+' км'
@@ -17,7 +17,7 @@ function guide(D,line){
  g.setTransform(2,0,0,2,0,0);g.fillStyle='#eee6d4';g.fillRect(0,0,320,130)
  g.translate(tx,tz);g.scale(scale,scale)
  function pathTo(a){g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1])}
- for(let [canal,polys] of D.w)if(isWater(year,canal,polys)){g.beginPath();polys.forEach(pathTo);g.fillStyle='#a1c6c5';g.fill('evenodd')}
+ for(const {rings:polys} of watersAt(year,D)){g.beginPath();polys.forEach(pathTo);g.fillStyle='#a1c6c5';g.fill('evenodd')}
  g.strokeStyle='#fffcf0';g.lineWidth=.97/scale;g.beginPath()
  for(const [i,[size,,a]] of D.r.entries())if(size>=5&&isOpen(year,i))pathTo(a)
  g.stroke();g.lineJoin=g.lineCap='round'

@@ -12,6 +12,7 @@ import {kriushaAt,paved,absent} from './kriusha'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {lostLots} from './leisure'
+import {postwar,roads58,shellLots} from './city1958'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
 export {recordByIndex}
@@ -72,7 +73,7 @@ export function roadsAt(y,D){
  if(y>=1896&&y<=1900){
   routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
  }
- routes.push(...quarter,...roads42(y,D))
+ routes.push(...quarter,...roads42(y,D),...roads58(y,D))
  return planRoads(routes,y,false)
 }
 export function corridors(y){
@@ -82,8 +83,15 @@ export function corridors(y){
  return []
 }
 export const anchors=key=>A.poles[key]
+export const late=key=>A.late[key]
 export const doubleTrack=k=>k==='pobedy'||k==='volga'||k==='volgaSouth'
 export const onRails=(y,i)=>corridors(y).some(c=>A.railsOn[c].includes(i))
+// A corner of a street rounded for the rails, r metres before and after it.
+function bend([a,b],[x,z],[c,d],r){
+ const cut=(u,v)=>{const l=Math.hypot(u-x,v-z);return [x+(u-x)*r/l,z+(v-z)*r/l]},p=cut(a,b),q=cut(c,d),out=[]
+ for(let i=0;i<=8;i++){const t=i/8,k=1-t;out.push(k*k*p[0]+2*k*t*x+t*t*q[0],k*k*p[1]+2*k*t*z+t*t*q[1])}
+ return out
+}
 export function tracksAt(y){
  if(y>=1975)return corridors(y).map(key=>A.late[key])
  if(y===1900)return [[-322,319,-156,309,146,293,157,257,207,205,215,124,225,41,251,-146]]
@@ -116,7 +124,10 @@ export function tracksAt(y){
   }
   toKosa.push(...along.slice(-2))
   const link=[-3,-324,167,-587,238,-542,337,-520]
-  return [toKosa,east,north,[...along,...toBridge],link]
+  // The centre plans end at 876, -208. The street and the bridge are traced on the plan of 1925,
+  // the way from there to the depot on Rudnev's plan of 1901.
+  const market=[...east,1011,-172,1153,-128,...bend([1153,-128],[1388,-65],[1425,-145],18),1425,-145,...A.tram25[3].slice(6,14),1563,-497,...bend([1563,-497],[1566,-505],[1581,-505],7),1607,-497,1784,-427,2048,-349,2293,-280,2394,-270]
+  return [toKosa,market,north,[...along,...toBridge],link]
  }
  // In 1932 the rails left today's Kirova street, the second line of the plan of 1925.
  if(y===1925||planned42(y)&&y<1932)return A.tram25
@@ -190,10 +201,12 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
- out=year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
+ if(planned42(year)||year<1975)out=planLots(houses42(out,year,D),year)
+ // The register has dated houses for the whole city from the 1950s on.
+ if(year>=1975||postwar(year))out=withYears(out,year,D)
  if(special)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
- const lost=lostLots(year)
- return lost.length?[...yieldTo(out,lost),...lost]:out
+ const lost=lostLots(year),rising=shellLots(year,D)
+ return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.
 const always=new Set(['project','correction','monument','osm'])

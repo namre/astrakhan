@@ -3,14 +3,15 @@ import {cinemaBlock} from './cinemaSite'
 import {historicFigure} from './portraits'
 import {depot} from './depot'
 import {avenue} from './raf'
-import {riverbank} from './river'
+import {riverbank,skiff} from './river'
 import {landings} from './piers'
 import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {works42,planned42} from './city1942'
+import {works58,postwar,square} from './city1958'
 import {frontViews,details,lineSide} from './stops'
-import {core,belt,defensesAt,stores,nikAngle,floodAt,lineDistance,isWater,waterAt} from './fortifications'
+import {core,belt,defensesAt,stores,nikAngle,watersAt,lineDistance,waterAt} from './fortifications'
 import {Kit} from './figures'
 import {neighbourhoods,settle} from './tiles'
 import {buildTown} from './whitetown'
@@ -19,7 +20,7 @@ import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
-import {kalmykBazaar} from './bazaar'
+import {kalmykBazaar,nogaiCamp} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
@@ -916,8 +917,7 @@ export function buildScene(canvas,D){
    ground.quad([x,-.14,z],[x,-.14,z+400],[x+400,-.14,z+400],[x+400,-.14,z],year<1710?0xadab71:0xc8b086)
   }
   put(ground)
-  for(const [canal,ar] of D.w)if(isWater(year,canal,ar))flat(sea,ar,.02,0xffffff)
-  for(let shape of floodAt(year))flat(sea,[shape],.1,0xffffff)
+  for(const {rings,over} of watersAt(year,D))flat(sea,rings,over?.1:.02,0xffffff)
   if(['cut','blocked','works'].includes(canalAt(year))){
    const channel=channelPath
    for(let j=2;j<channel.length;j+=2){
@@ -954,6 +954,7 @@ export function buildScene(canvas,D){
   flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
   if(parkOpen(year))flat(gr,[lawn],-.066,0x8f9d5c)
   for(const b of buildings)if(b.kind==='site')flat(gr,[b.a],-.05,0xa88a64)
+  if(postwar(year))flat(gr,[square],-.083,0x9d978d)
   if(year>=1900&&year<1958)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
@@ -1107,7 +1108,9 @@ export function buildScene(canvas,D){
   roadside(period,year,D,tree)
   canalWorks(period,year)
   works42(period,year)
+  works58(period,year,D,skiff)
   kalmykBazaar(period,year)
+  nogaiCamp(period,year)
   gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)
