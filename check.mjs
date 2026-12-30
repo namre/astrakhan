@@ -294,7 +294,7 @@ if(part(4))console.log({people:people.length,figures:Object.keys(portraits).leng
 
 // Dated churches, mosques and bridges appear in their first year, not before.
 if(part(1)){
- const {temples,bridges}=load('dated'),{inside,waterAt,isWater,banks,lineDistance}=load('fortifications'),{scatter}=load('model')
+ const {temples,bridges}=load('dated'),{inside,waterAt,isWater,floodAt,lineDistance}=load('fortifications'),{scatter}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  // Shared area in square metres, sampled at half a metre.
  const common=(a,b)=>{
@@ -343,7 +343,7 @@ if(part(1)){
  for(const y of [1975,1985,2003])for(const p of tracksAt(y))for(const [x,z] of pairs(p))clear(x,z,'track '+y)
  const wetBy={}
  for(const y of dates){
-  const fast=waterAt(y,D),shapes=[...D.w.filter(w=>isWater(y,...w)).map(w=>w[1]),...y<1817?banks.slice(0,y<1744?3:1).map(a=>[a]):[]].map(r=>r.map(pairs))
+  const fast=waterAt(y,D),shapes=[...D.w.filter(w=>isWater(y,...w)).map(w=>w[1]),...floodAt(y).map(a=>[a])].map(r=>r.map(pairs))
   // The indexed test must agree with the drawn outlines, holes included.
   const wet=(x,z)=>{const now=shapes.some(r=>r.filter(a=>inside(x,z,a)).length%2>0);assert.equal(fast(x,z),now);return now}
   let planted=0,dropped=0
@@ -353,6 +353,23 @@ if(part(1)){
   wetBy[y]=Math.round(dropped/4)
  }
  console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
+}
+
+// The Volga of 1793 and 1810 after the plans of 1786 and 1810.
+if(part(1)){
+ const {floodAt,waterAt,core,inside}=load('fortifications'),pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),found={}
+ for(const [y,n] of [[1670,3],[1744,1],[1793,1],[1810,1],[1817,0]])assert.equal(floodAt(y).length,n)
+ for(const y of [1793,1810]){
+  const wet=waterAt(y,D),flood=pairs(floodAt(y)[0]),houses=buildingsAt(y,D)
+  assert(core.every(([x,z])=>!wet(x,z)),'kremlin in water '+y)
+  const at=houses.filter(b=>pairs(b.a).some(([x,z])=>inside(x,z,flood)))
+  const lines=roadsAt(y,D).filter(r=>!r[1]&&pairs(r[2]).some(([x,z])=>inside(x,z,flood)))
+  found[y]=[at.map(b=>b.key+' '+b.kind),lines.map(r=>r[4]||r[2].slice(0,4).join())]
+ }
+ // The site of the later quarters: river, then a spit with a creek behind it, then town.
+ const at=(x,z)=>[1793,1810,1817].map(y=>waterAt(y,D)(x,z))
+ assert.deepEqual([at(-350,-150),at(-231,24),at(-1500,1100)],[[true,false,false],[false,true,false],[true,false,false]])
+ assert.deepEqual(found,{1793:[[],[]],1810:[[],[]]})
 }
 
 // The city of 1926-1957 off the plan of 1942.

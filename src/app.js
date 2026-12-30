@@ -633,7 +633,7 @@ function walkPlan(){
  // Stop selectors use the same positions as the model. The broken part is a
  // sight line across open water before the Kosa street grid was established.
  const coords=[[200,36],[year<1800?304:year<1975||year===1985?411:304,-24],[222,-136],...(early?
-  [[86,-176],[59,-48],[-99,-159],[-152,-96]]:[[141,-223],[-3,-324],[-67,-371],[-150,-432]])]
+  [[86,-176],[59,-48],[-99,-159],year<1777?[-152,-96]:[-248,-136]]:[[141,-223],[-3,-324],[-67,-371],[-150,-432]])]
  const pts=coords.map(([x,z])=>scene.pos(x,z,0))
  if(pts.some(p=>!p)){el.hidden=true;return}
  const key=pts.flat().map(n=>n.toFixed(2)).join()+':'+year+':'+walkIndex
