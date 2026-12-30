@@ -16,7 +16,7 @@ import {kosa} from './kosa'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
-import {satelliteYear,occupied} from './satellite'
+import {occupied} from './satellite'
 import {sites} from './temples'
 import {formOf} from './dated'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
@@ -857,8 +857,8 @@ export function buildScene(canvas,D){
   const roads=roadsAt(year,D)
   const lines=network(year,route),track=exclusion(lines)
   const buildings=buildingsAt(year,D,roads)
-  // Houses placed by the satellite class are new to the street scenes of 1985-2010.
-  const housed=satelliteYear(year)&&occupied(buildings.filter(b=>b.kind==='place'))
+  // Houses beyond the plans and photographs are new to the street scenes of 1975-2010.
+  const housed=year>=1975&&year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   life.set(year,land,radius,roads,lines,onTrack)
   if(year<1817){

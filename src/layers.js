@@ -1,5 +1,5 @@
-import {nikLots} from './nikolskayaLots'
-import {blocksAt,streetsAt,sitedFrom} from './blocks'
+import {nikLots,nikSites} from './nikolskayaLots'
+import {blocksAt,streetsAt,sitedFrom,onPhoto,planMass} from './blocks'
 import {frontViews} from './stops'
 import {temples,isOpen} from './dated'
 // Reuse one immutable outline per site in every time slice and on both maps.
@@ -8,7 +8,8 @@ import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
 import {kriushaAt,paved,absent} from './kriusha'
-import {satelliteYear,TOWER,placeOpen,yieldTo,occupied} from './satellite'
+import {satelliteYear,TOWER,free,placeOpen,yieldTo,occupied} from './satellite'
+import {builtIn,BEFORE} from './years'
 export const catalogue=A.houses
 export const recordByIndex=new Map(catalogue.map(a=>[a[0],a]))
 export const modernSource=i=>A.lists[i]
@@ -182,25 +183,49 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   out.push(site)
  }
  nikLots(out,year,D)
- return satelliteYear(year)?withPlaces(out,year,D):planLots(out,year)
+ return year>=1975?withYears(out,year,D):planLots(out,year)
 }
-const known=(i,D)=>temples.get(i)?.from||recordByIndex.get(i)?.[3]||homes.get(i)||D.b[i][1]
-// A known year, a period photo and a plan come first. The rest of the undated
-// contours stand where the place was already built up.
-let undated,undatedIn
-function withPlaces(out,year,D){
- if(undatedIn!==D){
-  undatedIn=D;undated=[]
-  for(let i=0;i<D.b.length;i++)if(D.b[i][0]<TOWER&&!known(i,D)&&!skip.has(i)&&!frontViews.has(i)&&!sitedFrom.has(i)&&placeOpen(i,2010))undated.push(lot(i,footprint(D,i),D.b[i][0],'place'))
+// Houses along Nikolskaya have their own dated scenes.
+let alongNik
+const known=(i,D)=>temples.get(i)?.from||recordByIndex.get(i)?.[3]||homes.get(i)||D.b[i][1]||(alongNik??=new Set(nikSites(2026,D).map(b=>b.key))).has(i)
+// From 1975 on. Our own years, period photographs and plans come first, then the
+// years of how-old-is-this.house, then in 1985-2010 the satellite class of the place.
+let later,laterIn
+function withYears(out,year,D){
+ if(laterIn!==D){
+  laterIn=D;later=[]
+  for(let i=0;i<D.b.length;i++){
+   if(known(i,D)||skip.has(i)||frontViews.has(i))continue
+   const from=builtIn(i)
+   if(from)later.push([from,lot(i,footprint(D,i),D.b[i][0],'dated')])
+   else if(D.b[i][0]<TOWER&&!sitedFrom.has(i)&&placeOpen(i,2010))later.push([0,lot(i,footprint(D,i),D.b[i][0],'place')])
+  }
  }
- const taken=new Set(out.map(b=>b.key)),added=[]
- for(const b of undated)if(placeOpen(b.key,year)&&!taken.has(b.key))added.push(b)
- return [...yieldTo(out,added),...added]
+ const kept=[],taken=new Set()
+ for(const b of out){
+  const from=b.key>=0&&!known(b.key,D)&&!frontViews.has(b.key)&&!onPhoto(b.key)&&builtIn(b.key)
+  if(from>year){
+   // The house of today is not there yet. On the old plans an earlier one is.
+   const mass=planMass(b.key,D)
+   taken.add(b.key)
+   if(mass)kept.push(mass)
+  }else if(from&&b.kind==='context'){
+   taken.add(b.key)
+   kept.push(lot(b.key,b.a,D.b[b.key][0],'dated',b.style==='timber'&&D.b[b.key][0]>8?'':b.style))
+  }else{kept.push(b);taken.add(b.key)}
+ }
+ if(year>=2011)return kept
+ const added=[]
+ for(const [from,b] of later)if(!taken.has(b.key)&&(from?from<=year&&free(b.key,year):satelliteYear(year)&&placeOpen(b.key,year)))added.push(b)
+ return [...yieldTo(kept,added),...added]
 }
-// What the interface may say about the house at an address: 'place' when only the
-// satellite class speaks for the year, 'undated', or nothing for a known year.
+// What the interface may say about the house at an address. `year` comes from
+// how-old-is-this.house, 'mass' is an assumed house where a later one stands today,
+// 'place' rests on the satellite class alone. Nothing for a year of our own.
 export function houseNote(year,D,x,z){
  const b=occupied(buildingsAt(year,D))(x,z)
  if(!b||b.key<0||known(b.key,D)||frontViews.has(b.key))return null
- return {key:b.key,h:b.h,note:satelliteYear(year)&&placeOpen(b.key,year)?'place':'undated'}
+ const from=builtIn(b.key),row={key:b.key,h:b.h}
+ if(from)return {...row,year:from,note:from>year?'mass':from===BEFORE?'before':'dated'}
+ return {...row,note:b.kind==='place'?'place':'undated'}
 }

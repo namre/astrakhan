@@ -1,11 +1,11 @@
-// Undated contours in 1985-2010. A contour appears once the 30 m cell under it was
+// Contours without any year in 1985-2010, see years.js for the rest. A contour appears once the 30 m cell under it was
 // first marked as built. That dates the place, never the house: the cell also marks
 // 172 of 198 houses known to be later than 2007. satellite.py regenerates both files.
 // wsf.json: World Settlement Footprint Evolution, © DLR, CC BY 4.0. Kept apart from the
 // ODbL geometry and from the CC BY-SA catalogue. clash.json: ODbL, geometry only.
 import W from './wsf.json'
 import C from './clash.json'
-// All 22 houses of 36 m and more with a known year are later than 2007, so the class
+// Most houses of 36 m and more with a known year are later than 2007, so the class
 // says nothing for the undated ones. They wait for 2011.
 export const TOWER=36
 export const satelliteYear=y=>y>=1985&&y<=2010
@@ -19,7 +19,9 @@ export function firstBuilt(i){
  return first[i]
 }
 const never=new Set([...C.twin,...C.road,...C.photo]),rails=new Set(C.tram)
-export const placeOpen=(i,year)=>firstBuilt(i)<=year&&!never.has(i)&&!(year<=2007&&rails.has(i))
+// Room for the contour between its neighbours, the roads and the trams.
+export const free=(i,year)=>!never.has(i)&&!(year<=2007&&rails.has(i))
+export const placeOpen=(i,year)=>firstBuilt(i)<=year&&free(i,year)
 // Points against outlines, by cells of 64 m.
 const box=a=>{
  let x=a[0],z=a[1],X=x,Z=z
