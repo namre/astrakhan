@@ -788,6 +788,34 @@ if(part(2)){
  for(const [y,n] of [[1871,0],[1880,0],[1896,15],[1908,15],[1909,16]]){const all=keys(y);assert.equal(gone.filter(k=>all.has(k)).length,n,'houses '+y)}
  console.log({kriusha:count,returned:gone.length})
 }
+// Landing stages: afloat, clear of each other, their gangways on dry land, light.
+if(part(2)){
+ const {piers,piersAt,hulls,floating,arch,on,landings}=load('piers'),{waterAt,inside}=load('fortifications'),{Kit}=load('figures'),T=require('three')
+ assert.equal(new Set(piers.map(p=>p.id)).size,piers.length)
+ for(const p of piers)assert(p.name&&p.source&&p.years[0]<p.years[1],p.id)
+ const at=(p,x,z)=>[p.x+x*Math.cos(p.yaw)+z*Math.sin(p.yaw),p.z-x*Math.sin(p.yaw)+z*Math.cos(p.yaw)],report={}
+ for(const y of [1870,1880,1896,1900,1912,1925,1975,1985,2007]){
+  const wet=waterAt(y,D),afloat=[]
+  const float=(p,list)=>{for(const [x,z,a,b] of list){
+   const ring=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v])=>at(p,x+u,z+v))
+   for(const q of [...ring,at(p,x,z)])assert(wet(...q),y+' '+p.id+' aground')
+   for(const [id,other] of afloat)if(id!==p.id)assert(!ring.some(q=>inside(...q,other))&&!other.some(q=>inside(...q,ring)),y+' '+p.id+' meets '+id)
+   afloat.push([p.id,ring])
+  }}
+  for(const p of piersAt(y)){float(p,hulls(p));assert(!wet(...at(p,p.l*.18,4)),y+' '+p.id+' gangway')}
+  if(on(floating,y))float({...floating,id:'floating'},[[0,-floating.w/2-3,floating.l/2+1.5,floating.w/2+.8]])
+  if(on(arch,y)){
+   const p=piers[0],spots=[[-7.5,arch.z],[0,arch.z],[7.5,arch.z],[0,20]].map(q=>at(p,...q))
+   for(const b of buildingsAt(y,D)){const a=b.a.flatMap((x,i)=>i%2?[]:[[x,b.a[i+1]]]);assert(!spots.some(q=>inside(...q,a)),y+' arch inside '+b.key)}
+   assert(spots.every(q=>!wet(...q)),y+' arch in water')
+  }
+  const k=new Kit(new T.Group());landings(k,y)
+  report[y]=Object.values(k.parts).reduce((n,m)=>n+m.count*(m.geometry.index?.count||m.geometry.attributes.position.count)/3,0);k.dispose()
+  assert(report[y]<50000,y+': '+report[y]+' triangles')
+ }
+ assert.deepEqual([1870,1880,1896,1912,1925].map(y=>piersAt(y).length),[0,1,14,9,0])
+ console.log({landings:piers.length,triangles:report})
+}
 // People of 1896-1900: on land, clear of houses, walls, rails, streets and posed figures.
 if(part(2)){
  const {groups,members,floor,folk,passer,harnessed}=load('folk'),{roles}=load('people'),{inside,lineDistance,waterAt,isWater,defensesAt}=load('fortifications')
