@@ -53,10 +53,60 @@ const wardrobe={
   skirts:[0x24262c,0xb9a58a,0x8a9a86],legs:[0x23252b,0x35506f,0x6f8fae,0x4a4e54,0xb3a588],shoes:[0xf6f6f4,0xf6f6f4,0x2a2b30],high:0,beard:.3,short:.75,
   hats:[['ball',.2],['',.8]],cuts:[['tee',.8],['tucked',.1],['jacket',.1]],heads:[['long',.55],['tail',.3],['bob',.15]],scarves:[white],skirt:[.25,.42],dress:.6,shorts:.24,pack:.26}
 }
+// API. person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null,role=null)
+// role: a key of `roles`, or null for a passer-by of the year. Any other name throws.
+//  cabman carter porter persian tatar tatarwoman kazakh kalmyk cherepakha fisherman watercarrier
+//  A role fixes the sex and always dresses for 1860-1917; id varies colours, hat, beard and face.
+// pose: 'load' a sack on the back, walks with steps, stands with null. 'stand' at ease,
+//  'talk' one hand slowly moving: both with steps null. The other poses work with roles too.
+// cart(k,id,y,t,path,cargo,harness,{animal,driver,load}) in animals.js:
+//  animal 'horse' 'camel' 'bull'; driver is a role; load 'sacks' 'barrel' 'carriage' 'bales' 'melons'.
+//
+// Fields override the wardrobe of 1860. looks: whole outfits, one picked by id.
+// men: null is a bare chest. belt, band: sash and hat band. dye: beard colour.
+// dark: hat colours. caps: cloth of the hat. stripes, bands: pattern colours.
+// Facts are quoted in research.md. All shades, shares and anything marked are условно.
+export const roles={
+ // Summer uniform as described: white overall, yellow belt and hat band. The red or
+ // blue kaftan belongs to the colder months, and the city is always in summer.
+ cabman:{men:[0xf0e9d9,0xe6dcc6],belt:[0xdca62f],band:0xdca62f,hats:[['cylinder',1]],cuts:[['kaftan',1]],beard:.75,full:1,high:1,dark:[black,0x3a322e]},
+ // Most were Tatars, hence the skullcaps.
+ carter:{men:[0x6b5d4a,0x4b4a48,0x8b7d62,0x59493c,0xb9aa8a],hats:[['cap',.45],['skullcap',.55]],cuts:[['shirt',.7],['jacket',.3]],
+  caps:[0x2f3438,0x4a2f33,0x33443c],legs:[0x4a4038,0x3a3a40,0x6a5c48],high:.6,beard:.5},
+ // Barefoot, almost unclothed in summer. Drawers, sash and felt cap are условно.
+ porter:{men:null,barefoot:true,shorts:1,high:0,short:1,hats:[['skullcap',.75],['',.25]],cuts:[['none',1]],
+  caps:[0x8a7458,0x5a4a3c,0xb8a684],legs:[0x5d6a78,0xcdbf9f,0x6d5a48,0x8a8272],belt:[0x7d3f36,0x3f5560,0xb79a62],beard:.6},
+ // Dyed beard as described in 1902. Robe and hat shape are условно.
+ persian:{men:[0x4a5340,0x6a4a34,0x37465a,0x7a6a50,0x54404a],hats:[['tall',1]],cuts:[['robe',1]],dark:[black,0x2e2622],
+  belt:[0xd8cbb0,0x8a4a3a,0x5d7464],dye:[0x6e2436,0x5f2140,0x7d2c30],beard:1,full:1,high:0,shoes:[0x5a3626,black]},
+ tatar:{men:[0x7a4038,0x3f5a58,0x6a5a3c,0x4a4a66],stripes:[0xd8bd84,0xcfc4a8,0xc08a4a],hats:[['lamb',1]],cuts:[['robe',1]],
+  dark:[black,0x2e2a2c],belt:[0x8a4a3a,0x3f4a52,0xc0a060],beard:.7,high:.5},
+ // After one portrait: karakul hat, white veil, patterned dress. Townswomen without the hat are условно.
+ tatarwoman:{woman:true,women:[0x8c3f4e,0x3f6a68,0xa5703a,0x5a4a72],heads:[['karakul',.35],['veil',.65]],scarves:[0xf3ecdf],
+  dress:1,bands:[0xe3c07a,0xd9d0b8,0xc4574a],dark:[black]},
+ // Steppe people in town. Garments and hats are условно; only "richly dressed" is on record.
+ kazakh:{men:[0x5a4a3a,0x3f4c5a,0x7a6848,0x6a3a34],hats:[['fur',.5],['kalpak',.5]],cuts:[['robe',1]],caps:[0x7a3a34,0x3f5560,0x6a5c40],
+  dark:[0x4a382c,0x2e2622],belt:[leather],beard:.4,high:1},
+ kalmyk:{men:[0x34506a,0x7a3a30,0x5a5a44,0x6a5238],hats:[['tassel',1]],cuts:[['robe',1]],caps:[0xc79a3c,0xb5823a],
+  dark:[0x2e2622,black],belt:[0xa8503c,0xc79a3c,0x3a4650],beard:.12,high:1},
+ // Brightly dressed. The dyes are условно.
+ cherepakha:{woman:true,women:[0xc8402f,0xd98a2c,0x2f7f7a,0xb63a68],skirts:[0x2f5f8a,0xb8462f,0x3f7a4a,0x8a3a6a],heads:[['scarf',1]],
+  scarves:[0xe8b23a,0xd8483a,0xf0e2c0,0x3f8f8a],dress:0,bands:[0xf0cf6a,0xf0e6d0]},
+ fisherman:{men:[0xd9ceb4,0xa8916a,0x7a6a58,0x8a4238,0x5a6a70],hats:[['cap',.7],['flat',.3]],cuts:[['shirt',1]],high:1,beard:.5},
+ watercarrier:{men:[0x8a7f6a,0xc9bd9f,0x5c6468,0x6e5a46],hats:[['cap',.7],['slouch',.3]],cuts:[['shirt',.75],['jacket',.25]],high:.8,beard:.6}
+}
+const outfits={}
+function outfit(role,r){
+ const list=outfits[role]??=(()=>{
+  const own=roles[role];if(!own)throw Error('no role '+role)
+  return (own.looks||[{}]).map(look=>({...wardrobe[1860],...own,...look}))
+ })()
+ return one(list,r)
+}
 const starts=Object.keys(wardrobe).map(Number).reverse()
 export function eraOf(year){return starts.find(from=>year>=from)??0}
 // Length below the waist, belt, front (o: open over a shirt, b: braid), collar.
-const cuts={caftan:[.48,1,'b',1],coat:[.5,0,'o',1],shirt:[.25,1,'',1],jacket:[.24,0,'o',1],tucked:[0,1,'',1],tee:[.17,0,'',0]}
+const cuts={robe:[.7,1,'o',1],kaftan:[.67,1,'',1],none:[0,1,'',0],caftan:[.48,1,'b',1],coat:[.5,0,'o',1],shirt:[.25,1,'',1],jacket:[.24,0,'o',1],tucked:[0,1,'',1],tee:[.17,0,'',0]}
 const faces=[0xe8a475,0xbc7751,0xeabc8c,0xcc8b63,0x9b6244,0xe6a376]
 const hairs=[0x34231e,0x533023,0xa86f38,0x2a2022,0x70462f,0x8d8378]
 const one=(list,r)=>list[Math.floor(r*list.length)]
@@ -90,7 +140,7 @@ function stride(p,len){
  const v=(p-.6)/.4,w=1-v,e=v*v*(3-2*v)
  return [x+(len*.25-x)*e+.4*len*v*v*w,ankle+(y-ankle)*w*w+.05*sin(PI*v)*w+.036*sin(PI*v),-a*w*w*w+.22*sin(PI*v)*v]
 }
-function hat(k,kind,cloth,dark){
+function hat(k,kind,cloth,dark,band){
  if(kind==='fur'||kind==='kolpak'){
   if(kind==='fur')k.egg(-.02,.18,0,.268,.2,.262,cloth)
   else k.part('p',-.03,.265,0,.27,.27,.262,cloth,.09)
@@ -99,6 +149,15 @@ function hat(k,kind,cloth,dark){
   k.part('t',-.015,.132,0,.52,.035,.5,white);k.part('p',-.015,.255,0,.3,.24,.285,white)
  }else if(kind==='slouch'){
   k.part('t',-.01,.128,0,.47,.055,.43,dark);k.part('t',-.02,.19,0,.32,.13,.3,dark)
+ }else if(kind==='cylinder'){
+  // Low felt crown on a wide brim.
+  k.part('c',-.02,.2,0,.285,.14,.275,dark);k.part('c',-.015,.127,0,.42,.024,.38,dark)
+  k.part('c',-.02,.156,0,.297,.036,.287,band??0x6a5a48)
+ }else if(kind==='tall')k.part('t',-.025,.23,0,.325,.26,.31,dark,.04)
+ else if(kind==='kalpak'){k.part('t',-.02,.215,0,.31,.17,.3,white);k.part('c',-.02,.14,0,.33,.055,.32,dark)}
+ else if(kind==='skullcap')k.part('c',-.03,.172,0,.262,.085,.25,cloth)
+ else if(kind==='tassel'){
+  k.part('c',-.02,.143,0,.295,.075,.285,dark);k.part('t',-.02,.215,0,.32,.09,.31,cloth);k.part('l',-.02,.275,0,.07,.05,.07,0xb8322c)
  }else if(kind==='lamb')k.part('c',-.02,.205,0,.284,.2,.274,dark)
  else if(kind==='top'){k.part('c',-.02,.185,0,.262,.12,.25,black);k.part('c',-.015,.124,0,.4,.02,.37,black)}
  else{
@@ -108,8 +167,13 @@ function hat(k,kind,cloth,dark){
   k.box(.142,.118,0,kind==='ball'?.13:.085,.014,.18,kind==='cap'?black:cloth,-.2)
  }
 }
-function headdress(k,kind,hair,color){
- if(kind==='scarf'){
+function headdress(k,kind,hair,color,dark){
+ if(kind==='veil'||kind==='karakul'){
+  // Falls behind the shoulders; the face stays open.
+  if(kind==='veil')k.egg(-.045,.08,0,.31,.28,.3,color)
+  else k.part('c',-.015,.18,0,.29,.15,.28,dark)
+  k.part('t',-.125,kind==='veil'?-.2:-.12,0,.32,kind==='veil'?.5:.66,.42,color,-.1)
+ }else if(kind==='scarf'){
   k.egg(-.055,.076,0,.3,.272,.29,color);k.part('t',-.085,-.09,0,.25,.29,.31,color,-.16)
  }else if(kind==='long')k.egg(-.098,-.05,0,.15,.36,.226,hair)
  else if(kind==='bob')k.egg(-.066,.025,0,.23,.27,.286,hair)
@@ -118,78 +182,93 @@ function headdress(k,kind,hair,color){
 }
 // A cone from the waist to the hem, wide enough for both legs and leaning after them.
 // Its tip is hidden in the chest; a bent back needs it cut off at the waist.
-function drape(k,legs,hip,l,cloth,trim,bent){
+function drape(k,legs,hip,l,cloth,trim,bent,stripes,bands,boot=.066){
  const waist=hip+.1,hem=waist-l,long=l>.55,up=long?.4:.28
  let f=long?.26:l>.3?.17:.12,b=-f
  // The farthest leg surface at height y, carried down the cone to the hem.
  const fit=(x,y,r)=>{const m=(waist-y+up)/(l+up);f=Math.max(f,(x+r)/m);b=Math.min(b,(x-r)/m)}
  for(const [knee,foot] of legs){
   if(knee[1]>hem)fit(knee[0],knee[1],.078)
-  const [a,z,r]=knee[1]>hem?[knee,foot,long?.066:.1]:[[0,hip],knee,.08]
+  const [a,z,r]=knee[1]>hem?[knee,foot,long?boot:.1]:[[0,hip],knee,.08]
   if(z[1]<hem)fit(z[0]+(a[0]-z[0])*(hem-z[1])/(a[1]-z[1]),hem,r)
  }
  const c=(f+b)/2,R=(f-b)*(long?.615:.62),q=Math.min(.75,.128/R),len=Math.hypot(c,l),tall=bent?len:len/(1-q),rz=Math.atan2(c,l)
- const depth=long?Math.max(.5,Math.min(.62,R*1.65)):R*2.24
+ const depth=long?Math.max(boot>.07?.56:.5,Math.min(.62,R*1.65)):R*2.24
  k.part(bent?'t':'p',c-sin(rz)*tall/2,hem+cos(rz)*tall/2,0,2*R,tall,depth,cloth,rz)
+ const at=(a,v)=>{
+  const x=c+R*cos(a)*cos(rz),y=hem+R*cos(a)*sin(rz)
+  return [x+(c-sin(rz)*tall-x)*v,y+(hem+cos(rz)*tall-y)*v,depth/2*sin(a)*(1-v)]
+ }
+ if(stripes!=null)for(let i=0;i<8;i++)k.rod(at((i+.5)*PI/4,.012),at((i+.5)*PI/4,.68),.026,stripes,'b')
+ if(bands!=null)for(const v of [.03,.16]){
+  const m=[c-sin(rz)*tall*v,hem+cos(rz)*tall*v]
+  k.part('c',...m,0,2.09*R*(1-v),.034,1.045*depth*(1-v),bands,rz)
+ }
  if(trim!=null)k.part('c',c,hem+.012,0,2*R+.01,.028,depth+.01,trim,rz)
 }
-export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null){
- const era=wardrobe[eraOf(year)],r=n=>chance(id,n)
- const woman=id%3===1&&pose!=='guard'&&pose!=='climb'&&pose!=='work'
- const climbing=pose==='climb',sit=pose==='sit',g=gait(id,steps,t),{f,p}=g,walk=g.walk&&!climbing
+export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null,role=null){
+ const r=n=>chance(id,n),era=role?outfit(role,r(20)):wardrobe[eraOf(year)]
+ const woman=role?!!era.woman:id%3===1&&pose!=='guard'&&pose!=='climb'&&pose!=='work'
+ const climbing=pose==='climb',sit=pose==='sit',load=pose==='load',ease=pose==='stand'||pose==='talk',g=gait(id,steps,t),{f,p}=g,walk=g.walk&&!climbing
  const skirt=woman&&r(1)<era.skirt[0],dress=skirt&&r(2)<(era.dress??.3)
  const cut=woman?one(era.blouses,r(3)):pose==='guard'&&era.old?'caftan':pick(era.cuts,r(3))
  let [tail,belt,front,collar]=cuts[cut]
  if(skirt)tail=era.skirt[1]
  const skin=one(faces,r(4)),hair=one(hairs,r(5))
- const palette=woman?era.women:era.men
+ const palette=woman?era.women:era.men||[skin]
  const fabric=coatColor??(pose==='guard'?0x9f3531:pose==='film'?0x3b5961:pose==='work'?0xeac895:palette[mod(id,palette.length)])
- const kind=woman?pick(era.heads,r(6)):pick(era.hats,r(6)),dark=one([wool,black,0x6a5240],r(7))
- const legs=skirt?(!era.hose?wool:r(8)<.6?skin:era.hose):one(era.legs,r(8)),shoe=one(era.shoes,r(9))
+ const kind=woman?pick(era.heads,r(6)):pick(era.hats,r(6)),dark=one(era.dark||[wool,black,0x6a5240],r(7))
+ const legs=skirt?(!era.hose?wool:r(8)<.6?skin:era.hose):one(era.legs,r(8)),shoe=era.barefoot?skin:one(era.shoes,r(9))
  const high=!woman&&r(10)<era.high,bare=!woman&&r(10)>1-(era.shorts||0)&&pose!=='guard'
+ // The resting leg and the free hand of 'stand' and 'talk'.
+ const free=r(19)<.5?-1:1,sway=ease?-.022*free:0
  const sleeve=!front&&r(11)<era.short?skin:fabric
- const hip=sit?.52+.007*sin(f):climbing?.89:g.hip,long=skirt&&tail>.55,joints=[]
+ const hip=sit?.52+.007*sin(f):climbing?.89:load?g.hip-.05:g.hip,long=tail>.55,joints=[]
  if(!sit&&!climbing)k.shade(0,0,.8,.42)
  for(let s of sides){
-  const u=TAU*p+(s>0?0:PI),z=skirt?.078:.094
-  const [x,y,tilt]=sit?[.43,.1,0]:climbing?[.22,.28+.24*sin(u),0]:walk?stride(mod(p+(s>0?0:.5),1),g.len):[s*.041,ankle,0]
+  const u=TAU*p+(s>0?0:PI),z=skirt||long?.078:.094
+  const [x,y,tilt]=sit?[.43,.1,0]:climbing?[.22,.28+.24*sin(u),0]:walk?stride(mod(p+(s>0?0:.5),1),g.len):ease?[s===free?.08:-.015,ankle,0]:[s*.041,ankle,0]
   const drop=hip-y,d=Math.hypot(x,drop),bend=walk||climbing||sit?Math.sqrt(Math.max(.0004,.431**2-d*d/4)):.02
   const knee=[x*.5+bend*drop/d,(hip+y)*.5+bend*x/d,s*(z+.004)],foot=[x,y,s*z]
   joints.push([knee,foot])
   // A long skirt hides the thighs.
-  if(!long)k.rod([0,hip,s*(tail?.065:.082)],knee,tail?.145:.172,legs,'t')
+  if(!long)k.rod([0,hip,s*(tail?.065:.082)+sway*.5],knee,tail?.145:.172,legs,'t')
   k.rod(knee,foot,high?.158:.14,high?shoe:bare?skin:legs,'t')
   k.part('r',x+.05*cos(tilt)+.042*sin(tilt),y-.042*cos(tilt)+.05*sin(tilt),s*z,.244,.1,.118,shoe,tilt)
  }
- const lean=pose==='work'?-.32-.22*cos(4*t):pose==='bow'?-.23+.2*cos(2*t):climbing?-.055:g.lean
- const bent=pose==='work'||pose==='bow',lower=skirt&&!dress?one(era.skirts,r(14)):fabric
+ const lean=pose==='work'?-.32-.22*cos(4*t):pose==='bow'?-.23+.2*cos(2*t):climbing?-.055:load?-.62+.012*cos(TAU*2*p):g.lean
+ const stripe=era.stripes?one(era.stripes,r(16)):null
+ const bent=pose==='work'||pose==='bow'||load,lower=skirt&&!dress?one(era.skirts,r(14)):fabric
  if(sit){
   if(tail>.3)k.part('r',.2,hip+.005,0,.6,.21,.4,lower)
   if(long)k.part('r',.425,.335,0,.235,.41,.4,lower)
- }else if(tail&&!climbing)drape(k,joints,hip,tail,lower,detail&&era.old?skirt?0x8a3b30:dark:null,bent)
- k.push(0,hip,0,0,1,lean)
+ }else if(tail&&!climbing){
+  k.push(0,0,long?0:sway*.5);drape(k,joints,hip,tail,lower,detail&&era.old?skirt?0x8a3b30:dark:null,bent,detail?stripe:null,detail&&era.bands?one(era.bands,r(7)):null,high?.079:.066);k.pop()
+ }
+ k.push(0,hip,sway,0,1,lean,sway*1.6)
  const wide=woman?.9:1
  k.part('w',0,.308,0,.31,.476,.45*wide,fabric)
  k.part('t',0,.555,0,.29,.118,.426*wide,fabric)
- if(!tail||belt||skirt)k.part('c',0,.085,0,.305,skirt?.05:.066,.368*wide,skirt?lower:era.sash?one(era.skirts,r(9)):leather)
+ if(!tail||belt||skirt)k.part('c',0,.085,0,.305,skirt?.05:.066,.368*wide,skirt?lower:era.sash?one(era.skirts,r(9)):era.belt?one(era.belt,r(9)):leather)
  if(!tail||climbing||bent||sit&&tail<.3)k.part('w',0,-.005,0,.27,.13,.36*wide,tail?fabric:legs)
+ if(detail&&stripe!=null)for(let a of [.45,2.4,3.88,5.83])k.rod([.108*cos(a),.09,.153*wide*sin(a)],[.158*cos(a),.53,.228*wide*sin(a)],.026,stripe,'b')
  k.part('c',.015,.626,0,.128,.118,.134,skin)
  if(era.pack&&!pose&&r(15)<era.pack)k.box(-.19,.36,0,.14,.38,.27,one(era.men,r(16)))
- k.push(.02,.74,0,.18*sin(f*.67),1,sin(f)*.038)
+ k.push(load?.05:.02,load?.73:.74,0,(pose==='talk'?.1:.18)*sin(f*.67),1,(load?.5:0)+sin(f)*.038)
  k.egg(0,.01,0,.255,.313,.232,skin)
  k.egg(-.028,.084,0,.267,.217,.254,hair)
  if(detail){
   k.part('l',.122,-.004,0,.062,.066,.05,skin)
   for(let s of sides)k.part('l',.106,.036,s*.05,.018,.022,.02,black)
  }
- if(woman)headdress(k,kind,hair,one(era.scarves,r(7)))
+ if(woman)headdress(k,kind,hair,one(era.scarves,r(7)),dark)
  else{
   if(r(17)<era.beard){
    const full=r(18)*(era.full||.6)
-   k.egg(.036,-.1-.03*full,0,.18,.17+.09*full,.194,hair)
+   k.egg(.036,-.1-.03*full,0,.18,.17+.09*full,.194,era.dye?one(era.dye,r(9)):hair)
   }
   const cover=kind||pose==='guard'&&era.hats[0][0]
-  if(cover)hat(k,cover,cover==='ball'?one(era.men,r(16)):era.old?one(era.skirts,r(16)):dark,dark)
+  if(cover)hat(k,cover,era.caps?one(era.caps,r(16)):cover==='ball'?one(era.men,r(16)):era.old?one(era.skirts,r(16)):dark,dark,era.band)
  }
  k.pop()
  if(detail){
@@ -206,11 +285,23 @@ export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null
    hand=[.43+.06*sin(f),pose==='film'?.56:pose==='work'?.32+.27*cos(t*4):.33+.045*sin(f),s*.137]
    elbow=[.134,.221,s*.304]
   }
+  // Hands at the shoulders pull the strap that holds the sack.
+  if(load){hand=[.225,.415,s*.15];elbow=[.2,.2,s*.29]}
+  if(ease){
+   hand=[.025+.008*sin(f+s),-.075,s*.245];elbow=[-.055,.235,s*.27]
+   if(pose==='talk'&&s===free){hand=[.33+.05*sin(f*.9),.3+.07*sin(f*1.3),s*(.2+.05*sin(f*.7))];elbow=[.07,.215,s*.285]}
+  }
   if(pose==='carry'){hand=[.405,.22,s*.196];elbow=[.103,.183,s*.29]}
   k.rod([0,.508,.175*s*wide],elbow,.132,fabric,'t');k.rod(elbow,hand,sleeve===skin?.092:.106,sleeve,'t')
   if(detail)k.egg(...hand,.103,.119,.09,skin);else k.part('l',...hand,.096,.11,.085,skin)
  }
  if(pose==='guard'){k.rod([.43,-.875,.145],[.43,1.48,.145],.037,leather);k.part('p',.43,1.586,.145,.089,.29,.09,0xbec9c2)}
+ if(load){
+  const cloth=one([0xc9ad7c,0xb89666,0xd6c29a],r(21))
+  if(r(22)<.65){k.part('t',-.34,.37,0,.52,.74,.72,cloth);k.part('l',-.34,.77,0,.2,.14,.24,cloth)}
+  else{k.box(-.33,.4,0,.36,.7,.6,cloth);for(let y of [.2,.6])k.box(-.33,y,0,.372,.035,.612,0x5b4630)}
+  if(detail)for(let s of sides)k.rod([.225,.415,s*.15],[-.2,.72,s*.2],.035,leather,'b')
+ }
  if(pose==='carry'){k.box(.388,.362,0,.38,.32,.5,0xaa6233);k.box(.388,.366,0,.4,.06,.52,0x6a3921)}
  k.pop()
 }
