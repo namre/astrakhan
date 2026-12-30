@@ -3082,5 +3082,17 @@
     "author": "G. A. Losev, M. A. Kirokosyan",
     "note": "A dictionary of local words published by Chilim. The entry “Alchik”: a bone from the leg joint of a sheep. The striker filled with lead was called a svinchatka. Such pieces are also found at Golden Horde sites.",
     "rights": "Link to the rights holder’s publication."
+  },
+  "arcade-parks": {
+    "title": "The ghosts of Astrakhan’s Gorky Park (in Russian)",
+    "author": "Astrakhan News",
+    "note": "The arcade that opened in Gorky Park in the late 1970s and its move to the Oktyabr and to Karl Marx Park. The article does not list the machines.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "arcade-boy": {
+    "title": "How the Sea Battle machine works (in Russian)",
+    "author": "TechInsider",
+    "note": "Ten torpedoes and three bonus ones, a track of ten lamps, a sea made of mirrors. The machine was built in Serpukhov from 1974.",
+    "rights": "Link to the rights holder’s publication."
   }
 }

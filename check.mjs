@@ -1795,9 +1795,27 @@ if(part(3)){
   assert(!app.includes('data-again'),'the games are fetched on demand')
  }
  for(const f of files)assert(!/[А-Яа-яЁё]/.test(read('docs/en/games/'+f)),f+' is not fully in English')
+ // Both games end by themselves, and ten hits out of ten bring three more torpedoes.
+ globalThis.document??={baseURI:'file:///nowhere/',createElement:()=>({})}
+ const media=globalThis.matchMedia;globalThis.matchMedia??=()=>({matches:true})
+ const run=(id,act)=>{
+  let end=null;const ui={stage:{h:844,w:390},calm:true,count(){},tip(){},buzz(){},finish(...a){end=a}}
+  const game=load('games/'+id).play(ui);game.start()
+  for(let i=0;i<60*400&&!end;i++){act(game);game.step(1/60)}
+  assert(end,id+' never ends');return end
+ }
+ const lost=run('alchiki',g=>g.key('Enter'));assert(lost[0]>0&&lost[0]<=lost[1]&&lost[1]===21)
+ const blind=run('boy',g=>g.key(' '));assert(blind[0]<=10&&blind[1]===10)
+ const sharp=run('boy',g=>{
+  const {phase,pan,fleet,run}=g.look();if(phase!=='aim')return
+  const at=fleet.filter(s=>!s.sink).map(s=>s.x+s.v*run).find(x=>Math.abs(x)<1.1)
+  if(at===undefined)return
+  Math.abs(at-pan)<.05?g.key(' '):g.key(at<pan?'ArrowLeft':'ArrowRight')
+ })
+ assert.deepEqual(sharp.slice(0,2),[13,13])
+ globalThis.matchMedia=media
  // The window of a game: loading may fail or be left, and only one game is open.
  const {gameRoom}=load('games')
- globalThis.document??={baseURI:'file:///nowhere/'}
  let failed=0;const room=gameRoom({icon(){},changed(){},failed(){failed++}})
  await room.start('nothing');assert(!failed&&!room.on)
  await room.start('alchiki');assert(failed===1&&!room.on)

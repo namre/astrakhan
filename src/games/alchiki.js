@@ -26,7 +26,7 @@ const child=(robe,cap,tall)=>join(
 const tent=join(lathe([[2.5,0],[2.5,1.75]],0xa88a68,14),lathe([[2.62,1.7],[1.5,2.75],[.5,3.25],[.45,3.4]],0x8f7255,14),
  lathe([[2.54,.8],[2.54,.95]],0xd9c19a,14),box(1.15,1.5,.12,0x6b4029,[0,0,2.45]))
 
-function play(ui){
+export function play(ui){
  const {stage}=ui,back=document.createElement('canvas')
  let phase='aim',round=0,left=THROWS,score=0,bones=[],bat,pull=null,wait=0,puffs=[],flying=[],bump=0
  const world=()=>[...bones.filter(b=>!b.out),...(bat.live?[bat]:[])]
