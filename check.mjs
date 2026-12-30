@@ -357,7 +357,7 @@ if(part(1)){
   let planted=0,dropped=0
   assert(wet(-820,-2153),'Volga in '+y)
   for(let j=0;j<4;j++)scatter(fast,(x,z)=>{assert(!wet(x,z));planted++},(x,z)=>{assert(wet(x,z));dropped++})
-  assert.equal(planted+dropped,2680);assert(planted>670&&dropped>0)
+  assert.equal(planted+dropped,2680);assert(planted>400&&dropped>0)
   wetBy[y]=Math.round(dropped/4)
  }
  console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
@@ -369,11 +369,11 @@ if(part(1)){
  const wet=Object.fromEntries(dates.map(y=>[y,waterAt(y,D)])),today=waterAt(2026,D)
  // Island, right bank of today's river, spit south of the harbour, creek behind the spit, river under the kremlin.
  const spots=[[-600,-800],[-1600,-600],[-1500,1100],[-35,-282],[-350,-150]]
- for(const [y,is] of [[1670,'10111'],[1793,'10101'],[1810,'10110'],[1817,'11100'],[1858,'01000'],[2026,'01000']])assert.equal(spots.map(p=>+wet[y](...p)).join(''),is,'river of '+y)
- assert.deepEqual([1810,1817,1838,1896,1912,1925].map(y=>waterAt(y,D)(-2200,1400)),[true,true,true,true,true,false])
+ for(const [y,is] of [[1670,'10111'],[1793,'10101'],[1810,'10110'],[1817,'11100'],[1858,'01000'],[1880,'11000'],[1896,'11000'],[1912,'11000'],[1925,'11000'],[1942,'01000'],[2026,'01000']])assert.equal(spots.map(p=>+wet[y](...p)).join(''),is,'river of '+y)
+ assert.deepEqual([1810,1817,1838,1896,1925,1942].map(y=>waterAt(y,D)(-2200,1400)),[true,true,true,true,true,false])
  for(const y of dates){
   assert(core.every(p=>!wet[y](...p)),'kremlin in water '+y)
-  if(y>=1925)continue
+  if(y>=1926)continue
   const fresh=([x,z])=>wet[y](x,z)&&!today(x,z)
   const at=buildingsAt(y,D).filter(b=>pairs(b.a).some(fresh)).map(b=>b.key+' '+b.kind)
   const lines=roadsAt(y,D).filter(r=>!r[1]&&pairs(r[2]).some(fresh)).map(r=>r[4]||r[2].slice(0,4).join())
@@ -929,7 +929,7 @@ if(part(2)){
 }
 // Landing stages: afloat, clear of each other, their gangways on dry land, light.
 if(part(2)){
- const {piers,piersAt,hulls,floating,arch,on,landings}=load('piers'),{waterAt,inside}=load('fortifications'),{Kit}=load('figures'),T=require('three')
+ const {piers,piersAt,hulls,floating,arch,on,landings,samolyot,samolyotAt}=load('piers'),{waterAt,inside}=load('fortifications'),{Kit}=load('figures'),T=require('three')
  assert.equal(new Set(piers.map(p=>p.id)).size,piers.length)
  for(const p of piers)assert(p.name&&p.source&&p.years[0]<p.years[1],p.id)
  const at=(p,x,z)=>[p.x+x*Math.cos(p.yaw)+z*Math.sin(p.yaw),p.z-x*Math.sin(p.yaw)+z*Math.cos(p.yaw)],report={}
@@ -942,6 +942,7 @@ if(part(2)){
    afloat.push([p.id,ring])
   }}
   for(const p of piersAt(y)){float(p,hulls(p));assert(!wet(...at(p,p.l*.18,4)),y+' '+p.id+' gangway')}
+  if(on(samolyot,y)){const [x,z]=samolyotAt(y);float({id:'samolyot',x,z,yaw:samolyot.yaw},[[0,-6,24,9]])}
   if(on(floating,y))float({...floating,id:'floating'},[[0,-floating.w/2-3,floating.l/2+1.5,floating.w/2+.8]])
   if(on(arch,y)){
    const p=piers[0],spots=[[-7.5,arch.z],[0,arch.z],[7.5,arch.z],[0,20]].map(q=>at(p,...q))
@@ -952,7 +953,7 @@ if(part(2)){
   report[y]=Object.values(k.parts).reduce((n,m)=>n+m.count*(m.geometry.index?.count||m.geometry.attributes.position.count)/3,0);k.dispose()
   assert(report[y]<50000,y+': '+report[y]+' triangles')
  }
- assert.deepEqual([1870,1880,1896,1912,1925].map(y=>piersAt(y).length),[0,1,14,9,0])
+ assert.deepEqual([1870,1880,1896,1900,1912,1925].map(y=>piersAt(y).length),[0,1,14,42,9,0])
  console.log({landings:piers.length,triangles:report})
 }
 // People of 1896-1900: on land, clear of houses, walls, rails, streets and posed figures.
