@@ -1,7 +1,10 @@
 // Games of the past, each opened from its own story. Their code is not part of the city:
 // it is fetched on the first press. At most one game is on, and the window has one state:
 //   idle -> loading -> open -> idle      loading -> idle when the visitor left or the network failed
-export const games={alchiki:{story:'alchiki',button:'Сыграть в альчики'}}
+export const games={
+ alchiki:{story:'alchiki',button:'Сыграть в альчики'},
+ boy:{story:'arcade',button:'Сыграть в «Морской бой»'}
+}
 export const gameOf=story=>Object.keys(games).find(id=>games[id].story===story)
 const build=typeof GAMES_BUILD==='undefined'?'':GAMES_BUILD
 export function gameRoom({icon,changed,failed}){
