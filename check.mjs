@@ -1621,3 +1621,33 @@ if(part(4)){
   console.log({path,sitesWithRegister:historyPlaces.length})
  }
 }
+if(part(4)){
+ // The register point is in the east hall. The foyer and the doors on the
+ // northwest corner must pick the same house on both maps.
+ const {cinemaBlock,cinemaForm,cinemaKey}=load('cinemaSite'),{cinemaModel}=load('oktyabr')
+ const {pickPlan,pickCity}=load('pickLot'),{PerspectiveCamera}=require('three')
+ const {cinemaHistory}=load('cinemaHistory')
+ assert.equal(cinemaModel(1908),null)
+ const before=buildingsAt(1908,D)
+ assert.equal(cinemaBlock(before,1908),before)
+ assert(!before.some(b=>b.key===cinemaKey))
+ const shapes=new Map()
+ for(const [year,shape] of [[1909,'modern'],[1954,'modern'],[1955,'portico'],[1972,'portico'],[1973,'garden'],[1985,'garden'],[2026,'garden']]){
+  assert.equal(cinemaForm(year),shape)
+  const lots=cinemaBlock(buildingsAt(year,D),year),block=lots.filter(b=>b.key===cinemaKey)
+  assert.equal(block.length,1)
+  assert(!lots.some(b=>[1816,1817,1823,1826,-204,-215,-200746].includes(b.key)))
+  for(const [x,z] of [[693,-30],[711,-23],[737,-14],[770.5,-4.5]])
+   assert.equal(pickPlan(lots,x,z,()=>[],()=>true)?.key,cinemaKey,year+' at '+x+','+z)
+  const g=cinemaModel(year)
+  assert(g.p.length===g.c.length&&g.p.length%9===0&&g.p.every(Number.isFinite)&&g.c.every(Number.isFinite))
+  assert(g.p.length/9<6000)
+  const m=g.mesh(),camera=new PerspectiveCamera(48,1,.52,260)
+  camera.position.set(679.3,6.17,-69.5);camera.lookAt(705.5,8.6,-33);camera.updateMatrixWorld()
+  assert.equal(pickCity([{m,lot:block[0]}],[],camera,0,0)?.key,cinemaKey,year+' from the crossroads')
+  m.geometry.dispose()
+  shapes.set(shape,g.p.length)
+  assert(cinemaHistory(year).sources.some(([url])=>url.startsWith('https://pastvu.com/p/')))
+ }
+ assert.equal(new Set(shapes.values()).size,3)
+}

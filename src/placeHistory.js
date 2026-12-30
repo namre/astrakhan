@@ -1,3 +1,5 @@
+import {cinemaKey} from './cinemaSite'
+import {cinemaDates} from './cinemaHistory'
 // One identity per site, independently of the year or the date of a photograph.
 // aliases is bilingual search metadata. Display strings come from the locale build.
 import aliases from './placeAliases.json'
@@ -133,6 +135,12 @@ export function addMonument(card){
  byId.set(code,place)
  byKey.set(key,place)
  place.aliases=unique([...place.aliases,name,street,id].filter(Boolean))
+ if(key===cinemaKey){
+  place.scenes=cinemaDates
+  place.years=[...cinemaDates.map(s=>s.year),2026]
+  // Keep the register coordinates on the card. Centre the map pin over the foyer.
+  place.x=711;place.z=-23
+ }
  place.card=card
  return place
 }
