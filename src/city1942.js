@@ -8,20 +8,40 @@
 // tanks, pits, rail, span, piers: drawn on the plan. Heights are guesses everywhere.
 // The plan names sources of 1912-1935 and air photographs, so a detail may be older.
 import C from './city1942.json'
+import {churchesAt,footprints} from './whitetown'
+import {yieldTo} from './satellite'
+import {inside,lineDistance} from './fortifications'
 const {PI,cos,sin,hypot,atan2,ceil}=Math
 export const planned42=year=>year>=1926&&year<1958
 export const city42=C
 export const LOT=-300000,PLANT=-400000
-// Bridges over the Kutum that the older plans do not show. Timber is a guess.
-const kutum=[1024,4744]
+// The line without the stretches [from, to, from, to...], in metres from its start.
+function without(p,cuts){
+ const out=[];let at=0,run=[]
+ const stop=()=>{if(run.length>2)out.push(run);run=[]}
+ for(let i=2;i<p.length;i+=2){
+  const [x,z,X,Z]=p.slice(i-2,i+2),L=hypot(X-x,Z-z)||1e-6,on=s=>[x+(X-x)*(s-at)/L,z+(Z-z)*(s-at)/L]
+  const marks=[at,...cuts.filter(s=>s>at&&s<at+L),at+L]
+  for(let j=1;j<marks.length;j++){
+   const [a,b]=[marks[j-1],marks[j]],m=(a+b)/2
+   if(cuts.some((s,n)=>n%2===0&&m>s&&m<cuts[n+1])){stop();continue}
+   if(!run.length)run.push(...on(a))
+   run.push(...on(b))
+  }
+  at+=L
+ }
+ stop()
+ return out
+}
 let made
 function build(D){
  const roads=[],lots=[],plants=[]
  for(let i=0;i<C.roads.length;i+=4){
   const [j,a,b,w]=C.roads.slice(i,i+4)
-  roads.push([w,0,D.r[j][2].slice(2*a,2*b+2),'unclassified','',-30000-i])
+  // Pieces under a street that another plan already draws or under a listed house.
+  const cuts=C.cuts[i/4]
+  for(const p of cuts?without(D.r[j][2].slice(2*a,2*b+2),cuts):[D.r[j][2].slice(2*a,2*b+2)])roads.push([w,0,p,'unclassified','',-30000-i])
  }
- for(const j of kutum)roads.push([7,1,D.r[j][2],'wood','',-29000-j])
  let x=0,z=0,a=0
  for(let i=0;i<C.lots.length;i+=4){
   x+=C.lots[i];z+=C.lots[i+1];a+=C.lots[i+2]
@@ -40,12 +60,44 @@ function build(D){
  return made={D,roads,mass:[...houses,...plants,...lots]}
 }
 const data=D=>made?.D===D?made:build(D)
-export const roads42=(year,D)=>planned42(year)?data(D).roads:[]
+// Some of today's streets run over the site of a church pulled down about 1930. While
+// it stands, the carriageway stops at its walls.
+function around(road,walls){
+ const [w,bridge,p,...rest]=road,R=w/2+1,out=[];let run=[]
+ const near=walls.filter(({x,z})=>{for(let i=2;i<p.length;i+=2)if(lineDistance(x,z,[[p[i-2],p[i-1]],[p[i],p[i+1]]])<60)return true})
+ if(!near.length)return [road]
+ const hit=(x,z)=>near.some(({ring})=>inside(x,z,ring)||lineDistance(x,z,ring)<R)
+ const stop=()=>{if(run.length>2)out.push([w,bridge,run,...rest]);run=[]}
+ for(let i=2;i<p.length;i+=2){
+  const [x,z,X,Z]=p.slice(i-2,i+2),n=ceil(hypot(X-x,Z-z))||1
+  for(let j=i>2?1:0;j<=n;j++){
+   const u=x+(X-x)*j/n,v=z+(Z-z)*j/n
+   if(hit(u,v)){stop();continue}
+   // The last free metre replaces the one before it on a straight piece.
+   if(run.length>2&&j>1)run.splice(-2)
+   run.push(u,v)
+  }
+ }
+ stop()
+ return out
+}
+const trimmed=new Map()
+export function roads42(year,D){
+ if(!planned42(year))return []
+ const {roads}=data(D),list=churchesAt(year),id=list.map(c=>c.id).join()
+ if(trimmed.D!==D){trimmed.clear();trimmed.D=D}
+ if(!trimmed.has(id)){
+  const walls=list.flatMap(c=>footprints(c,year)).map(a=>{const ring=[];for(let i=0;i<a.length;i+=2)ring.push([a[i],a[i+1]]);ring.push(ring[0]);return {ring,x:a[0],z:a[1]}})
+  trimmed.set(id,roads.flatMap(r=>around(r,walls)))
+ }
+ return trimmed.get(id)
+}
 const gone=new Set(C.gone)
 export function houses42(known,year,D){
  if(!planned42(year))return known
  const used=new Set(known.map(b=>b.key))
- return [...known.filter(b=>b.kind!=='context'||!gone.has(b.key)),...data(D).mass.filter(b=>!used.has(b.key))]
+ // The assumed houses give way to the ones that have a date.
+ return [...known.filter(b=>b.kind!=='context'||!gone.has(b.key)),...yieldTo(data(D).mass.filter(b=>!used.has(b.key)),known.filter(b=>b.kind!=='context'))]
 }
 const iron=0x4c4a48,rust=0x7d6a5c,oil=0x24211f,earth=0x9d8661,grey=0xa9a59a,pale=0xc4c0b2,oak=0x6b4b33,deck=0x8f7455
 // Two rails on sleepers. One segment of the line is one box, long ones are cut.
@@ -61,6 +113,8 @@ function rails(k,path,y=0){
 }
 // F on the plan: iron, about 1150 m, twelve piers, the widest opening about 135 m.
 // Equal spans, the height and the truss are guesses.
+// The Bolda has moved since: on the plan its arms lie 300 m south of today's. The river
+// here is today's, so the bridge stands 220 m north of the plan, on today's line.
 function boldaBridge(k){
  const [x,z,X,Z]=C.span,L=hypot(X-x,Z-z),n=13,step=L/n,y=7.5
  k.push(x,0,z,-atan2(Z-z,X-x))

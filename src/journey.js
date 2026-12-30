@@ -89,6 +89,8 @@ export function journey(scene,line,D,flat){
     const a=from.a-Math.PI/2
     yaw=a;x=from.x-9*Math.sin(a);z=from.z-9*Math.cos(a);angle=.018;dist=9;h=2.35
    }else if(result.mode===2){angle=1.18;yaw=.09;dist=Math.max(62,68/aspect);h=.14}
+   // The camera climbs with the tram on a bridge.
+   h+=Math.max(0,m.y-.058)
    if(flat){dist=410*innerHeight/rect.h;x=center.x;z=center.z}
    scene.render({x,z,h,angle:Math.min(1.558,angle+orbit.height),yaw:yaw+orbit.yaw,d:dist*orbit.zoom,rect,ride:{d,time:t,cut:result.mode===0?dir:null}},t*1000,false)
    result.position=center
