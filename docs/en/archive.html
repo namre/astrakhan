@@ -132,12 +132,12 @@ function render(){
  $('.pages').innerHTML=Array.from({length:total},(_,k)=>k).filter(k=>k===0||k===total-1||Math.abs(k-page)<=2).map(k=>'<button class="'+(k===page?'on':'')+'" data-page="'+k+'">'+(k+1)+'</button>').join('')
 }
 const pairs=[
- ['300f6e8fb5','0bd505af28',"Parade Square","Find the public library. It is on the right in the watercolour and on the left in the photo. The viewpoints differ."],
- ['c692391692','a403a67366',"Astrakhan on two maps","Look for the triangle of the Kremlin and compare the Volga shoreline. The canal already appears on the second map."],
- ['e16362132e','0ba69a78c6',"From the Volga","Compare the view after Olearius with the panorama by Dumas’s travelling companion. How have the Kremlin skyline and the boats changed?"],
- ['208d35a3f1','04def568fd',"Cathedral and Kremlin gates","Compare the outlines of the bell tower and cathedral before and after the main entrance was rebuilt."],
- ['8ad35e2cd6','leaf3-181',"Banks of the Kutum","The ships and the bridge are on different stretches of river. Compare the paths down to the water."],
- ['leafpallas-303','leafpallas-305',"An evening at the Indian Merchants’ Compound","Two plates from Pallas’s book show the altar and the room where the merchants gathered."]
+ ['300f6e8fb5','0bd505af28',"Parade Square","The library is on the right in the watercolour and on the left in the photograph. It is the same building seen from opposite ends of the square."],
+ ['c692391692','a403a67366',"Astrakhan on two maps","The Kremlin is the same triangle on both plans, but the Volga has moved away. The second plan also shows the canal."],
+ ['e16362132e','0ba69a78c6',"From the Volga","The city from the water, after a drawing by Olearius and as Dumas’s companion saw it two centuries later."],
+ ['208d35a3f1','04def568fd',"The cathedral and the Kremlin gates","The cathedral is the same. The bell tower is not."],
+ ['8ad35e2cd6','leaf3-181',"Banks of the Kutum","One river, two different places: a forest of masts and a bridge."],
+ ['leafpallas-303','leafpallas-305',"An evening at the Indian Merchants’ Compound","The Indian merchants’ room from Pallas’s book. One plate shows the altar, the other the merchants gathered there."]
 ]
 function compare(pair){
  let [a,b,title,tip]=pair
