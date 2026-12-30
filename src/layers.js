@@ -6,7 +6,7 @@ import {isOpen,temples} from './dated'
 // An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
 import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
-import {planYear,planRoads,planLots} from './whitetown'
+import {planYear,planRoads,planLots,churchLots} from './whitetown'
 import {oldTownLots} from './oldTown'
 import {kriushaAt,paved,absent} from './kriusha'
 import {roads42,houses42,planned42} from './city1942'
@@ -201,9 +201,12 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
- if(planned42(year)||year<1975)out=planLots(houses42(out,year,D),year)
+ const planned=planned42(year)||year<1975
+ if(planned)out=planLots(houses42(out,year,D),year)
  // The register has dated houses for the whole city from the 1950s on.
  if(year>=1975||postwar(year))out=withYears(out,year,D)
+ // planLots has already put the lost churches in.
+ if(!planned){const shrines=churchLots(year);out=[...yieldTo(out,shrines),...shrines]}
  if(year<1925)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
  const lost=lostLots(year),rising=shellLots(year,D)
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
