@@ -1447,6 +1447,26 @@ if(part(1)){
  for(const part of ['openCity','data-city'])assert(page.includes(part)&&read('src/start.js').includes(part.replace('data-','')))
  const eras=load('stories').eras.map(e=>e[0]);for(const y of JSON.parse(page.match(/YEARS=(\[[\d,]+\])/)[1]))assert(eras.includes(y))
 }
+if(part(1)){
+ // The Back button: layers only grow, a list below a card stays, closing goes under everything.
+ const {step,LAYER:{city,mode,list,card,archive}}=load('steps')
+ const same=(stack,want,push,go,next)=>assert.deepEqual(step(stack,want),{push,go,stack:next},stack+' > '+want)
+ same([city],card,true,0,[city,card]);same([city,list],card,true,0,[city,list,card])
+ same([city,list,card],card,false,0,[city,list,card]);same([city,list,card],list,false,-1,[city,list])
+ same([city,list,card],city,false,-2,[city]);same([city,mode,card],mode,false,-1,[city,mode])
+ same([card],city,false,0,[city]);same([city,card],archive,true,0,[city,card,archive])
+ // A walk never begins inside a house, and there is room to look ahead wherever the map leads.
+ const {walkStart}=load('walkStart'),{occupied}=load('satellite')
+ for(const y of [1858,2026]){
+  const lots=buildingsAt(y,D),at=occupied(lots)
+  for(const b of lots.filter((_,i)=>i%Math.ceil(lots.length/25)===0)){
+   const s=walkStart({x:b.a[0],z:b.a[1],yaw:0},lots)
+   assert(!at(s.x,s.z,3)&&!at(s.x-Math.sin(s.yaw)*4,s.z-Math.cos(s.yaw)*4,3),y+' '+b.key)
+  }
+ }
+ // Only settle() may write entries of the city's history. The archive link cleans its own address.
+ assert.equal(read('src/app.js').match(/history\.(push|replace)State/g).length,3)
+}
 
 if(part(4)){
  const {readViewHash,viewHash}=load('viewLink')
