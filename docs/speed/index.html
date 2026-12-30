@@ -58,7 +58,7 @@ async function device(){
  return d
 }
 async function load(){
- const stage={},box=document.createElement('iframe');box.title='Город';box.src='/?lang=ru';document.body.append(box)
+ const stage={},box=document.createElement('iframe');box.title='Город';box.src='../?lang=ru';document.body.append(box)
  // The frame starts as an empty page. Wait for the city's own script.
  win=await until(()=>box.contentWindow?.openCity&&box.contentWindow,60000,'страница города')
  const root=win.document.documentElement,mark=()=>{stage[root.dataset.city]??=win.performance.now()}
@@ -84,9 +84,9 @@ async function year(y){
 }
 function turn(){
  const c=win.document.querySelector('#city'),y=win.innerHeight*.45,x0=win.innerWidth/2
- // A made-up finger has nothing to capture.
+ // A made-up finger has nothing to capture. With Shift it turns the city.
  c.setPointerCapture=()=>{}
- const send=(type,x)=>c.dispatchEvent(new win.PointerEvent(type,{pointerId:77,pointerType:'touch',isPrimary:true,bubbles:true,button:type==='pointermove'?-1:0,buttons:1,clientX:x,clientY:y}))
+ const send=(type,x)=>c.dispatchEvent(new win.PointerEvent(type,{pointerId:77,pointerType:'touch',isPrimary:true,shiftKey:true,bubbles:true,button:type==='pointermove'?-1:0,buttons:1,clientX:x,clientY:y}))
  send('pointerdown',x0)
  return {move:t=>send('pointermove',x0+t*.09),end:()=>send('pointerup',x0)}
 }

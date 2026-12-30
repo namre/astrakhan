@@ -1,0 +1,74 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      48.019,
+      46.3494
+     ],
+     [
+      48.006,
+      46.3535
+     ]
+    ]
+   },
+   "properties": {
+    "id": "ferry-gorodskoy-parohod",
+    "title": "Городской пароходный перевоз (схема)",
+    "from": 1905,
+    "to": 1911,
+    "source": "https://archive.org/details/VsiaAstrakhan",
+    "accuracyM": 800,
+    "basis": "город: причал по плану 1942; правый конец: кромка воды OSM напротив, догадка"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      48.019,
+      46.3494
+     ],
+     [
+      48.006,
+      46.3535
+     ]
+    ]
+   },
+   "properties": {
+    "id": "ferry-1942-city",
+    "title": "Городская переправа 1942 (схема)",
+    "from": 1942,
+    "to": 1942,
+    "source": "http://www.etomesto.ru/karta11677/",
+    "accuracyM": 800,
+    "basis": "левый конец по плану 1942; правый: догадка"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.003065,
+     46.32423
+    ]
+   },
+   "properties": {
+    "id": "ferry-tsarev-pontoon-1946",
+    "title": "Наплавной мост через Царев",
+    "from": 1946,
+    "to": 1946,
+    "source": "https://pastvu.com/p/216148",
+    "accuracyM": 150,
+    "basis": "точка фото PastVu"
+   }
+  }
+ ]
+}
