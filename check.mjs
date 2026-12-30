@@ -714,7 +714,7 @@ if(part(4)){
  const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
  const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
- const expected=new Map([[1744,[15,0,0]],[1793,[0,9,5]],[1810,[0,9,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
+ const expected=new Map([[1744,[16,0,0]],[1793,[0,12,4]],[1810,[0,8,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
  const mini=json('src/small.json')
  assert.deepEqual(wallHistory.map(row=>row[0]),[...expected.keys()])
  for(const [year,title,text,refs,event] of wallHistory){
@@ -767,6 +767,29 @@ if(part(4)){
   for(const part of m)part.geometry.dispose()
  }
  console.log({fortDates:years.length,gates:gates.length})
+}
+// Suburbs and kremlin yards before 1817: sourced, dated, on dry land and clear of the walls.
+if(part(4)){
+ const {oldPlan,districtsAt,namedAt,oldTownLots}=load('oldTown'),F=load('fortifications')
+ for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1817&&/^https?:/.test(d.source)&&d.guess&&d.name,d.id)
+ const count={}
+ for(const y of [1558,1636,1670,1710,1722,1744,1793,1810,1817]){
+  const lots=oldTownLots(y,D,roadsAt(y,D)),wet=F.waterAt(y,D),yards=lots.filter(b=>b.key<=-1000000)
+  count[y]=yards.length
+  assert.equal(new Set(lots.map(b=>b.key)).size,lots.length)
+  for(const {a,key} of yards)for(let i=0;i<a.length;i+=2){
+   assert(!wet(a[i],a[i+1]),y+' in water '+key)
+   assert(!F.fortified(y)||!F.inside(a[i],a[i+1],F.belt),y+' inside the White Town '+key)
+   for(const e of F.defensesAt(y).enclosure)assert(F.lineDistance(a[i],a[i+1],[e.a,e.b])>5,y+' wall '+key)
+  }
+ }
+ // 155 yards in 1707, cleared in 1721.
+ const inCore=y=>oldTownLots(y,D,roadsAt(y,D)).filter(b=>b.key<=-1000000&&F.inside(b.a[0],b.a[1],F.core)).length
+ assert(Math.abs(inCore(1710)-155)<25);assert.equal(inCore(1722),0)
+ assert(districtsAt(1636).some(d=>d.id==='tatar-town')&&!districtsAt(1670).some(d=>d.id==='tatar-town'))
+ assert(namedAt(1670).some(b=>b.id==='raskat')&&!namedAt(1710).some(b=>b.id==='raskat'))
+ assert.equal(count[1817],0)
+ console.log({oldTown:count})
 }
 // Neighbourhoods for culling: every instance once, in the order of drawing, inside its sphere.
 if(part(4)){
@@ -1813,9 +1836,27 @@ if(part(3)){
   assert(!app.includes('data-again'),'the games are fetched on demand')
  }
  for(const f of files)assert(!/[А-Яа-яЁё]/.test(read('docs/en/games/'+f)),f+' is not fully in English')
+ // Both games end by themselves, and ten hits out of ten bring three more torpedoes.
+ globalThis.document??={baseURI:'file:///nowhere/',createElement:()=>({})}
+ const media=globalThis.matchMedia;globalThis.matchMedia??=()=>({matches:true})
+ const run=(id,act)=>{
+  let end=null;const ui={stage:{h:844,w:390},calm:true,count(){},tip(){},buzz(){},finish(...a){end=a}}
+  const game=load('games/'+id).play(ui);game.start()
+  for(let i=0;i<60*400&&!end;i++){act(game);game.step(1/60)}
+  assert(end,id+' never ends');return end
+ }
+ const lost=run('alchiki',g=>g.key('Enter'));assert(lost[0]>0&&lost[0]<=lost[1]&&lost[1]===21)
+ const blind=run('boy',g=>g.key(' '));assert(blind[0]<=10&&blind[1]===10)
+ const sharp=run('boy',g=>{
+  const {phase,pan,fleet,run}=g.look();if(phase!=='aim')return
+  const at=fleet.filter(s=>!s.sink).map(s=>s.x+s.v*run).find(x=>Math.abs(x)<1.1)
+  if(at===undefined)return
+  Math.abs(at-pan)<.05?g.key(' '):g.key(at<pan?'ArrowLeft':'ArrowRight')
+ })
+ assert.deepEqual(sharp.slice(0,2),[13,13])
+ globalThis.matchMedia=media
  // The window of a game: loading may fail or be left, and only one game is open.
  const {gameRoom}=load('games')
- globalThis.document??={baseURI:'file:///nowhere/'}
  let failed=0;const room=gameRoom({icon(){},changed(){},failed(){failed++}})
  await room.start('nothing');assert(!failed&&!room.on)
  await room.start('alchiki');assert(failed===1&&!room.on)

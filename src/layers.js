@@ -7,6 +7,7 @@ import {isOpen,temples} from './dated'
 import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
+import {oldTownLots} from './oldTown'
 import {kriushaAt,paved,absent} from './kriusha'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
@@ -194,6 +195,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  if(planned42(year)||year<1975)out=planLots(houses42(out,year,D),year)
  // The register has dated houses for the whole city from the 1950s on.
  if(year>=1975||postwar(year))out=withYears(out,year,D)
+ if(special)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
  const lost=lostLots(year),rising=shellLots(year,D)
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
