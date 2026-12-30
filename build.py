@@ -15,7 +15,7 @@ links={}
 for st in stories:
  for r in st['refs']:links.setdefault(r,st['id'])
 def template(t,local=False,full=True):
- return (s/t).read_text().replace('@FONTS@',fonts).replace('@LOCAL@',str(local).lower()).replace('@LINKED@',json.dumps(links)).replace('@DATA@',(s/'library.b64').read_text() if full and 'archive' in t else '').replace('@STYLE@',(s/'style.css').read_text())
+ return (s/t).read_text().replace('@FONTS@',fonts).replace('@LOCAL@',str(local).lower()).replace('@LINKED@',json.dumps(links)).replace('@DATA@',(s/'library.b64').read_text() if full and 'archive' in t else '').replace('@STYLE@',(s/'style.css').read_text()).replace('@START@',(s/'start.js').read_text())
 def store(data,name):
  data=gzip.compress(json.dumps(data,ensure_ascii=False,separators=(',',':')).encode(),compresslevel=7,mtime=0)
  ns=[]
@@ -59,7 +59,13 @@ if __name__=='__main__':
  (dst/'archive.html').write_text(arc)
  geo=store(json.loads((s/'geo.json').read_text()),'geo') if (s/'geo.json').exists() else json.dumps(['data/'+p.name for p in data_files('geo')])
  bootstrap="""<script>"""+loader+"""
- unpack("""+geo+""").then(d=>{window.cityData=d;let s=document.createElement('script');s.src='app.js';document.body.appendChild(s)}).catch(()=>document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.')
+ // Fetch the code next to the map data. One address for both, or it downloads twice.
+ const app='app.js',early=document.createElement('link')
+ early.rel='preload';early.as='script';early.href=app;document.head.append(early)
+ unpack("""+geo+""").then(async d=>{
+  window.cityData=d;await openCity.seen;openCity.stage('building')
+  let s=document.createElement('script');s.src=app;s.onerror=()=>openCity.stage('failed');document.body.appendChild(s)
+ }).catch(()=>openCity.stage('failed'))
  </script>"""
  (dst/'index.html').write_text(template('index.html').replace('<script src="app.js"></script>',bootstrap))
  modules=Path('node_modules')
@@ -68,7 +74,7 @@ if __name__=='__main__':
  subprocess.run([str((modules/'.bin'/'esbuild').resolve()),'app.js','--bundle','--minify','--outfile='+str((dst/'app.js').resolve())],check=True,cwd=s,env={**os.environ,'NODE_PATH':str(modules.resolve())})
  revision=hashlib.sha256((dst/'app.js').read_bytes()).hexdigest()[:12]
  index=dst/'index.html'
- index.write_text(index.read_text().replace("s.src='app.js'","s.src='app.js?v="+revision+"'"))
+ index.write_text(index.read_text().replace("const app='app.js'","const app='app.js?v="+revision+"'"))
  (dst/'.nojekyll').write_text('')
  (dst/'licenses.txt').write_text('\n\n'.join(f.read_text() for f in sorted((s/'fonts').glob('*.txt'))))
  for f in (dst/'data').glob('*.bin'):

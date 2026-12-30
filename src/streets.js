@@ -5,6 +5,7 @@ import {platformLife} from './platforms'
 import {traffic,transportLane} from './mobility'
 import {excavate} from './dig'
 import {service} from './railway'
+import {pose} from './sharpness'
 import * as T from 'three'
 import {Kit,person,animal,car,cart,bird,PI,hash,mod} from './figures'
 
@@ -137,7 +138,7 @@ export function streets(rend,D,sky,water){
   k.end()
  }
  function render(city,camera,view,now,run,moon){
-  const key=[view.x,view.z,view.angle,view.d,view.h,view.yaw,view.walk,view.map,view.rect?.x,view.rect?.y,view.rect?.w,view.rect?.h,moon,innerWidth,innerHeight].join('|')
+  const key=[pose(view),moon,innerWidth,innerHeight,rend.getPixelRatio()].join('|')
   if(view.map||view.d>850){
    lastKey='';rend.render(city,camera);return
   }

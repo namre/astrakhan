@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {eras,stories} from './src/stories.js'
 const require=createRequire(import.meta.url)
 const json=name=>JSON.parse(fs.readFileSync(name,'utf8'))
@@ -631,6 +632,8 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
    assert(page.includes('<html lang="'+lang+'">') && page.includes(source))
    assert.equal(page.match(/id="language"/g)?.length,1)
   }
+  const home=read(dir+'/index.html'),app=home.match(/app\.js\?v=(\w+)/g)
+  assert.deepEqual(app,['app.js?v='+createHash('sha256').update(read(dir+'/app.js')).digest('hex').slice(0,12)])
   for(const [name,image] of [['index.html','city'],['archive.html','archive']]){
    const page=read(dir+'/'+name),content=k=>page.match(new RegExp('<meta (?:name|property)="'+k+'" content="([^"]+)"'))?.[1]
    const canonical=page.match(/<link rel="canonical" href="([^"]+)"/)[1]
@@ -647,6 +650,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
    assert(read(dir+'/promo/index.html').includes(file))
   }
  }
+ for(const name of ['wide','narrow'])assert(fs.statSync('docs/start/'+name+'.webp').size<100000,name)
  const mp3=folder=>fs.readdirSync(folder).filter(f=>f.endsWith('.mp3')).sort()
  assert.deepEqual(mp3('docs/en/people'),mp3('docs/people'))
  const library=JSON.parse(read('docs/en/archive.html').split('let library=')[1].split(';records=library.rows;')[0])
@@ -735,4 +739,28 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   }
  }
  console.log({tour:'Nansen',frames:guide.length,languages:2,narrations:30,located:13,motionMasks:masks.length,animatedClips:clips.length})
+}
+{
+ const {sharpness,ratios}=load('sharpness')
+ assert.deepEqual(ratios(1,1440,900),[1,1]);assert.deepEqual(ratios(1.6,1440,900),[1.6,1.6])
+ assert.deepEqual(ratios(3,390,844),[1.6,2.5]);assert.deepEqual(ratios(2,1440,900),[1.6,2])
+ assert.deepEqual(ratios(2,3840,2160),[1.6,1.6])
+ assert.deepEqual(ratios(3,430,932,true),[1.6,2.5]);assert.deepEqual(ratios(2,820,1180,true),[1.6,1.6])
+ const still={x:0,z:0,yaw:0,angle:.2,d:260,h:28}
+ let ratio,t=0,view=still
+ const start=()=>{const s=sharpness(n=>ratio=n);s.fit(3,390,844);view=still;return s}
+ const run=(s,n,gap,o={})=>{let wait;while(n--)wait=s.step(t+=gap,{view,world:2026,held:false,loop:true,...o});return wait}
+ let s=start()
+ run(s,1,50);assert.equal(ratio,1.6);run(s,4,50);assert.equal(s.state,'settling');run(s,1,50);assert.equal(ratio,2.5)
+ run(s,200,50);assert.equal(s.state,'still')
+ s.skip();run(s,1,600000);run(s,40,50);assert.equal(s.state,'still','a hidden tab is not a slow frame')
+ run(s,1,50,{world:1912});run(s,1,4000,{world:1912});run(s,40,50,{world:1912});assert.equal(s.state,'still','a new year is not a slow frame')
+ view={...still,x:1};run(s,1,50);assert.equal(ratio,1.6);run(s,20,50,{held:true});assert.equal(s.state,'moving')
+ run(s,8,50);assert.equal(ratio,2.5);s.hold();assert.equal(ratio,1.6)
+ run(s,8,50);run(s,40,90);assert.equal(s.state,'barred');assert.equal(ratio,1.6)
+ s.fit(3,844,390);run(s,50,50);assert.equal(ratio,1.6)
+ s=start();run(s,1,90);run(s,60,90);assert.equal(s.state,'still','an evenly slow phone is not blamed on sharpness')
+ // Without repeating street life one delayed frame is enough.
+ s=start();assert(run(s,1,50,{loop:false})>0);assert.equal(run(s,1,260,{loop:false}),0);assert.equal(ratio,2.5)
+ s=sharpness(n=>ratio=n);s.fit(1.5,1440,900);assert.equal(run(s,1,50,{loop:false}),0);run(s,40,50);assert.equal(ratio,1.5)
 }
