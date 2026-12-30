@@ -183,7 +183,13 @@ export function passer(year,street,n,x=0){
 // Street carts. А02: camels in creaking carts often fill the streets. Shtylko p. 38:
 // women from Черепаха drive a camel or a bull. One cart in six has a camel, 'bull'
 // marks the only one with a bull. Shares and loads are условно.
+// 1809: 150 cabmen for passengers and 100 for goods, so three in five are droshkies.
+// Their drivers dress by year: the police uniform is only described later.
 export function harnessed(year,n,loaded,bull){
+ if(year>=1809&&year<1862){
+  const goods=hash(n*2.7+3)>=.6
+  return {animal:'horse',load:goods?hash(n*3.1)<.55?'sacks':'bales':'droshky'}
+ }
  if(year<1896||year>1900)return undefined
  if(!loaded)return {animal:'horse',driver:'cabman',load:'carriage'}
  if(bull)return {animal:'bull',driver:'cherepakha',load:'melons'}
