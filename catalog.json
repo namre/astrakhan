@@ -8248,5 +8248,35 @@
     "local": "",
     "origin": "",
     "page": 0
+  },
+  {
+    "id": "bogolyubov-1862",
+    "kind": "Графика",
+    "date": "1862",
+    "title": "Дорога, мост и город на горизонте",
+    "author": "По рисунку А. П. Боголюбова",
+    "url": "https://archive.org/details/volgaottveridoastrahani36/page/n410/mode/1up",
+    "note": "Впереди луг с лошадьми и деревянный мост, дальше сплошные низкие крыши и собор над ними. Похожий вид «Нива» напечатала в 1874 году. Откуда рисовали, в книге не сказано. «Волга от Твери до Астрахани», 1862.",
+    "place": "Подъезд к городу",
+    "direct": "https://archive.org/details/volgaottveridoastrahani36",
+    "rights": "Старинное издание, общественное достояние",
+    "local": "",
+    "origin": "volgaottveridoastrahani36",
+    "page": 411
+  },
+  {
+    "id": "bogolyubov-sobor",
+    "kind": "Графика",
+    "date": "1862",
+    "title": "Успенский собор и прежняя колокольня",
+    "author": "По рисунку А. П. Боголюбова",
+    "url": "https://archive.org/details/volgaottveridoastrahani36/page/n422/mode/1up",
+    "note": "Слева колокольня, которая стояла у ворот до нынешней: ниже собора, с небольшой главкой. «Волга от Твери до Астрахани», 1862, с. 387.",
+    "place": "Кремль",
+    "direct": "https://archive.org/details/volgaottveridoastrahani36",
+    "rights": "Старинное издание, общественное достояние",
+    "local": "",
+    "origin": "volgaottveridoastrahani36",
+    "page": 423
   }
 ]
