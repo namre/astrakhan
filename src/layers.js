@@ -8,7 +8,7 @@ import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
 import {kriushaAt,paved,absent} from './kriusha'
-import {satelliteYear,placeOpen,yieldTo,occupied} from './satellite'
+import {satelliteYear,TOWER,placeOpen,yieldTo,occupied} from './satellite'
 export const catalogue=A.houses
 export const recordByIndex=new Map(catalogue.map(a=>[a[0],a]))
 export const modernSource=i=>A.lists[i]
@@ -191,7 +191,7 @@ let undated,undatedIn
 function withPlaces(out,year,D){
  if(undatedIn!==D){
   undatedIn=D;undated=[]
-  for(let i=0;i<D.b.length;i++)if(!known(i,D)&&!skip.has(i)&&!frontViews.has(i)&&!sitedFrom.has(i)&&placeOpen(i,2010))undated.push(lot(i,footprint(D,i),D.b[i][0],'place'))
+  for(let i=0;i<D.b.length;i++)if(D.b[i][0]<TOWER&&!known(i,D)&&!skip.has(i)&&!frontViews.has(i)&&!sitedFrom.has(i)&&placeOpen(i,2010))undated.push(lot(i,footprint(D,i),D.b[i][0],'place'))
  }
  const taken=new Set(out.map(b=>b.key)),added=[]
  for(const b of undated)if(placeOpen(b.key,year)&&!taken.has(b.key))added.push(b)

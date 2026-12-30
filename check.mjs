@@ -898,7 +898,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 
 // Undated contours in 1985-2010 follow the satellite class of their place.
 {
- const {firstBuilt,satelliteYear,occupied}=load('satellite'),{houseNote}=load('layers')
+ const {firstBuilt,satelliteYear,occupied,TOWER}=load('satellite'),{houseNote}=load('layers')
  const wsf=json('src/wsf.json'),clash=json('src/clash.json'),blocks=json('src/blocks.json')
  const pin=createHash('sha256').update(JSON.stringify(D.b.map(b=>b[2]))).digest('hex').slice(0,16)
  assert.deepEqual([wsf.geometry,clash.geometry,wsf.contours],[pin,pin,D.b.length],'run src/satellite.py again')
@@ -925,11 +925,15 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   for(let x=lo(0)+.5;x<hi(0);x++)for(let z=lo(1)+.5;z<hi(1);z++)if(inside(x,z,A)&&inside(x,z,B))n++
   return n
  }
+ // The ground for hiding undated towers.
+ const dated=D.b.map((b,i)=>[b[0],listed.get(i)||b[1]]).filter(([h,y])=>h>=TOWER&&y)
+ assert(dated.length>=20&&dated.every(([,y])=>y>2007),JSON.stringify(dated))
  let last=new Set()
- for(const [y,n] of [[1985,16560],[1991,17782],[2003,19261],[2005,null],[2007,19546],[2010,19911]]){
+ for(const [y,n] of [[1985,16479],[1991,17696],[2003,19167],[2005,null],[2007,19450],[2010,19815]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place')
   assert.equal(keys.size,all.length)
   if(n)assert.equal(places.length,n)
+  assert(places.every(b=>b.h<TOWER))
   houses[y]=all.length
   for(const b of places){
    assert(classes[b.key]<=y&&!D.b[b.key][1]&&!listed.has(b.key)&&!sited.has(b.key),y+' '+b.key)

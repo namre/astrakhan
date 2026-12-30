@@ -5,6 +5,9 @@
 // ODbL geometry and from the CC BY-SA catalogue. clash.json: ODbL, geometry only.
 import W from './wsf.json'
 import C from './clash.json'
+// All 22 houses of 36 m and more with a known year are later than 2007, so the class
+// says nothing for the undated ones. They wait for 2011.
+export const TOWER=36
 export const satelliteYear=y=>y>=1985&&y<=2010
 let first
 // First year of the cell, Infinity for the classes that came after 2010 or never.
