@@ -20,6 +20,10 @@ const read=name=>fs.readFileSync(name,'utf8')
 const chunks=fs.readdirSync('docs/data').filter(x=>/^geo\d+\.bin$/.test(x)).sort((a,b)=>+a.slice(3,-4)-b.slice(3,-4))
 const D=JSON.parse(gunzipSync(Buffer.concat(chunks.map(f=>fs.readFileSync('docs/data/'+f)))))
 const A=json('src/atlas.json'),events=json('src/chronicle.json'),library=json('catalog.json')
+if(part(1)){
+ const {readFinds}=await import('./research/check.mjs'),{errors}=readFinds()
+ assert.deepEqual(errors,[],'research')
+}
 const {buildSync}=require('esbuild')
 function load(entry,houses){
  const compiled=buildSync({entryPoints:['src/'+entry+'.js'],bundle:true,external:houses?['./houses.json']:[],write:false,platform:'node',format:'cjs',nodePaths:(process.env.NODE_PATH||'').split(':').filter(Boolean)})
