@@ -13,6 +13,7 @@ import {suburbRoads,suburbHouses,spaced} from './suburbs'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {lostLots} from './leisure'
+import {goneLots} from './gone'
 import {postwar,roads58,shellLots} from './city1958'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
@@ -206,7 +207,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // The register has dated houses for the whole city from the 1950s on.
  if(year>=1975||postwar(year))out=withYears(out,year,D)
  if(year<1925)out=[...out,...spaced(yieldTo(oldTownLots(year,D,roads),out),out)]
- const lost=lostLots(year),rising=shellLots(year,D)
+ const lost=[...lostLots(year),...goneLots(year)],rising=shellLots(year,D)
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.

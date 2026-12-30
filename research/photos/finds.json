@@ -269,6 +269,43 @@
   "note": "Два листа одного издания — один источник. Число и точные места мельниц условны."
  },
  {
+  "id": "photos-abroad2-second-belltower-1862",
+  "title": "Прежняя колокольня у Успенского собора на гравюре 1862 года",
+  "place": {
+   "district": "kremlin",
+   "address": "Кремль, колокольня у Пречистенских ворот",
+   "precision": "house"
+  },
+  "from": "<1862",
+  "to": 1910,
+  "when": "гравюра в книге 1862 года; год замены по KREMLIN.md",
+  "change": "До нынешней колокольни у ворот кремля стояла другая: ниже собора, с гранёными верхними ярусами, небольшой главкой и проездом внизу. В 1910 году её место заняла нынешняя.",
+  "sources": [
+   {
+    "title": "Боголюбов. Волга от Твери до Астрахани, 1862, с. 387",
+    "url": "https://archive.org/details/volgaottveridoastrahani36/page/n422/mode/1up",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "KREMLIN.md проекта: вторая и третья колокольни",
+    "where": "KREMLIN.md в репозитории",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/download/volgaottveridoastrahani36/page/n422.jpg",
+    "date": "1862",
+    "author": "по рисунку А. П. Боголюбова",
+    "rights": "помет нет; издание 1862 года",
+    "use": "free"
+   }
+  ],
+  "site": "present",
+  "note": "Год 1910 взят из KREMLIN.md, гравюра подтверждает только облик на 1862 год."
+ },
+ {
   "id": "photos-print-arch-1871",
   "title": "Деревянная триумфальная арка у пристани",
   "place": {
@@ -7071,6 +7108,171 @@
   "note": "Что именно снесли или строили, по кадру не понять."
  },
  {
+  "id": "photos-nasledie-abbot-house",
+  "title": "Настоятельский корпус Спасо-Преображенского монастыря снесён",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.041073,
+    46.351653
+   ],
+   "address": "улица Трусова, 22 (ныне Эспланадная)"
+  },
+  "from": 1975,
+  "to": null,
+  "change": "В 1975 году стоял двухэтажный классицистический корпус с колоннами и фронтоном, часть окон выбита. Позже снесён, от монастыря на этом месте осталась башня.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1366985",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1366988",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1366989",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1366985",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1366988",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1366989",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "О сносе известно только из подписи на PastVu; год сноса неизвестен."
+ },
+ {
+  "id": "photos-nasledie-chuchin-wing",
+  "title": "Флигель усадьбы Чучина с яслями снесён",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.035836,
+    46.345411
+   ],
+   "address": "усадьба Чучина, позже Гостинцевых, у набережной 1 Мая"
+  },
+  "from": 1975,
+  "to": null,
+  "change": "Деревянный на каменном низу флигель с мезонином и галереей, в 1975 году в нём были ясли. Не сохранился.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1356991",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1356992",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1356993",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1356991",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1356992",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1356993",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "О сносе по подписи PastVu."
+ },
+ {
+  "id": "photos-nasledie-fire-tower",
+  "title": "Сгорела деревянная каланча Рождественской пожарной части",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.052285,
+    46.352055
+   ],
+   "address": "Красная набережная, 67"
+  },
+  "from": 1975,
+  "to": null,
+  "change": "В 1974–1975 годах над бывшей пожарной частью ещё стояла высокая деревянная каланча, видная из-за канала. В 1975 году она сгорела, нижние этажи остались жильём.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1974—1975 года",
+    "url": "https://pastvu.com/p/1364960",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1974—1975 года",
+    "url": "https://pastvu.com/p/1364962",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975—1976 года",
+    "url": "https://pastvu.com/p/1364961",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1364960",
+    "date": "1974—1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1364962",
+    "date": "1974—1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1364961",
+    "date": "1975—1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "Дата пожара только в подписи PastVu."
+ },
+ {
   "id": "photos-pv6-cheboksarskaya",
   "title": "Чебоксарская улица без мостовой",
   "place": {
@@ -7147,6 +7349,105 @@
   "site": "new",
   "note": "«Новый» и «трамвайный» взяты из подписи, рельсы на кадре не видны. Существует ли мост сейчас, не проверено.",
   "when": "на снимке 1974 года уже стоит"
+ },
+ {
+  "id": "photos-nasledie-kgb-house",
+  "title": "Купеческая гостиница на Свердлова, 27 сильно перестроена",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.038955,
+    46.352536
+   ],
+   "address": "улица Свердлова, 27"
+  },
+  "from": 1976,
+  "to": null,
+  "change": "В 1976 году кирпичный дом с высоким щипцом и стрельчатым окном, тогда управление КГБ. Позже здание сохранилось, но серьёзно перестроено.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1976 года",
+    "url": "https://pastvu.com/p/1365190",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1976 года",
+    "url": "https://pastvu.com/p/1365191",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1365190",
+    "date": "1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1365191",
+    "date": "1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "О перестройке только подпись PastVu; год и объём неизвестны."
+ },
+ {
+  "id": "photos-nasledie-persian-mosque",
+  "title": "Персидская мечеть стала пошивочным цехом",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.037264,
+    46.34294
+   ],
+   "address": "улица Епишина, 23"
+  },
+  "from": "<1976",
+  "to": null,
+  "change": "Двухэтажное здание с лепными арочными окнами без купола, снаружи пристроены навес и стенка из блоков.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1976 года",
+    "url": "https://pastvu.com/p/1356825",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1976 года",
+    "url": "https://pastvu.com/p/1356824",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1976 года",
+    "url": "https://pastvu.com/p/1356826",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1356825",
+    "date": "1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1356824",
+    "date": "1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1356826",
+    "date": "1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "present",
+  "contour": 4251
  },
  {
   "id": "photos-pv6-arkadia",
@@ -7280,6 +7581,50 @@
   "site": "new"
  },
  {
+  "id": "photos-nasledie-health-house",
+  "title": "Мечеть у Больших Исад служила домом санитарного просвещения",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.056095,
+    46.345117
+   ],
+   "address": "у Красной набережной, рядом с Большими Исадами"
+  },
+  "from": "<1977",
+  "to": null,
+  "change": "За деревьями фигурная кровля и кирпичный аттик с круглыми окнами; минарета не видно.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1977 года",
+    "url": "https://pastvu.com/p/1365164",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1977 года",
+    "url": "https://pastvu.com/p/1365165",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1365164",
+    "date": "1977",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1365165",
+    "date": "1977",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "Назначение по подписи PastVu; какая это мечеть, не установлено."
+ },
+ {
   "id": "photos-pv6-kostel",
   "title": "Столярный цех в костёле",
   "place": {
@@ -7292,7 +7637,7 @@
   },
   "from": "<1977",
   "to": null,
-  "change": "В 1976 году в бывшем костёле работал столярный цех: стены в трещинах, вдоль купола идёт труба, вокруг сараи.",
+  "change": "В 1976 году в костёле был столярный цех. Две башни и купол стояли без части завершений и крестов, на карнизах росла трава, вокруг дворовые постройки.",
   "sources": [
    {
     "title": "PastVu, снимок 1976 года: Столярный цех в бывшем костёле",
@@ -7302,6 +7647,21 @@
    {
     "title": "PastVu, снимок 1976 года: Столярный цех в бывшем костёле",
     "url": "https://pastvu.com/p/1361441",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1976 года",
+    "url": "https://pastvu.com/p/1361437",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1976 года",
+    "url": "https://pastvu.com/p/1361438",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "В. Сокирко, диафильм «Волга-Калмыки», 1986",
+    "url": "https://sokirko.info/Part12/Wolga-Kalmik-Astra/index.html",
     "checked": "2026-12-30"
    }
   ],
@@ -7318,6 +7678,25 @@
     "date": "1976",
     "rights": "правила PastVu: только личное использование",
     "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1361437",
+    "date": "1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1361438",
+    "date": "1976",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/205.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
    }
   ],
   "site": "new"
@@ -7422,7 +7801,7 @@
   },
   "from": "<1978",
   "to": null,
-  "change": "Кирпичные корпуса с фигурными фронтонами и несколькими высокими трубами, рядом опора ЛЭП. Часть окон в одном корпусе выбита.",
+  "change": "Корпуса с фигурными фронтонами и высокими окнами, за ними многоэтажный блок с трубами и опора ЛЭП у самой воды.",
   "sources": [
    {
     "title": "PastVu, снимок 1977 года: Городская электростанция",
@@ -7437,6 +7816,16 @@
    {
     "title": "PastVu, снимок 1977 года: Городская электростанция",
     "url": "https://pastvu.com/p/1361675",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1977 года",
+    "url": "https://pastvu.com/p/1361664",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1977 года",
+    "url": "https://pastvu.com/p/1361663",
     "checked": "2026-12-30"
    }
   ],
@@ -7459,10 +7848,21 @@
     "date": "1977",
     "rights": "правила PastVu: только личное использование",
     "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1361664",
+    "date": "1977",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1361663",
+    "date": "1977",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
    }
   ],
-  "site": "present",
-  "note": "Здание есть в атласе (1910, Красная набережная, 36). Сохранились ли трубы, не проверено."
+  "site": "present"
  },
  {
   "id": "photos-pv6-isady-rails",
@@ -7477,7 +7877,7 @@
   },
   "from": "<1978",
   "to": null,
-  "change": "Трамвай ходил вплотную к рынку, перед арочным фасадом с часами и надписью «Колхозный рынок». В 1985 году поворачивал у одноэтажных лавок, в 1997-м шёл мимо бело-зелёного здания, вдоль которого стояли лотки под зонтами.",
+  "change": "В 1977 году главный фасад рынка с высокой аркой, часами и щипцом, у входа трамвайные пути. В сентябре 1997 года фасад зелёный с белой отделкой, у стен лотки, трамвай ходит.",
   "sources": [
    {
     "title": "PastVu, снимок 1977 года: Рынок \"Большие Исады\"",
@@ -7502,6 +7902,16 @@
    {
     "title": "PastVu, снимок 1997 года: Рынок \"Большие Исады\"",
     "url": "https://pastvu.com/p/2293514",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1977 года",
+    "url": "https://pastvu.com/p/1365145",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Joachim Kaddatz, 4 сентября 1997",
+    "url": "http://www.joka-video.de/Europa/Russland/Astrachan/",
     "checked": "2026-12-30"
    }
   ],
@@ -7536,10 +7946,22 @@
     "date": "1997",
     "rights": "правила PastVu: только личное использование",
     "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1365145",
+    "date": "1977",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "http://www.joka-video.de/Europa/Russland/Astrachan/slides/970904Astrachan%20018.jpg",
+    "date": "1997",
+    "author": "Joachim Kaddatz",
+    "rights": "не указаны",
+    "use": "link"
    }
   ],
-  "site": "present",
-  "note": "Трамвайная сеть закрыта в 2007 году (дата уже на сайте); когда сняли пути именно здесь, не проверено."
+  "site": "present"
  },
  {
   "id": "photos-pv6-kr-nab-rails",
@@ -7673,7 +8095,7 @@
   },
   "from": "<1978",
   "to": null,
-  "change": "В соборе был автовокзал. Купола с главками стояли, у входа парковались междугородние «Икарусы».",
+  "change": "В 1977 году в соборе был автовокзал, купола стояли без крестов. Рядом стоял одноэтажный корпус бывшего духовного училища.",
   "sources": [
    {
     "title": "PastVu, снимок 1977 года: Автовокзал в бывшем Владимирском соборе и бывшем духовном уч",
@@ -7724,7 +8146,6 @@
    }
   ],
   "site": "new",
-  "note": "Использование взято из подписи.",
   "when": "1977"
  },
  {
@@ -8202,11 +8623,16 @@
   },
   "from": "<1981",
   "to": null,
-  "change": "Двор с тремя ярусами белёных аркад и наружными лестницами был жилым: внизу дощатые навесы и сараи, сверху мезонин с четырьмя арочными окнами.",
+  "change": "Белый двор с тремя ярусами арок. В 1981 году в нём жили, около 1986 года в галереях был торговый склад, во дворе стояли ящики и фургон.",
   "sources": [
    {
     "title": "PastVu, снимок 1981 года: Бывшее Персидское торговое подворье",
     "url": "https://pastvu.com/p/232525",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "В. Сокирко, диафильм «Волга-Калмыки», 1986",
+    "url": "https://sokirko.info/Part12/Wolga-Kalmik-Astra/index.html",
     "checked": "2026-12-30"
    }
   ],
@@ -8217,6 +8643,27 @@
     "date": "1981",
     "rights": "правила PastVu: только личное использование",
     "use": "link"
+   },
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/208.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
+   },
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/209.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
+   },
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/210.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
    }
   ],
   "site": "new",
@@ -8264,6 +8711,154 @@
   ],
   "site": "new",
   "when": "1984 год — стройка"
+ },
+ {
+  "id": "photos-nasledie-kirche-flats",
+  "title": "Кирху занимали квартиры",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.041329,
+    46.343728
+   ],
+   "address": "бывшая кирха"
+  },
+  "from": "<1985",
+  "to": null,
+  "change": "Бывшая кирха без башни перестроена под жилой дом: два этажа с обычными окнами, перед ним ограда на кирпичных столбиках.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1985—1990 года",
+    "url": "https://pastvu.com/p/1347960",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1347960",
+    "date": "1985—1990",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "present",
+  "when": "1985–1990",
+  "contour": 4598
+ },
+ {
+  "id": "photos-nasledie-kriusha-mosque",
+  "title": "Криушинская мечеть была складом",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.043415,
+    46.341883
+   ],
+   "address": "Бакинская улица, 141"
+  },
+  "from": "<1985",
+  "to": null,
+  "change": "Высокий кирпичный объём с круглыми окнами под крышей, проёмы частью заложены, минарета нет.",
+  "sources": [
+   {
+    "title": "PastVu, снимок 1985—1993 года",
+    "url": "https://pastvu.com/p/1361512",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1985—1993 года",
+    "url": "https://pastvu.com/p/1361513",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://pastvu.com/p/1361512",
+    "date": "1985—1993",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1361513",
+    "date": "1985—1993",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   }
+  ],
+  "site": "present",
+  "note": "Номер дома в модели сверить: в реестре по этому адресу 522, в temples.js Криуша под ключом 526.",
+  "when": "1985–1993"
+ },
+ {
+  "id": "photos-nasledie-roofs-1986",
+  "title": "Крыши старых кварталов в 1980-х",
+  "place": {
+   "precision": "district",
+   "district": "white-town"
+  },
+  "from": "<1986",
+  "to": null,
+  "change": "С высоты: крыши из светлого оцинкованного и бурого ржавого железа, стены жёлтого и красного кирпича, серые и голубые дощатые надстройки.",
+  "sources": [
+   {
+    "title": "В. Сокирко, диафильм «Волга-Калмыки», 1986",
+    "url": "https://sokirko.info/Part12/Wolga-Kalmik-Astra/index.html",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/203.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
+   },
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/202.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
+   }
+  ],
+  "site": "new",
+  "note": "Квартал по кадру не установлен."
+ },
+ {
+  "id": "photos-nasledie-trinity-scaffold",
+  "title": "Троицкий собор в лесах",
+  "place": {
+   "precision": "house",
+   "address": "Кремль, Троицкий собор",
+   "district": "kremlin"
+  },
+  "from": 1986,
+  "to": null,
+  "change": "Главы Троицкого собора одеты строительными лесами, у палат тёмные металлические кровли.",
+  "sources": [
+   {
+    "title": "В. Сокирко, диафильм «Волга-Калмыки», 1986",
+    "url": "https://sokirko.info/Part12/Wolga-Kalmik-Astra/index.html",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/207.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
+   }
+  ],
+  "site": "new",
+  "note": "Сроки реставрации не проверял; сверить с KREMLIN.md.",
+  "when": "1986 год или чуть раньше"
  },
  {
   "id": "photos-pv7-petrovskaya-old",
@@ -8622,11 +9217,31 @@
   },
   "from": null,
   "to": 2008,
-  "change": "В 1987 году это было обшарпанное двухэтажное здание без минарета: сохранялась апсида-михраб под малым рыжим куполом, штукатурка внизу обвалилась до кирпича, на крыше надстройка из досок. Вокруг разрытая улица.",
+  "change": "До восстановления в 2008 году мечеть стояла двухэтажным домом без минарета, с большим металлическим куполом на невысоком барабане и полукуполом над полукруглым выступом. Штукатурка осыпалась, часть окон заложили.",
   "sources": [
    {
     "title": "PastVu, снимок 1987 года: Чёрная мечеть",
     "url": "https://pastvu.com/p/784137",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1352412",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1352413",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "PastVu, снимок 1975 года",
+    "url": "https://pastvu.com/p/1352414",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "В. Сокирко, диафильм «Волга-Калмыки», 1986",
+    "url": "https://sokirko.info/Part12/Wolga-Kalmik-Astra/index.html",
     "checked": "2026-12-30"
    }
   ],
@@ -8637,11 +9252,36 @@
     "date": "1987",
     "rights": "правила PastVu: только личное использование",
     "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1352412",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1352413",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://pastvu.com/p/1352414",
+    "date": "1975",
+    "rights": "правила PastVu: только личное использование",
+    "use": "link"
+   },
+   {
+    "url": "https://sokirko.info/static/SlideFilms/Part12/Wolga-Kalmik-Astra/206.jpg",
+    "date": "1986",
+    "author": "В. Сокирко",
+    "rights": "CC BY 4.0",
+    "use": "free"
    }
   ],
   "site": "fixes",
   "when": "вид 1987 года",
-  "note": "На сайте вид мечети до 2008 года считается не найденным. Здание опознано по подписи пользователя; сверить с контуром 525 (src/dated.js)."
+  "note": "Снимки 1975, 1987 годов и цветной слайд около 1986 года."
  },
  {
   "id": "photos-pv7-white-mosque-1987",
