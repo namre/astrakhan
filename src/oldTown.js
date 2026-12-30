@@ -1,4 +1,4 @@
-// The suburbs outside the walls and the yards of the kremlin before 1800.
+// The yards of the kremlin before 1800 and the suburbs outside the walls until the plan of 1925.
 // Outlines, years, sources and what is assumed: oldTown.json. A lot stands for a
 // yard. Its place inside the outline is always illustrative.
 import O from './oldTown.json'
@@ -26,7 +26,7 @@ const keep=year=>[year<1710?[138,48,174,82]:[92,38,194,98],...year>=1636?[[26,-4
 const kept=new Map()
 // The same year always gives the same list. The caller drops what meets a dated house.
 export function oldTownLots(year,D,roads){
- if(year>=1817)return []
+ if(year>=1925)return []
  if(kept.has(year))return kept.get(year)
  const houses=named(year),out=[...houses]
  const wet=waterAt(year,D),d=defensesAt(year),lanes=roads.map(r=>[r[0]*.31+5,pairs(r[2])]),plan=planYear(year)
@@ -53,7 +53,7 @@ export function oldTownLots(year,D,roads){
    const corners=pairs(a)
    if(corners.some(v=>!inside(...v,p))||[at,...corners].some(v=>wet(...v)))continue
    if(home?lineDistance(x,z,core)<13||core.some(v=>hypot(v[0]-x,v[1]-z)<19)||keep(year).some(r=>x>r[0]-5&&x<r[2]+5&&z>r[1]-5&&z<r[3]+5)
-    :inside(x,z,core)||lineDistance(x,z,core)<18||fortified(year)&&inside(x,z,belt))continue
+    :inside(x,z,core)||lineDistance(x,z,core)<18||(year>=1817||fortified(year))&&inside(x,z,belt))continue
    if(walls.some(w=>lineDistance(x,z,w)<14)||plan&&corners.some(v=>covered(...v)))continue
    if(lanes.some(([r,l])=>lineDistance(x,z,l)<r+2)||taken(x,z,yurt?6:10.5))continue
    if(stand.some(r=>x>r[0]-7&&x<r[2]+7&&z>r[1]-7&&z<r[3]+7))continue
