@@ -1335,6 +1335,11 @@ function photoFigure(photo,record){
 }
 function evidence(site,y){
  if(site.key===cinemaKey)return '<section class="site-evidence"><p>'+escape(cinemaHistory(y).text)+'</p></section>'
+ // A lost church has a text for its own years and one line for the others.
+ if(site.church){
+  const {from,to,text,before,after}=site.church
+  return '<section class="site-evidence"><p>'+escape(y<from?before:y<to?text:after)+'</p></section>'
+ }
  const current=site.scenes?.find(s=>s.year===y),event=site.events?.find(s=>s.year===y)
  const story=site.stories?.find(s=>s.y===y),person=site.people?.find(s=>s.year===y)
  const item=current||event||story||person
@@ -1391,7 +1396,7 @@ function registerDetails(site,y){
 }
 function recordList(site,sources){
  const records=(site.refs||[]).filter(k=>Object.hasOwn(lib,k))
- const urls=[...(site.events||[]).flatMap(e=>[e.url,e.url2]),...(site.people||[]).flatMap(p=>[p.source,p.also])]
+ const urls=[...(site.church?.sources||[]),...(site.events||[]).flatMap(e=>[e.url,e.url2]),...(site.people||[]).flatMap(p=>[p.source,p.also])]
  const related=urls.filter(u=>u&&/^https?:/.test(u)).map(u=>linkOut(u,sourceLabels[u]||new URL(u).hostname.replace('www.','')))
  const links=[...new Set([...sources,...related])]
  if(!records.length&&!links.length)return ''
@@ -1700,13 +1705,13 @@ $('#help').onclick=$('#accuracy').onclick=()=>{
 }
 // A second tap zooms. Cancel a delayed selection if another panel has opened.
 let tap=null,tapTimer,lastTap=-1000
-function tapHouse(key){
+function tapHouse(key,church){
  const turn=++asked
  lastTap=performance.now()
  tapTimer=setTimeout(async()=>{
   if(!factsReady&&extraKeys.has(key))await loadFacts()
   if(turn!==asked)return
-  const site=placeForKey(key)||book().parcel(key)
+  const site=church?historyPlace(church):placeForKey(key)||book().parcel(key)
   if(site!==selected?.site)showSite(site,year)
  },280)
 }
@@ -1758,7 +1763,7 @@ canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
  if(pt.delete(e.pointerId)&&scene.sharp?.able)draw()
  if(clicked){
   const hit=scene.pickLot?.(e.clientX,e.clientY)
-  if(hit&&hit.key>=0)tapHouse(hit.key)
+  if(hit)tapHouse(hit.key,hit.site)
  }
 }
 canvas.oncontextmenu=e=>e.preventDefault()

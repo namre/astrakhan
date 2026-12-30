@@ -6,7 +6,7 @@ import {isOpen,temples} from './dated'
 // An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
 import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
-import {planYear,planRoads,planLots} from './whitetown'
+import {planYear,planRoads,planLots,churchLots} from './whitetown'
 import {oldTownLots} from './oldTown'
 import {kriushaAt,paved,absent} from './kriusha'
 import {roads42,houses42,planned42} from './city1942'
@@ -190,7 +190,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
- out=year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
+ out=year>=1975?[...yieldTo(withYears(out,year,D),churchLots(year)),...churchLots(year)]:planLots(houses42(out,year,D),year)
  if(special)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
  const lost=lostLots(year)
  return lost.length?[...yieldTo(out,lost),...lost]:out

@@ -51,6 +51,9 @@ export const temples=new Map([
  [4598,{from:1892,at:'Казанская улица 100/107',source:kirche,phases:[
   {from:1892,form:'church',source:kirche,guess:'the tower at the west end'},
   {from:1941,form:'flats',source:kirche}]}],
+ // The bell tower at its west end is a row of parishes.js.
+ [4634,{from:1826,at:'улица Белинского 14/25',source:'https://uspenskiysobor.narod.ru/html/1_41.html',phases:[
+  {from:1826,form:'drum',source:'https://uspenskiysobor.narod.ru/html/1_41.html',guess:'the consecration was in 1822, 1826 is the end of the works in the list of monuments; the walls before 1902, when the refectory was widened; all sizes'}]}],
  // Not a temple, but the same kind of row: a building with a form of its own.
  [3093,{from:2011,at:'улица Марии Максаковой 2',source:'https://www.astoperahouse.ru/page/istoriya',phases:[
   {from:2011,form:'opera',source:'https://www.astoperahouse.ru/page/istoriya',guess:'all heights and the colours, taken from photographs'}]}],
