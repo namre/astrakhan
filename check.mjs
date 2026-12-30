@@ -72,6 +72,13 @@ for(const y of dates){
 for(let i of [3890,3178])assert(A.houses.some(a=>a[0]===i))
 assert.deepEqual([1896,1900,1912,1975,2026].map(y=>phase(3890,y)),['','shops','bank','bank','bank'])
 assert.deepEqual([1710,1744,1793,1810,1817,1852,1896,2026].map(canalAt),['lowland','cut','blocked','works','quay','walk','bank','modern'])
+// The tram of 1903-1912 crosses the Vozdvizhensky Bridge and stays clear of the houses.
+for(const y of [1903,1909,1912]){
+ const [,line]=tracksAt(y),near=(x,z)=>{let d=1e9;for(let i=2;i<line.length;i+=2){const [a,b,c,e]=line.slice(i-2,i+2),t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));d=Math.min(d,Math.hypot(x-a-t*(c-a),z-b-t*(e-b)))}return d}
+ assert(near(1441,-189)<1,'no tram on the bridge '+y)
+ assert(near(2394,-270)<1,'the tram stops short of the depot '+y)
+ for(const b of buildingsAt(y,D))for(let i=0;i<b.a.length;i+=2)assert(near(b.a[i],b.a[i+1])>1.6,y+' tram through house '+b.key)
+}
 assert.deepEqual([1896,1900,1903,1925,1975,2005,2007,2011,2026].map(y=>tracksAt(y).length),[0,1,5,6,4,3,2,0,0])
 assert(!corridors(2005).includes('center'))
 assert.equal(roadsAt(1805,D).find(r=>r[4]==='Сапожниковский мост')[3],'wood')
@@ -294,7 +301,7 @@ if(part(4))console.log({people:people.length,figures:Object.keys(portraits).leng
 
 // Dated churches, mosques and bridges appear in their first year, not before.
 if(part(1)){
- const {temples,bridges}=load('dated'),{inside,waterAt,isWater,floodAt,lineDistance}=load('fortifications'),{scatter}=load('model')
+ const {temples,bridges}=load('dated'),{inside,waterAt,watersAt,lineDistance}=load('fortifications'),{scatter}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  // Shared area in square metres, sampled at half a metre.
  const common=(a,b)=>{
@@ -343,7 +350,7 @@ if(part(1)){
  for(const y of [1975,1985,2003])for(const p of tracksAt(y))for(const [x,z] of pairs(p))clear(x,z,'track '+y)
  const wetBy={}
  for(const y of dates){
-  const fast=waterAt(y,D),shapes=[...D.w.filter(w=>isWater(y,...w)).map(w=>w[1]),...floodAt(y).map(a=>[a])].map(r=>r.map(pairs))
+  const fast=waterAt(y,D),shapes=watersAt(y,D).map(w=>w.rings).map(r=>r.map(pairs))
   // The indexed test must agree with the drawn outlines, holes included.
   const wet=(x,z)=>{const now=shapes.some(r=>r.filter(a=>inside(x,z,a)).length%2>0);assert.equal(fast(x,z),now);return now}
   let planted=0,dropped=0
@@ -355,21 +362,23 @@ if(part(1)){
  console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
 }
 
-// The Volga of 1793 and 1810 after the plans of 1786 and 1810.
+// The Volga after the plans of 1786, 1810, 1820, 1836, 1884 and 1901.
 if(part(1)){
- const {floodAt,waterAt,core,inside}=load('fortifications'),pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),found={}
- for(const [y,n] of [[1670,3],[1744,1],[1793,1],[1810,1],[1817,0]])assert.equal(floodAt(y).length,n)
- for(const y of [1793,1810]){
-  const wet=waterAt(y,D),flood=pairs(floodAt(y)[0]),houses=buildingsAt(y,D)
-  assert(core.every(([x,z])=>!wet(x,z)),'kremlin in water '+y)
-  const at=houses.filter(b=>pairs(b.a).some(([x,z])=>inside(x,z,flood)))
-  const lines=roadsAt(y,D).filter(r=>!r[1]&&pairs(r[2]).some(([x,z])=>inside(x,z,flood)))
-  found[y]=[at.map(b=>b.key+' '+b.kind),lines.map(r=>r[4]||r[2].slice(0,4).join())]
+ const {watersAt,waterAt,core,inside}=load('fortifications'),pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),found={}
+ const wet=Object.fromEntries(dates.map(y=>[y,waterAt(y,D)])),today=waterAt(2026,D)
+ // Island, right bank of today's river, spit south of the harbour, creek behind the spit, river under the kremlin.
+ const spots=[[-600,-800],[-1600,-600],[-1500,1100],[-35,-282],[-350,-150]]
+ for(const [y,is] of [[1670,'10111'],[1793,'10101'],[1810,'10110'],[1817,'11100'],[1858,'01000'],[2026,'01000']])assert.equal(spots.map(p=>+wet[y](...p)).join(''),is,'river of '+y)
+ assert.deepEqual([1810,1817,1838,1896,1912,1925].map(y=>waterAt(y,D)(-2200,1400)),[true,true,true,true,true,false])
+ for(const y of dates){
+  assert(core.every(p=>!wet[y](...p)),'kremlin in water '+y)
+  if(y>=1925)continue
+  const fresh=([x,z])=>wet[y](x,z)&&!today(x,z)
+  const at=buildingsAt(y,D).filter(b=>pairs(b.a).some(fresh)).map(b=>b.key+' '+b.kind)
+  const lines=roadsAt(y,D).filter(r=>!r[1]&&pairs(r[2]).some(fresh)).map(r=>r[4]||r[2].slice(0,4).join())
+  if(at.length||lines.length)found[y]=[at,lines]
  }
- // The site of the later quarters: river, then a spit with a creek behind it, then town.
- const at=(x,z)=>[1793,1810,1817].map(y=>waterAt(y,D)(x,z))
- assert.deepEqual([at(-350,-150),at(-231,24),at(-1500,1100)],[[true,false,false],[false,true,false],[true,false,false]])
- assert.deepEqual(found,{1793:[[],[]],1810:[[],[]]})
+ assert.deepEqual(found,{},'houses or streets in the old river')
 }
 
 // The city of 1926-1957 off the plan of 1942.
@@ -883,7 +892,7 @@ if(part(2)){
 }
 // People of 1896-1900: on land, clear of houses, walls, rails, streets and posed figures.
 if(part(2)){
- const {groups,members,floor,folk,passer,harnessed}=load('folk'),{roles}=load('people'),{inside,lineDistance,waterAt,isWater,defensesAt}=load('fortifications')
+ const {groups,members,floor,folk,passer,harnessed}=load('folk'),{roles}=load('people'),{inside,lineDistance,waterAt,watersAt,defensesAt}=load('fortifications')
  const {network,exclusion}=load('railway'),{Kit}=load('figures'),T=require('three')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),count={}
  assert.equal(new Set(groups.map(g=>g.id)).size,groups.length)
@@ -908,7 +917,7 @@ if(part(2)){
   globalThis.document=page;return out
  }
  for(const y of [1896,1900]){
-  const roads=roadsAt(y,D),wet=waterAt(y,D),shores=D.w.filter(w=>isWater(y,...w)).flatMap(w=>w[1]).map(a=>pairs(a)),onTrack=exclusion(network(y))
+  const roads=roadsAt(y,D),wet=waterAt(y,D),shores=watersAt(y,D).flatMap(w=>w.rings).map(a=>pairs(a)),onTrack=exclusion(network(y))
   const near=(a,r=60)=>groups.some(g=>a.some(([x,z],i)=>Math.min(lineDistance(g.x,g.z,[a[i?i-1:a.length-1],[x,z]]))<r))
   const houses=buildingsAt(y,D,roads).map(b=>[b.key,pairs(b.a)]).filter(b=>near(b[1])),walls=defensesAt(y).curtain,things=posed(y),taken=[]
   count[y]=[0,0]
