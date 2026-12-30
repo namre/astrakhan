@@ -788,18 +788,18 @@ if(part(4)){
  }
  console.log({fortDates:years.length,gates:gates.length})
 }
-// Suburbs and kremlin yards before 1817: sourced, dated, on dry land and clear of the walls.
+// Kremlin yards before 1800 and suburbs before 1925: sourced, dated, on dry land and clear of the walls.
 if(part(4)){
  const {oldPlan,districtsAt,namedAt,oldTownLots}=load('oldTown'),F=load('fortifications')
- for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1817&&/^https?:/.test(d.source)&&d.guess&&d.name,d.id)
+ for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1925&&/^https?:/.test(d.source)&&d.guess&&d.name,d.id)
  const count={}
- for(const y of [1558,1636,1670,1710,1722,1744,1793,1810,1817]){
+ for(const y of [1558,1636,1670,1710,1722,1744,1793,1810,1817,1840,1858,1880,1912,1925]){
   const lots=oldTownLots(y,D,roadsAt(y,D)),wet=F.waterAt(y,D),yards=lots.filter(b=>b.key<=-1000000)
   count[y]=yards.length
   assert.equal(new Set(lots.map(b=>b.key)).size,lots.length)
   for(const {a,key} of yards)for(let i=0;i<a.length;i+=2){
    assert(!wet(a[i],a[i+1]),y+' in water '+key)
-   assert(!F.fortified(y)||!F.inside(a[i],a[i+1],F.belt),y+' inside the White Town '+key)
+   assert(!F.fortified(y)&&y<1817||!F.inside(a[i],a[i+1],F.belt),y+' inside the White Town '+key)
    for(const e of F.defensesAt(y).enclosure)assert(F.lineDistance(a[i],a[i+1],[e.a,e.b])>5,y+' wall '+key)
   }
  }
@@ -808,7 +808,10 @@ if(part(4)){
  assert(Math.abs(inCore(1710)-155)<25);assert.equal(inCore(1722),0)
  assert(districtsAt(1636).some(d=>d.id==='tatar-town')&&!districtsAt(1670).some(d=>d.id==='tatar-town'))
  assert(namedAt(1670).some(b=>b.id==='raskat')&&!namedAt(1710).some(b=>b.id==='raskat'))
- assert.equal(count[1817],0)
+ assert.equal(count[1925],0)
+ // The suburbs of the plans of 1820 and 1836 stand from 1817 on, about 3800 houses in all the town of 1790.
+ const beyond=y=>oldTownLots(y,D,roadsAt(y,D)).filter(b=>b.a[0]>450&&b.a[0]<2100&&b.a[1]<-420).length
+ for(const y of [1817,1840,1858])assert(count[y]>1500&&count[y]<2800&&beyond(y)>250,y+' suburbs '+count[y]+' '+beyond(y))
  console.log({oldTown:count})
 }
 // Neighbourhoods for culling: every instance once, in the order of drawing, inside its sphere.
