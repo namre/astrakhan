@@ -3,12 +3,13 @@ import {cinemaBlock} from './cinemaSite'
 import {historicFigure} from './portraits'
 import {depot} from './depot'
 import {avenue} from './raf'
-import {riverbank} from './river'
+import {riverbank,skiff} from './river'
 import {landings} from './piers'
 import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {works42,planned42} from './city1942'
+import {works58,postwar,square} from './city1958'
 import {frontViews,details,lineSide} from './stops'
 import {core,belt,defensesAt,stores,nikAngle,floodAt,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
@@ -950,6 +951,7 @@ export function buildScene(canvas,D){
   flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
   if(parkOpen(year))flat(gr,[lawn],-.066,0x8f9d5c)
   for(const b of buildings)if(b.kind==='site')flat(gr,[b.a],-.05,0xa88a64)
+  if(postwar(year))flat(gr,[square],-.083,0x9d978d)
   if(year>=1900&&year<1958)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
@@ -1100,6 +1102,7 @@ export function buildScene(canvas,D){
   roadside(period,year,D,tree)
   canalWorks(period,year)
   works42(period,year)
+  works58(period,year,D,skiff)
   gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)
