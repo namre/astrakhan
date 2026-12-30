@@ -1,13 +1,19 @@
 import {network} from './railway'
+import {pickPlan} from './pickLot'
 import {yards,channelPath,canalAt,roadsAt,buildingsAt,surfaceColours} from './layers'
 import {fencesAt} from './whitetown'
 import {core,banks,defensesAt,nikAngle,stores,isWater} from './fortifications'
 export function flatScene(c,D){
- let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false
+ let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false,lots=[]
  function resize(){c.width=innerWidth;c.height=innerHeight}
  resize()
  function pos(x,z){const r=v.rect;return [(r?r.x+r.w/2:innerWidth/2)+(x-v.x)*ratio,(r?r.y+r.h/2:innerHeight/2)+(z-v.z)*ratio]}
- function ray(x,y){const r=v.rect;return {o:[v.x+(x-(r?r.x+r.w/2:innerWidth/2))/ratio,1e4,v.z+(y-(r?r.y+r.h/2:innerHeight/2))/ratio],d:[0,-1,0]}}
+ function visible(a){return Math.abs(v.x-a[0])<c.width/ratio+100&&Math.abs(v.z-a[1])<v.d+100}
+ function pickLot(clientX,clientY){
+  if(!v)return null
+  const [cx,cy]=pos(v.x,v.z)
+  return pickPlan(lots,v.x+(clientX-cx)/ratio,v.z+(clientY-cy)/ratio,yards,visible)
+ }
  function path(a,close=true){
   for(let i=0;i<a.length;i+=2){if(i)g.lineTo(a[i],a[i+1]);else g.moveTo(a[i],a[i+1])}
   if(close)g.closePath()
@@ -33,11 +39,11 @@ export function flatScene(c,D){
    g.lineWidth=6;g.strokeStyle='#c19f67';g.stroke()
   }
   for(const [w,b,a,surf] of streets){g.beginPath();path(a,false);g.lineWidth=w;g.strokeStyle=night?'#5c6872':'#'+surfaceColours[surf].toString(16).padStart(6,'0');g.stroke()}
-  const lots=buildingsAt(current,D,streets)
+  lots=buildingsAt(current,D,streets)
   for(const {type,a,b} of fencesAt(current,lots)){
    g.beginPath();path([...a,...b],false);g.lineWidth=type==='wall'?2.6:1.1;g.strokeStyle=type==='wall'?'#8f4a30':'#94704c';g.stroke()
   }
-  for(const {key,a,kind} of lots)if(Math.abs(v.x-a[0])<c.width/ratio+100&&Math.abs(v.z-a[1])<v.d+100)paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='church'?'#2a756b':kind==='front'?'#c79f74':kind==='site'?'#cdb48a':'#b8825c',key)
+  for(const {key,a,kind} of lots)if(visible(a))paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='church'?'#2a756b':kind==='front'?'#c79f74':kind==='site'?'#cdb48a':'#b8825c',key)
   for(const {row:{path:a}} of lines){g.beginPath();path(a,false);g.lineWidth=2.7;g.strokeStyle='#9a3219';g.stroke()}
   if(current>=1838&&current<=1917)paint([321,-47,335,-47,335,9,321,9],'#a04b2d')
   const wall=night?'#868f8c':'#efe3c1'
@@ -92,5 +98,5 @@ export function flatScene(c,D){
    g.beginPath();g.moveTo(-2/ratio,-4/ratio);g.lineTo(3/ratio,0);g.lineTo(-2/ratio,4/ratio);g.stroke()
   }
  }
- return {resize,render,pos,ray,setYear(y,row){if(y!==current||row!==profile)lines=network(y,row);current=y;profile=row},invalidate(){},light:x=>night=x}
+ return {resize,render,pos,pickLot,setYear(y,row){if(y!==current)lots=[];if(y!==current||row!==profile)lines=network(y,row);current=y;profile=row},invalidate(){},light:x=>night=x}
 }

@@ -2,6 +2,7 @@
 // Never run translation against user input, source URLs, OCR, IDs or 3D geometry.
 import { readFileSync as read, writeFileSync as write, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { gzipSync,gunzipSync } from 'node:zlib'
 import { tokenizer } from 'acorn'
 import { build } from 'esbuild'
 import { latinAddress } from './addresses.js'
@@ -51,7 +52,7 @@ function localise(v){
   if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,localise(x)]))
   return v
 }
-const modules='app|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
+const modules='app|placeHistory|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
 const lang=read('locales/language.js','utf8')
 const site='https://astrakhan.namre.app/'
 // Messengers and search engines read these tags without running any script.
@@ -133,6 +134,17 @@ library.rows=original.map(row=>{
 for(const [id,path] of Object.entries(library.photos)){
   if(path.startsWith('img/'))library.photos[id]='../'+path
 }
+// The city requests this only when search opens. Keep OCR, URLs and images out.
+// The translation pairs let visitors use the other language for proper names.
+const archiveFields=r=>[r.title,r.date,r.kind,[r.author,r.place,r.note,r.origin].join(' ')]
+const searchRows=original.map((r,i)=>[r.id, archiveFields(r), archiveFields(library.rows[i])])
+const names=Object.entries(words).filter(([key])=>key.length<=150&&!/[<>"@]/.test(key))
+const housesAt=path=>JSON.parse(gunzipSync(read(join(path,'data/monuments.bin')))).houses
+const ruHouses=housesAt(root),enHouses=housesAt(en)
+for(const [id,row] of Object.entries(ruHouses)){
+ for(const i of [3,5])if(row[i]&&enHouses[id][i])names.push([row[i],enHouses[id][i]])
+}
+write(join(root,'data/search.bin'),gzipSync(JSON.stringify({archive:searchRows,names}),{level:9}))
 const bilingual=original.map(r=>[r.title,r.author,r.place].join(' '))
 const scripts=literals(code.slice(end,code.indexOf('</script>')))
 if(!scripts.includes('const originalLabels=[]'))throw Error('Missing archive search index')
