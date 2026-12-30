@@ -373,12 +373,30 @@ if(part(1)){
  assert.deepEqual(found,{1793:[[],[]],1810:[[],[]]})
 }
 
-// The city of 1926-1957 off the plan of 1942.
+// 1958-1960: the dated houses of the register over the plan of 1942.
+if(part(3)){
+ const {postwar,roads58,shells,shellsAt,boats58,monument,square,STREET58}=load('city1958'),{waterAt,inside}=load('fortifications'),{yearOf}=load('register')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
+ assert.deepEqual([1957,1958,1960,1961].map(postwar),[false,true,true,false])
+ assert.equal(roads58(1957,D).length,0);assert(roads58(1958,D).every(r=>r[2].length>=4&&r[5]<=STREET58))
+ const all=buildingsAt(1958,D),keys=new Set(all.map(b=>b.key))
+ assert.equal(keys.size,all.length);assert(all.length>17000&&all.length<20000)
+ // A house with a year of its own is never there before it.
+ for(const b of all)if(b.key>=0&&b.kind==='dated')assert(yearOf(b.key,D).value<=1958,'too early '+b.key)
+ // The shells of Lenin Square, 6 and 10 are not houses yet, 8 and 12 are.
+ assert.deepEqual([1957,1958,1959,1960,1961].map(y=>shellsAt(y).length),[0,2,1,0,0])
+ for(const s of shells){assert.equal(yearOf(s.key,D).value,s.until);assert(!keys.has(s.key))}
+ assert(keys.has(26)&&keys.has(18))
+ const wet=waterAt(1958,D);assert(boats58.length>20&&boats58.every(([x,z])=>wet(x,z)))
+ assert(inside(...monument,pairs(square))&&!all.some(b=>b.kind!=='church'&&inside(...monument,pairs(b.a))))
+}
+
+// The city of 1926-1960 off the plan of 1942.
 if(part(3)){
  const {city42:C,planned42,roads42,houses42,LOT,PLANT}=load('city1942'),{waterAt,inside,lineDistance}=load('fortifications')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=b=>b.key<=PLANT&&b.key>PLANT-1000||b.key<=LOT&&b.key>LOT-20000
- assert.deepEqual([1925,1926,1957,1958].map(planned42),[false,true,true,false])
- for(const y of [1925,1958,1975]){assert.equal(roads42(y,D).length,0);const known=[];assert.equal(houses42(known,y,D),known);assert(!buildingsAt(y,D).some(ours))}
+ assert.deepEqual([1925,1926,1960,1961].map(planned42),[false,true,true,false])
+ for(const y of [1925,1961,1975]){assert.equal(roads42(y,D).length,0);const known=[];assert.equal(houses42(known,y,D),known);assert(!buildingsAt(y,D).some(ours))}
  for(let i=0;i<C.roads.length;i+=4){const [j,a,b,w]=C.roads.slice(i,i+4);assert(a<b&&2*b+1<D.r[j][2].length&&w>=4&&w<=20,'road '+i)}
  assert(C.houses.every(i=>D.b[i])&&C.lots.length%4===0)
  // Counted on the plan: 33 and 9 tanks at two depots of the right bank, a railway bridge of about 1150 m.
@@ -574,7 +592,7 @@ if(part(4)){
  }
  assert(parkTrees.length>100&&parkTrees.every(([x,z,h])=>!inside(x,z,ring42)&&h>5)&&!parkOpen(1880)&&parkOpen(1896)&&!parkOpen(1985))
  for(const y of dates)assert(!buildingsAt(y,D).some(b=>b.kind!=='lost'&&lostLots(y).some(l=>pairs(b.a).some(v=>inside(...v,pairs(l.a))))),'house in the theatre '+y)
- for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,7],[1942,7],[1957,7],[1958,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
+ for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,7],[1942,7],[1957,7],[1960,7],[1961,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
  for(const y of [1817,1858,1871,1896,1912,1925,1942]){
   const wet=waterAt(y,D),roads=roadsAt(y,D)
   for(const c of crossingsAt(y)){
@@ -696,7 +714,7 @@ if(part(4)){
  const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
  const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
- const expected=new Map([[1744,[15,0,0]],[1793,[0,9,5]],[1810,[0,9,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
+ const expected=new Map([[1744,[16,0,0]],[1793,[0,12,4]],[1810,[0,8,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
  const mini=json('src/small.json')
  assert.deepEqual(wallHistory.map(row=>row[0]),[...expected.keys()])
  for(const [year,title,text,refs,event] of wallHistory){
@@ -749,6 +767,29 @@ if(part(4)){
   for(const part of m)part.geometry.dispose()
  }
  console.log({fortDates:years.length,gates:gates.length})
+}
+// Suburbs and kremlin yards before 1817: sourced, dated, on dry land and clear of the walls.
+if(part(4)){
+ const {oldPlan,districtsAt,namedAt,oldTownLots}=load('oldTown'),F=load('fortifications')
+ for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1817&&/^https?:/.test(d.source)&&d.guess&&d.name,d.id)
+ const count={}
+ for(const y of [1558,1636,1670,1710,1722,1744,1793,1810,1817]){
+  const lots=oldTownLots(y,D,roadsAt(y,D)),wet=F.waterAt(y,D),yards=lots.filter(b=>b.key<=-1000000)
+  count[y]=yards.length
+  assert.equal(new Set(lots.map(b=>b.key)).size,lots.length)
+  for(const {a,key} of yards)for(let i=0;i<a.length;i+=2){
+   assert(!wet(a[i],a[i+1]),y+' in water '+key)
+   assert(!F.fortified(y)||!F.inside(a[i],a[i+1],F.belt),y+' inside the White Town '+key)
+   for(const e of F.defensesAt(y).enclosure)assert(F.lineDistance(a[i],a[i+1],[e.a,e.b])>5,y+' wall '+key)
+  }
+ }
+ // 155 yards in 1707, cleared in 1721.
+ const inCore=y=>oldTownLots(y,D,roadsAt(y,D)).filter(b=>b.key<=-1000000&&F.inside(b.a[0],b.a[1],F.core)).length
+ assert(Math.abs(inCore(1710)-155)<25);assert.equal(inCore(1722),0)
+ assert(districtsAt(1636).some(d=>d.id==='tatar-town')&&!districtsAt(1670).some(d=>d.id==='tatar-town'))
+ assert(namedAt(1670).some(b=>b.id==='raskat')&&!namedAt(1710).some(b=>b.id==='raskat'))
+ assert.equal(count[1817],0)
+ console.log({oldTown:count})
 }
 // Neighbourhoods for culling: every instance once, in the order of drawing, inside its sphere.
 if(part(4)){
@@ -843,7 +884,7 @@ if(part(2)){
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=r=>r[5]<=-20000,count={}
  const along=(p,step)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step)||1;return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n,Math.atan2(v[1]-u[1],v[0]-u[0])])})
  for(const s of kriusha.streets)assert(s.name&&kriusha.sources[s.source]&&['verified','inferred'].includes(s.status)&&(s.path||s.osm.every(i=>D.r[i]))&&[1871,1896,1903,1909,1925].includes(s.from),s.name)
- for(const y of [1870,1958,1975,2026])assert.equal(roadsAt(y,D).filter(ours).length,0)
+ for(const y of [1870,1961,1975,2026])assert.equal(roadsAt(y,D).filter(ours).length,0)
  for(const y of [1871,1880,1896,1903,1912,1925,1936,1957]){
   const roads=roadsAt(y,D),rows=roads.filter(ours),rest=roads.filter(r=>!ours(r)),wet=waterAt(y,D),names=new Set(rows.map(r=>r[4]))
   const houses=buildingsAt(y,D,roads).map(b=>({key:b.key,a:pairs(b.a)})).filter(({a:[[x,z]]})=>x>-700&&x<2000&&z>300&&z<1700)
@@ -866,7 +907,7 @@ if(part(2)){
   for(const c of crossingsAt(y))assert.equal(crossing(c,roads).over,crossing(c,rest).over,y+' '+c.id)
  }
  const has=(y,n)=>kriushaAt(y,D).some(r=>r[4]===n)
- for(const [n,from] of [['Крестовая',1871],['Екатерининская',1871],['Собачий переулок',1896],['4-я Бакалдинская',1896],['Короткий переулок',1903],['5-я Бакалдинская',1909],['Мало-Бутковская',1925]])for(const [y,here] of [[1870,false],[from-1,false],[from,true],[1957,true],[1958,false]])assert.equal(has(y,n),here,n+' '+y)
+ for(const [n,from] of [['Крестовая',1871],['Екатерининская',1871],['Собачий переулок',1896],['4-я Бакалдинская',1896],['Короткий переулок',1903],['5-я Бакалдинская',1909],['Мало-Бутковская',1925]])for(const [y,here] of [[1870,false],[from-1,false],[from,true],[1960,true],[1961,false]])assert.equal(has(y,n),here,n+' '+y)
  for(const [id,from,to] of [['trinity',1797,1937],['elijah',1834,1960]])for(const [y,here] of [[from-1,false],[from,true],[1871,true],[to-1,true],[to,false],[2026,false]]){
   assert.equal(churchesAt(y).some(c=>c.id===id),here,id+' '+y)
   assert.equal(buildingsAt(y,D).some(b=>b.kind==='church'&&b.style===id),here,id+' '+y)

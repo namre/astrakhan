@@ -133,7 +133,8 @@ function embassy(k){
   k.pop();flag(k,x,height+.72,0,2.1,x<0?red:navy)
  }
 }
-function skiff(k,rigged=true,t=0){
+// rigged: a mast, false: two oars, null: an empty moored boat.
+export function skiff(k,rigged=true,t=0){
  hull(k,6.1,1.52,.48,tar)
  for(let x of [-1.51,-.18,1.41])k.box(x,.553,0,.3,.084,1.16,oak)
  if(rigged){
@@ -142,7 +143,7 @@ function skiff(k,rigged=true,t=0){
   k.rod([.48,6.42,0],[-2.75,.52,0],.033,rope)
   k.rod([.5,5.7,0],[-1.51,.59,.31],.112,wood)
   k.rod([.5,4.74,0],[-1.26,1.09,.3],.239,light)
- }else for(let s of sides)oar(k,-.63,.92,s*.2,t,s,1)
+ }else if(rigged!==null)for(let s of sides)oar(k,-.63,.92,s*.2,t,s,1)
 }
 function oar(k,x,y,z,t,s,scale){
  k.push(x,y,z,s*.4*cos(t*2),scale,0,s*(.32+.085*sin(t*2)))
