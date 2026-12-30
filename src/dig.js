@@ -102,9 +102,10 @@ export function excavate(k,year,t,cp,visible){
     k.box(.859,lift,0,.064,.291,.242,0x53504c,.35)
     k.pop()
    }
-   const f=t*1.1+side*7,v=18*sin(.068*f)
+   // Steps keep growing on the way back, so the carrier never walks backwards.
+   const f=t*1.1+side*7,v=18*sin(.068*f),lap=Math.floor(.068*f/PI+.5)
    k.push(v,0,5.55,cos(.068*f)>0?0:PI)
-   person(k,14,year,t,v,'trade');k.box(.4,1.15,0,.39,.36,.64,split);k.pop()
+   person(k,14,year,t,36*lap+(lap%2?-v:v),'trade');k.box(.4,1.15,0,.39,.36,.64,split);k.pop()
    k.pop()
   }
  })

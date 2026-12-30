@@ -7,7 +7,14 @@ import {excavate} from './dig'
 import {service} from './railway'
 import {pose} from './sharpness'
 import * as T from 'three'
-import {Kit,person,animal,car,cart,bird,PI,hash,mod} from './figures'
+import {Kit,person,animal,walkDog,car,cart,bird,PI,hash,mod} from './figures'
+
+// Dogs by year: strays in groups on the roadway, or one walker in 'every' with a
+// dog on a leash. Strays are documented in 1867, 1887 and 1905. Other years have none.
+const dogYears=[
+ {from:1862,to:1917,stray:true,every:85},
+ {from:1975,to:Infinity,stray:false,every:19}
+]
 
 // The city is stationary between camera moves. Keep both its colour and its depth
 // so people, animals and vehicles can pass behind buildings without redrawing them.
@@ -61,6 +68,7 @@ export function streets(rend,D,sky,water){
   }
   relevant.sort((a,b)=>a.near-b.near)
   let count=0
+  const dogs=dogYears.find(d=>year>=d.from&&year<=d.to)
   for(let a of relevant){
    let {vehicle,x,z,az,dx,dz,w,len,walk,rail,central,seed}=a
    const on=(u,side,dir=1,scale=1,vehicle=false)=>{
@@ -100,14 +108,26 @@ export function streets(rend,D,sky,water){
      const n=seed*137+j*7+side,dir=side
      let dist=t*(1.17+.115*side),u=mod(j*step+hash(n)*step*.77+dir*dist,Math.ceil(len/step)*step)
      let off=side*(walk?w*.25:w/2+.63+hash(n*3)*.51)
-     if(!on(u,off,dir,.927+.089*hash(n)))continue
-     person(k,n,year,t,dist,'',a.near<52**2)
-     if(year>=1975&&(n%7===0||central&&j%4===2)){k.push(1.02,0,.62*Math.sign(side));animal(k,n,'dog',t,dist);k.pop()}
+     // Steps are counted in the figure's own scale, or the feet slide.
+     const size=.927+.089*hash(n)
+     if(!on(u,off,dir,size))continue
+     person(k,n,year,t,dist/size,'',a.near<52**2)
+     if(dogs&&!dogs.stray&&n%dogs.every===0)walkDog(k,n,t,dist/size)
      else if(n%4===0){
-      k.push(.29,0,.68,0,.953);person(k,n+1,year,t,dist,'',a.near<52**2);k.pop()
+      k.push(.29,0,.68,0,.953);person(k,n+1,year,t,dist/size/.953,'',a.near<52**2);k.pop()
      }
      k.pop()
     }
+   }
+   if(dogs?.stray&&!rail)for(let side of [-1,1])for(let j=0;j<Math.ceil(len/dogs.every);j++){
+    const n=seed*53+j*17+side,rest=n%3===0,dist=rest?0:t*(.83+.12*hash(n))
+    if(hash(n*5)>.62)continue
+    let u=mod((j+.8*hash(n*7))*dogs.every+side*dist,Math.ceil(len/dogs.every)*dogs.every)
+    if(!on(u,side*(walk?w*.42:w/2-.3),side))continue
+    for(let i=0;i<1+Math.floor(3*hash(n*11));i++){
+     k.push(-1.05*i,0,.3*(i%2)-.14,rest?i*2.3:0);animal(k,n+i,'dog',t+i,rest?null:dist);k.pop()
+    }
+    k.pop()
    }
    if(count>158)break
   }
@@ -124,10 +144,10 @@ export function streets(rend,D,sky,water){
   const lanes=[[12,140,151,140],[-162,152,-29,150],[108,27,178,32],[44,56,94,58],[175,35,226,37]]
   for(let [i,[x,z,X,Z]] of lanes.entries()){
    for(let n=0;n<(year<1817?4:10);n++){
-    let dir=n%2?-1:1,dist=t*1.29,u=mod(hash(200*i+n)+dir*dist/(X-x),1)
+    let dir=n%2?-1:1,dist=t*1.29,u=mod(hash(200*i+n)+dir*dist/Math.hypot(X-x,Z-z),1)
     let px=x+(X-x)*u,pz=z+(Z-z)*u+dir*(n%3+.45)
     if(!field.intersectsSphere(bound.set(bound.center.set(px,1,pz),4)))continue
-    k.push(px,.023,pz,dir>0?0:PI);person(k,77*i+n,year,t,dist,'',false);k.pop()
+    k.push(px,.023,pz,Math.atan2(z-Z,X-x)+(dir>0?0:PI));person(k,77*i+n,year,t,dist,'',false);k.pop()
    }
   }
   for(let j=0;j<19;j++){

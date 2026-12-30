@@ -225,7 +225,7 @@ function riverLife(k,id,y,t,actor){
   boat(k,-2,-2.36,1.291,t,false)
   actor(9,-2,.218,-2.36,-1.69,'work')
   actor(2,1.55,0,1.47,-.351,'trade');actor(12,2.69,0,1.804,2.94,'trade')
-  actor(6,-1.63+9*ease(1,13,t),0,3.187,0,'carry',t>1&&t<13?t:null)
+  actor(6,-1.63+9*ease(1,13,t),0,3.187,0,'carry',t>1&&t<13?9*ease(1,13,t):null)
  }else{
   const path=ease(-5,23,t),x=id==='bridge'?-.6:-6+11*path,z=id==='bridge'?-22+20*path:moon?-4-8*path:-5.32
   const angle=id==='bridge'?-1.534:moon?.46:-.062
@@ -355,7 +355,7 @@ function director(k,id,t,actor){
  k.push((id==='film'?-1:1)*(11-move),0,-2.85,id==='film'?0:PI)
  if(id==='lapshin')car(k,3,1935,move)
  k.pop()
- actor(10,-10+1.008*t,0,-4.745,0,'',t)
+ actor(10,-10+1.008*t,0,-4.745,0,'',1.008*t)
 }
 export function theatre(rend,{id,y}){
  const dark=['razin','moon','opera'].includes(id),inside=id==='india',river=rivers.includes(id),squareView=id==='square'||id==='photo'
