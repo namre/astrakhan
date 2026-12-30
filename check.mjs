@@ -258,6 +258,13 @@ for(const r of people){
   assert(r.voice.title&&r.voice.about&&/^https?:/.test(clip.source),r.id)
   assert(fs.statSync('docs/voices/'+clip.file+'.mp3').size>300000,r.id)
  }
+ if(r.recreated){
+  // Воссозданный голос читает только дословный текст и всегда назван воссозданным.
+  const {title,about,text,file,source}=r.recreated
+  assert(title&&text&&/^https?:/.test(source)&&about.startsWith('Это не запись'),r.id)
+  assert(r.voice,r.id)
+  assert(fs.statSync('docs/voices/'+file+'.mp3').size>300000,r.id)
+ }
  const mp3=fs.readFileSync('docs/people/'+(r.guide||r.id)+'.mp3')
  assert(mp3.length>120000&&(mp3.toString('ascii',0,3)==='ID3'||mp3[0]===255),r.id)
  sounds.add(mp3.toString('base64'))

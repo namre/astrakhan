@@ -825,9 +825,13 @@ function account(r){
  const v=r.voice,clip=v&&v[useEnglish?'en':'ru']
  const original=v?'<section class="original-voice"><h3>Настоящий голос</h3><b>'+escape(v.title)+'</b><p>'+escape(v.about)+'</p>'+
   '<audio controls preload="none" aria-label="'+escape(v.title)+'" src="'+(useEnglish?'../':'')+'voices/'+clip.file+'.mp3"></audio>'+linkOut(clip.source,'Откуда запись')+'</section>':''
+ const again=r.recreated
+ const recreated=again?'<section class="original-voice"><h3>Голос воссоздан</h3><b>'+escape(again.title)+'</b><p>'+escape(again.about)+'</p>'+
+  '<audio controls preload="none" aria-label="'+escape(again.title)+'" src="'+(useEnglish?'../':'')+'voices/'+again.file+'.mp3"></audio>'+
+  '<details class="transcript"><summary>Текст письма</summary><p>'+escape(again.text)+'</p></details>'+linkOut(again.source,'Письмо целиком')+'</section>':''
  const recording=r.phonogram?'<div class="phonogram">'+linkOut(r.phonogram,r.id==='tolstoy'?'Голос Толстого · письмо Давыдову, 1908':'Голос Горького · выступление, 1934')+'</div>':''
  const where=r.outside?'<div class="minor">За городом · на карте современная Астрахань</div>':r.panorama?'<div class="minor">Панорама города</div>':''
- return where+'<div class="narrative">'+label+' · ИИ-озвучка</div>'+detail+'<p>'+escape(r.text)+'</p>'+original+recording+
+ return where+'<div class="narrative">'+label+' · ИИ-озвучка</div>'+detail+'<p>'+escape(r.text)+'</p>'+original+recreated+recording+
   (guide?'<details class="transcript"><summary>Текст экскурсии</summary><p>'+escape(content)+'</p></details>':'')
 }
 function connections(r){
