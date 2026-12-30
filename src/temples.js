@@ -26,6 +26,7 @@ export const sizes={
  525:{ground:0,estimate:{eaves:7.5,dome:12.4,stage:13,balcony:18,shaft:23,cap:26.5}},
  4251:{ground:0,estimate:{cornice:9.5,dome:15,turret:15.5}},
  23931:{ground:0,estimate:{eaves:6.4,quad:12.6,belfry:16,caps:18.5,tent:23.4,cross:27.6}},
+ 4634:{ground:0,estimate:{eaves:5.6,drum:11.6,dome:15,cross:18}},
  22282:{ground:0,estimate:{plinth:4.3,eaves:4.5,ridge:8.2,brick:13,chamber:17.6,roof:19.6,spire:23.8}},
  4413:{ground:0,estimate:{terrace:1.7,cornice:7.2,lantern:11.4}},
  3093:{ground:-3.6,estimate:{cornice:21,dome:29.6,tower:37}},
@@ -403,7 +404,7 @@ function kriusha(){
  s.lathe(m,0,[[l.shaft+.3,1.5],[24.7,1.65],[25.7,1.7],[26.5,1.45],[27.2,.7],[27.7,.3]],pale,12);s.crescent(m,0,27.6,l.crescent,.45)
  return s
 }
-const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,22282:waterworks,4413:pavilion}
+const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,22282:waterworks,4413:pavilion,4634:presentation}
 export const buildTemple=(key,year,D)=>builders[key](formOf(key,year),D.b[key][2])
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking
 // trestles. Where a road runs along the ground it stays flat, and a bridge that
@@ -514,6 +515,26 @@ function saviour(form,plan){
   s.lathe(w,0,[[l.belfry,3.4],[l.tent,.55],[l.tent+.6,.55]],blue,8,PI/8);s.ring(w,0,17.2,2.75,4,PI/4,.7,1.3,'g',.15,glass,white)
   s.lathe(w,0,[[l.tent+.5,.6],[l.tent+1,1],[l.tent+1.6,.75],[l.tent+2.4,.1]],cap,8);s.cross(w,0,l.tent+2.3,l.cross-l.tent-2.3)
  }else{s.lathe(w,0,[[l.belfry,3.9],[l.caps,.15]],roof,8,PI/8);s.cross(w,0,l.caps-.1,2.1)}
+ return s
+}
+// The Presentation church after photographs of the 1950s and 2000s on the page of its
+// source: one storey, a faceted drum with a tin dome, a gable to either side.
+function presentation(form,outline){
+ const s=new Solid(2325.5,93.2,.09),l=L(4634),wall=0xece0c4,tin=0xa9b0ae
+ s.outline(outline,0,.7,0xb9a58a);s.outline(outline,.7,l.eaves-1.1,wall);s.outline(outline,l.eaves-.4,.4,trim)
+ s.outline(outline,l.eaves-.15,.15,trim,tin)
+ s.lathe(-1.5,0,[[l.eaves,14.5],[l.eaves+1.5,6]],tin,4,PI/4)
+ for(const [i,n] of [[1,6],[7,6]])s.side(outline,i,1.5,n,4.1,1.1,2.4,'r',.2)
+ s.side(outline,0,1.5,4,5.6,1.1,2.4,'r',.2)
+ // Gables over the side doors.
+ for(const v of [-13.9,14.1]){
+  s.roof(0,v-Math.sign(v)*3,7,8.4,l.eaves,1.9,tin,0,0,wall,true)
+  s.pane(0,v+Math.sign(v)*.52,l.eaves+.35,Math.sign(v)*PI/2,1.6,.9,'f',.12)
+ }
+ s.lathe(0,0,[[l.eaves,5.7],[7.1,5.7],[7.1,5.3],[l.drum-.5,5.3],[l.drum-.5,5.75,trim],[l.drum,5.75,trim],[l.drum,5.5]],wall,8,PI/8)
+ s.ring(0,0,8.1,5.3,8,PI/8,1.15,2.1,'r',.2)
+ s.lathe(0,0,[[l.drum,5.6],[l.drum+.9,5.2],[l.drum+2,4.1],[l.drum+2.9,2.6],[l.dome,1.2],[l.dome+.5,1.1],[l.dome+.5,1.55],[l.dome+.75,1.4],[l.dome+1,.2]],tin,8,PI/8)
+ s.cross(0,0,l.dome+.9,l.cross-l.dome-.9)
  return s
 }
 // The waterworks after the measured elevation by S. A. Berezkin (2019): tower at the

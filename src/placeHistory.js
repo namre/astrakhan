@@ -9,6 +9,7 @@ import {contains} from './addressBook'
 import {people,buildingsByPerson} from './cityLife'
 import {stories} from './stories'
 import chronicle from './chronicle.json'
+import {parishes} from './parishes'
 
 const byId=new Map(),byKey=new Map(),byPoint=new Map(),byRecord=new Map()
 export const historyPlaces=[]
@@ -19,14 +20,14 @@ export const archivePlace=ref=>byRecord.get(ref)
 const at=(x,z)=>x+','+z
 const unique=items=>[...new Set(items)]
 const named=(items,ids)=>ids.map(id=>items.find(row=>row.id===id))
-function add(id,{key,name,address,point,nik,walk,dates=[],events=[],tales=[],visitors=[],records=[]}={}){
+function add(id,{key,name,address,point,nik,walk,church,dates=[],events=[],tales=[],visitors=[],records=[]}={}){
  const house=key!=null?catalogue.find(r=>r[0]===key):undefined
  const [x,z]=point||house?.slice(7,9)||walk?.detail||nik.scenes[0].focus
  const here=unique([...visitors,...(house?people.filter(p=>buildingsByPerson[p.id]===key).map(p=>p.id):[])])
  const all=[...walk?.scenes||[],...nik?.scenes||[]]
  const scenes=[...new Map(all.map(row=>[row.year,row])).values()].sort((a,b)=>a.year-b.year)
  const spot={
-  id,key,x,z,house,nik,walk,scenes,
+  id,key,x,z,house,nik,walk,church,scenes,
   name:name||house?.[4]||walk?.name||nik.name,
   address:address||house?.[6]||'',
   aliases:unique([...(aliases[id]||[]),house?.[4],house?.[6],nik?.name,walk?.name].filter(Boolean)),
@@ -88,7 +89,34 @@ const monuments={
  3178:{tales:['india'],records:['indian','leafpallas-305']},
  3310:{events:['drama']}
 }
+// Lost churches of parishes.js and the Presentation church, which lost its bell tower.
+// The words follow the sources named there, `before` and `after` speak of the other years.
+const lost={
+ armenian:{name:'Армянская церковь Петра и Павла',address:'Мечникова, 19',dates:[1773,1894,1935],
+  text:'Две гранёные колокольни с острыми шатрами стояли прямо над входом, а за ними поднимался широкий купол с фонариком. Армянская церковь смотрела через улицу на лютеранскую кирху. В её ограде похоронили мецената Лианозова. Освятили церковь в 1770-х, снесли в 1936-м. Вид взят со снимков 1894–1917 годов, какой она была вначале, неизвестно.',
+  before:'Здесь позже построят армянскую церковь Петра и Павла.',
+  after:'Армянскую церковь Петра и Павла снесли в 1936 году. Сейчас на её месте дом 19 по улице Мечникова.'},
+ michael:{name:'Михаило-Архангельская церковь',address:'Угол Грозненской и Фадеева',dates:[1772,1905,1935],
+  text:'Купол этой церкви сравнивали с колоколом, который прижали сверху, так что края загнулись наружу. Построить её взялся купец Шарыпин, разрешение он получил в 1766 году. С купола открывался вид за Кутум, на весь город до самого кремля, оттуда его и снимали для открытки. В 1905 году храм расширили, в 1936-м закрыли и взорвали.',
+  before:'Каменной церкви Михаила Архангела здесь ещё нет.',
+  after:'Церковь Михаила Архангела взорвали в 1936 году. Она стояла здесь с XVIII века.'},
+ green:{name:'Зелёная мечеть',address:'Менжинского, 90',dates:[1831,1900,2012],
+  text:'Мечеть на Большой Царевской была деревянной: низкий зал, широкий купол и тонкий минарет под острым шпилем. В 1831 году её поставил некто Ниязов, одни источники зовут его Нураши, другие Курали. Молились здесь юртовские татары и карагаши. В 1938 году мечеть закрыли, потом в ней были общежитие и поликлиника. Цвет дерева на старой открытке не разобрать, здесь он условный.',
+  before:'Деревянной мечети здесь ещё нет.',
+  after:'Деревянную мечеть 1831 года разобрали около 2013 года и начали строить на участке каменную.'}
+}
+for(const row of parishes)if(lost[row.id]){
+ const {name,address,dates,...words}=lost[row.id]
+ add('site-'+row.id,{name,address,dates,point:row.at.map(Math.round),church:{from:row.from,to:row.to,...words,sources:[row.source,...row.look.filter(u=>u!==row.source)]}})
+}
+const tower=parishes.find(p=>p.id==='presentation')
+monuments[4634]={dates:[1826,1953],church:{from:tower.from,to:tower.to,sources:[tower.source],
+ text:'Сейчас у Введенской церкви нет колокольни, а до 1950-х она стояла у западной стены, в два яруса. Храм освятили 14 мая 1822 года. После закрытия его отдали автошколе. В августе 1953 года решили переделать здание, и колокольню снесли. Снимка колокольни мы не нашли, её вид здесь условный.',
+ before:'Каменную Введенскую церковь освятили в 1822 году. В модели она стоит с 1826-го.',
+ after:'Гранёный барабан с куполом у Введенской церкви остался прежним, а колокольни нет: её снесли, когда после 1953 года переделывали храм под автошколу. Внутри его тогда разгородили.'}}
+// The tower has a contour of its own on the map, its card is the one of the church.
 for(const [key,code] of catalogue)if(!byKey.has(key))add('house-'+code,{key,...monuments[key]})
+byId.set('site-presentation',byKey.get(4634))
 
 // Documented coordinates from the existing cards. A view of a neighbourhood
 // does not identify a building. Do not assign the anonymous city-centre marker.

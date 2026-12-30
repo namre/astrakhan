@@ -1335,6 +1335,11 @@ function photoFigure(photo,record){
 }
 function evidence(site,y){
  if(site.key===cinemaKey)return '<section class="site-evidence"><p>'+escape(cinemaHistory(y).text)+'</p></section>'
+ // A lost church has a text for its own years and one line for the others.
+ if(site.church){
+  const {from,to,text,before,after}=site.church
+  return '<section class="site-evidence"><p>'+escape(y<from?before:y<to?text:after)+'</p></section>'
+ }
  const current=site.scenes?.find(s=>s.year===y),event=site.events?.find(s=>s.year===y)
  const story=site.stories?.find(s=>s.y===y),person=site.people?.find(s=>s.year===y)
  const item=current||event||story||person
@@ -1391,7 +1396,7 @@ function registerDetails(site,y){
 }
 function recordList(site,sources){
  const records=(site.refs||[]).filter(k=>Object.hasOwn(lib,k))
- const urls=[...(site.events||[]).flatMap(e=>[e.url,e.url2]),...(site.people||[]).flatMap(p=>[p.source,p.also])]
+ const urls=[...(site.church?.sources||[]),...(site.events||[]).flatMap(e=>[e.url,e.url2]),...(site.people||[]).flatMap(p=>[p.source,p.also])]
  const related=urls.filter(u=>u&&/^https?:/.test(u)).map(u=>linkOut(u,sourceLabels[u]||new URL(u).hostname.replace('www.','')))
  const links=[...new Set([...sources,...related])]
  if(!records.length&&!links.length)return ''
@@ -1608,10 +1613,11 @@ window.addEventListener('message',e=>{
  if(e.data==='close-archive'){$('#library').hidden=true;remember();(matching?$('#readPrint'):canvas).focus();draw()}
  if(e.data?.goStory){$('#library').hidden=true;story(find(e.data.goStory))}
 })
-import {normal,queryOf,addressList,findAddresses,makeIndex,findRows} from './search'
+import {normal,queryOf,addressList,findAddresses,makeIndex,findRows,formerStreets,findFormer} from './search'
 const norm=normal
 let addressRows,searchData,searchTask,cityIndex
 const addresses=()=>addressRows??=addressList(D,useEnglish)
+let formerRows
 function buildIndex(data){
  const add=makeIndex(data?.names)
  return {
@@ -1652,6 +1658,8 @@ function search(){
   group('Исторические прогулки',findRows(index.walks,query),r=>item('place',r.ids[0],'Footprints',r.title,r.caption||placeById(r.ids[0])?.title))
   group('Архив',findRows(index.archive,query),([id,title,date,kind])=>item('lib',id,'BookOpen',title,kind+' · '+date),1)
   if(query.text.length>1&&!isYear){
+   const old=findFormer(formerRows??=formerStreets(D,useEnglish),query)
+   if(old.length)groups.push({title:'Прежние названия улиц',rows:old,score:1.5,view:({street,name,door:[title,x,z],years})=>'<button class="item" data-label="'+escape(title)+'" data-pos="'+x+','+z+'">'+icon('MapPin')+'<span>'+escape(street)+'<small>'+escape(name)+', '+years+'</small></span></button>'})
    const skip=new Set(spots.map(({item:p})=>p.x+','+p.z))
    const hits=findAddresses(addresses(),query,skip)
    if(hits.length)groups.push({title:'На современной карте',rows:hits,score:query.number?2.5:5,view:([name,x,z])=>'<button class="item" data-label="'+escape(name)+'" data-pos="'+x+','+z+'">'+icon('MapPin')+'<span>'+escape(name)+'</span></button>'})
@@ -1700,13 +1708,13 @@ $('#help').onclick=$('#accuracy').onclick=()=>{
 }
 // A second tap zooms. Cancel a delayed selection if another panel has opened.
 let tap=null,tapTimer,lastTap=-1000
-function tapHouse(key){
+function tapHouse(key,church){
  const turn=++asked
  lastTap=performance.now()
  tapTimer=setTimeout(async()=>{
   if(!factsReady&&extraKeys.has(key))await loadFacts()
   if(turn!==asked)return
-  const site=placeForKey(key)||book().parcel(key)
+  const site=church?historyPlace(church):placeForKey(key)||book().parcel(key)
   if(site!==selected?.site)showSite(site,year)
  },280)
 }
@@ -1758,7 +1766,7 @@ canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
  if(pt.delete(e.pointerId)&&scene.sharp?.able)draw()
  if(clicked){
   const hit=scene.pickLot?.(e.clientX,e.clientY)
-  if(hit&&hit.key>=0)tapHouse(hit.key)
+  if(hit)tapHouse(hit.key,hit.site)
  }
 }
 canvas.oncontextmenu=e=>e.preventDefault()
