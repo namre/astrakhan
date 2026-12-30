@@ -26,7 +26,7 @@ function clip(path,[l,t,r,b]){
 }
 let rows
 export function kriushaAt(year,D){
- if(year<1871||year>=1958)return []
+ if(year<1871||year>=1961)return []
  rows??=K.streets.flatMap((s,i)=>(s.path?[s.path]:s.osm.map(j=>D.r[j][2])).flatMap(p=>s.cut?clip(p,s.cut):[p]).map(p=>[s.from,[s.w,0,p,'unclassified',s.name,-20000-i]]))
  return rows.filter(r=>r[0]<=year).map(r=>r[1])
 }
