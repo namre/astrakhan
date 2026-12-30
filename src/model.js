@@ -1066,6 +1066,7 @@ export function buildScene(canvas,D){
     period.pop();continue
    }
    if(kind==='lost'){landmarks.find(t=>t.key===key).lot=lot;continue}
+   if(lot.site)extras.push({...lot,h:lot.top})
    if(kind==='church'||style==='mass')continue
    if(kind==='site'){extras.push(lot);buildingSite(period,a);continue}
    let dx=Math.floor(a[0]/500),dz=Math.floor(a[1]/500),k=dx+' '+dz
@@ -1227,7 +1228,7 @@ export function buildScene(canvas,D){
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
  function pickLot(clientX,clientY){
-  const solid=[...fortress,...oldTown.get(era)].map(m=>({m}))
+  const sites=extras.filter(b=>b.site),solid=[...fortress.map(m=>({m})),...oldTown.get(era).map(m=>({m,sites}))]
   return pickCity([...grid,...solid],extras,camera,clientX/innerWidth*2-1,1-clientY/innerHeight*2)
  }
  // Phones take the graphics context from a hidden tab. three.js uploads the city again,
