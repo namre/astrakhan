@@ -3,6 +3,7 @@
 import * as T from 'three'
 import earcut from 'earcut'
 import {temples,formOf,crossingsAt} from './dated'
+import {overRoad,crossingRise} from './bridges'
 const {PI,sin,cos,hypot,atan2}=Math
 // Levels by drawing or photo and how each is known. stated: printed in a source
 // or on a drawing. scaled: measured off a drawing with printed levels. estimate:
@@ -401,18 +402,16 @@ const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:red
 export const buildTemple=(key,year,D)=>builders[key](formOf(key,year),D.b[key][2])
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking
 // trestles. Where a road runs along the ground it stays flat, and a bridge that
-// the road layer already draws only gets its railings.
-export function crossing([,x,z,dx,dz,from,to,width],roads){
- const l=hypot(dx,dz),s=new Solid(x,z,atan2(dz,dx)),a=from-2.5,b=to+2.5,n=2*Math.round((b-a)/6.4),step=(b-a)/n
- let wide=width,over='arch'
- for(const [w,bridge,p] of roads)for(let i=2;i<p.length;i+=2){
-  const [X,Z,U,V]=p.slice(i-2,i+2),q=hypot(U-X,V-Z),t=((x-X)*(U-X)+(z-Z)*(V-Z))/q/q
-  if(t<0||t>1||Math.abs((x-X)*(V-Z)-(z-Z)*(U-X))/q>4||Math.abs((U-X)*dx+(V-Z)*dz)/q/l<.9)continue
-  if(bridge||over==='arch')over=bridge?'rail':'flat'
-  wide=Math.max(wide,w+.4)
- }
- const rise=over==='arch'?1.15:0,base=over==='rail'?.14:.1,y=i=>base+rise*sin(PI*i/n),h=wide/2
+// the road layer already draws only gets its railings, at the height of that deck.
+export function crossing(c,roads,deckAt){
+ const [,x,z,dx,dz,from,to]=c,{over,wide}=overRoad(c,roads),high=over==='rail'&&deckAt,l=hypot(dx,dz),s=new Solid(x,z,atan2(dz,dx))
+ // On a raised deck the railing follows it down to the street.
+ const more=high?12:0,a=from-2.5-more,b=to+2.5+more,n=2*Math.round((b-a)/(high?4.8:6.4)),step=(b-a)/n
+ const rise=over==='arch'?1.15:0,h=wide/2
+ const deck=i=>deckAt(x+dx*(a+i*step)/l,z+dz*(a+i*step)/l),y=i=>high?deck(i)??-1:over==='rail'?.14:crossingRise(over,i/n)
+ const here=i=>!high||y(i)>.3
  for(let i=0;i<n;i++){
+  if(!here(i)||!here(i+1))continue
   const [u,U,p,P]=[a+i*step,a+(i+1)*step,y(i),y(i+1)]
   if(over!=='rail'){
    s.quad([u,p,-h],[U,P,-h],[U,P,h],[u,p,h],i%2?0x9b7550:0x92694a)
@@ -425,6 +424,7 @@ export function crossing([,x,z,dx,dz,from,to,width],roads){
   }
  }
  for(let i=0;i<=n;i++)for(const v of [-h,h]){
+  if(!here(i))continue
   const u=a+i*step
   s.box(u,v,y(i)-.1,.16,.16,1.2,wood)
   if(rise&&i%2===0&&i&&i<n){
@@ -436,11 +436,11 @@ export function crossing([,x,z,dx,dz,from,to,width],roads){
  return Object.assign(s,{over,rise})
 }
 // Entries of the tile grid. Each is built when the camera first comes near.
-export function sites(year,D,roads){
+export function sites(year,D,roads,deckAt){
  const list=[]
  for(const [key,{phases}] of temples)if(phases&&year>=phases[0].from&&formOf(key,year)){
   const [x,z]=D.b[key][2];list.push({x,z,make:()=>buildTemple(key,year,D).mesh()})
  }
- for(const c of crossingsAt(year))list.push({x:c[1],z:c[2],make:()=>crossing(c,roads).mesh()})
+ for(const c of crossingsAt(year))list.push({x:c[1],z:c[2],make:()=>crossing(c,roads,deckAt).mesh()})
  return list
 }

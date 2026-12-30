@@ -19,6 +19,8 @@ import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
 import {yearOf} from './register'
 import {sites} from './temples'
+import {bridgesAt,floorAt,passages} from './bridges'
+import {bridgeSites} from './bridgeForms'
 import {formOf} from './dated'
 import {buildingSite} from './buildingSite'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
@@ -828,6 +830,7 @@ export function buildScene(canvas,D){
  `})
  const life=streets(rend,D,sky,waterMat)
  const oldTown=new Map()
+ let decks=null,wetAt=null,floor=0,stood=null
  let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[]
  scene.add(city)
  let variant=''
@@ -863,7 +866,9 @@ export function buildScene(canvas,D){
   // scenes up to 2010: no tree or passer-by stands inside them.
   const housed=year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
-  life.set(year,land,radius,roads,lines,onTrack)
+  const wet=waterAt(year,D)
+  decks=bridgesAt(year,roads);wetAt=wet;stood=null
+  life.set(year,land,radius,roads,lines,onTrack,decks)
   if(year<1817){
    if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
    for(let [x,z] of [[300,520],[645,448],[778,483],[433,360],[567,598],[200,626]]){
@@ -879,25 +884,27 @@ export function buildScene(canvas,D){
   if(year>=1900&&year<=1925)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
-  for(const [w,bridge,a,surface,name] of roads){
+  for(const [w,bridge,a,surface,name,index] of roads){
    if(year<1975&&Math.hypot(a[0],a[1])>radius*1.05)continue
-   const wid=w*(year<1817?.62:1)
-   for(let i=2;i<a.length;i+=2){
-    let x=a[i-2],z=a[i-1],X=a[i],Z=a[i+1],y=bridge?.135:w<3?-.012:w>=8?-.024:-.03
-    let tone=surfaceColours[surface]
+   const wid=w*(year<1817?.62:1),y=passages.has(index)&&bridge&&year>=1975?.135:w<3?-.012:w>=8?-.024:-.03
+   const tone=surfaceColours[surface]
+   function piece(x,z,X,Z){
     if(w>5)strip(st,x,z,X,Z,wid+(year>=1975?4:2.25),y-.008,year>=1975?0xd3c4b1:0xd2b389)
     if(name==='Никольская'&&surface==='stone')strip(stones,x,z,X,Z,wid,-.008,tone)
     else strip(st,x,z,X,Z,wid,y,tone)
     if(w>=10&&year>=1975&&a!==D.r[1727][2])strip(st,x,z,X,Z,.22,y+.032,0xf7ecc9)
-    if((surface==='stone'||surface==='wood')&&bridge&&year<1975){
-     let L=Math.hypot(X-x,Z-z)
-     period.push(x,y,z,-Math.atan2(Z-z,X-x))
-     for(let k=0;k<L;k+=.45)period.box(k,.006,0,.028,.017,wid,0x5a4131)
-     for(let sign of [-1,1]){
-      for(let k=0;k<L;k+=3.21)period.box(k,0,sign*wid*.49,.22,2.4,.22,0x6b4831)
-      period.box(L/2,1.08,sign*wid*.49,L,.17,.22,0x946239)
-     }
-     period.pop()
+   }
+   for(let i=2;i<a.length;i+=2){
+    const x=a[i-2],z=a[i-1],X=a[i],Z=a[i+1]
+    if(!bridge&&!decks.at((x+X)/2,(z+Z)/2)){piece(x,z,X,Z);continue}
+    // The deck of a bridge has its own surface. Only what it leaves lies on the ground.
+    const n=Math.ceil(Math.hypot(X-x,Z-z)/3)||1,at=t=>[x+(X-x)*t/n,z+(Z-z)*t/n]
+    const hidden=t=>decks.at(...at(t))!==null&&(bridge||wet(...at(t)))
+    let from=null
+    for(let t=0;t<=n;t++){
+     const last=t===n,gone=last||hidden(t+.5)
+     if(!gone&&from===null)from=t
+     if(gone&&from!==null){piece(...at(from),...at(t));from=null}
     }
    }
   }
@@ -975,7 +982,7 @@ export function buildScene(canvas,D){
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
    tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
   }
-  grid=[...tiles.values(),...sites(year,D,roads)]
+  grid=[...tiles.values(),...sites(year,D,roads,decks.at),...bridgeSites(decks,wet,year,roads)]
   city.add(kremlin(year))
   // Static detail is batched per neighbourhood, so a close view can cull the rest.
   for(const build of [parade,nikolskaya,kosa]){
@@ -998,7 +1005,7 @@ export function buildScene(canvas,D){
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
    // Draw it all the same, so the other trees keep their size and place.
    const kept=M
-   if(housed&&housed(x,z,.3+w*.4)){M=scrap;M.n=0}
+   if(housed&&housed(x,z,.3+w*.4)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0}
    trunk(x,z,h,w,lo,hi)
    M=kept
   }
@@ -1025,7 +1032,7 @@ export function buildScene(canvas,D){
   period.end()
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
   const seen=M,lost=new Batch()
-  scatter(waterAt(year,D),tree,(...a)=>{M=lost;tree(...a);M=seen})
+  scatter(wet,tree,(...a)=>{M=lost;tree(...a);M=seen})
   if(year>=1838&&year<=1864)for(let j=0;j<42;j++)for(let side of [-1,1])tree(-95+6*j,645-1.69*j+side*31,year===1838?2.75:6.4)
   if(year>=1900&&year<=1925){
    for(let j=0;j<3;j++)for(let i=0;i<32;i++)tree(-253+i*12.35,237+j*19-i*.43,5+rand()*4.5)
@@ -1049,6 +1056,14 @@ export function buildScene(canvas,D){
  }
  function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
  let lastX=0,lastZ=0,streetLight=false
+ // What the walker stands on, see floorAt(). Any other view, a new year or a move
+ // too long for a step means that the walker is put down afresh.
+ function ground(x,z,walk){
+  if(!walk){stood=null;return 0}
+  const jump=!stood||Math.hypot(stood[0]-x,stood[1]-z)>9
+  floor=floorAt(floor,decks.at(x,z),{solid:decks.solid(x,z),jump,wet:jump&&wetAt(x,z)})
+  stood=[x,z];return floor
+ }
  function render(view,now=0,run=true){
   const {x,z,yaw,angle,d,walk,map}=view
   const cut=view.ride?.cut
@@ -1061,14 +1076,14 @@ export function buildScene(canvas,D){
    const r=view.rect
    camera.setViewOffset(r.w,r.h,-r.x,-r.y,innerWidth,innerHeight)
   }else{camera.clearViewOffset();camera.aspect=innerWidth/innerHeight}
-  const arm=d*cos(angle)
+  const arm=d*cos(angle),eye=ground(x,z,walk)+1.72
   camera.near=walk?.21:view.ride?Math.max(.28,d*.16):Math.max(.52,d/210)
-  camera.position.set(x+sin(yaw)*arm,walk?1.72:sin(angle)*d+view.h,z+cos(yaw)*arm)
-  camera.lookAt(x-sin(yaw)*(walk?22:0),walk?1.72+22*Math.tan(-angle):view.h,z-cos(yaw)*(walk?22:0))
+  camera.position.set(x+sin(yaw)*arm,walk?eye:sin(angle)*d+view.h,z+cos(yaw)*arm)
+  camera.lookAt(x-sin(yaw)*(walk?22:0),walk?eye+22*Math.tan(-angle):view.h,z-cos(yaw)*(walk?22:0))
   camera.updateProjectionMatrix()
   sky.position.copy(camera.position)
   scene.fog.density=map?.000048:Math.min(.00091,(angle>.5?.34:.64)/d)
-  for(const t of grid){const ds=Math.hypot(t.x-x,t.z-z);const vis=ds<Math.max(1460,d*1.18+480);
+  for(const t of grid){const ds=Math.max(0,Math.hypot(t.x-x,t.z-z)-(t.reach||0));const vis=ds<Math.max(1460,d*1.18+480);
    if(vis&&t.make&&!t.m)city.add(t.m=t.make())
    if(vis&&!t.m){let b=new Batch();for(const args of t.arr)house(b,...args);t.m=putTile(b)}
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
