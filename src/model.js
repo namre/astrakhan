@@ -1,43 +1,56 @@
+import {cinemaModel} from './oktyabr'
+import {cinemaBlock} from './cinemaSite'
 import {historicFigure} from './portraits'
 import {depot} from './depot'
 import {avenue} from './raf'
-import {riverbank} from './river'
+import {riverbank,skiff} from './river'
+import {landings} from './piers'
 import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {works42,planned42} from './city1942'
+import {works58,postwar,square} from './city1958'
 import {frontViews,details,lineSide} from './stops'
-import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater,waterAt} from './fortifications'
+import {core,belt,defensesAt,stores,nikAngle,floodAt,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
+import {neighbourhoods,settle} from './tiles'
 import {buildTown} from './whitetown'
+import {buildOldTown} from './oldTown'
 import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
+import {kalmykBazaar,nogaiCamp} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
 import {yearOf} from './register'
 import {sites} from './temples'
+import {groundsAt,hillAt} from './grounds'
+import {parkOpen,lawn,alleys,forecourt,parkTrees,gardenBeds} from './leisure'
 import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
 import {formOf} from './dated'
 import {buildingSite} from './buildingSite'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
+import {soft,softly} from './haze'
 import {sharpness} from './sharpness'
 import {pickCity} from './pickLot'
 import * as T from "three"
 import earcut from 'earcut'
-const PI=Math.PI, fround=Math.fround, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
+const PI=Math.PI, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
 let seed=47
 const wall=0xffeed3, trim=0xfff8e6, sand=0xd7ae84, shade=0x9d7862, blue=0x224658,green=0x1d8779,roof=0x246e65,gold=0xffbd3f, dark=0x302a31
 const colors=new Map()
+let lastHex,lastColor
+// Neighbouring faces mostly share a colour.
 function col(v){
+ if(v===lastHex)return lastColor
  let c=colors.get(v)
  if(!c)colors.set(v,c=new T.Color(v).toArray())
- return c
+ lastHex=v;return lastColor=c
 }
 const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
 mat.shadowSide=T.DoubleSide
@@ -87,8 +100,8 @@ facade.onBeforeCompile=s=>{
 }
 facade.defines={USE_UV:1}
 // Growing typed buffers: n is the number of used position (and colour) values.
-class Batch{
- constructor(size=1152){this.n=0;this.p=new Float32Array(size);this.c=new Float32Array(size);this.u=null}
+export class Batch{
+ constructor(size=1152){this.n=0;this.starts=[];this.p=new Float32Array(size);this.c=new Float32Array(size);this.u=null}
  grow(){
   for(const key of ['p','c','u'])if(this[key]){
    const old=this[key];this[key]=new Float32Array(old.length*2);this[key].set(old)
@@ -110,17 +123,6 @@ class Batch{
   u[i]=a;u[i+1]=b;u[i+2]=c;u[i+3]=d;u[i+4]=e;u[i+5]=f
  }
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
- // Flat normals. The shader shades by derivatives, the shadow bias needs these.
- normals(p){
-  const out=new Float32Array(p.length)
-  for(let i=0;i<p.length;i+=9){
-   const bx=p[i+3],by=p[i+4],bz=p[i+5]
-   const x=p[i+6]-bx,y=p[i+7]-by,z=p[i+8]-bz,X=p[i]-bx,Y=p[i+1]-by,Z=p[i+2]-bz
-   const u=fround(y*Z-z*Y),v=fround(z*X-x*Z),w=fround(x*Y-y*X),l=1/(Math.sqrt(u*u+v*v+w*w)||1)
-   out[i]=out[i+3]=out[i+6]=u*l;out[i+1]=out[i+4]=out[i+7]=v*l;out[i+2]=out[i+5]=out[i+8]=w*l
-  }
-  return out
- }
  // The sphere three.js would compute on the first frame, without its per-vertex calls.
  bounds(p,g){
   let x=p[0],y=p[1],z=p[2],X=x,Y=y,Z=z
@@ -136,16 +138,69 @@ class Batch{
   for(let i=0;i<p.length;i+=3){const u=x-p[i],v=y-p[i+1],w=z-p[i+2],d=u*u+v*v+w*w;if(d>far)far=d}
   return new T.Sphere(new T.Vector3(x,y,z),Math.sqrt(far))
  }
- mesh(m=mat){
-  const n=this.n
+ // Runs of faces [from,to,from,to...] as a mesh, 24 bytes a vertex instead of 36. The
+ // halves of a flat quad share its corners, faces without area are left out. The shader
+ // shades by derivatives, only the shadow bias needs the normals: a byte each is enough.
+ // Colours are linear, so a byte would spoil the dark ones, and four shorts keep the
+ // stride a multiple of 4. Places reach 9 km with layers 1 mm apart and stay floats.
+ // 'ends' are places in p, they become numbers of faces drawn before them.
+ build(runs,m,ends=[]){
+  const {p,c,u}=this,{P,C,N,U,I}=room(runs)
+  let v=0,n=0,e=0
+  for(let r=0;r<runs.length;r+=2){
+   let open=false,px=0,py=0,pz=0
+   for(let i=runs[r];i<runs[r+1];i+=9){
+    while(i>=ends[e])ends[e++]=n/3
+    const bx=p[i+3],by=p[i+4],bz=p[i+5]
+    const x=p[i+6]-bx,y=p[i+7]-by,z=p[i+8]-bz,X=p[i]-bx,Y=p[i+1]-by,Z=p[i+2]-bz
+    let nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X
+    const area=Math.sqrt(nx*nx+ny*ny+nz*nz)
+    if(!area){open=false;continue}
+    nx/=area;ny/=area;nz/=area
+    const j=i/3*2
+    // The second half starts at the first corner of the first one and goes on from its last.
+    const half=open&&p[i]===p[i-9]&&p[i+1]===p[i-8]&&p[i+2]===p[i-7]&&bx===p[i-3]&&by===p[i-2]&&bz===p[i-1]
+     &&Math.abs(nx-px)+Math.abs(ny-py)+Math.abs(nz-pz)<.01&&c[i]===c[i-9]&&c[i+1]===c[i-8]&&c[i+2]===c[i-7]
+     &&(!u||u[j]===u[j-6]&&u[j+1]===u[j-5]&&u[j+2]===u[j-2]&&u[j+3]===u[j-1])
+    if(half){I[n++]=v-3;I[n++]=v-1}
+    const R=c[i]*65535+.5,G=c[i+1]*65535+.5,B=c[i+2]*65535+.5,a=Math.round(nx*127),b=Math.round(ny*127),d=Math.round(nz*127)
+    for(let k=half?2:0;k<3;k++){
+     const from=i+k*3,q=v*3,w=v*4
+     P[q]=p[from];P[q+1]=p[from+1];P[q+2]=p[from+2]
+     C[w]=R;C[w+1]=G;C[w+2]=B;C[w+3]=65535
+     N[w]=a;N[w+1]=b;N[w+2]=d
+     if(u){U[v*2]=u[j+k*2];U[v*2+1]=u[j+k*2+1]}
+     I[n++]=v++
+    }
+    open=!half;px=nx;py=ny;pz=nz
+   }
+  }
+  while(e<ends.length)ends[e++]=n/3
   if(!n)return null
-  const g=new T.BufferGeometry(),p=this.p.slice(0,n)
-  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(this.c.slice(0,n),3))
-  if(this.u)g.setAttribute('uv',new T.BufferAttribute(this.u.slice(0,n/3*2),2))
-  g.setAttribute('normal',new T.BufferAttribute(this.normals(p),3))
-  g.boundingSphere=this.bounds(p,g)
+  const g=new T.BufferGeometry(),spot=P.slice(0,v*3)
+  g.setAttribute('position',new T.BufferAttribute(spot,3))
+  g.setAttribute('color',new T.BufferAttribute(C.slice(0,v*4),4,true))
+  g.setAttribute('normal',new T.BufferAttribute(N.slice(0,v*4),4,true))
+  if(u)g.setAttribute('uv',new T.BufferAttribute(U.slice(0,v*2),2))
+  g.setIndex(new T.BufferAttribute(I.slice(0,n),1))
+  g.boundingSphere=this.bounds(spot,g)
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=mesh.castShadow=true;return mesh
  }
+ mesh(m=mat,ends){return this.build([0,this.n],m,ends)}
+ // Another building or tree begins. It stays whole in meshes(), as planes of one building
+ // may coincide, and the order of drawing then has to be the same from every side.
+ next(){if(this.starts.at(-1)!==this.n)this.starts.push(this.n)}
+ // The same in neighbourhoods. Everything has to be behind some next().
+ meshes(m=mat){return neighbourhoods(this.starts,this.p,this.n,0,9).map(runs=>this.build(runs,m)).filter(Boolean)}
+}
+// Working buffers for Batch.build, as large as its largest mesh so far.
+let desk={size:0}
+const short=new Uint16Array(65535)
+function room(runs){
+ let size=0
+ for(let i=0;i<runs.length;i+=2)size+=(runs[i+1]-runs[i])/3
+ if(size>desk.size)desk={size,P:new Float32Array(size*3),C:new Uint16Array(size*4),N:new Int8Array(size*4),U:new Uint16Array(size*2),I:new Uint32Array(size)}
+ return size<short.length?{...desk,I:short}:desk
 }
 let M=new Batch()
 const scrap=new Batch(3000)
@@ -371,14 +426,17 @@ export function landmark(which,year){
 // Lost churches, courts and enclosures of the White Town, see whitetown.js.
 export function town(year,lots){
  const prev=M;M=new Batch()
- buildTown({box,line,lathe,arch,vault,cross,tri:(...a)=>M.tri(...a),quad:(...a)=>M.quad(...a)},year,lots)
- const mesh=M.mesh()
+ const g={box,line,lathe,arch,vault,cross,tri:(...a)=>M.tri(...a),quad:(...a)=>M.quad(...a),next:()=>M.next()}
+ buildTown(g,year,lots)
+ buildOldTown(g,year)
+ const parts=M.meshes()
  M=prev
- return mesh
+ return parts
 }
 function outworks(d){
  // A low earthwork. Broken traces on the 1744 sheet are left unconnected.
  for(const path of d.outer)for(let i=1;i<path.length;i++){
+  M.next()
   const [x,z]=path[i-1],[X,Z]=path[i],a=Math.atan2(Z-z,X-x),u=-sin(a),v=cos(a)
   const levels=[[-9,-.15],[-2,2.7],[2,2.7],[9,-.15]]
   for(let q=1;q<levels.length;q++){
@@ -387,6 +445,7 @@ function outworks(d){
   }
  }
  if(d.yardHere)for(const [x,z,w,h] of stores){
+  M.next()
   const a=-.05
   box(x,z,0,w,h,4.2,0xa87246,a)
   const at=(s,t)=>[x+cos(a)*s-sin(a)*t,t?4.12:6.25,z+sin(a)*s+cos(a)*t]
@@ -399,6 +458,7 @@ function outworks(d){
  }
  const seen=new Set()
  for(const {a:start,b:end,type,start:b,end:l} of d.enclosure){
+  M.next()
   const [x,z]=start,[X,Z,G]=end
   const a=Math.atan2(Z-z,X-x),u=cos(a),v=sin(a)
   if(type==='pale'){
@@ -557,6 +617,7 @@ function easternShops(year){
  const a=Math.atan2(331,-40)
  for(let i=-16;i<=15;i++){
   if(i>=-2&&i<=1||year>=1813&&i>=-3&&i<=2||year>=1835&&i< -8)continue
+  M.next()
   const t=(i+.5)*9.44,x=200+t*cos(a),z=36+t*sin(a)
   const p=(s,d)=>[x+s*cos(a)+d*sin(a),z+s*sin(a)-d*cos(a)]
   box(...p(0,6.53),0,9.43,8.48,6.47,i%3===0?0xc99265:0xceae7d,a)
@@ -611,13 +672,14 @@ function artillery(x,z,year,teeth){
 }
 export function kremlin(year){
  const prev=M
- M=new Batch()
+ M=new Batch(720000)
  const d=defensesAt(year),wooden=d.wood
  outworks(d)
  easternShops(year)
  if(year>=1710&&year<1777){
   // Trading courts and outskirts, separately from the military enclosure.
   for(let [x,z] of [[653,-35]]){
+   M.next()
    for(let side of [-1,1]){
     for(let [u,v,w,d] of [[x,z+side*23,62,11],[x+side*26,z,10,37]]){
      box(u,v,0,w,d,7,wall);box(u,v,7,w+1,d+1,1.27,0x864e32)
@@ -625,16 +687,9 @@ export function kremlin(year){
     for(let k=-4;k<=4;k++)arch(x+k*6.66,z+side*28.62,.1,4.87,5.66,PI/2,0x70412a)
    }
   }
-  for(let i=0;i<34&&year<=1722;i++){
-   let x=1141+(i%7)*11+sin(i)*3,z=82+Math.floor(i/7)*12
-   lathe(x,z,0,[[0,3.54],[2.12,3.51],[3.79,.81],[3.81,.06,0x30271f]],i%2?0xd4bf98:0xf9dfb1,10)
-  }
-  for(let j=0;j<3&&year<=1722;j++)for(let k=0;k<8;k++){
-   let x=1051-j*9,z=241+13*k
-   box(x,z,0,6,9,3,0xb78855);box(x,z,3,7,10,1,0x7d4835)
-  }
  }
  for(const {a:[x,z],b:[X,Z]} of d.curtain){
+  M.next()
   const to=Math.hypot(X-x,Z-z),a=Math.atan2(Z-z,X-x),h=wooden?6:9.2
   const span=(y,w,h,k)=>line(x,z,X,Z,y,w,h,k)
   span(0,4,h,wooden?0x845236:wall)
@@ -658,6 +713,7 @@ export function kremlin(year){
  }
  for(const {i:id,p:[x,z],type} of d.towers){
   if(id===4)continue
+  M.next()
   if(!wooden){
    if(id===3){artillery(x,z,year,d.artTeeth);continue}
    if(id===2){nikolsky(x,z,year);continue}
@@ -681,18 +737,22 @@ export function kremlin(year){
    cyl(x,z,h+r*1.94,.18,2.8,gold,6)
   }
  }
+ M.next()
  if(!wooden)bell(200,36,year)
  else{
   box(200,36,6.14,9,16,5.48,0xb88454)
   lathe(200,36,11.62,[[0,7.511],[7,.18]],0x68442d,4,PI/4,1.55)
  }
+ M.next()
  if(year>=1710)church(...CATHEDRAL,0,1)
  else{box(156,65,0,20,17,14,wooden?0xb48551:wall);box(156,65,14,22,18,1,roof);cyl(155,65,15,3.5,5,wall);dome(155,65,20,3.4)}
+ M.next()
  if(year>=1636){
   church(84,-21,0,.62);box(55,-22,0,43,17,10,wall);box(55,-22,10,45,19,1,green)
   for(let i=0;i<9;i++)arch(37+4.2*i,-13.4,2,2,5.7,PI/2,blue)
   if(year>=1677){cyl(42,-2,0,4,7,wall);dome(42,-2,7,3.6)}
  }
+ M.next()
  if(year>=1710){
   const [x,z]=CATHEDRAL
   cyl(120,69,0,7.5,10.38,wall,24);cyl(120,69,10.38,7.86,.8,trim,24)
@@ -707,9 +767,9 @@ export function kremlin(year){
    box(X-2.36,Z,h,.31,.43,.98,trim)
   }
  }
- const mesh=M.mesh()
+ const parts=M.meshes()
  M=prev
- return mesh
+ return parts
 }
 function flat(batch,ar,y,k){
  const points=ar.flat(),holes=[];let len=0;for(let i=0;i<ar.length-1;i++){len+=ar[i].length/2;holes.push(len)}
@@ -718,13 +778,21 @@ function flat(batch,ar,y,k){
 }
 const fac=[0xefd2a6,0xc38261,0xf2dfa8,0xe3aa7a,0xf2e5cb,0xeaac86,0xe9c291,0xf6e3bc,0xc6cead,0xe4c3a9],tops=[0x97513e,0x804940,0xa26046,0x657876,0x617575,0x873f32,0xc07d58,0x80544a,0x49736c]
 function house(b,{a:outline},h,r,k,top,holes,type){
+ // A round felt tent: no windows, a cone with an open crown.
+ if(type===4){
+  const n=outline.length/2,p=(i,y,s=1)=>{const j=i%n;return [x+(outline[2*j]-x)*s,y,z+(outline[2*j+1]-z)*s]}
+  const x=(outline[0]+outline[n])/2,z=(outline[1]+outline[n+1])/2
+  for(let i=0;i<n;i++){b.quad(p(i,0),p(i+1,0),p(i+1,h),p(i,h),k);b.quad(p(i,h,1.05),p(i+1,h,1.05),p(i+1,h+r*.8,.2),p(i,h+r*.8,.2),k)}
+  for(let i=1;i<n-1;i++)b.tri(p(0,h+r*.8,.2),p(i,h+r*.8,.2),p(i+1,h+r*.8,.2),0x30271f)
+  return
+ }
  for(const points of [outline,...holes]){
  const n=points.length
  for(let i=0;i<n;i+=2){
   const x=points[i],z=points[i+1],X=points[(i+2)%n],Z=points[(i+3)%n],u=Math.max(1,Math.round(Math.hypot(x-X,z-Z)/3.6)),v=Math.max(1,Math.round(h/3.6))
   const a=[x,0,z],c=[X,0,Z],d=[X,h,Z],e=[x,h,z]
   const q=type*128
-  b.tri(a,c,d,k);b.uv(q,0,q+u,0,q+u,v);b.tri(d,e,a,k);b.uv(q+u,v,q,v,q,0)
+  b.tri(a,c,d,k);b.uv(q,0,q+u,0,q+u,v);b.tri(a,d,e,k);b.uv(q,0,q+u,v,q,v)
  }
  }
  if(holes.length){
@@ -765,8 +833,8 @@ export function buildScene(canvas,D){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.56;sun.shadow.bias=-.00022
  const skyLight=new T.HemisphereLight(0xdeebff,0xd4bbaf,1.16)
  scene.add(sun,sun.target,skyLight)
- const sky=new T.Mesh(new T.SphereGeometry(9800,28,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0}},vertexShader:'varying vec3 ray;void main(){ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
- varying vec3 ray;uniform float night;
+ const sky=new T.Mesh(new T.SphereGeometry(9800,28,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0},soft},vertexShader:'varying vec3 ray;void main(){ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 ray;uniform float night,soft;
  float hash(vec2 p){return fract(sin(dot(mod(p,300.),vec2(23.12,78.95)))*4834.15);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 v=normalize(ray);float y=max(.001,v.y);vec2 p=v.xz/(y+.092)*vec2(1.2,1.9);
@@ -777,7 +845,7 @@ export function buildScene(canvas,D){
  color=mix(color,vec3(1.,.72,.42),.59*exp(-s*4.))+vec3(1,.72,.44)*(.61*exp(-s*9.)+.52*exp(-s*38.));
  color+=vec3(.7,.57,.45)*(1.-smoothstep(.028,.031,s));
  color=mix(color,vec3(.059,.102,.193)+vec3(.4,.25,.23)*pow(1.-y,8.)+.7*step(.998,hash(floor(v.xy*980.))),night);
- gl_FragColor=vec4(color,1.);}
+ gl_FragColor=vec4(color,1.);${softly}}
  `}))
  scene.add(sky)
  // The bank card shows a broken, uneven paving. No identification of
@@ -822,14 +890,14 @@ export function buildScene(canvas,D){
   return m
  }
  const pavement=surfacing(true),squareFace=surfacing(false)
- const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0}},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
- varying vec3 P;uniform float night;
+ const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0},soft},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 P;uniform float night,soft;
  void main(){vec3 V=P-cameraPosition;float d=length(V);vec3 v=normalize(V);vec2 p=P.xz;
  float waves=sin(p.x*.27+p.y*.745+sin(p.y*.35))+sin(p.y*.45+cos(p.x*.337))+sin(p.x*.53+p.y*.273);
  float g=pow(max(0.,dot(normalize(v.xz),normalize(vec2(-.84,-.42)))),18.);
  vec3 w=mix(vec3(.157,.405,.47),vec3(.7,.803,.78),pow(1.+v.y,3.))+waves*.021;
  w=mix(w,vec3(1.,.699,.395),g*.72)+vec3(1.,.89,.58)*g*smoothstep(1.1,2.9,waves);
- gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);}
+ gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);${softly}}
  `})
  const life=streets(rend,D,sky,waterMat)
  const oldTown=new Map()
@@ -842,14 +910,15 @@ export function buildScene(canvas,D){
   variant=route?.id||''
   era=year;seed=248134
   city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[];extras=[]
-  const put=(batch,m,cast=false)=>{let item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
+  const add=parts=>{for(const item of parts)city.add(item)}
+  const put=(batch,m,cast=false)=>{const item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
   const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch(),stones=new Batch()
   for(let x=-9200;x<9200;x+=400)for(let z=-9200;z<9200;z+=400){
    ground.quad([x,-.14,z],[x,-.14,z+400],[x+400,-.14,z+400],[x+400,-.14,z],year<1710?0xadab71:0xc8b086)
   }
   put(ground)
   for(const [canal,ar] of D.w)if(isWater(year,canal,ar))flat(sea,ar,.02,0xffffff)
-  if(year<1817)for(let shape of banks.slice(0,year<1744?3:1))flat(sea,[shape],.1,0xffffff)
+  for(let shape of floodAt(year))flat(sea,[shape],.1,0xffffff)
   if(['cut','blocked','works'].includes(canalAt(year))){
    const channel=channelPath
    for(let j=2;j<channel.length;j+=2){
@@ -864,14 +933,15 @@ export function buildScene(canvas,D){
   function land(x,z){return Math.hypot(x-125,z-50)<radius&&!(year<1817&&z<(-.67*x-116))&&!(year<1710&&z>342)}
   const roads=roadsAt(year,D)
   const lines=network(year,route),track=exclusion(lines)
-  const buildings=buildingsAt(year,D,roads)
+  const buildings=cinemaBlock(buildingsAt(year,D,roads),year)
   // Houses beyond the plans and photographs and the added monuments are new to the street
   // scenes up to 2010, so are the houses of 1942: no tree or passer-by stands inside them.
-  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.key>=0&&yearOf(b.key,D).by==='monument'))
+  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   const wet=waterAt(year,D)
   decks=bridgesAt(year,roads);wetAt=wet;stood=null
-  life.set(year,land,radius,roads,lines,onTrack,decks)
+  // Nobody walks inside the mound: the streets of the passers-by lie on level ground.
+  life.set(year,land,radius,roads.filter(([,,a])=>!hillAt(year,(a[0]+a.at(-2))/2,(a[1]+a.at(-1))/2)),lines,onTrack,decks)
   if(year<1817){
    if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
    for(let [x,z] of [[300,520],[645,448],[778,483],[433,360],[567,598],[200,626]]){
@@ -883,7 +953,9 @@ export function buildScene(canvas,D){
   }
   if(year>=1975)for(const points of D.g)flat(gr,[points],-.07,choose([0x92a568,0x739547,0xabc16c,0xa7ab62]))
   flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
+  if(parkOpen(year))flat(gr,[lawn],-.066,0x8f9d5c)
   for(const b of buildings)if(b.kind==='site')flat(gr,[b.a],-.05,0xa88a64)
+  if(postwar(year))flat(gr,[square],-.083,0x9d978d)
   if(year>=1900&&year<1958)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
@@ -918,24 +990,19 @@ export function buildScene(canvas,D){
   }
   // Rails are part of the city. They remain visible in map mode and when movement is paused.
   for(const line of lines){
-   const chunks=[],along=near(line,buildings)
-   const batch=d=>chunks[Math.floor(d/280)]??=new Kit(city,true)
-   layTrack(batch,line,(p,w,bed,y)=>{
+   const along=near(line,buildings)
+   layTrack(()=>period,line,(p,w,bed,y)=>{
     const tone=surfaceAt(line,p.at)??(bed?0x998570:year<1926?0xa38b70:year<1966?0x998775:0x807b76)
     if(year<1975&&line.row.anchors)strip(st,p.x,p.z,p.X,p.Z,w+4.4,y-.06,0xbfa482)
     strip(st,p.x,p.z,p.X,p.Z,w,y,tone)
     if(bed)for(let f=.3;f<p.len;f+=.721){
-     const c=line.along(p.at+f),k=batch(p.at)
+     const c=line.along(p.at+f)
      for(let dz of line.row.double?[-1.564,1.564]:[0]){
-      k.box(c.x+sin(c.a)*dz,c.y-.059,c.z+cos(c.a)*dz,.21,.036,2.29,0x684d3c,0,c.a)
+      period.box(c.x+sin(c.a)*dz,c.y-.059,c.z+cos(c.a)*dz,.21,.036,2.29,0x684d3c,0,c.a)
      }
     }
    },along)
    if(line.row.anchors&&!line.row.staticOnly)addPlatforms(period,line,along)
-   for(const chunk of chunks)if(chunk){
-    chunk.end()
-    for(const obj of Object.values(chunk.parts)){obj.computeBoundingSphere();obj.frustumCulled=true}
-   }
   }
   if(year===1896||year===1912){
    // Areas visible between the arcades and the street are continuous on
@@ -949,11 +1016,16 @@ export function buildScene(canvas,D){
    pad(-8.1,9.3,-62,32,-.004)
    pad(-157,139,-5.27,5.23,-.003)
   }
+  if(parkOpen(year))for(const [x,z,X,Z] of [...alleys,...forecourt])strip(st,x,z,X,Z,4.4,-.05,0xd8bd8f)
   put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
   const landmarks=sites(year,D,roads,decks.at)
   for(const lot of buildings){
    const {key,a,h,kind,style}=lot
+   if(style==='cinema'){
+    landmarks.push({x:728,z:-31.5,lot,make:()=>cinemaModel(year).mesh()})
+    continue
+   }
    if(formOf(key,year)){
     const [x,z]=D.b[key][2],tile=landmarks.find(t=>t.x===x&&t.z===z)
     if(tile)tile.lot=lot
@@ -975,6 +1047,7 @@ export function buildScene(canvas,D){
     for(let a of [-1,1])period.box(58,.164,-11.592+a*.762,231,.131,.113,0x413a32)
     period.pop();continue
    }
+   if(kind==='lost'){landmarks.find(t=>t.key===key).lot=lot;continue}
    if(kind==='church'||style==='mass')continue
    if(kind==='site'){extras.push(lot);buildingSite(period,a);continue}
    let dx=Math.floor(a[0]/500),dz=Math.floor(a[1]/500),k=dx+' '+dz
@@ -987,25 +1060,21 @@ export function buildScene(canvas,D){
    if(style==='bank')hue=0xcc8269
    if(style==='range')hue=0xeadbbb
    const type=style==='timber'||kind==='timber'?1:style==='brick'?2:style==='slab'||h>=15?3:0
+   if(style==='adobe')hue=[0xc9ab7c,0xbf9f70,0xd2b88c][v%3]
+   if(style==='yurt'){tiles.get(k).arr.push([lot,h,1.7,[0xd4bf98,0xe6d2ab,0xc9b48f][v%3],0x8d7a5c,[],4]);continue}
    if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
+   if(kind==='old'&&type===1)hue=[0xb98a5c,0xa87c55,0xc49a6a,0xa98a68][v%4]
    if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
-   tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
+   tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:style==='adobe'?0xa88d61:kind==='old'&&type===1?[0x8f6a49,0x7d5a40,0x9c7b56][u%3]:tops[u],yards(key),type])
   }
-  grid=[...tiles.values(),...landmarks,...bridgeSites(decks,wet,year,roads)]
+  grid=[...tiles.values(),...landmarks,...groundsAt(year),...bridgeSites(decks,wet,year,roads)]
   fortress=kremlin(year)
-  city.add(fortress)
-  // Static detail is batched per neighbourhood, so a close view can cull the rest.
-  for(const build of [parade,nikolskaya,kosa]){
-   const kit=new Kit(city,true)
-   build(kit,year,D);kit.end()
-   for(const obj of Object.values(kit.parts))if(obj.count){
-    obj.computeBoundingSphere();obj.frustumCulled=true
-   }
-  }
+  add(fortress)
+  for(const build of [parade,nikolskaya,kosa])build(period,year,D)
   // The same volumes every time the year comes back, so keep them.
   if(!oldTown.has(year))oldTown.set(year,town(year,buildings))
-  if(oldTown.get(year))city.add(oldTown.get(year))
+  add(oldTown.get(year))
   // Room for the trees of the period, so the buffers rarely have to grow.
   M=new Batch(year<1975?480000:2700000)
   const trees=[[0x294e39,0x4b783d],[0x587539,0x899f42],[0x526132,0x798c39],[0x3c613e,0x5d8052],[0x678442,0x91a446],[0x74863d,0xc0ad40]]
@@ -1016,11 +1085,12 @@ export function buildScene(canvas,D){
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
    // Draw it all the same, so the other trees keep their size and place.
    const kept=M
-   if(housed&&housed(x,z,.3+w*.4)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0}
+   if(housed&&housed(x,z,.3+w*.4)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0;M.starts=[]}
    trunk(x,z,h,w,lo,hi)
    M=kept
   }
   function trunk(x,z,h,w,lo,hi){
+   M.next()
    cyl(x,z,0,.24,h*.51,0x564738,5)
    if(z<-2140&&x>880&&x<1540){
     lathe(x,z,0,[[h*.29,.22],[h*.38,w*.415],[h*.55,w*.624,hi],[h*.797,w*.45,hi],[h*.94,w*.265,hi],[h,.052,hi]],lo,7,rand(),.87)
@@ -1039,9 +1109,14 @@ export function buildScene(canvas,D){
   roadside(period,year,D,tree)
   canalWorks(period,year)
   works42(period,year)
+  works58(period,year,D,skiff)
+  kalmykBazaar(period,year)
+  nogaiCamp(period,year)
+  gardenBeds(period,year)
   riverbank(period,year,D)
+  landings(period,year)
   historicFigure(period,year)
-  period.end()
+  settle(period)
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
   const seen=M,lost=new Batch()
   scatter(wet,tree,(...a)=>{M=lost;tree(...a);M=seen})
@@ -1055,23 +1130,19 @@ export function buildScene(canvas,D){
     for(let i=0;i<l;i+=6.5)tree(x+(X-x)*i/l+rand()*3,z+(Z-z)*i/l+rand()*3)
    }
   }
-  if(year<1817){
-   for(let j=0;j<4;j++)for(let i=0;i<9;i++){
-    let x=-135+i*31,z=65+j*32
-    if(Math.abs(x-90)<23||Math.abs(z-143)<17||z<-.56*x-12||Math.sin(j*71+i*17)<-.54||year>=1805)continue
-    box(x,z,0,10,7,4,0xc79b68);lathe(x,z,4,[[0,8],[4,.3]],0x774632,4,PI/4,.7)
-   }
-  }
-  put(M,mat,true)
+  if(parkOpen(year))for(const p of parkTrees)if(!wet(p[0],p[1]))tree(...p)
+  add(M.meshes())
   M=new Batch()
   rend.shadowMap.needsUpdate=true
  }
- function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
- let lastX=0,lastZ=0,streetLight=false
+ function putTile(b,ends){let m=b.mesh(facade,ends); if(m)city.add(m);return m}
+ let lastX=0,lastZ=0,streetLight=false,cinemaLight=false
  // What the walker stands on, see floorAt(). Any other view, a new year or a move
  // too long for a step means that the walker is put down afresh.
  function ground(x,z,walk){
   if(!walk){stood=null;return 0}
+  const hill=hillAt(era,x,z)
+  if(hill){stood=[x,z];return floor=hill}
   const jump=!stood||Math.hypot(stood[0]-x,stood[1]-z)>9
   floor=floorAt(floor,decks.at(x,z),{solid:decks.solid(x,z),jump,wet:jump&&wetAt(x,z)})
   stood=[x,z];return floor
@@ -1101,11 +1172,14 @@ export function buildScene(canvas,D){
     // One exclusive triangle end per house. No separate picking geometry.
     const b=new Batch()
     t.ends=new Uint32Array(t.arr.length)
-    for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n/9}
-    t.m=putTile(b)
+    for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n}
+    t.m=putTile(b,t.ends)
    }
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
-  const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
+  // Raking light from the northwest for the folded glazing and cornices.
+  const atCinema=!map&&era>=1909&&d<125&&Math.hypot(x-710,z+32)<85
+  if(atCinema!==cinemaLight){cinemaLight=atCinema;mapMode=null}
+  const close=atCinema||!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
   if(close!==streetLight){
    streetLight=close
    const span=close?76:410
@@ -1115,7 +1189,7 @@ export function buildScene(canvas,D){
    mapMode=null
   }
   if(Math.abs(lastX-x)+Math.abs(lastZ-z)>(close?33:145)||mapMode!==map){
-   lastX=x;lastZ=z;sun.position.set(x+(close?383:-165),close?625:380,z+(close?118:650));sun.target.position.set(x,0,z);rend.shadowMap.needsUpdate=true;mapMode=map
+   lastX=x;lastZ=z;sun.position.set(x+(atCinema?-573:close?383:-165),close?625:380,z+(atCinema?-316:close?118:650));sun.target.position.set(x,0,z);rend.shadowMap.needsUpdate=true;mapMode=map
   }
   life.render(scene,camera,view,now,run,moon)
  }
@@ -1134,7 +1208,12 @@ export function buildScene(canvas,D){
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
  function pickLot(clientX,clientY){
-  return pickCity([...grid,{m:fortress},{m:oldTown.get(era)}],extras,camera,clientX/innerWidth*2-1,1-clientY/innerHeight*2)
+  const solid=[...fortress,...oldTown.get(era)].map(m=>({m}))
+  return pickCity([...grid,...solid],extras,camera,clientX/innerWidth*2-1,1-clientY/innerHeight*2)
  }
- return {setYear,light,render,resize,pos,pickLot,rend,sharp,restart:life.restart,invalidate:life.invalidate}
+ // Phones take the graphics context from a hidden tab. three.js uploads the city again,
+ // but the drawn copies, the shadow map and the kept view, are blank until redrawn.
+ canvas.addEventListener('webglcontextlost',()=>{if(!document.hidden)sharp.bar()})
+ canvas.addEventListener('webglcontextrestored',()=>{life.release();rend.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'))})
+ return {setYear,light,render,resize,pos,pickLot,rend,sharp,release:life.release,restart:life.restart,invalidate:life.invalidate}
 }

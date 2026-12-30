@@ -146,7 +146,13 @@ def run(browser,mode):
     page.wait_for_function("document.querySelector('.place-history h2')?.innerText.match(/Октябрь|Oktyabr/)")
     cinema=snapshot()
     assert cinema[1]=='house-185236-1985' and cinema[2]=='m,771,-5,0,0,1.57078,229'
+    assert page.locator('.site-evidence').inner_text().find('лимон' if lang=='ru' else 'lemon')>=0
+    assert page.locator('#siteSources a[href="https://pastvu.com/p/542081"]').count()==1
+    for date in (1958,1909,1985):
+     page.locator(f'.site-dates [data-year-at="{date}"]').evaluate('b=>b.click()')
+     assert snapshot()[1:3]==('house-185236-'+str(date),cinema[2])
     epoch(1912)
+    assert ('Модерн' if lang=='ru' else 'Modern') in page.locator('.place-history h2').inner_text()
     assert snapshot()[2]==cinema[2]
     reload_check(snapshot(),lang)
     result('Октябрь','[data-spot="house-185236"]')

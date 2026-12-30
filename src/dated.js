@@ -1,6 +1,8 @@
 // First years that OpenStreetMap does not give, one row per site with its source.
 // Keep them here only: later phases of a building belong in the same row.
 const sobory='https://sobory.ru/article/?object='
+const saviour='https://azbyka.ru/palomnik/%D0%A5%D1%80%D0%B0%D0%BC_%D0%9F%D1%80%D0%B5%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F_%D0%93%D0%BE%D1%81%D0%BF%D0%BE%D0%B4%D0%BD%D1%8F_(%D0%90%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%B0%D0%BD%D1%8C)'
+const tower='https://archvuz.ru/files/N69_14_Berezkin.pdf',planet='https://love-astrakhan.ru/sgt/pavilon-astrahanskiy-planetariy'
 const arkanon='https://jarkanon.ru/',kirche='https://astrakult.ru/astrahan-perekryostok-religij-evangelichesko-lyuteranskaya-tserkov/',persian='https://islam30.ru/mosques/49-persian'
 // Contour index in D.b → current building. `at` is the label or address that
 // lies inside the contour: neighbours are easily confused, check.mjs tests it.
@@ -23,7 +25,15 @@ export const temples=new Map([
   {from:1923,form:'shaft',source:sobory+'03238',guess:'form of the second bell tower'},
   {from:1938,form:'bare',source:sobory+'03238',guess:'the timber belfry of about 1948-1956 is left out'},
   {from:2002,form:'tower',source:sobory+'03238',guess:'place of the tower within the contour'}]}],
- [23931,{from:1885,at:'Печенегская улица 20/36/21',source:sobory+'08633'}],
+ [23931,{from:1885,at:'Печенегская улица 20/36/21',source:sobory+'08633',phases:[
+  {from:1885,form:'domes',source:saviour,guess:'all sizes, the first colours, taken over from the present look'},
+  {from:1946,form:'caps',source:saviour,guess:'the year: "after 1945", the look from a photograph of 1984'},
+  {from:2011,form:'domes',source:saviour,guess:'the year: the domes came back between 1992 and 2011'}]}],
+ // The waterworks of Atamanskaya on the right bank and the pavilion by Swan lake.
+ [22282,{from:1911,at:'улица Аристова 14А/34',source:tower,phases:[
+  {from:1911,form:'works',source:tower,guess:'the scale of the measured drawing, whose figures cannot be read, and the walls hidden by later sheds'}]}],
+ [4413,{from:1958,at:'Планетарий',source:planet,phases:[
+  {from:1958,form:'pavilion',source:planet,guess:'all sizes, the back of the house, whether the colours are the first ones'}]}],
  [523,{from:1810,at:'Белая мечеть',source:'https://putidorogi-nn.ru/evropa/1287-belaya-mechet-v-astrakhani',phases:[
   {from:1810,form:'dark',source:arkanon+'whitemosque',guess:'roof colour, the old postcards are black and white'},
   {from:1930,form:'cut',source:arkanon+'whitemosque',guess:'year of the loss: closed about 1930, no minaret or apse at the return in 1990'},
@@ -41,6 +51,9 @@ export const temples=new Map([
  [4598,{from:1892,at:'Казанская улица 100/107',source:kirche,phases:[
   {from:1892,form:'church',source:kirche,guess:'the tower at the west end'},
   {from:1941,form:'flats',source:kirche}]}],
+ // Not a temple, but the same kind of row: a building with a form of its own.
+ [3093,{from:2011,at:'улица Марии Максаковой 2',source:'https://www.astoperahouse.ru/page/istoriya',phases:[
+  {from:2011,form:'opera',source:'https://www.astoperahouse.ru/page/istoriya',guess:'all heights and the colours, taken from photographs'}]}],
  // The address identifies the contour, no plan confirms it.
  [4251,{from:1860,at:'улица Кирова 40 литА',source:persian,phases:[
   {from:1860,form:'domed',source:persian,guess:'1859 on the plaque, colour, the fourth corner turret, the contour itself'},
@@ -73,7 +86,7 @@ export const crossings=[
  ['Ивановский',1698,722,-25,33,-13,11,6,1]
 ]
 // The seven road bridges are on the plan of 1942 too, the footbridges are not legible.
-export const crossingsAt=year=>year<1817||year>=1958?[]:crossings.filter(c=>year>1925?c[7]===6:year>=1896||c[8])
+export const crossingsAt=year=>year<1817||year>=1961?[]:crossings.filter(c=>year>1925?c[7]===6:year>=1896||c[8])
 // Indices in D.r. The New Bridge opened on 29 December 1988: every segment that
 // carries its name, viaducts and the road over the island included. The
 // Militseysky bridge dates from the 1950s, 2021 is only the end of its repair.

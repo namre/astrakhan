@@ -12,6 +12,10 @@ export const riverViews=[
   title:'Переправа Дюма',text:'Тарантас Дюма уже на лодке. Купола Астрахани тают в темноте, Волга под луной похожа на расплавленное серебро.',source:archive+'india.history.resource.73955/page/n421/mode/1up'},
  {id:'kutum',year:1894,x:837,z:-400,yaw:2.94,d:38,angle:.33,h:3.1,
   title:'Рыбацкие суда на Кутуме',text:'За мачтами не видно домов. Рыбацкие суда стоят на Кутуме борт к борту, как на снимке 1894 года.',source:commons+'Рыбацкие_суда_на_реке_Кутуме._1894_г._Астрахань..jpg'},
+ {id:'steamers',year:1896,x:372,z:-1045,yaw:-1.2,d:150,angle:.3,h:4,
+  title:'Девять пристаней подряд',text:'Вдоль Пароходной улицы причаливали «Лебедь», «Масис», «По Волге», Орехов, Зевеке, «Восточное общество», «Дружина», Туманьянц и Сапожников. У каждого была своя пристань.',source:commons+'Astrakhan_plan_1896.jpg'},
+ {id:'port17',year:1900,x:-1055,z:236,yaw:.95,d:44,angle:.2,h:5,
+  title:'Арка у 17-й пристани',text:'С пристани «Кавказа и Меркурия» в город выходили через деревянную арку, всю в резьбе. За ней ждали извозчики.',source:commons+'Астрахань_Триумфальная_арка_в_порту.jpg',also:commons+'Astrakhan_plan_1896.jpg'},
  {id:'samolyot',year:1900,x:-432,z:-238,yaw:-1.86,d:68,angle:.55,h:4.2,
   title:'Пристань «Самолёта»',text:'Здесь причаливали пароходы общества «Самолёт». Сейчас к этому месту выходит улица Пугачёва.',source:commons+'Астрахань_Пристань_Общества_Самолёт_на_Волге.jpg'},
  {id:'bathing',year:1925,x:260,z:548,yaw:.61,d:21,angle:.41,h:1.6,
@@ -21,7 +25,9 @@ export const riverViews=[
  {id:'meteor',year:1965,x:-480,z:-390.8,yaw:-1.917,d:48,angle:.254,h:2.45,
   title:'«Метеор-15»',text:'В 1965 году «Метеор-15» возил пассажиров из Астрахани во Владимировку. На борт помещалось 124 человека.',source:'https://www.spkfleet.ru/meteor.htm'},
  {id:'raketa',year:1975,x:-710,z:-170.15,yaw:-1.936,d:38,angle:.22,h:1.94,
-  title:'«Ракета-45»',text:'На корме у «Ракеты» была открытая площадка. Эта ходила из Астрахани больше двадцати лет, с 1962 года.',source:'https://www.spkfleet.ru/raketa.htm'}
+  title:'«Ракета-45»',text:'На корме у «Ракеты» была открытая площадка. Эта ходила из Астрахани больше двадцати лет, с 1962 года.',source:'https://www.spkfleet.ru/raketa.htm'},
+ {id:'floating',year:1985,x:-997,z:134,yaw:-1.9,d:62,angle:.25,h:7,
+  title:'Вокзал на воде',text:'Речной вокзал с колоннами и башенкой стоял не на берегу, а на воде. Потом его увели в низовья дельты, и в нём поселились рыбаки.',source:'https://pastvu.com/p/572498',also:'https://perito.media/posts/gde-eto-neveroyatnoe-mesto-byvshii-rechnoi-vokzal-v-delte-volgi'}
 ]
 const sides=[-1,1],navy=0x1f465e,azure=0x277c91,glass=0x245267,light=0xfaf3dd,red=0xb8402e
 const oak=0xad693b,deck=0xdbac70,tar=0x392e2c,wood=0x724228,brass=0xdfa551,foam=0xe5fcf6
@@ -127,7 +133,8 @@ function embassy(k){
   k.pop();flag(k,x,height+.72,0,2.1,x<0?red:navy)
  }
 }
-function skiff(k,rigged=true,t=0){
+// rigged: a mast, false: two oars, null: an empty moored boat.
+export function skiff(k,rigged=true,t=0){
  hull(k,6.1,1.52,.48,tar)
  for(let x of [-1.51,-.18,1.41])k.box(x,.553,0,.3,.084,1.16,oak)
  if(rigged){
@@ -136,7 +143,7 @@ function skiff(k,rigged=true,t=0){
   k.rod([.48,6.42,0],[-2.75,.52,0],.033,rope)
   k.rod([.5,5.7,0],[-1.51,.59,.31],.112,wood)
   k.rod([.5,4.74,0],[-1.26,1.09,.3],.239,light)
- }else for(let s of sides)oar(k,-.63,.92,s*.2,t,s,1)
+ }else if(rigged!==null)for(let s of sides)oar(k,-.63,.92,s*.2,t,s,1)
 }
 function oar(k,x,y,z,t,s,scale){
  k.push(x,y,z,s*.4*cos(t*2),scale,0,s*(.32+.085*sin(t*2)))
@@ -540,9 +547,11 @@ export function flotilla(k,year,t,cameraPosition,visible,D){
   figure(k,2,year,t,-3.27,.62,-2.39,-PI/2)
   k.pop()
  }
- if(year>=1962&&year<=1995)for(let id of ['meteor','raketa']){
+ // Years at Astrakhan by spkfleet.ru: Meteor-15 left in September 1969, Raketa-45
+ // made her last voyages in 1985.
+ if(year>=1962&&year<=1985)for(let id of ['meteor','raketa']){
   const [x,z]=lanes[id],offset=riverOffset(id,t),u=x+offset.x,v=z+offset.z,meteor=id==='meteor'
-  if((year===1962&&meteor)||!view(u,v,1360))continue
+  if((meteor&&(year===1962||year>1969))||!view(u,v,1360))continue
   k.push(u,.028+.021*sin(t*3),v,.63385,1,.003*sin(t*2.17),.013*sin(t*1.72))
   hydrofoil(k,meteor);k.pop()
   k.push(u,0,v,.63385);wake(k,t,meteor?34.6:26.96,meteor?5.3:3.89,true);k.pop()

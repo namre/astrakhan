@@ -1,8 +1,10 @@
+import {cinemaBlock} from './cinemaSite'
 import {network} from './railway'
 import {pickPlan} from './pickLot'
 import {yards,channelPath,canalAt,roadsAt,buildingsAt,surfaceColours} from './layers'
 import {fencesAt} from './whitetown'
-import {core,banks,defensesAt,nikAngle,stores,isWater} from './fortifications'
+import {palisadeAt} from './oldTown'
+import {core,floodAt,defensesAt,nikAngle,stores,isWater} from './fortifications'
 export function flatScene(c,D){
  let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false,lots=[]
  function resize(){c.width=innerWidth;c.height=innerHeight}
@@ -24,7 +26,7 @@ export function flatScene(c,D){
   g.translate(o.rect?o.rect.x+o.rect.w/2:c.width/2,o.rect?o.rect.y+o.rect.h/2:c.height/2);g.scale(ratio,ratio);g.translate(-v.x,-v.z)
   if(current>=1975)for(const a of D.g)paint(a,night?'#204342':'#aaba88')
   for(const [w,a] of D.w)if(isWater(current,w,a)){g.fillStyle=night?'#143144':'#5e999f';g.beginPath();a.forEach(k=>path(k));g.fill('evenodd')}
-  if(current<1817)for(let water of banks.slice(0,current<1744?3:1))paint(water,night?'#143144':'#5e999f')
+  for(let water of floodAt(current))paint(water,night?'#143144':'#5e999f')
   if(['cut','blocked','works'].includes(canalAt(current))){
    g.beginPath();path(current===1744?channelPath.slice(0,8):channelPath,false);g.strokeStyle='#62949c';g.lineWidth=current===1744?7:16;g.stroke()
   }
@@ -39,8 +41,8 @@ export function flatScene(c,D){
    g.lineWidth=6;g.strokeStyle='#c19f67';g.stroke()
   }
   for(const [w,b,a,surf] of streets){g.beginPath();path(a,false);g.lineWidth=w;g.strokeStyle=night?'#5c6872':'#'+surfaceColours[surf].toString(16).padStart(6,'0');g.stroke()}
-  lots=buildingsAt(current,D,streets)
-  for(const {type,a,b} of fencesAt(current,lots)){
+  lots=cinemaBlock(buildingsAt(current,D,streets),current)
+  for(const {type,a,b} of [...fencesAt(current,lots),...palisadeAt(current)]){
    g.beginPath();path([...a,...b],false);g.lineWidth=type==='wall'?2.6:1.1;g.strokeStyle=type==='wall'?'#8f4a30':'#94704c';g.stroke()
   }
   for(const {key,a,kind} of lots)if(visible(a))paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='church'?'#2a756b':kind==='front'?'#c79f74':kind==='site'?'#cdb48a':'#b8825c',key)

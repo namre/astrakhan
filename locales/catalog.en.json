@@ -426,8 +426,9 @@
   "book2a31": {
     "title": "The Astrakhan Region",
     "author": "S. K. Krukovskaya",
-    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
-    "rights": "See the source for terms of use."
+    "note": "Pp. 89–95: a steamer trip to the Kalmyk Bazaar, the horse races, and children playing alchiki, “the favourite game of Kalmyk children”. P. 41: in winter the skating rink often thawed. Published in 1904 in the series “Across Our Native Land”.",
+    "rights": "An old edition. The summary was written for this atlas.",
+    "place": "Kalmyk Bazaar"
   },
   "book3a2": {
     "title": "A Guide to the Volga, the Kama, Their Tributaries, the Caspian Sea and Western Siberia",
@@ -3027,5 +3028,137 @@
     "author": "“Pamyat”, Astrakhan",
     "note": "Numbers, addresses and dates of the evacuation hospitals. Addresses are given as in the list.",
     "rights": "Link to the rights holder’s publication."
+  },
+  "modern-photo": {
+    "title": "The Modern cinema",
+    "author": "PastVu, author not stated",
+    "note": "The front with its towers and sign. The model follows this photograph.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "oktyabr-photo": {
+    "title": "The Oktyabr cinema after its reconstruction",
+    "author": "PastVu, author not stated",
+    "note": "The glass winter garden above the entrance. The date is from PastVu, another photograph puts the works in 1973.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "cinema-museum": {
+    "title": "Astrakhan cinema of the past",
+    "author": "Astrakhan Museum-Reserve",
+    "note": "The first cinemas of the city, the opening of the Modern, 700 seats.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "oktyabr-memories": {
+    "title": "What people in Astrakhan remember about the Oktyabr",
+    "author": "KaspyInfo",
+    "note": "The history of the building and memories of the winter garden.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "oktyabr-letter": {
+    "title": "The story of Astrakhan’s main cinema",
+    "author": "Arbuz",
+    "note": "The source of the tale about the letter. No second source was found.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "arkadia-history": {
+    "title": "Arkadia: the story of a paradise garden in Astrakhan",
+    "author": "Yana Tretyakova, AstraKult",
+    "note": "The garden of the merchant Polyakovich, the theatre of 1899, its performers, the fire and the model.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "arkadia-colour": {
+    "title": "The wooden theatre in Karl Marx Park",
+    "author": "PastVu, author not stated",
+    "note": "A colour photograph. The colours of the model follow it.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "arkadia-fire": {
+    "title": "The fire at the summer theatre",
+    "author": "PastVu, author not stated",
+    "note": "The summer theatre on fire, with both towers in view.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "slovechki": {
+    "title": "Astrakhan Words (in Russian)",
+    "author": "G. A. Losev, M. A. Kirokosyan",
+    "note": "A dictionary of local words published by Chilim. The entry “Alchik”: a bone from the leg joint of a sheep. The striker filled with lead was called a svinchatka. Such pieces are also found at Golden Horde sites.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "arcade-parks": {
+    "title": "The ghosts of Astrakhan’s Gorky Park (in Russian)",
+    "author": "Astrakhan News",
+    "note": "The arcade that opened in Gorky Park in the late 1970s and its move to the Oktyabr and to Karl Marx Park. The article does not list the machines.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "arcade-boy": {
+    "title": "How the Sea Battle machine works (in Russian)",
+    "author": "TechInsider",
+    "note": "Ten torpedoes and three bonus ones, a track of ten lamps, a sea made of mirrors. The machine was built in Serpukhov from 1974.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "spartak-stadium": {
+    "title": "What the stadium by the Astrakhan Kremlin was like",
+    "author": "Arbuz",
+    "note": "The Spartak stadium on the site of Lenin Square: six thousand seats, pulled down in the mid-1950s.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "lenin-1958": {
+    "title": "Lenin Square",
+    "author": "PastVu, author not stated",
+    "note": "The monument on its granite plinth, flower beds and globe lamps. The model follows this photograph.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "lenin-open": {
+    "title": "The Lenin monument in Astrakhan",
+    "author": "damir-sh, LiveJournal",
+    "note": "Unveiled on 6 November 1958. Sculptor Zair Azgur, architect Vasily Ananyev.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "lenin-build": {
+    "title": "Building Nos. 6, 8, 10 and 12 on Lenin Square",
+    "author": "PastVu, author not stated",
+    "note": "Nos. 8 and 12 are finished, a crane stands over No. 10, and No. 6 has no roof yet.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "tram-narrow58": {
+    "title": "Sverdlova Street, House of Trade Unions",
+    "author": "PastVu",
+    "note": "A narrow-gauge tram with a trailer.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "tram-wide58": {
+    "title": "Dantona Street",
+    "author": "PastVu, author not stated",
+    "note": "A broad-gauge tram on route 2 and a Pobeda car.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "tram-gauge": {
+    "title": "How the tram lines were changed to broad gauge",
+    "author": "legenda80-x, LiveJournal",
+    "note": "The years when each line was converted and the last day of the narrow gauge.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "life-kutum": {
+    "title": "Near the Red Bridge",
+    "author": "PastVu, a LIFE magazine photograph",
+    "note": "Boats along the bank of the Kutum with washing hung out on them.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "life-kutum2": {
+    "title": "The Kutum near the Red Bridge",
+    "author": "PastVu, a LIFE magazine photograph",
+    "note": "Another frame from the same shoot.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "bridges-history": {
+    "title": "The history and prospects of Astrakhan’s bridges",
+    "author": "astrakhan.su",
+    "note": "The Old Bridge was built from 1946 to 1952. Trains began to cross on 8 April 1952.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "olearius1663": {
+    "title": "The Voyages to Muscovy and Persia, German edition",
+    "author": "Adam Olearius",
+    "note": "P. 373: wild geese and large red ducks on the islands, the falcons and hawks of the Tatars, the hunt forbidden by the voivode. P. 383: falcons and eagles by the Nogai huts, geese brought by a mirza. In German.",
+    "rights": "See the source for terms of use."
   }
 }

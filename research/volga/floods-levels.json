@@ -1,0 +1,119 @@
+[
+ {
+  "year": 1867,
+  "type": "reading",
+  "value": "10 футов 7 дюймов",
+  "unit": "выше ординара",
+  "post": "Астрахань (пост не назван)",
+  "source": "https://punkt-a.info/news/glavnoe/eto-zh-razve-voda-vot-ranshe-byvalo-astrakhan-plavala-",
+  "note": "12 мая, до пика"
+ },
+ {
+  "year": 1890,
+  "type": "typical_max",
+  "value": 9.5,
+  "unit": "фут над ординаром",
+  "post": "Астрахань (пост не назван)",
+  "source": "https://ru.wikisource.org/wiki/%D0%AD%D0%A1%D0%91%D0%95/%D0%90%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%B0%D0%BD%D1%8C,_%D1%83%D0%B5%D0%B7%D0%B4_%D0%B8_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D1%8F",
+  "note": "средняя высота половодья; год статьи ЭСБЕ"
+ },
+ {
+  "year": 1890,
+  "type": "typical_max_upper",
+  "value": 13,
+  "unit": "фут над ординаром",
+  "post": "Астрахань (пост не назван)",
+  "source": "https://ru.wikisource.org/wiki/%D0%AD%D0%A1%D0%91%D0%95/%D0%90%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%B0%D0%BD%D1%8C,_%D1%83%D0%B5%D0%B7%D0%B4_%D0%B8_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D1%8F",
+  "note": "«достигает до»; год не назван"
+ },
+ {
+  "year": 1892,
+  "type": "typical_max",
+  "value": "2 сажени, обыкновенно около 5 аршин",
+  "unit": "над низким горизонтом",
+  "post": "Астрахань (пост не назван)",
+  "source": "https://ru.wikisource.org/wiki/%D0%AD%D0%A1%D0%91%D0%95/%D0%92%D0%BE%D0%BB%D0%B3%D0%B0",
+  "note": "наблюдения за 10 лет"
+ },
+ {
+  "year": 1979,
+  "type": "max",
+  "value": 655,
+  "unit": "см над нулём поста",
+  "post": "Волга — Астрахань",
+  "source": "https://kaspyinfo.ru/news/region/114455",
+  "note": "то же у punkt-a.info"
+ },
+ {
+  "year": 2023,
+  "type": "reading",
+  "value": 498,
+  "unit": "см над нулём поста",
+  "post": "Волга — Астрахань",
+  "source": "https://punkt-a.info/news/glavnoe/eto-zh-razve-voda-vot-ranshe-byvalo-astrakhan-plavala-",
+  "note": "5 мая, не максимум"
+ },
+ {
+  "year": 2026,
+  "type": "reading",
+  "value": 505,
+  "unit": "см над нулём поста",
+  "post": "Волга — Астрахань",
+  "source": "https://kaspyinfo.ru/news/region/114455",
+  "note": "28 апреля, не максимум; прогноз пика 520–540"
+ },
+ {
+  "year": 1882,
+  "type": "max",
+  "value": -25.2,
+  "unit": "м абс.",
+  "post": "Каспийское море (не астраханский пост)",
+  "source": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%81%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B5_%D0%BC%D0%BE%D1%80%D0%B5",
+  "note": "Википедия"
+ },
+ {
+  "year": 1929,
+  "type": "reading",
+  "value": -25.88,
+  "unit": "м абс.",
+  "post": "Каспийское море (не астраханский пост)",
+  "source": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%81%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B5_%D0%BC%D0%BE%D1%80%D0%B5",
+  "note": "Википедия"
+ },
+ {
+  "year": 1941,
+  "type": "reading",
+  "value": -27.84,
+  "unit": "м абс.",
+  "post": "Каспийское море (не астраханский пост)",
+  "source": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%81%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B5_%D0%BC%D0%BE%D1%80%D0%B5",
+  "note": "Википедия"
+ },
+ {
+  "year": 1977,
+  "type": "min",
+  "value": -29.01,
+  "unit": "м абс.",
+  "post": "Каспийское море (не астраханский пост)",
+  "source": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%81%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B5_%D0%BC%D0%BE%D1%80%D0%B5",
+  "note": "Википедия"
+ },
+ {
+  "year": 1995,
+  "type": "max",
+  "value": -26.7,
+  "unit": "м абс.",
+  "post": "Каспийское море (не астраханский пост)",
+  "source": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%81%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B5_%D0%BC%D0%BE%D1%80%D0%B5",
+  "note": "Википедия; 1995 — максимум подъёма 1978–1995"
+ },
+ {
+  "year": 2009,
+  "type": "reading",
+  "value": -27.16,
+  "unit": "м абс.",
+  "post": "Каспийское море (не астраханский пост)",
+  "source": "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%81%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B5_%D0%BC%D0%BE%D1%80%D0%B5",
+  "note": "Википедия"
+ }
+]

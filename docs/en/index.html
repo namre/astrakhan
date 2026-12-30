@@ -287,6 +287,7 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 .pickers select{padding:9px 5px;font-weight:650;font-size:13px}
 .who-meta{font-size:12px;color:#425b5f;display:flex;align-items:center;justify-content:space-between;font-weight:700;min-height:31px}
 .who-meta button,.transcript summary,.phonogram a{font-size:13px;font-weight:750;color:#20585c;cursor:pointer}
+.original-voice{margin:14px 0;padding:12px 14px;border-radius:14px;background:#efe9d9;font-size:13px}.original-voice h3{margin:0 0 4px}.original-voice p{margin:4px 0 9px}.original-voice audio{display:block;width:100%;height:40px;margin-bottom:7px}.original-voice a{font-weight:750;color:#20585c}
 .featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 16px}
 .featured button{display:flex;flex-direction:column;gap:3px;padding:8px 3px;border-radius:13px;background:#efe9d9;font-size:12px;font-weight:800}
 .featured button:hover,.visit:hover{background:#e2d6bc}
@@ -577,6 +578,16 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
 @keyframes scale-hint{50%{box-shadow:0 0 0 3px var(--gold)}}
 @media(prefers-reduced-motion:reduce){.first #timeline{animation:none}}
 @media(max-width:800px) and (min-height:551px) and (max-height:690px){#go #swap{top:11px}}
+.game{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#c9a36c;color:#fff;overflow:hidden}.game::backdrop{background:#10262c}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0;cursor:grab}.game canvas:active{cursor:grabbing}
+.game header{top:max(16px,env(safe-area-inset-top));left:20px;right:16px;align-items:flex-start;pointer-events:none;text-shadow:0 1px 8px #0f292ea6}.game header small{display:block;font:700 12px Manrope;color:var(--gold)}.game header strong{display:block;font:400 27px/1.2 Lora,serif}
+.game [data-close]{width:46px;height:46px;border-radius:50%;background:var(--glass)}
+.game .count{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 62px);left:20px;padding:7px 13px;border-radius:20px;background:var(--glass);font:700 13px Manrope}
+.game .tip{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(88vw,430px);margin:0;padding:11px 18px;border-radius:22px;background:var(--glass);font:600 15px/1.4 Manrope;text-align:center;pointer-events:none}
+.game section{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,430px);padding:20px 22px;border-radius:22px;background:#fbf8ee;color:var(--ink);box-shadow:0 8px 34px #0007}.game h2{font:400 26px/1.2 Lora,serif;margin:0 0 6px}.game section p{margin:0 0 12px;line-height:1.5}.game .score{font-weight:800}.game .about{font-size:13px;color:#40575c}
+.game section div{display:flex;flex-wrap:wrap;gap:8px}.game section button{min-height:46px;padding:0 17px;border-radius:25px;font-weight:700;border:1px solid #163a4038}.game [data-again]{background:#1a4146;color:#fff}
+@media(max-height:500px){.game .count{top:16px;left:50%;transform:translateX(-50%)}.game section{padding:14px 18px}}
+@media(min-aspect-ratio:87/100){.game .tip{left:max(20px,env(safe-area-inset-left));transform:none;max-width:min(30vw,330px);text-align:left}}
 </style></head>
 <body>
 <canvas id="city" aria-label="Interactive model of Astrakhan" tabindex="0"></canvas><script>// The city has one opening state, kept on <html data-city>:
@@ -657,7 +668,7 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
  // Fetch the code next to the map data. One address for both, or it downloads twice.
- const app='app.js?v=91dec3c8f7cd',early=document.createElement('link')
+ const app='app.js?v=14836bee4216',early=document.createElement('link')
  early.rel='preload';early.as='script';early.href=app;document.head.append(early)
  unpack(["../data/geo0.bin", "../data/geo1.bin"]).then(async d=>{
   window.cityData=d;await openCity.seen;openCity.stage('building')

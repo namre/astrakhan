@@ -1,6 +1,7 @@
 {
  "nameless": ["Жилой дом", "Городская усадьба", "Общественное здание", "Торговые ряды", "Торговые склады", "Доходный дом", "Особняк", "Мечеть", "Главный дом городской усадьбы", "Постройка духовного училища", "Архив", "Гостиный двор"],
  "noCard": {
+  "3832": "the monument was pulled down in 1999", "4312": "the monument was pulled down in 1997",
   "1406": "part of 1405", "21550": "the house is 4491", "23025": "part of 1390", "3599": "part of 3600", "15998": "part of 15996",
   "2941": "part of 2937", "15922": "part of 15920", "10424": "the house is 2480", "16275": "part of 2675", "23227": "the house is 20004",
   "2678": "the house is 16331", "16768": "the house is 16829", "1409": "the house is 4682",
@@ -21,6 +22,8 @@
   "1841": [1817, "the river bank of the plans before 1817"]
  },
  "set": {
+  "3832": {"year": 2005, "yearSource": "https://punkt-a.info/news/glavnoe/neskolko-starinnykh-domov-v-tsentre-astrakhani-utratili-status-pamyatnika"},
+  "4312": {"year": 2001, "yearSource": "https://punkt-a.info/news/glavnoe/neskolko-starinnykh-domov-v-tsentre-astrakhani-utratili-status-pamyatnika"},
   "433": {"year": 1884, "yearSource": "https://love-astrakhan.ru/sgt/kompleks-bolnichnyy-rossiyskogo-obshestva-krasnyy-krest"},
   "738": {"year": 1908, "yearSource": "https://shella-la.livejournal.com/24017.html"},
   "16533": {"year": 1904, "yearSource": "https://shella-la.livejournal.com/18116.html", "fact": "Чаеторговец Семён Козлов купил усадьбу в 1904 году и перестроил; на фронтоне лежит лев. После революции здесь был угрозыск, потом детский приют."},

@@ -73,7 +73,12 @@ if __name__=='__main__':
  modules=Path('node_modules')
  if not (modules/'.bin'/'esbuild').exists():
   modules=next((Path(d) for d in os.environ.get('NODE_PATH','').split(os.pathsep) if (Path(d)/'.bin'/'esbuild').exists()),modules)
- subprocess.run([str((modules/'.bin'/'esbuild').resolve()),'app.js','--bundle','--minify','--outfile='+str((dst/'app.js').resolve())],check=True,cwd=s,env={**os.environ,'NODE_PATH':str(modules.resolve())})
+ # Each game is a file of its own, fetched when the visitor starts it.
+ games=sorted(f.stem for f in (s/'games').glob('*.js') if f.stem not in ('shell','stage'))
+ shutil.rmtree(dst/'games',ignore_errors=True)
+ subprocess.run([str((modules/'.bin'/'esbuild').resolve()),*['games/'+g+'.js' for g in games],'--bundle','--minify','--format=esm','--outdir='+str((dst/'games').resolve())],check=True,cwd=s)
+ stamp=hashlib.sha256(b''.join((dst/'games'/(g+'.js')).read_bytes() for g in games)).hexdigest()[:12]
+ subprocess.run([str((modules/'.bin'/'esbuild').resolve()),'app.js','--bundle','--minify','--define:GAMES_BUILD="'+stamp+'"','--outfile='+str((dst/'app.js').resolve())],check=True,cwd=s,env={**os.environ,'NODE_PATH':str(modules.resolve())})
  revision=hashlib.sha256((dst/'app.js').read_bytes()).hexdigest()[:12]
  index=dst/'index.html'
  index.write_text(index.read_text().replace("const app='app.js'","const app='app.js?v="+revision+"'"))

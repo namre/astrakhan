@@ -46,7 +46,7 @@ const cross=(a,b,c,d)=>{
 const apart=(a,b)=>a[2]<b[0]||b[2]<a[0]||a[3]<b[1]||b[3]<a[1]
 export function clash(a,b){
  // Most pairs are far apart and end at this line.
- if(Math.abs(a[0]-b[0])>200||Math.abs(a[1]-b[1])>200)return false
+ if(a[0]-b[0]>200||b[0]-a[0]>200||a[1]-b[1]>200||b[1]-a[1]>200)return false
  const p=pairs(a),q=pairs(b)
  if(apart(box(p),box(q)))return false
  return p.some(v=>inside(...v,q))||q.some(v=>inside(...v,p))||p.some((v,i)=>q.some((w,j)=>cross(v,p[(i+1)%p.length],w,q[(j+1)%q.length])))
@@ -109,7 +109,7 @@ const lot=state=>state<1844?[14,.36]:[18,.8]
 // Suburban yards by the density of the block: width of a yard, part of it taken by the
 // house. The rest of the street line is a plank fence. `edge` is for large blocks that
 // were empty inside. All of it is illustrative, the plans show whole blocks.
-const yards={closed:[34,.54],loose:[40,.36],edge:[40,.36]}
+const yards={closed:[37,.52],loose:[47,.33],edge:[50,.31]}
 const built=memo((area,state)=>{
  const out=[],gates=[],fences=[],{blocks}=area.data
  let key=area.key,yard=1
@@ -143,14 +143,14 @@ const built=memo((area,state)=>{
   const first=out.length,p=pairs(b.a),[size,share]=yards[b.lots]
   whole(b,b.parts,26)
   // The wings of a stone house on a bent outline meet in the corner: the first one keeps it.
-  for(let i=out.length-1;i>first;i--)if(out.slice(first,i).some(d=>clash(shrink(out[i].a),d.a)))out.splice(i,1)
+  for(let i=out.length-1;i>first;i--){const a=shrink(out[i].a);if(out.slice(first,i).some(d=>clash(a,d.a)))out.splice(i,1)}
   for(const r of ranges(b.a,b.front,11))for(const q of row([...r.from,...r.to,...r.end,...r.start],size,key,.5)){
    const [A,B,C,E]=pairs(q),L=hypot(B[0]-A[0],B[1]-A[1]),seed=yard++*9,n=i=>noise(seed+i)
    const gable=n(1)<.3,w=min(.94,max(gable?6.5:8.5,L*share*(gable?.62:.85+.4*n(2)))/L),from=n(3)<.5?.03:.97-w,deep=gable?1:.62+.24*n(4),back=n(5)<.25?.07:0
    const cut=(s,t,u,v)=>{const e=(s,u)=>at(at(A,B,s),at(E,C,s),u);return [...e(s,u),...e(t,u),...e(t,v),...e(s,v)]}
-   const house=cut(from,from+w,back,min(1,back+deep))
+   const house=cut(from,from+w,back,min(1,back+deep)),core=shrink(house)
    // Every 14th yard has only its fence.
-   if(n(6)>.07&&!out.some(d=>clash(shrink(house),d.a))&&pairs(shrink(house)).every(v=>inside(...v,p))){
+   if(n(6)>.07&&!out.some(d=>clash(core,d.a))&&pairs(core).every(v=>inside(...v,p))){
     add(house,'timber',n(7)<.12?6.1+.5*n(8):3.3+1.1*n(8))
     if(from<.5)fences.push([at(A,B,from+w),B]);else fences.push([A,at(A,B,from)])
    }else fences.push([A,B])
@@ -165,7 +165,7 @@ const built=memo((area,state)=>{
   if(b.kind==='court'){court(b.a,b.front,b.gates||[]);continue}
   const drawn=out.slice(first)
   for(const r of ranges(b.a,b.front,10.5))for(const q of row([...r.from,...r.to,...r.end,...r.start],width,key,uneven)){
-   const free=!drawn.some(d=>clash(shrink(q),d.a))
+   const a=shrink(q),free=!drawn.some(d=>clash(a,d.a))
    if(free)add(q,'town')
   }
  }
@@ -191,7 +191,8 @@ export function planLots(known,year){
   const gone=new Set(known.filter(b=>generic(b)&&(plans.some(r=>pairs(b.a).some(v=>r.area.zone.has(...v)))||shrines.some(s=>clash(b.a,s.a)))).map(b=>b.key))
   const solid=known.filter(b=>!gone.has(b.key))
   const masses=massesIn(planYear(year),year).map((m,i)=>({key:-780000-i,a:m.a,h:m.h,kind:'plan',style:'mass'}))
-  const added=[...plans.flatMap(r=>built(r.area,r.state).out),...masses].filter(b=>{const a=shrink(b.a);return !solid.some(s=>clash(a,s.a))&&!shrines.some(s=>clash(b.a,s.a))})
+  // Rows share party walls with dated houses, the suburban yards keep clear of them.
+  const added=[...plans.flatMap(r=>built(r.area,r.state).out),...masses].filter(b=>{const a=b.key>areas[1].key?shrink(b.a):b.a;return !solid.some(s=>clash(a,s.a))&&!shrines.some(s=>clash(b.a,s.a))})
   fitted.set(year,{gone,added:[...added,...shrines]})
  }
  const {gone,added}=fitted.get(year)
@@ -303,21 +304,25 @@ function closing(state,lots,out){
 const white=0xf3ecdc,trim=0xfffaf0,shade=0xd8c6a8,glass=0x2c4450,slate=0x596862,dark=0x3d4a4b,iron=0x6d4a35,gold=0xf0bb45,brick=0xa9614a
 export function buildTown(g,year,lots){
  for(const c of churchesAt(year)){
+  g.next()
   const f=frame(g,c)
   forms[c.id](f,c,year,new Map(partsAt(c,year).map(([n,...r])=>[n,r])))
  }
  if(!ruled(year).length)return
  for(const {type,a:[x,z],b:[X,Z]} of fencesAt(year,lots)){
+  g.next()
   if(type==='wall'){g.line(x,z,X,Z,0,1,3.7,white);g.line(x,z,X,Z,3.7,1.4,.35,shade)}
   else g.line(x,z,X,Z,0,.16,2.1,0x8c6a4b)
  }
  for(const {x,z,a,depth} of gatesAt(year)){
+  g.next()
   g.vault(x,z,a,0,3.2,2.3,5.4,depth)
   for(const s of [-1,1])g.box(x-sin(a)*s*2.1,z+cos(a)*s*2.1,0,depth,1.02,5.4,white,a)
   g.box(x,z,5.4,depth+.4,5.6,.4,iron,a)
  }
  // Churches on the plan whose form is unknown: blank walls, a low roof, a cross.
  for(const m of massesIn(planYear(year),year)){
+  g.next()
   const p=pairs(m.a),x=p.reduce((s,v)=>s+v[0]/4,0),z=p.reduce((s,v)=>s+v[1]/4,0),up=(v,y,k=1)=>[x+(v[0]-x)*k,y,z+(v[1]-z)*k]
   p.forEach((v,i)=>{
    const w=p[(i+1)%4]
@@ -327,6 +332,7 @@ export function buildTown(g,year,lots){
   g.quad(...p.map(v=>up(v,m.h+2,.3)),slate)
   if(m.cross)g.cross(x,z,m.h+1.9,.8)
  }
+ g.next()
  const t=W.tower,[x,z]=t.at,h=t.height
  g.lathe(x,z,0,[[0,3.9],[5.2,3.6],[5.2,4],[5.6,4],[5.6,3.2],[9,3.1],[9,3.6],[9.4,3.6],[h-2.6,.5]],white,8,PI/8)
  for(let i=0;i<8;i++)g.arch(x+2.92*cos(i*PI/4),z+2.92*sin(i*PI/4),6.4,.8,1.9,i*PI/4,glass)
