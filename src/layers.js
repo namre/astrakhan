@@ -155,10 +155,10 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   }
   if(yr?stage==='absent':year<2011)continue
   const style=phase(i,year)
-  let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:temples.get(i)?.height||heightOf(i,D)
+  let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:heightOf(i,D)
   if(i===2685&&year<=1925)height=16.1
   if(style==='court')height=4.3
-  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref||by==='monument'||temples.get(i)?.listed?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
+  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref||by==='monument'?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
   if(special){
    let xs=a.filter((v,j)=>j%2===0),zs=a.filter((v,j)=>j%2===1)
    blocking.push([Math.min(...xs)-9,Math.min(...zs)-8,Math.max(...xs)+9,Math.max(...zs)+8])

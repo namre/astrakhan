@@ -303,9 +303,8 @@ if(part(1)){
   for(let x=Math.min(...xs)+.25;x<Math.max(...xs);x+=.5)for(let z=Math.min(...zs)+.25;z<Math.max(...zs);z+=.5)if(inside(x,z,p)&&inside(x,z,q))n+=.25
   return n
  }
- const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909,522:1909,4598:1892,4251:1860,1818:1909}
+ const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909,522:1909,4598:1892,4251:1860}
  assert.deepEqual(Object.fromEntries([...temples].map(([i,t])=>[i,t.from])),expected)
- // The cinema of today shares walls with its neighbours, their outlines overlap a little.
  const points=[...D.n,...D.a.map(([q,n,x,z])=>[D.q[q]+' '+n,x,z])]
  for(const [i,{from,at,source}] of temples){
   const key='contour '+i,row=A.houses.find(a=>a[0]===i),a=footprint(D,i)
@@ -316,7 +315,7 @@ if(part(1)){
   for(const y of new Set([from,...dates.filter(y=>y>from&&y<2011)])){
    const all=buildingsAt(y,D)
    assert.equal(all.find(b=>b.key===i)?.a,a,key+' in '+y)
-   for(const b of all)if(!temples.has(b.key)&&Math.hypot(b.a[0]-a[0],b.a[1]-a[1])<150)assert(common(a,b.a)<(i===1818?20:1),[key,b.key,y].join('/'))
+   for(const b of all)if(!temples.has(b.key)&&Math.hypot(b.a[0]-a[0],b.a[1]-a[1])<150)assert(common(a,b.a)<1,[key,b.key,y].join('/'))
   }
  }
  const on=y=>new Set(roadsAt(y,D).map(r=>r[5]))
@@ -469,7 +468,7 @@ if(part(2)){
 
 // Shapes of the mosques and churches by year, crossings of the canal.
 if(part(4)){
- const {temples,formOf,crossings,crossingsAt}=load('dated'),{sizes,buildTemple,crossing,sites}=load('temples'),{inside,waterAt}=load('fortifications'),{lostAt,lostLots,arkadia,summerTheatre,parkTrees,parkOpen,cinemaSources}=load('leisure')
+ const {temples,formOf,crossings,crossingsAt}=load('dated'),{sizes,buildTemple,crossing,sites}=load('temples'),{inside,waterAt}=load('fortifications'),{lostAt,lostLots,arkadia,summerTheatre,parkTrees,parkOpen}=load('leisure')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const forms={
   523:{1809:'',1810:'dark',1912:'dark',1929:'dark',1930:'cut',1975:'cut',1985:'cut',2007:'cut',2008:'blue',2026:'blue'},
@@ -480,7 +479,6 @@ if(part(4)){
   4251:{1859:'',1860:'domed',1925:'domed',1939:'plain',2026:'plain'},
   525:{1816:'',1912:'',1985:'',2007:'',2008:'new',2026:'new'},
   526:{1908:'',1909:'whole',2026:'whole'},522:{1908:'',1909:'whole',2026:'whole'},
-  1818:{1908:'',1909:'modern',1942:'modern',1954:'modern',1955:'columns',1970:'columns',1971:'ribbon',2026:'ribbon'},
   3559:{1900:'',2026:''},1460:{1912:''}
  }
  for(const [key,years] of Object.entries(forms))for(const [y,form] of Object.entries(years))assert.equal(formOf(+key,+y),form,key+' in '+y)
@@ -534,7 +532,6 @@ if(part(4)){
   assert(inside(x,z,ring42)||ring42.some(([a,b],j)=>{const [c,d]=ring42[(j+1)%ring42.length],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));return Math.hypot(a+(c-a)*t-x,b+(d-b)*t-z)<1.7}),'arkadia '+x+' '+z)
  }
  assert(parkTrees.length>100&&parkTrees.every(([x,z,h])=>!inside(x,z,ring42)&&h>5)&&!parkOpen(1880)&&parkOpen(1896)&&!parkOpen(1985))
- for(const form of Object.keys(cinemaSources))assert(model['1818'+form]&&cinemaSources[form].every(u=>u.startsWith('https://pastvu.com/p/')))
  for(const y of dates)assert(!buildingsAt(y,D).some(b=>b.kind!=='lost'&&lostLots(y).some(l=>pairs(b.a).some(v=>inside(...v,pairs(l.a))))),'house in the theatre '+y)
  for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,7],[1942,7],[1957,7],[1958,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
  for(const y of [1817,1858,1871,1896,1912,1925,1942]){
@@ -1245,9 +1242,8 @@ if(part(3)){
  // 1957 changed on purpose with the plan of 1942. 2026 is what it was before the two datasets. 1975 and 2011 changed on
  // purpose: 1975 gained the houses dated by then and lost the assumed ones in their
  // place, 2011 lost the houses dated 2012-2023. Heights by storeys have their own check.
- // All six changed again with the cinema and the theatre of leisure.js: in the full list
- // the theatre is the only new house, no other one moved.
- for(const [y,hash] of [[1957,'1bb2f9c9afefe293'],[1970,'f98c1548480679bd'],[1975,'99783ac8666f97d4'],[2011,'d02bb1867717271f'],[2023,'264695687b06ecdb'],[2026,'d48c1e4396dcd8c6']])
+ // 1957, 1970 and 1975 changed again with the theatre of leisure.js, the only new house.
+ for(const [y,hash] of [[1957,'f460210887db7bf7'],[1970,'776e1a5d5d906cea'],[1975,'89a16936a8c0c20a'],[2011,'922ba1d1c5c35e60'],[2023,'6be55d4a96b53186'],[2026,'da0ccf16546d3cd1']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
@@ -1269,7 +1265,7 @@ if(part(3)){
  const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[heightOf(i,D),own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
  assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[86,70])
  let last=new Set()
- for(const [y,n,m] of [[1975,0,10171],[1985,7435,10987],[1991,7986,11528],[2003,8691,13107],[2005,null],[2007,8849,14054],[2010,9073,14662]]){
+ for(const [y,n,m] of [[1975,0,10172],[1985,7435,10988],[1991,7986,11529],[2003,8691,13108],[2005,null],[2007,8849,14055],[2010,9073,14663]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
   assert.equal(keys.size,all.length)
   if(m)assert.deepEqual([loose.length,dated.length],[n,m],String(y))
@@ -1476,6 +1472,7 @@ if(part(1)){
  for(const id of ['city','home'])assert(page.includes("'#"+id+"'")&&city.includes('id="'+id+'"'))
  assert(page.includes('[data-mode=walk]')&&city.includes('data-mode="walk"'))
  for(const part of ['openCity','data-city'])assert(page.includes(part)&&read('src/start.js').includes(part.replace('data-','')))
+ assert(read('docs/app.js').includes('__THREE_DEVTOOLS__'),'the diagnosis gets the scene through it')
  const eras=load('stories').eras.map(e=>e[0]);for(const y of JSON.parse(page.match(/YEARS=(\[[\d,]+\])/)[1]))assert(eras.includes(y))
 }
 if(part(1)){
@@ -1678,4 +1675,34 @@ if(part(4)){
   for(const q of ['Октябрь','Oktyabr'])assert(findRows(index,queryOf(q)).some(r=>r.item==='house-185236'))
   console.log({path,sitesWithRegister:historyPlaces.length})
  }
+}
+if(part(4)){
+ // The register point is in the east hall. The foyer and the doors on the
+ // northwest corner must pick the same house on both maps.
+ const {cinemaBlock,cinemaForm,cinemaKey}=load('cinemaSite'),{cinemaModel}=load('oktyabr')
+ const {pickPlan,pickCity}=load('pickLot'),{PerspectiveCamera}=require('three')
+ const {cinemaHistory}=load('cinemaHistory')
+ assert.equal(cinemaModel(1908),null)
+ const before=buildingsAt(1908,D)
+ assert.equal(cinemaBlock(before,1908),before)
+ assert(!before.some(b=>b.key===cinemaKey))
+ const shapes=new Map()
+ for(const [year,shape] of [[1909,'modern'],[1954,'modern'],[1955,'portico'],[1972,'portico'],[1973,'garden'],[1985,'garden'],[2026,'garden']]){
+  assert.equal(cinemaForm(year),shape)
+  const lots=cinemaBlock(buildingsAt(year,D),year),block=lots.filter(b=>b.key===cinemaKey)
+  assert.equal(block.length,1)
+  assert(!lots.some(b=>[1816,1817,1823,1826,-204,-215,-200746].includes(b.key)))
+  for(const [x,z] of [[693,-30],[711,-23],[737,-14],[770.5,-4.5]])
+   assert.equal(pickPlan(lots,x,z,()=>[],()=>true)?.key,cinemaKey,year+' at '+x+','+z)
+  const g=cinemaModel(year)
+  assert(g.p.length===g.c.length&&g.p.length%9===0&&g.p.every(Number.isFinite)&&g.c.every(Number.isFinite))
+  assert(g.p.length/9<6000)
+  const m=g.mesh(),camera=new PerspectiveCamera(48,1,.52,260)
+  camera.position.set(679.3,6.17,-69.5);camera.lookAt(705.5,8.6,-33);camera.updateMatrixWorld()
+  assert.equal(pickCity([{m,lot:block[0]}],[],camera,0,0)?.key,cinemaKey,year+' from the crossroads')
+  m.geometry.dispose()
+  shapes.set(shape,g.p.length)
+  assert(cinemaHistory(year).sources.some(([url])=>url.startsWith('https://pastvu.com/p/')))
+ }
+ assert.equal(new Set(shapes.values()).size,3)
 }
