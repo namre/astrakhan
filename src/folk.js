@@ -35,7 +35,7 @@ export const groups=[
  {id:'horsebuyers',years:both,place:'Конный базар',x:1622.6,z:-1021.4,heading:-1.04,who:'Покупатели лошадей',role:['tatar',null],pose:['stand','talk'],form:'row',gap:1.5,count:2,source:'Условно'},
 
  // Пароходная улица: north along the Volga from the Commercial Bridge (road
- // 'Коммерческий мост'), past the waterworks. No pier is drawn there, only the bank.
+ // 'Коммерческий мост'), past the waterworks. The piers there are in piers.js.
  {id:'porters',years:both,place:'Пароходная улица',x:234,z:-752,to:[256,-748],heading:0,who:'Персы-крючники',role:'porter',pose:'load',form:'haul',count:6,goods:'sacks',source:'Штылько, с. 52'},
  {id:'contractor',years:both,place:'Пароходная улица',x:251,z:-742.6,heading:2.2,who:'Подрядчик-перс',role:'persian',pose:'stand',form:'row',gap:1,count:1,source:'Штылько, с. 52'},
  {id:'drays',years:both,place:'Пароходная улица',x:265,z:-746,heading:-.6,who:'Ломовые извозчики',role:'carter',pose:'sit',form:'cart',gap:5,count:2,cart:{animal:'horse',driver:'carter',load:'bales'},source:'Штылько, с. 52: у моста непрерывная езда ломовых и легковых'},
@@ -46,6 +46,10 @@ export const groups=[
  {id:'samoletPorters',years:both,place:'Пристань «Самолёт»',x:-409,z:-212,to:[-394,-196],heading:0,who:'Персы-крючники',role:'porter',pose:'load',form:'haul',count:5,goods:'bales',source:'Штылько, с. 52: персы-грузчики при пристанях пароходных обществ. Про эту пристань отдельно не сказано'},
  {id:'samoletCabs',years:both,place:'Пристань «Самолёт»',x:-382,z:-211,heading:-.95,who:'Легковые извозчики',role:'cabman',pose:'sit',form:'cart',gap:4.4,count:2,cart:{animal:'horse',driver:'cabman',load:'carriage'},source:'Условно, по аналогии с Пароходной'},
  {id:'samoletPeople',years:both,place:'Пристань «Самолёт»',x:-393,z:-212,heading:0,who:'Пассажиры',role:null,pose:['stand','talk','stand'],form:'ring',count:3,source:'Условно'},
+
+ // The wooden arch behind pier no. 17, see archway.js.
+ {id:'archCabs',years:both,place:'Порт, у арки',x:-1039.4,z:241.0,heading:-.92,who:'Легковые извозчики',role:'cabman',pose:'sit',form:'cart',gap:4.4,count:2,cart:{animal:'horse',driver:'cabman',load:'carriage'},source:'Условно, по аналогии с Пароходной'},
+ {id:'archPeople',years:both,place:'Порт, у арки',x:-1050.2,z:246.6,heading:0,who:'Приезжие',role:null,pose:['talk','stand'],form:'ring',count:3,source:'Условно'},
 
  // Square at the town scales, opposite the kremlin. The print of 1896 (sh102)
  // already has five cabs and a crowd in streetPlate.js: only add to its empty side.
