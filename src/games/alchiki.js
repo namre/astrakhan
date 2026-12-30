@@ -49,7 +49,7 @@ function play(ui){
   else if(phase==='settle'&&(wait-=dt)<=0){
    if(left&&bones.some(b=>!b.out))rest()
    else if(round+1<rounds.length){phase='next';wait=.85;bat.live=false;ui.tip(bones.every(b=>b.out)?'Чисто! Следующий кон':'Следующий кон')}
-   else{phase='done';ui.finish(score,total,score===total?'Все альчики ваши':score>total*.6?'Меткая рука':'Кон остался за соперником')}
+   else{phase='done';ui.finish(score,total,score===total?'Все альчики ваши':score>total*.6?'Меткая рука':'В круге ещё остались альчики')}
   }else if(phase==='next'&&(wait-=dt)<=0){round++;ui.tip('');lay()}
  }
  function move1(h){

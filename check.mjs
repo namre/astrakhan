@@ -1723,3 +1723,29 @@ if(part(4)){
  }
  assert.equal(new Set(shapes.values()).size,3)
 }
+if(part(3)){
+ // Each game has a story to open it from and a file of its own in both languages.
+ const {games,gameOf}=load('games'),{bazaar}=load('bazaar')
+ const files=fs.readdirSync('src/games').filter(f=>!['shell.js','stage.js'].includes(f)).sort()
+ assert.deepEqual(files,Object.keys(games).map(id=>id+'.js').sort())
+ for(const [id,game] of Object.entries(games)){
+  assert(stories.some(s=>s.id===game.story)&&still.has(game.story)&&game.button,id)
+  assert.equal(gameOf(game.story),id)
+ }
+ const spot=stories.find(s=>s.id==='alchiki');assert.deepEqual([spot.x,spot.z],bazaar)
+ for(const root of ['docs/','docs/en/']){
+  assert.deepEqual(fs.readdirSync(root+'games').sort(),files)
+  const stamp=createHash('sha256');for(const f of files)stamp.update(fs.readFileSync(root+'games/'+f))
+  const app=read(root+'app.js')
+  assert(app.includes('"'+stamp.digest('hex').slice(0,12)+'"'),root+' asks for another build of the games')
+  assert(!app.includes('data-again'),'the games are fetched on demand')
+ }
+ for(const f of files)assert(!/[А-Яа-яЁё]/.test(read('docs/en/games/'+f)),f+' is not fully in English')
+ // The window of a game: loading may fail or be left, and only one game is open.
+ const {gameRoom}=load('games')
+ globalThis.document??={baseURI:'file:///nowhere/'}
+ let failed=0;const room=gameRoom({icon(){},changed(){},failed(){failed++}})
+ await room.start('nothing');assert(!failed&&!room.on)
+ await room.start('alchiki');assert(failed===1&&!room.on)
+ const late=room.start('alchiki');room.leave();await late;assert(failed===1&&!room.on)
+}

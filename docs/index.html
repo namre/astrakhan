@@ -587,6 +587,7 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
 .game section{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,430px);padding:20px 22px;border-radius:22px;background:#fbf8ee;color:var(--ink);box-shadow:0 8px 34px #0007}.game h2{font:400 26px/1.2 Lora,serif;margin:0 0 6px}.game section p{margin:0 0 12px;line-height:1.5}.game .score{font-weight:800}.game .about{font-size:13px;color:#40575c}
 .game section div{display:flex;flex-wrap:wrap;gap:8px}.game section button{min-height:46px;padding:0 17px;border-radius:25px;font-weight:700;border:1px solid #163a4038}.game [data-again]{background:#1a4146;color:#fff}
 @media(max-height:500px){.game .count{top:16px;left:50%;transform:translateX(-50%)}.game section{padding:14px 18px}}
+@media(min-aspect-ratio:87/100){.game .tip{left:max(20px,env(safe-area-inset-left));transform:none;max-width:min(30vw,330px);text-align:left}}
 </style></head>
 <body>
 <canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><script>// The city has one opening state, kept on <html data-city>:
@@ -667,7 +668,7 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
  // Fetch the code next to the map data. One address for both, or it downloads twice.
- const app='app.js?v=989d93bf88bc',early=document.createElement('link')
+ const app='app.js?v=bf9a5230230a',early=document.createElement('link')
  early.rel='preload';early.as='script';early.href=app;document.head.append(early)
  unpack(["data/geo0.bin", "data/geo1.bin"]).then(async d=>{
   window.cityData=d;await openCity.seen;openCity.stage('building')
