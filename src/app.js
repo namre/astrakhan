@@ -1355,6 +1355,7 @@ function evidence(site,y){
 }
 function registerDetails(site,y){
  if(site.key===cinemaKey)return {html:'',sources:cinemaHistory(y).sources.map(([url,title])=>linkOut(url,title)),dates:[]}
+ if(site.about)return {html:'<div class="site-register">'+escape(site.about.fact)+'</div>',sources:site.about.sources.map(url=>factSource({source:url})),dates:[]}
  if(site.key==null)return {html:'',sources:[],dates:[]}
  const i=site.key,record=houseFacts(i,D),built=record.year,end=record.demolished?.value
  const source=site.house?[linkOut(modernSource(site.house[2]),'Памятники Астрахани · '+site.house[1])]:[]
@@ -1431,7 +1432,7 @@ function showSite(site,y,hold=false,auto=false){
  const header='<div class="site-heading"><div class="label">'+icon('MapPin',14)+label(y)+' · История места</div>'+
   '<button data-recenter="1" title="К месту" aria-label="К месту">'+icon('LocateFixed',17)+'</button></div><h2>'+escape(name)+'</h2>'+
   (site.address?'<div class="minor">'+escape(site.address)+'</div>':'')
- const skip=!site.scenes?.length&&(site.house&&y>=site.house[3]||facts.html&&y===2026)
+ const skip=site.about||!site.scenes?.length&&(site.house&&y>=site.house[3]||facts.html&&y===2026)
  const message=described||(skip?'':'<p class="site-gap">'+missingView(site,y)+'</p>')
  const comparison=site.id==='nik-seven'?'<button class="branch history-link" id="compareSeven">'+icon('Layers2',15)+' Сравнить два снимка</button>':''
  const extra=(moments||tales?'<h3>События и рассказы</h3>'+moments+tales:'')+(guests?'<h3>Люди и дом</h3>'+guests:'')
@@ -1621,7 +1622,7 @@ let formerRows
 function buildIndex(data){
  const add=makeIndex(data?.names)
  return {
-  spots:historyPlaces.map(p=>add(p,[p.name,p.address,...p.aliases],[p.house?.[1],p.house?.[5],p.card?.date,p.card?.fact,...p.scenes.flatMap(s=>[s.title,s.text])])),
+  spots:historyPlaces.map(p=>add(p,[p.name,p.address,...p.aliases],[p.house?.[1],p.house?.[5],p.card?.date,p.card?.fact,p.about?.fact,...p.scenes.flatMap(s=>[s.title,s.text])])),
   life:places.map(r=>add(r,[r.title,r.place,r.role||portraits[r.id]?.role,r.year],[r.text,r.monologue,r.date])),
   rides:fleet.map(r=>add(r,[r.name,vehicleName(r),routeName(r),r.label,r.year,'Трамвай '+r.number,'Трамвай '+r.route],['Трамвай',r.from,r.to,r.text,...timetable(lineFor(r)).stops.map(s=>s.name)])),
   stories:stories.map(s=>add(s,[s.title,s.where,s.place,s.y],[s.text,s.tag])),

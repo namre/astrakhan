@@ -28,6 +28,7 @@ import {occupied} from './satellite'
 import {yearOf} from './register'
 import {sites} from './temples'
 import {groundsAt,hillAt} from './grounds'
+import {monumentsAt,inTheWay} from './monuments20'
 import {parkOpen,lawn,alleys,forecourt,parkTrees,gardenBeds} from './leisure'
 import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
@@ -955,7 +956,8 @@ export function buildScene(canvas,D){
   // Houses beyond the plans and photographs and the added monuments are new to the street
   // scenes up to 2010, so are the houses of 1942: no tree or passer-by stands inside them.
   const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='gone'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
-  const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
+  const carved=inTheWay(year)
+  const onTrack=(x,z,r)=>track(x,z,r)||!!housed&&!!housed(x,z,r)||carved(x,z,r)
   const wet=waterAt(year,D)
   decks=bridgesAt(year,roads);wetAt=wet;stood=null
   // Nobody walks inside the mound: the streets of the passers-by lie on level ground.
@@ -1087,7 +1089,7 @@ export function buildScene(canvas,D){
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
    tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:style==='adobe'?0xa88d61:kind==='old'&&type===1?[0x8f6a49,0x7d5a40,0x9c7b56][u%3]:tops[u],yards(key),type])
   }
-  grid=[...tiles.values(),...landmarks,...groundsAt(year),...bridgeSites(decks,wet,year,roads)]
+  grid=[...tiles.values(),...landmarks,...groundsAt(year),...monumentsAt(year),...bridgeSites(decks,wet,year,roads)]
   fortress=kremlin(year)
   add(fortress)
   for(const build of [parade,nikolskaya,kosa])build(period,year,D)
@@ -1104,7 +1106,7 @@ export function buildScene(canvas,D){
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
    // Draw it all the same, so the other trees keep their size and place.
    const kept=M
-   if(housed&&housed(x,z,.3+w*.4)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0;M.starts=[]}
+   if(housed&&housed(x,z,.3+w*.4)||carved(x,z,w*.7)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0;M.starts=[]}
    trunk(x,z,h,w,lo,hi)
    M=kept
   }

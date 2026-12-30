@@ -7,9 +7,12 @@ import W from './whitetown.json'
 import S from './suburbs.json'
 import {inside} from './fortifications'
 import {kriusha,shrines} from './kriusha'
+import {lost,lostShrines} from './lostShrines'
 import {parishes,forms as parishForms} from './parishes'
 const {PI,sin,cos,hypot,atan2,max,min,round}=Math
 export const plan=W,suburbs=S
+// Two masses of the plan have since got their real shape.
+const masses=W.masses.filter(m=>!lost.instead.includes(m.id))
 const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
 const noise=n=>{const s=sin(n*12.9898+4.1)*43758.5453;return s-Math.floor(s)}
 // Which plan rules a year in which area: [from, before, state].
@@ -27,7 +30,7 @@ export const states={
 export const planYear=(y,id='white')=>pick(states[id],y)
 // Rows of a table as they were in that state: `in1844` replaces what had changed.
 const rowsIn=(rows,state)=>rows.filter(b=>b.years.includes(state)).map(b=>({...b,...b['in'+state]}))
-const massesIn=(state,year)=>W.masses.filter(m=>m.years.includes(state)&&!(year>=m.to))
+const massesIn=(state,year)=>masses.filter(m=>m.years.includes(state)&&!(year>=m.to))
 const zone=(...paths)=>{
  const parts=paths.map(a=>{const p=pairs(a);return {p,b:box(p)}})
  return {paths:parts.map(q=>q.p),has:(x,z)=>parts.some(({p,b})=>x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3]&&inside(x,z,p))}
@@ -59,7 +62,7 @@ const shrink=(a,k=.86)=>{
 
 // ---- Churches: footprints by year
 const place=(c,u,v)=>[c.at[0]+u*cos(c.turn)-v*sin(c.turn),c.at[1]+u*sin(c.turn)+v*cos(c.turn)]
-const churches=[...W.churches,...kriusha.churches,...parishes]
+const churches=[...W.churches,...kriusha.churches,...parishes,...lost.churches]
 export const churchesAt=year=>churches.filter(c=>year>=c.from&&year<c.to)
 export const partsAt=(c,year)=>c.rects.filter(r=>!(year<r[5]))
 export const footprints=(c,year)=>partsAt(c,year).map(([,u,v,w,d])=>[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([s,t])=>place(c,u+s*w/2,v+t*d/2)))
@@ -380,7 +383,7 @@ function frame(g,c){
 }
 // Shapes follow photographs of about 1890–1918, sizes were read by eye, ±15–25 %.
 const forms={
- ...shrines,...parishForms,
+ ...shrines,...parishForms,...lostShrines,
  // Tall cube, low roof, octagonal drum, three apses, long refectory, two turrets.
  nativity(f,c,year,r){
   const H=c.height,[u,,w,d]=r.get('cube')
