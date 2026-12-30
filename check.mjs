@@ -1302,3 +1302,12 @@ if(part(1)){
  assert(views.length>200)
  console.log({monuments:houses.length,cards:compiled.cards.length,stories:houses.filter(h=>h.fact).length+ofCatalogue.length,withYear:own.size,views:views.length,counts:Object.fromEntries([1817,1858,1880,1896,1900,1912,1925].map(y=>[y,counts[y]]))})
 }
+{
+ // The speed page drives the city from outside. These are the parts it holds on to.
+ const page=read('docs/speed/index.html'),city=read('docs/index.html')
+ assert.equal(page,read('src/speed.html'));assert(page.includes('content="noindex"'))
+ for(const id of ['city','home'])assert(page.includes("'#"+id+"'")&&city.includes('id="'+id+'"'))
+ assert(page.includes('[data-mode=walk]')&&city.includes('data-mode="walk"'))
+ for(const part of ['openCity','data-city'])assert(page.includes(part)&&read('src/start.js').includes(part.replace('data-','')))
+ const eras=load('stories').eras.map(e=>e[0]);for(const y of JSON.parse(page.match(/YEARS=(\[[\d,]+\])/)[1]))assert(eras.includes(y))
+}
