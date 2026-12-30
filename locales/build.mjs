@@ -102,9 +102,10 @@ await build({
       if(path.endsWith('/journey.js'))js=js.replace(".replace('.',',')","")
       return {contents:js}
     })
-    b.onLoad({filter:/\/src\/(atlas|encounters|small|chronicle|fleet)\.json$/},({path})=>{
+    b.onLoad({filter:/\/src\/(atlas|encounters|small|chronicle|fleet|monuments20)\.json$/},({path})=>{
       let v=JSON.parse(read(path,'utf8'))
       if(path.endsWith('atlas.json'))v.houses=v.houses.map(([key,code,group,start,name,date,street,...at])=>[key,code,group,start,tr(name),englishDate(date),latinAddress(street),...at])
+      else if(path.endsWith('monuments20.json'))v=v.map(({guess,...m})=>({...m,name:tr(m.name),address:tr(m.address),fact:tr(m.fact)}))
       else if(path.endsWith('small.json')){
         for(const [id,row] of Object.entries(v)){
           const copy=entry(id)

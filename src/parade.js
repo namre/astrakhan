@@ -392,8 +392,11 @@ function star(k,x,y,z,r,c){
  }
  k.pop()
 }
-function memorial(k){
+// The obelisk of 1975. Before it a smaller one stood here, see monuments20.js. The
+// flame has burned since 9 May 1965.
+function memorial(k,year){
  k.push(304,0,-33,-.1)
+ if(year>=1975){
  k.box(0,.098,0,13,.29,14,0x646263)
  k.box(0,.235,0,12.59,.089,13.61,0xafaaa0)
  k.box(0,.381,0,4,.302,4,0x505054)
@@ -419,6 +422,8 @@ function memorial(k){
   k.box(s*5.826,.292,0,1.428,.174,4.34,0x514d4d)
   for(let j=-3;j<=3;j++)k.box(s*5.826,.384,.52*j,1.291,.025,.413,0x696465)
  }
+ }
+ if(year<1965){k.pop();return}
  k.push(4.44,.321,0)
  k.part('c',0,.007,0,2.309,.119,2.309,dark)
  for(let i=0;i<5;i++){
@@ -553,7 +558,7 @@ function garden(k,year,D){
   k.part('c',304,-.005,-33,26,.019,26,0x81a052)
   line(k,304,-33,321,-31.34,7,.003,.012,path)
   line(k,289,-35,304,-33,7,.002,.013,path)
-  memorial(k)
+  memorial(k,year)
   if(now){
    fountain(k,409.5,20);fountain(k,416,-70)
    cossack(k)
