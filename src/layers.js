@@ -7,6 +7,7 @@ import {temples,isOpen} from './dated'
 import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
+import {kriushaAt,paved,absent} from './kriusha'
 export const catalogue=A.houses
 export const recordByIndex=new Map(catalogue.map(a=>[a[0],a]))
 export const modernSource=i=>A.lists[i]
@@ -46,10 +47,13 @@ export function roadsAt(y,D){
   routes.push([6,0,[928,-392,953,-381,1151,-336,1214,-332,1262,-317,1458,-242,1621,-165],'unclassified','Красная набережная'])
   routes.push([5,0,[1170,-335,1136,-476],'unclassified','Марфинская'])
  }
+ const quarter=kriushaAt(y,D)
  if(y===1925){
+  const streets=[...quarter,...routes.filter(r=>r[5]===24)]
   const spans=[[-617,593],[364,-578],[491,531],[1698,721],[1440,-186],[1788,32]]
   for(let p of A.tram25)for(let i=2;i<p.length;i+=2){
    const [x,z,X,Z]=p.slice(i-2,i+2)
+   if(paved(streets,[x,z,X,Z]))continue
    const b=spans.some(([u,v])=>Math.hypot((x+X)/2-u,(z+Z)/2-v)<32)
    routes.push([7,+b,[x,z,X,Z],'unclassified',''])
   }
@@ -63,6 +67,7 @@ export function roadsAt(y,D){
  if(y>=1896&&y<=1900){
   routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
  }
+ routes.push(...quarter)
  return planRoads(routes,y,false)
 }
 export function corridors(y){
@@ -171,6 +176,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   }
  }
  for(const site of blocksAt(year,D,roads,out)){
+  if(absent(site.key,year))continue
   if(year>=1893&&(site.key===-200735||site.key===-200736))continue
   out.push(site)
  }

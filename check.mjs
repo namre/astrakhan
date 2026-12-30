@@ -626,6 +626,45 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  assert.equal(town(1975,[]),null)
  console.log({whiteTown:count,churchTriangles:triangles})
 }
+// Streets of Mahalla and Kriusha 1871–1957, two churches and the houses beyond the plan of 1871.
+{
+ const {kriusha,kriushaAt}=load('kriusha'),{churchesAt,footprints}=load('whitetown'),{inside,lineDistance,waterAt}=load('fortifications'),{crossing}=load('temples'),{crossingsAt}=load('dated')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=r=>r[5]<=-20000,count={}
+ const along=(p,step)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step)||1;return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n,Math.atan2(v[1]-u[1],v[0]-u[0])])})
+ for(const s of kriusha.streets)assert(s.name&&kriusha.sources[s.source]&&['verified','inferred'].includes(s.status)&&(s.path||s.osm.every(i=>D.r[i]))&&[1871,1896,1903,1909,1925].includes(s.from),s.name)
+ for(const y of [1870,1958,1975,2026])assert.equal(roadsAt(y,D).filter(ours).length,0)
+ for(const y of [1871,1880,1896,1903,1912,1925,1936,1957]){
+  const roads=roadsAt(y,D),rows=roads.filter(ours),rest=roads.filter(r=>!ours(r)),wet=waterAt(y,D),names=new Set(rows.map(r=>r[4]))
+  const houses=buildingsAt(y,D,roads).map(b=>({key:b.key,a:pairs(b.a)})).filter(({a:[[x,z]]})=>x>-700&&x<2000&&z>300&&z<1700)
+  count[y]=[rows.length,names.size]
+  for(const [w,bridge,p,,name] of rows){
+   const line=pairs(p),l=Math.min(...line.map(v=>v[0])),r=Math.max(...line.map(v=>v[0])),t=Math.min(...line.map(v=>v[1])),b=Math.max(...line.map(v=>v[1]))
+   assert.equal(bridge,0)
+   // No house or church on the carriageway, no carriageway on the water.
+   for(const {key,a} of houses)if(a.some(([x,z])=>x>l-60&&x<r+60&&z>t-60&&z<b+60)){
+    for(const v of along([...a,a[0]],1))assert(lineDistance(...v,line)>w/2,[y,name,key].join('/'))
+    for(const v of line)assert(!inside(...v,a),[y,name,key].join('/'))
+   }
+   for(const [x,z,g] of along(line,2))for(const e of [-w/2,0,w/2])assert(!wet(x-e*Math.sin(g),z+e*Math.cos(g)),[y,name,Math.round(x),Math.round(z),'water'].join('/'))
+   // One carriageway: nothing else runs on the same axis.
+   const same=along(line,2).filter(([x,z,g])=>rest.some(([,over,q])=>!over&&pairs(q).slice(1).some((v,i)=>{const u=pairs(q)[i];return Math.abs(Math.sin(Math.atan2(v[1]-u[1],v[0]-u[0])-g))<.05&&lineDistance(x,z,[u,v])<.5})))
+   assert(same.length<4,[y,name,same.length*2,'m twice',same[0]?.slice(0,2).map(Math.round)].join('/'))
+  }
+  // The bridges keep the deck they had.
+  for(const c of crossingsAt(y))assert.equal(crossing(c,roads).over,crossing(c,rest).over,y+' '+c.id)
+ }
+ const has=(y,n)=>kriushaAt(y,D).some(r=>r[4]===n)
+ for(const [n,from] of [['Крестовая',1871],['Екатерининская',1871],['Собачий переулок',1896],['4-я Бакалдинская',1896],['Короткий переулок',1903],['5-я Бакалдинская',1909],['Мало-Бутковская',1925]])for(const [y,here] of [[1870,false],[from-1,false],[from,true],[1957,true],[1958,false]])assert.equal(has(y,n),here,n+' '+y)
+ for(const [id,from,to] of [['trinity',1797,1937],['elijah',1834,1960]])for(const [y,here] of [[from-1,false],[from,true],[1871,true],[to-1,true],[to,false],[2026,false]]){
+  assert.equal(churchesAt(y).some(c=>c.id===id),here,id+' '+y)
+  assert.equal(buildingsAt(y,D).some(b=>b.kind==='church'&&b.style===id),here,id+' '+y)
+ }
+ for(const c of kriusha.churches)assert.equal(footprints(c,1900).length,c.rects.length)
+ const keys=y=>new Set(buildingsAt(y,D).map(b=>b.key)),gone=kriusha.away.flatMap(a=>a[2])
+ assert.equal(gone.length,16)
+ for(const [y,n] of [[1871,0],[1880,0],[1896,15],[1908,15],[1909,16]]){const all=keys(y);assert.equal(gone.filter(k=>all.has(k)).length,n,'houses '+y)}
+ console.log({kriusha:count,returned:gone.length})
+}
 {
  const {plates,pose,cameraFrame}=load('plateViews')
  const {trail}=load('volgaWalk'),{network}=load('railway')
