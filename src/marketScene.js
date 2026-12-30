@@ -1,7 +1,7 @@
 // Большие Исады, летнее утро. Штылько (1896), с. 38–39, листы 86–87.
 // Силуэты одноэтажных домов на берегу Кутума по виду с Красного моста
 // da8f9a4a82. Порядок прилавков и детали упряжи условны.
-import {PI,TAU,sin,cos,hash,mod,cart,animal,person} from './figures'
+import {PI,sin,cos,hash,mod,cart,animal,person,gait,grip,halt} from './figures'
 import {sides,ivory,white,umber,coal,wood,glass,crate} from './architecture'
 
 const board=0xb47848, pine=0xd09d67, cord=0x51302a
@@ -136,40 +136,32 @@ export function marketSet(b,sign){
 }
 
 function wagon(k,t){
- // Brake over the last 1.8 m. End the gait at the stance phase.
+ // Brake over the last 3.2 m. End the gait with all four feet on the ground.
  const u=Math.max(0,1-t/6.4),remaining=3.214*u*u
  const x=-1.398-remaining
- const gait=-(2.7+.175)*2.45/TAU-remaining
+ const path=halt(1,'camel')-remaining
  const bob=.013*sin(remaining*9)*u
  k.push(x,0,.407)
  cart(k,1,1896,t,-remaining,true,false)
- k.push(.493,1.057+bob,0,0,.97)
- person(k,7,1896,t,null,'sit')
- // The skirt follows the driver’s bent knees over the edge of the seat.
- k.part('r',.206,.566,0,.574,.206,.469,0xc45c37,.077)
- k.part('r',.458,.363,0,.363,.48,.487,0xc45c37,.09)
- k.part('r',.475,.164,0,.374,.025,.49,0xe6aa4d)
- for(let s of sides)k.rod([.168,.564,s*.228],[.378,.575,s*.24],.022,0xe6aa4d)
+ k.push(.633,.885+bob,0,0,.97)
+ person(k,31,1896,t,null,'sit')
  k.pop()
- const sway=.035*sin(gait*2*TAU/2.45+5.4)
+ const {h,bit}=gait(1,'camel',t,path),sway=h-1.49
  k.push(2.59,0,0)
- animal(k,1,'camel',t,gait)
+ animal(k,1,'camel',t,path)
  k.pop()
- const bend=sin(gait*2*TAU/2.45+5.4)*.034+.032*cos(t*2.4+1)
- const hx=3.18+1.133*cos(bend)-.925*sin(bend)
- const hy=1.527+sway+1.133*sin(bend)+.925*cos(bend)
- const hand=sin(t*1.6+7*5.6)
+ const [handX,handY]=grip(31,t)
  for(let s of sides){
   const buckle=[3.108,.92,.55*s]
   k.rod(buckle,[3.297,1.504+sway,.324*s],.073,cord)
   k.rod(buckle,[2.907,1.742+sway,.542*s],.056,cord)
   k.egg(...buckle,.115,.102,.108,0xe2af59)
   // Reins pass around the outside of the pack and attach to the moving bridle.
-  const start=[.493+.97*(.43+.06*hand),1.057+bob+.97*(.85+.045*hand),s*.134]
-  const mid=[1.936,1.641+.041*hand,s*.653],near=[3.078,1.753+sway,s*.645]
+  const start=[.633+.97*handX,.885+bob+.97*handY,s*.134]
+  const mid=[1.936,1.2+.52*handY,s*.653],near=[3.078,1.753+sway,s*.645]
   k.rod(start,mid,.023,cord)
   k.rod(mid,near,.023,cord)
-  k.rod(near,[hx,hy,s*.14],.023,cord)
+  k.rod(near,[2.59+bit[0],bit[1],s*.14],.023,cord)
  }
  k.pop()
 }

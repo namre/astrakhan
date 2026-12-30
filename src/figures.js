@@ -2,6 +2,6 @@
 // kit: primitives and batching · people: wardrobe and gait · animals: dogs, horses,
 // camels, carts, birds · vehicles: wheels, cars, buses.
 export * from './kit'
-export {person} from './people'
-export {animal,cart,bird} from './animals'
+export {person,eraOf} from './people'
+export {animal,walkDog,hitch,gait,grip,halt,cart,bird} from './animals'
 export {wheel,car} from './vehicles'

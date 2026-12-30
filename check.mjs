@@ -829,3 +829,29 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  s=start();assert(run(s,1,50,{loop:false})>0);assert.equal(run(s,1,260,{loop:false}),0);assert.equal(ratio,2.5)
  s=sharpness(n=>ratio=n);s.fit(1.5,1440,900);assert.equal(run(s,1,50,{loop:false}),0);run(s,40,50);assert.equal(ratio,1.5)
 }
+
+// A planted foot stays where it is, whoever walks and whatever the year.
+{
+ const {Kit,person,animal,eraOf}=load('figures'),T=require('three')
+ const slide=(draw,sole)=>{
+  const k=new Kit(new T.Group());let feet=[],last=[],worst=0,planted=0
+  const at=new T.Vector3(),part=k.part
+  k.part=function(shape,x,y,z,...rest){
+   if(sole(shape,...rest))feet.push(at.set(x,y,z).applyMatrix4(this.stack[this.depth]).toArray())
+   part.call(this,shape,x,y,z,...rest)
+  }
+  for(let d=0;d<4;d+=.02){
+   k.reset();feet=[];k.push(d,0,0);draw(k,d);k.pop()
+   assert.equal(k.depth,0)
+   feet.forEach(([x,y],i)=>{
+    if(last[i]&&Math.abs(y-.05)<.0005&&Math.abs(last[i][1]-.05)<.0005){planted++;worst=Math.max(worst,Math.abs(x-last[i][0]))}
+   })
+   last=feet
+  }
+  k.end();k.dispose();assert(planted>100);return worst
+ }
+ for(const year of [1558,1793,1858,1896,1925,1958,1985,2007,2026])for(let id=0;id<9;id++)
+  assert(slide((k,d)=>person(k,id,year,d,d),(shape,w,h,d)=>shape==='r'&&w===.244&&d===.118)<.001,'feet slide in '+year)
+ assert.deepEqual([1558,1799,1859,1896,1925,1958,1985,2007,2026].map(eraOf),[0,1700,1800,1860,1918,1930,1960,1992,2010])
+ console.log({eras:9,gait:'planted'})
+}
