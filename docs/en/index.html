@@ -618,7 +618,7 @@ html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){v
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
  // Fetch the code next to the map data. One address for both, or it downloads twice.
- const app='app.js?v=fec924fe62d2',early=document.createElement('link')
+ const app='app.js?v=e8d3bad4f2ab',early=document.createElement('link')
  early.rel='preload';early.as='script';early.href=app;document.head.append(early)
  unpack(["../data/geo0.bin", "../data/geo1.bin"]).then(async d=>{
   window.cityData=d;await openCity.seen;openCity.stage('building')
