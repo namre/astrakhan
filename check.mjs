@@ -20,6 +20,10 @@ const read=name=>fs.readFileSync(name,'utf8')
 const chunks=fs.readdirSync('docs/data').filter(x=>/^geo\d+\.bin$/.test(x)).sort((a,b)=>+a.slice(3,-4)-b.slice(3,-4))
 const D=JSON.parse(gunzipSync(Buffer.concat(chunks.map(f=>fs.readFileSync('docs/data/'+f)))))
 const A=json('src/atlas.json'),events=json('src/chronicle.json'),library=json('catalog.json')
+if(part(1)){
+ const {readFinds}=await import('./research/check.mjs'),{errors}=readFinds()
+ assert.deepEqual(errors,[],'research')
+}
 const {buildSync}=require('esbuild')
 function load(entry,houses){
  const compiled=buildSync({entryPoints:['src/'+entry+'.js'],bundle:true,external:houses?['./houses.json']:[],write:false,platform:'node',format:'cjs',nodePaths:(process.env.NODE_PATH||'').split(':').filter(Boolean)})
@@ -664,7 +668,7 @@ if(part(4)){
  assert.equal(gates.length,7)
  for(const y of years){
   const m=kremlin(y),d=F.defensesAt(y)
-  assert(m.geometry.attributes.position.array.every(Number.isFinite))
+  assert(m.every(part=>part.geometry.attributes.position.array.every(Number.isFinite)))
   for(const t of d.towers)assert.deepEqual(t.p,F.core[t.i])
   assert.equal(d.outer.length,[1722,1744].includes(y)?2:0)
   assert.equal(d.yardHere,y>=1631&&y<1825)
@@ -681,7 +685,7 @@ if(part(4)){
   function passage(x,z,a,t=0,h=1.7){
    ray.set(new T.Vector3(x-Math.sin(a)*16+Math.cos(a)*t,h,z+Math.cos(a)*16+Math.sin(a)*t),new T.Vector3(Math.sin(a),0,-Math.cos(a)))
    ray.far=32
-   assert.equal(ray.intersectObject(m).length,0,[y,x,z,t].join('/'))
+   assert.equal(ray.intersectObjects(m).length,0,[y,x,z,t].join('/'))
   }
   if(!d.wood)passage(4,-63,F.nikAngle)
   passage(200,36,Math.PI/2)
@@ -691,9 +695,31 @@ if(part(4)){
    passage(x,z,Math.atan2(z-v,x-u))
   }
   if(y>=1738&&y<1800)for(const t of [-7.1,7.1])passage(4,-63,F.nikAngle,t)
-  m.geometry.dispose()
+  for(const part of m)part.geometry.dispose()
  }
  console.log({fortDates:years.length,gates:gates.length})
+}
+// Neighbourhoods for culling: every instance once, in the order of drawing, inside its sphere.
+if(part(4)){
+ const T=require('three'),{settle}=load('tiles'),{Kit}=load('kit'),k=new Kit(new T.Group(),true),place=[]
+ for(let i=0;i<4000;i++){
+  const x=Math.sin(i*.7)*900,z=Math.cos(i*1.3)*700
+  k.box(x,i,z,1+i%7,2,3,0xffffff,.3);place.push([x,i,z])
+ }
+ settle(k)
+ const m=new T.Matrix4(),seen=[]
+ assert(k.root.children.length>4)
+ for(const part of k.root.children){
+  assert(part.count*12<=9000&&part.frustumCulled&&part.castShadow)
+  let last=-1
+  for(let i=0;i<part.count;i++){
+   part.getMatrixAt(i,m)
+   const [x,y,z]=m.elements.slice(12),corner=new T.Vector3(.5,.5,-.5).applyMatrix4(m)
+   assert(y>last&&part.boundingSphere.distanceToPoint(corner)<1e-3);last=y
+   assert(Math.abs(place[y][0]-x)+Math.abs(place[y][2]-z)<1e-3);seen.push(y)
+  }
+ }
+ assert.equal(new Set(seen).size,4000);assert.equal(seen.length,4000)
 }
 // The White Town by the plans of 1777, 1810 and 1820, and its lost churches.
 if(part(2)){
@@ -750,14 +776,14 @@ if(part(2)){
  const triangles={}
  for(const y of [1858,1925])for(const c of churchesAt(y)){
   let tri=0,top=0
-  const flat=footprints(c,y).map(a=>smaller(a,1.35)).map(pairs),m=town(y,[]).geometry.attributes.position.array
+  const flat=footprints(c,y).map(a=>smaller(a,1.35)).map(pairs),m=town(y,[]).flatMap(part=>[...part.geometry.toNonIndexed().attributes.position.array])
   for(let i=0;i<m.length;i+=9)if(flat.some(a=>inside(m[i],m[i+2],a))){tri++;for(const j of [1,4,7])top=Math.max(top,m[i+j])}
   assert(tri>200&&tri<=3000,c.id+' '+tri)
   const h=c.id==='entry'?Math.max(c.height,22.4):c.height
   assert(Math.abs(top-h)<.25,c.id+' '+top)
   triangles[c.id]=tri
  }
- assert.equal(town(1975,[]),null)
+ assert.deepEqual(town(1975,[]),[])
  console.log({whiteTown:count,churchTriangles:triangles})
 }
 // Streets of Mahalla and Kriusha 1871–1957, two churches and the houses beyond the plan of 1871.
@@ -1071,6 +1097,8 @@ if(part(4)){
  s=start();run(s,1,90);run(s,60,90);assert.equal(s.state,'still','an evenly slow phone is not blamed on sharpness')
  // Without repeating street life one delayed frame is enough.
  s=start();assert(run(s,1,50,{loop:false})>0);assert.equal(run(s,1,260,{loop:false}),0);assert.equal(ratio,2.5)
+ // The graphics context was lost in full view: the finer picture never comes back.
+ s=start();run(s,1,90);s.bar();s.fit(3,390,844);run(s,60,40);assert.equal(s.state,'barred');assert.equal(ratio,1.6)
  s=sharpness(n=>ratio=n);s.fit(1.5,1440,900);assert.equal(run(s,1,50,{loop:false}),0);run(s,40,50);assert.equal(ratio,1.5)
 }
 
@@ -1533,6 +1561,13 @@ if(part(4)){
 
 if(part(4)){
  const {pickPlan,pickCity}=load('pickLot'),T=require('three')
+ // Faces without area are not drawn, so the ends of the houses count only the drawn ones.
+ {
+  const {Batch}=load('model'),b=new Batch(),ends=[]
+  b.quad([0,0,0],[1,0,0],[1,0,1],[0,0,1],0xffffff);ends.push(b.n)
+  b.tri([5,0,5],[5,0,5],[6,0,5],0xffffff);b.tri([5,0,5],[6,0,5],[6,0,6],0xffffff);ends.push(b.n)
+  assert.equal(b.mesh(undefined,ends).geometry.index.count,9);assert.deepEqual(ends,[2,3])
+ }
  const a=[-3,-3,3,-3,3,3,-3,3],lot={key:0,a,h:6},rear={key:8,a,h:6},unknown={key:-1,a,h:6}
  const plan=(x,z,top)=>pickPlan([rear,top],x,z,k=>k===0?[[-1,-1,1,-1,1,1,-1,1]]:[],()=>true)
  assert.equal(plan(0,0,lot),rear) // Courtyard
