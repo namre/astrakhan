@@ -451,8 +451,8 @@ function changeYear(y,scroll=true){
  wallRuns=wallDate(y)&&!fortified(y)?defensesAt(y).enclosure.filter(e=>e.work==='town'):[]
  put('#read',!era&&!stories.some(t=>t.y===y)?places.some(p=>p.year===y)?icon('MapPin',15)+' Жизнь города':fleet.some(r=>r.year===y)?icon('TramFront',15)+' В поездку':'Открыть хронику'+icon('ArrowRight',15):flat?'Читать историю'+icon('ArrowRight',17):icon('Play',15)+(y===2026?'Смотреть истории':'Смотреть сцену'))
  $('#swap').setAttribute('aria-label',y===2026?'Сравнить с '+previous:'Показать сегодня')
- $('#swap').classList.toggle('back',y!==2026)
- put('#swap',icon('Layers2',16)+(y===2026?'Сравнить с '+previous:'Показать сегодня'))
+ put('#swap',icon('Layers2',16)+'<span>'+(y===2026?'Сравнить с '+previous:'Показать сегодня')+'</span><b>'+(y===2026?previous:'Сегодня')+'</b>')
+ if(y!==2026)document.body.classList.remove('first')
  draw()
 }
 // The address and the Back button follow what is open. Whoever changes the page calls
@@ -847,6 +847,7 @@ all('#walkYears [data-year]').forEach(b=>b.onclick=()=>walkMenuAt(walkIndex,+b.d
 $('#startWalk').onclick=startWalk
 // Rare actions wait in one menu. Light and traffic keep it open to see the change.
 function menu(open){$('#menu').hidden=!open;$('#more').setAttribute('aria-expanded',String(open))}
+$('#allStories').onclick=()=>$('#stories').click()
 $('#more').onclick=()=>menu($('#menu').hidden)
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!['night','live'].includes(b.id))menu(false)})
 window.addEventListener('pointerdown',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu,#more'))menu(false)},true)
@@ -1811,6 +1812,8 @@ function refreshLive(){
  if(btn)btn.innerHTML=running?icon('Pause',13)+' Пауза':icon('Play',13)+' Оживить'
  let b=$('#live');b.innerHTML=icon(running?'Pause':'Play',17);b.title=running?'Остановить движение на улицах':'Оживить улицы';b.setAttribute('aria-label',b.title)}
 refreshLive()
+// On a phone the line about the scale is shown on the first visit only, until a year is picked.
+try{if(!localStorage.getItem('astrakhan.scale')){localStorage.setItem('astrakhan.scale','1');document.body.classList.add('first')}}catch{}
 modeUI();changeYear(2026)
 
 async function route(){

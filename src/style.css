@@ -489,9 +489,7 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
 .moving :is(header,.tools,#era,#timeline,#credit,#walkYears){opacity:0;pointer-events:none;transition-delay:.18s}
 .moving :is(#timeline,#credit,#walkYears) *,.moving :is(header,.tools,#era) button{pointer-events:none}
 @media(max-width:800px){
- #menu{top:62px}.tools .pair,#go #swap:not(.back),#subtitle{display:none}
- /* From a past year one tap leads back to today, from under the compass. */
- #go #swap{position:fixed;right:12px;top:167px;width:37px;height:37px}#go #swap svg{display:block}
+ #menu{top:62px}.tools .pair,#go #swap,body:not(.first) #subtitle{display:none}
  .tools{top:122px;transform:none}
  #intro h1{font-size:24px}#era{gap:9px}body:not(.panel-open) #era{padding-right:98px}
  #steps{bottom:calc(100px + env(safe-area-inset-bottom));gap:6px}
@@ -503,3 +501,16 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
 /* A short card leaves the city open below it. */
 @media(min-width:801px) and (min-height:551px){.inspecting #panel{bottom:auto;max-height:calc(100% - 210px)}}
 @media(max-width:800px){#actions #more{width:37px}#go svg{display:none}}
+#go #swap b,#menu #allStories{display:none}
+@media(max-width:800px) and (min-height:551px){
+ /* The year to compare with stands in the header, the list of stories in the menu. */
+ #actions #stories{display:none}#menu #allStories{display:flex}
+ #go #swap{display:flex;position:fixed;top:calc(16px + (39px - 37px)/2);right:calc(var(--pad) + 111px + 18px);width:auto;height:37px;padding:0 12px;gap:6px;font-size:12px}
+ #go #swap span{display:none}#go #swap b,#go #swap svg{display:block}#go #swap b{font-weight:800}
+ body.first #subtitle{display:block}
+ .first #timeline{animation:scale-hint 1.4s 1.2s 3}
+}
+@media(max-width:389px){#brand span{display:none}}
+@keyframes scale-hint{50%{box-shadow:0 0 0 3px var(--gold)}}
+@media(prefers-reduced-motion:reduce){.first #timeline{animation:none}}
+@media(max-width:800px) and (min-height:551px) and (max-height:690px){#go #swap{top:11px}}
