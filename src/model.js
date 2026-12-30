@@ -18,6 +18,7 @@ import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
+import {kalmykBazaar} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
@@ -1100,6 +1101,7 @@ export function buildScene(canvas,D){
   roadside(period,year,D,tree)
   canalWorks(period,year)
   works42(period,year)
+  kalmykBazaar(period,year)
   gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)
