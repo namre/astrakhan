@@ -142,7 +142,7 @@ export function canalAt(y){
 export const heritageId=i=>'h'+i
 export function phase(i,year){
  if(i===3890)return year<1900?'':year<1912?'shops':'bank'
- if(i===3178)return year<1793?'':year<1864?'court':'rebuilt'
+ if(i===3178)return year<1806?'':year<1864?'court':'rebuilt'
  if(i===3576)return year<1909?'':year<1972?'station':'terminal'
  return ''
 }
