@@ -186,7 +186,7 @@ $('#wallDates').onclick=()=>wallPanel(year)
 let panning=false,frame=0,last=0,keys=new Set(),motion=null,pt=new Map(),badgeTimer
 const label=y=>y===2026?'Сегодня':y
 const colorPin={tram85:'TramFront',tram07:'TramFront',school:'BookOpen',white:'Castle',kutum1894:'Camera',lapshin:'Film',wood:'Castle',stone:'Castle',salute:'Ship',trade:'Ship',razin:'ScrollText',domes:'Church',india:'Landmark',bees:'Feather',river:'Feather',canal:'Ship',square:'Landmark',moon:'Feather',photo:'Camera',pier:'Ship',nik:'BookOpen',tram:'TramFront',clock:'Clock3',nansen:'Camera',bridge:'Camera',advert:'ScrollText',film:'Film',opera:'Landmark'}
-const shortTitle={arcade:'Автоматы · 1985',alchiki:'Альчики · 1904',arkadia:'«Аркадия» · 1900',modern:'«Модерн» · 1909',oktyabr:'«Октябрь» · 1975',arkadia75:'«Аркадия» · 1975',enemyplan:'План · 1942',smoke:'Дым · 1942',ferry:'Паром · 1942',hospital:'Госпиталь · 1942',canalbomb:'Канал · 1942',tram85:'Трамвай · 1985',tram07:'Победы · 2007',school:'Училище · 1896',water:'Стрелка · 1880',market:'Исады · 1896',bank:'Банк · 1912',rail:'Вокзал · 1909',canal:'Канал · 1817',canalwork:'Канал · 1810',drain:'Канал · 1744',white:'Белый город · 1722',kutum1894:'Кутум · 1894',razin:'Разинцы · 1670',film:'«Не может быть!»',domes:'Успенский собор',bees:'Дюма · 1858',nansen:'Фото · 1925',salute:'Олеарий · 1636',india:'Паллас · 1793',clock:'Часы · 1912',stone:'Красные ворота',tram:'Трамвай · 1900',pier:'Пристань · 1890',photo:'Площадь · 1864',wood:'Крепость · 1558',moon:'На Волге · 1858',bridge:'Кутум · 1925',nik:'Никольская · 1896'}
+const shortTitle={slony:'Слоны · 1740',pisemsky:'Писемский · 1856',maidan:'Кулачный бой · 1867',nochleg:'Форпост · 1894',likhachev:'Лихачёв · 1933',plotiki:'Плотики · 1950-е',gigiena:'«Гигиена» · 1970-е',talysh:'Мечеть «Бакы» · 2023',arcade:'Автоматы · 1985',alchiki:'Альчики · 1904',arkadia:'«Аркадия» · 1900',modern:'«Модерн» · 1909',oktyabr:'«Октябрь» · 1975',arkadia75:'«Аркадия» · 1975',enemyplan:'План · 1942',smoke:'Дым · 1942',ferry:'Паром · 1942',hospital:'Госпиталь · 1942',canalbomb:'Канал · 1942',tram85:'Трамвай · 1985',tram07:'Победы · 2007',school:'Училище · 1896',water:'Стрелка · 1880',market:'Исады · 1896',bank:'Банк · 1912',rail:'Вокзал · 1909',canal:'Канал · 1817',canalwork:'Канал · 1810',drain:'Канал · 1744',white:'Белый город · 1722',kutum1894:'Кутум · 1894',razin:'Разинцы · 1670',film:'«Не может быть!»',domes:'Успенский собор',bees:'Дюма · 1858',nansen:'Фото · 1925',salute:'Олеарий · 1636',india:'Паллас · 1793',clock:'Часы · 1912',stone:'Красные ворота',tram:'Трамвай · 1900',pier:'Пристань · 1890',photo:'Площадь · 1864',wood:'Крепость · 1558',moon:'На Волге · 1858',bridge:'Кутум · 1925',nik:'Никольская · 1896'}
 const pins=stories.filter(s=>s.x!=null).map(s=>{
  let b=document.createElement('button');b.title=s.title+' · '+s.y;b.className='pin';b.setAttribute('aria-label',b.title)
  b.innerHTML=icon(colorPin[s.id]||'MapPin',17)+'<span></span>';b.lastChild.textContent=shortTitle[s.id]||s.title
@@ -1485,8 +1485,8 @@ function beside(s,{yaw,d,map}){
  const down=mobile()?d*(map?.16:.33):0
  return {x:(s.x??0)-Math.cos(yaw)*offset+Math.sin(yaw)*down,z:(s.z??0)+Math.sin(yaw)*offset+Math.cos(yaw)*down}
 }
-// Buildings with a front worth seeing: distance and the side to look from.
-const aim={arcade:[88,-2.6],alchiki:[150,-1.05,.47],arkadia:[86,1.15],modern:[80,-2.7],oktyabr:[88,-2.6],arkadia75:[86,2.05]}
+// Where the side matters: a front worth seeing, or the city beyond an empty field. Distance, side, tilt.
+const aim={slony:[560,-1.75,.2],nochleg:[330,-1.95,.24],plotiki:[330,-1.75,.24],maidan:[620,.12,.2],arcade:[88,-2.6],alchiki:[150,-1.05,.47],arkadia:[86,1.15],modern:[80,-2.7],oktyabr:[88,-2.6],arkadia75:[86,2.05]}
 function focusSpot(s){
  if(s.id==='white'){
   const v=fortressView()
