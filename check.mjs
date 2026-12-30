@@ -4,6 +4,16 @@ import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {eras,stories} from './src/stories.js'
+import {spawn} from 'node:child_process'
+// Four parts run at the same time, each in its own process: `node check.mjs 2` runs one.
+// A block names its part, long ones apart. Code outside the blocks runs in every part.
+const parts=4,only=+process.argv[2]
+if(!process.argv[2]){
+ const codes=await Promise.all(Array.from({length:parts},(_,n)=>new Promise(done=>spawn(process.execPath,[process.argv[1],n+1],{stdio:'inherit'}).on('close',code=>{if(code!==0)console.error('Part '+(n+1)+' failed');done(code)}))))
+ process.exit(codes.every(c=>c===0)?0:1)
+}
+assert(only>=1&&only<=parts&&Number.isInteger(only),'parts are 1 to '+parts)
+const part=n=>{assert(n>=1&&n<=parts);return n===only}
 const require=createRequire(import.meta.url)
 const json=name=>JSON.parse(fs.readFileSync(name,'utf8'))
 const read=name=>fs.readFileSync(name,'utf8')
@@ -75,7 +85,7 @@ for(let y of [1900,1925,1975,1985,2007]){
  assert.equal(wheels.length,y<1952?4:8)
  assert.equal(gauge(y),y===1900||y===1925?1:1.524)
 }
-console.log({dates:dates.length,registered:A.houses.length,appearances,stories:stories.length,events:events.length,sources:ids.size})
+if(part(4))console.log({dates:dates.length,registered:A.houses.length,appearances,stories:stories.length,events:events.length,sources:ids.size})
 
 // Every gallery entry uses a real line in metres, not a local animation loop.
 const {fleet,byCar,network,lineFor,train,layTrack}=load('railway')
@@ -139,7 +149,7 @@ for(const car of fleet){
  assert.equal(stack,0)
 }
 assert.equal(placements.size,6)
-console.log({trams:fleet.length,poses:samples,suspensionTypes:placements.size})
+if(part(4))console.log({trams:fleet.length,poses:samples,suspensionTypes:placements.size})
 
 // Validate the same paths used by the on-screen stop buttons and camera.
 const {timetable}=load('journey')
@@ -196,7 +206,7 @@ for(const y of [1896,1900,1918,1958,1965,1967,1970,1975,1985,1991,2003,2026]){
 // From 1975 on most assumed houses have given way to houses with a year.
 assert(contexts[1970]>5000&&contexts[1975]>3500&&contexts[1985]>3500)
 assert.equal(contexts[2026],0)
-console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})
+if(part(4))console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})
 
 const {portraits,atYear,historicFigure,likenesses}=load('portraits')
 const {people,guides,walks,buildingsByPerson}=load('cityLife')
@@ -264,10 +274,10 @@ for(const [key,first] of [[3618,1909],[16536,1885],[3673,1919]]){
   assert.equal(home[0].a,footprint(D,key))
  }
 }
-console.log({people:people.length,figures:Object.keys(portraits).length,images:Object.keys(likenesses).length,audio:sounds.size})
+if(part(4))console.log({people:people.length,figures:Object.keys(portraits).length,images:Object.keys(likenesses).length,audio:sounds.size})
 
 // Dated churches, mosques and bridges appear in their first year, not before.
-{
+if(part(1)){
  const {temples,bridges}=load('dated'),{inside,waterAt,isWater,banks,lineDistance}=load('fortifications'),{scatter}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  // Shared area in square metres, sampled at half a metre.
@@ -330,7 +340,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // Shapes of the mosques and churches by year, crossings of the canal.
-{
+if(part(4)){
  const {temples,formOf,crossings,crossingsAt}=load('dated'),{sizes,buildTemple,crossing,sites}=load('temples'),{inside,waterAt}=load('fortifications')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const forms={
@@ -403,7 +413,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // The walk uses shared years, stable lots, non-degenerate framing and real archive keys.
-{
+if(part(4)){
  const {trail,years,angles,nikRoute}=load('volgaWalk')
  const {nikSites}=load('nikolskayaLots')
  const {landmark}=load('model')
@@ -504,7 +514,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 
 // Both renderers must follow the same dated openings, including the missing
 // bell tower and the interruption of the southern wall before the 1840s.
-{
+if(part(4)){
  const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
  const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
@@ -563,7 +573,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({fortDates:years.length,gates:gates.length})
 }
 // The White Town by the plans of 1777, 1810 and 1820, and its lost churches.
-{
+if(part(2)){
  const {plan,planYear,covered,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside}=load('fortifications'),{town}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const smaller=(a,k=.9)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0);return p.flatMap(v=>[x+(v[0]-x)*k,z+(v[1]-z)*k])}
@@ -628,7 +638,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({whiteTown:count,churchTriangles:triangles})
 }
 // Streets of Mahalla and Kriusha 1871–1957, two churches and the houses beyond the plan of 1871.
-{
+if(part(2)){
  const {kriusha,kriushaAt}=load('kriusha'),{churchesAt,footprints}=load('whitetown'),{inside,lineDistance,waterAt}=load('fortifications'),{crossing}=load('temples'),{crossingsAt}=load('dated')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=r=>r[5]<=-20000,count={}
  const along=(p,step)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step)||1;return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n,Math.atan2(v[1]-u[1],v[0]-u[0])])})
@@ -667,7 +677,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({kriusha:count,returned:gone.length})
 }
 // People of 1896-1900: on land, clear of houses, walls, rails, streets and posed figures.
-{
+if(part(2)){
  const {groups,members,floor,folk,passer,harnessed}=load('folk'),{roles}=load('people'),{inside,lineDistance,waterAt,isWater,defensesAt}=load('fortifications')
  const {network,exclusion}=load('railway'),{Kit}=load('figures'),T=require('three')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),count={}
@@ -736,7 +746,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  assert(Math.abs(camels/6000-1/6)<.02&&Math.abs(cast/6000-1/4)<.02&&Math.abs(home/6000-1/2)<.03)
  console.log({folk:count,camels:camels/6000})
 }
-{
+if(part(4)){
  const {plates,pose,cameraFrame}=load('plateViews')
  const {trail}=load('volgaWalk'),{network}=load('railway')
  assert.equal(plates.length,3)
@@ -777,7 +787,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // Both static editions must work without third-party translation or speech services.
-{
+if(part(4)){
  const {runInNewContext}=await import('node:vm')
  const {latin}=await import('./locales/addresses.js')
  assert.equal(latin('Никольская улица 7/12'),'Nikolskaya Street 7/12')
@@ -854,7 +864,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // A tour stop must retain its photo, both languages, master ID and matching media.
-{
+if(part(4)){
  const guide=json('src/nansen/guide.json'), labels=json('src/nansen/labels.json')
  assert.deepEqual(guide.map(r=>r.n),[224,225,226,227,228,230,231,232,233,234,235,236,237,238,239])
  const motion=read('src/nansen/motion.js')
@@ -915,7 +925,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  }
  console.log({tour:'Nansen',frames:guide.length,languages:2,narrations:30,located:13,motionMasks:masks.length,animatedClips:clips.length})
 }
-{
+if(part(4)){
  const {sharpness,ratios}=load('sharpness')
  assert.deepEqual(ratios(1,1440,900),[1,1]);assert.deepEqual(ratios(1.6,1440,900),[1.6,1.6])
  assert.deepEqual(ratios(3,390,844),[1.6,2.5]);assert.deepEqual(ratios(2,1440,900),[1.6,2])
@@ -941,21 +951,21 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // Every year from 1809 to 1925 has streets with carts, and none before.
-{
+if(part(4)){
  const {hasCarts}=load('streets'),on=y=>roadsAt(y,D).filter(r=>!r[1]&&r[0]*(y<1817?.52:1)>=6&&hasCarts(y,r[4])).length
  for(const y of [1810,1817,1838,1858,1862,1896,1925])assert(on(y)>0,'no carts in '+y)
  for(const y of [1722,1793,1808,1930,1950])assert.equal(on(y),0,'carts in '+y)
  assert(!hasCarts(1925,'Соборная')&&hasCarts(1912,'Соборная')&&!hasCarts(1858,''))
 }
 // Every cart can be drawn, with and without a passenger.
-{
+if(part(4)){
  const {Kit,cart}=load('figures'),T=require('three')
  for(const y of [1810,1858,1896])for(const load of ['sacks','bales','barrel','melons','carriage','droshky'])for(let id=1;id<9;id++){
   const k=new Kit(new T.Group());cart(k,id,y,3,2,true,true,{load});assert.equal(k.depth,0);assert(Object.values(k.parts).some(p=>p.count));k.dispose()
  }
 }
 // A planted foot stays where it is, whoever walks and whatever the year.
-{
+if(part(4)){
  const {Kit,person,animal,eraOf}=load('figures'),T=require('three')
  const slide=(draw,sole)=>{
   const k=new Kit(new T.Group());let feet=[],last=[],worst=0,planted=0
@@ -1040,7 +1050,7 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
 }
 // From 1975 on houses follow the years of how-old-is-this.house, and the undated
 // ones in 1985-2010 the satellite class of their place.
-{
+if(part(3)){
  const {files,readBase,builtIn,...register}=await import('./register/register.mjs'),F=files()
  // The counts below hold without corrections, so a corrected house does not fail them.
  const ready=register.compile(F),alone={...F,corrections:{houses:[]}},bare=register.compile(alone).houses
