@@ -723,12 +723,15 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  assert(drawn(1896)>200&&drawn(1900)>200)
  for(const y of dates.filter(y=>y<1896||y>1900))assert.equal(drawn(y),0,'people of 1896 in '+y)
  assert.equal(drawn(1896,{x:1867,y:3,z:900}),0);assert.equal(drawn(1896,eye,()=>false),0)
- let camels=0,cast=0,home=0
+ let camels=0,cast=0,home=0,cabs=0
  for(let n=0;n<6000;n++){
   camels+=harnessed(1896,n,n%2===1).animal==='camel'
   cast+=!!passer(1896,'Соборная',n);home+=!!passer(1896,'Бело-Мечетная и Кирочная',n,300)
-  for(const y of [1895,1901,2026])assert(passer(y,'Соборная',n)===null&&harnessed(y,n,true)===undefined)
+  for(const y of [1808,1862,1895,1901,2026])assert(passer(y,'Соборная',n)===null&&harnessed(y,n,true)===undefined)
+  cabs+=harnessed(1809,n,n%2===1).load==='droshky'
+  for(const y of [1810,1858])assert(harnessed(y,n,true).animal==='horse'&&!harnessed(y,n,true).driver)
  }
+ assert(Math.abs(cabs/6000-.6)<.03)
  assert(Math.abs(camels/6000-1/6)<.02&&Math.abs(cast/6000-1/4)<.02&&Math.abs(home/6000-1/2)<.03)
  console.log({folk:count,camels:camels/6000})
 }
@@ -936,6 +939,20 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  s=sharpness(n=>ratio=n);s.fit(1.5,1440,900);assert.equal(run(s,1,50,{loop:false}),0);run(s,40,50);assert.equal(ratio,1.5)
 }
 
+// Every year from 1809 to 1925 has streets with carts, and none before.
+{
+ const {hasCarts}=load('streets'),on=y=>roadsAt(y,D).filter(r=>!r[1]&&r[0]*(y<1817?.52:1)>=6&&hasCarts(y,r[4])).length
+ for(const y of [1810,1817,1838,1858,1862,1896,1925])assert(on(y)>0,'no carts in '+y)
+ for(const y of [1722,1793,1808,1930,1950])assert.equal(on(y),0,'carts in '+y)
+ assert(!hasCarts(1925,'Соборная')&&hasCarts(1912,'Соборная')&&!hasCarts(1858,''))
+}
+// Every cart can be drawn, with and without a passenger.
+{
+ const {Kit,cart}=load('figures'),T=require('three')
+ for(const y of [1810,1858,1896])for(const load of ['sacks','bales','barrel','melons','carriage','droshky'])for(let id=1;id<9;id++){
+  const k=new Kit(new T.Group());cart(k,id,y,3,2,true,true,{load});assert.equal(k.depth,0);assert(Object.values(k.parts).some(p=>p.count));k.dispose()
+ }
+}
 // A planted foot stays where it is, whoever walks and whatever the year.
 {
  const {Kit,person,animal,eraOf}=load('figures'),T=require('three')
