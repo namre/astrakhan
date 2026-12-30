@@ -11,7 +11,7 @@ import {canalWorks} from './dig'
 import {works42,planned42} from './city1942'
 import {works58,postwar,square} from './city1958'
 import {frontViews,details,lineSide} from './stops'
-import {core,belt,defensesAt,stores,nikAngle,floodAt,lineDistance,isWater,waterAt} from './fortifications'
+import {core,belt,defensesAt,stores,nikAngle,watersAt,lineDistance,waterAt} from './fortifications'
 import {Kit} from './figures'
 import {neighbourhoods,settle} from './tiles'
 import {buildTown} from './whitetown'
@@ -20,7 +20,7 @@ import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
-import {kalmykBazaar,nogaiCamp} from './bazaar'
+import {cossackFair,kalmykBazaar,nogaiCamp} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
@@ -595,7 +595,7 @@ function blindTower(x,z,id,year){
    const u=(l-1.26)*(i/(n-1)-.5)
    box(...p(u,r-.56),h,1.26,1.39,1.72,trim,a)
    if(i>0&&i<n-1)box(...p(u,r+.07),h+.35,.09,.21,.7,blue,a)
-   if(crimea&&(year<1750||year>=1974))box(...p(u,r+.076),h-.96,.15,1.67,.43,0x38727f,a)
+   if(crimea&&(year<1750||year>=1958))box(...p(u,r+.076),h-.96,.15,1.67,.43,0x38727f,a)
   }
   const holes=crimea?[[2.15,0],[6.3,-2.61],[6.3,2.61],[10.23,-3.39],[10.23,3.39]]:
     grain?[[3.64,0],[7.25,-2.41],...(j===1?[[7.25,2.41]]:[])]:[[2.56,0],[7.53,-2.32],[7.53,2.32]]
@@ -604,7 +604,9 @@ function blindTower(x,z,id,year){
    arch(...p(u,r+.108),y+.24,.49,1.05,a,dark)
   }
  }
- if((year<1760||year>=1974)&&(grain||old||crimea)){
+ // The tents of the Crimean and the Zhitnaya towers were rebuilt first: in scaffolding
+ // on https://pastvu.com/p/362700 (1957), finished on 836658 and 836655 (1958-1960).
+ if((year<1760||year>=1974)&&(grain||old||crimea)||year>=1958&&(grain||crimea)){
   const r=w*.79
   lathe(x,z,H,[[0,r],[.3,r],[w*.73,r*.23]],year<1760?0x76513a:roof,4,PI/4)
   lathe(x,z,H+w*.73,[[0,r*.225],[1.24,r*.23],[1.26,r*.32],[3.91,.094]],year<1760?0x684431:green,4,PI/4)
@@ -670,12 +672,29 @@ function artillery(x,z,year,teeth){
  }
  for(let i=start;i<M.n;i+=3)M.p[i]-=.117*(M.p[i+2]-z)
 }
+// The town water tower inside the east wall, north of the gate. Photographed in 1926-1929,
+// 1949 and 1958: https://pastvu.com/p/1252629, 467215, 161798. The place comes from the
+// bearings of two of them, to 10-15 m, the sizes to about 20 %. Neither the year it was
+// built nor the year it went is known, so it is drawn for the years of the pictures.
+export const waterTower={x:193,z:-12,from:1926,to:1962}
+function reservoir(year){
+ const {x,z,from,to}=waterTower
+ if(year<from||year>to)return
+ M.next()
+ const a=.12,shaft=year<1940?0x9a5f4a:0xd9d2c3,tank=year<1958?0x7f6a52:0xd6d0c4
+ box(x,z,0,10,10,19.6,shaft,a);box(x,z,19.6,13,13,1.5,0xb7ae9e,a)
+ box(x,z,21.1,11.6,11.6,11,tank,a);box(x,z,32.1,12.6,12.6,.5,0x55504b,a)
+ for(let j=0;j<4;j++){
+  const b=a+j*PI/2,p=(u,v)=>[x+u*cos(b)-v*sin(b),z+u*sin(b)+v*cos(b)]
+  for(const y of [5,10,15])for(const s of [-.7,.7])box(...p(s,5.03),y,.5,.12,1.7,dark,b)
+ }
+}
 export function kremlin(year){
  const prev=M
  M=new Batch(720000)
  const d=defensesAt(year),wooden=d.wood
  outworks(d)
- easternShops(year)
+ easternShops(year);reservoir(year)
  if(year>=1710&&year<1777){
   // Trading courts and outskirts, separately from the military enclosure.
   for(let [x,z] of [[653,-35]]){
@@ -917,8 +936,7 @@ export function buildScene(canvas,D){
    ground.quad([x,-.14,z],[x,-.14,z+400],[x+400,-.14,z+400],[x+400,-.14,z],year<1710?0xadab71:0xc8b086)
   }
   put(ground)
-  for(const [canal,ar] of D.w)if(isWater(year,canal,ar))flat(sea,ar,.02,0xffffff)
-  for(let shape of floodAt(year))flat(sea,[shape],.1,0xffffff)
+  for(const {rings,over} of watersAt(year,D))flat(sea,rings,over?.1:.02,0xffffff)
   if(['cut','blocked','works'].includes(canalAt(year))){
    const channel=channelPath
    for(let j=2;j<channel.length;j+=2){
@@ -936,7 +954,7 @@ export function buildScene(canvas,D){
   const buildings=cinemaBlock(buildingsAt(year,D,roads),year)
   // Houses beyond the plans and photographs and the added monuments are new to the street
   // scenes up to 2010, so are the houses of 1942: no tree or passer-by stands inside them.
-  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
+  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='gone'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   const wet=waterAt(year,D)
   decks=bridgesAt(year,roads);wetAt=wet;stood=null
@@ -1112,6 +1130,7 @@ export function buildScene(canvas,D){
   works58(period,year,D,skiff)
   kalmykBazaar(period,year)
   nogaiCamp(period,year)
+  cossackFair(period,year)
   gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)
