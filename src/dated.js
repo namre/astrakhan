@@ -38,6 +38,12 @@ export const temples=new Map([
  [526,{from:1909,at:'Бакинская улица 141',source:'https://nosh-i.livejournal.com/158388.html',phases:[
   {from:1909,form:'whole',source:arkanon+'kriuschinskayamosque',guess:'drawn after the restoration project, 1932-2004 not documented'}]}],
  [522,{from:1909,at:'Бакинская улица 141',source:'https://nosh-i.livejournal.com/158388.html',part:526}],
+ // Not a temple, but the same case: a cinema that changed its face twice. `listed`:
+ // also in register/monuments.json, assumed houses give way to it.
+ [1818,{from:1909,listed:true,height:14,at:'улица Молодой Гвардии 2/13',source:'https://kaspyinfo.ru/news/gorod/91333',phases:[
+  {from:1909,form:'modern',source:'https://pastvu.com/p/197398',guess:'the outline, the street it faces, colour, everything behind the front'},
+  {from:1955,form:'columns',source:'https://pastvu.com/p/929992',guess:'1955 or 1956, colour, everything behind the front'},
+  {from:1971,form:'ribbon',source:'https://pastvu.com/p/1147166',guess:'between 1969 and 1973 by different sources, how far the building goes on into the neighbouring outlines; the works since 2022 are not shown'}]}],
  [4598,{from:1892,at:'Казанская улица 100/107',source:kirche,phases:[
   {from:1892,form:'church',source:kirche,guess:'the tower at the west end'},
   {from:1941,form:'flats',source:kirche}]}],

@@ -10,6 +10,7 @@ import {planYear,planRoads,planLots} from './whitetown'
 import {kriushaAt,paved,absent} from './kriusha'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
+import {lostLots} from './leisure'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
 export {recordByIndex}
@@ -154,10 +155,10 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   }
   if(yr?stage==='absent':year<2011)continue
   const style=phase(i,year)
-  let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:heightOf(i,D)
+  let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:temples.get(i)?.height||heightOf(i,D)
   if(i===2685&&year<=1925)height=16.1
   if(style==='court')height=4.3
-  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref||by==='monument'?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
+  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref||by==='monument'||temples.get(i)?.listed?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
   if(special){
    let xs=a.filter((v,j)=>j%2===0),zs=a.filter((v,j)=>j%2===1)
    blocking.push([Math.min(...xs)-9,Math.min(...zs)-8,Math.max(...xs)+9,Math.max(...zs)+8])
@@ -188,7 +189,9 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
- return year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
+ out=year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
+ const lost=lostLots(year)
+ return lost.length?[...yieldTo(out,lost),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.
 const always=new Set(['project','correction','monument','osm'])

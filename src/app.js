@@ -180,7 +180,7 @@ $('#wallDates').onclick=()=>wallPanel(year)
 let panning=false,move=0,frame=0,last=0,keys=new Set(),motion=null,pt=new Map(),badgeTimer
 const label=y=>y===2026?'Сегодня':y
 const colorPin={tram85:'TramFront',tram07:'TramFront',school:'BookOpen',white:'Castle',kutum1894:'Camera',lapshin:'Film',wood:'Castle',stone:'Castle',salute:'Ship',trade:'Ship',razin:'ScrollText',domes:'Church',india:'Landmark',bees:'Feather',river:'Feather',canal:'Ship',square:'Landmark',moon:'Feather',photo:'Camera',pier:'Ship',nik:'BookOpen',tram:'TramFront',clock:'Clock3',nansen:'Camera',bridge:'Camera',advert:'ScrollText',film:'Film',opera:'Landmark'}
-const shortTitle={enemyplan:'План · 1942',smoke:'Дым · 1942',ferry:'Паром · 1942',hospital:'Госпиталь · 1942',canalbomb:'Канал · 1942',tram85:'Трамвай · 1985',tram07:'Победы · 2007',school:'Училище · 1896',water:'Стрелка · 1880',market:'Исады · 1896',bank:'Банк · 1912',rail:'Вокзал · 1909',canal:'Канал · 1817',canalwork:'Канал · 1810',drain:'Канал · 1744',white:'Белый город · 1722',kutum1894:'Кутум · 1894',razin:'Разинцы · 1670',film:'«Не может быть!»',domes:'Успенский собор',bees:'Дюма · 1858',nansen:'Фото · 1925',salute:'Олеарий · 1636',india:'Паллас · 1793',clock:'Часы · 1912',stone:'Красные ворота',tram:'Трамвай · 1900',pier:'Пристань · 1890',photo:'Площадь · 1864',wood:'Крепость · 1558',moon:'На Волге · 1858',bridge:'Кутум · 1925',nik:'Никольская · 1896'}
+const shortTitle={arkadia:'«Аркадия» · 1900',modern:'«Модерн» · 1909',oktyabr:'«Октябрь» · 1975',arkadia75:'«Аркадия» · 1975',enemyplan:'План · 1942',smoke:'Дым · 1942',ferry:'Паром · 1942',hospital:'Госпиталь · 1942',canalbomb:'Канал · 1942',tram85:'Трамвай · 1985',tram07:'Победы · 2007',school:'Училище · 1896',water:'Стрелка · 1880',market:'Исады · 1896',bank:'Банк · 1912',rail:'Вокзал · 1909',canal:'Канал · 1817',canalwork:'Канал · 1810',drain:'Канал · 1744',white:'Белый город · 1722',kutum1894:'Кутум · 1894',razin:'Разинцы · 1670',film:'«Не может быть!»',domes:'Успенский собор',bees:'Дюма · 1858',nansen:'Фото · 1925',salute:'Олеарий · 1636',india:'Паллас · 1793',clock:'Часы · 1912',stone:'Красные ворота',tram:'Трамвай · 1900',pier:'Пристань · 1890',photo:'Площадь · 1864',wood:'Крепость · 1558',moon:'На Волге · 1858',bridge:'Кутум · 1925',nik:'Никольская · 1896'}
 const pins=stories.filter(s=>s.x!=null).map(s=>{
  let b=document.createElement('button');b.title=s.title+' · '+s.y;b.className='pin';b.setAttribute('aria-label',b.title)
  b.innerHTML=icon(colorPin[s.id]||'MapPin',17)+'<span></span>';b.lastChild.textContent=shortTitle[s.id]||s.title
@@ -1356,6 +1356,8 @@ function beside(s,{yaw,d,map}){
  const down=mobile()?d*(map?.16:.33):0
  return {x:(s.x??0)-Math.cos(yaw)*offset+Math.sin(yaw)*down,z:(s.z??0)+Math.sin(yaw)*offset+Math.cos(yaw)*down}
 }
+// Buildings with a front worth seeing: distance and the side to look from.
+const aim={arkadia:[86,1.15],modern:[92,2.95],oktyabr:[98,2.75],arkadia75:[86,2.05]}
 function focusSpot(s){
  if(s.id==='white'){
   const v=fortressView()
@@ -1367,9 +1369,9 @@ function focusSpot(s){
   }
   fly(v,false);return
  }
- const map=view.map,sm=mobile(),d=map?limit(view.d,640,2460):s.x==null?2350:s.id==='wood'||s.id==='stone'?680:s.id==='smoke'?460:s.id==='enemyplan'?900:s.place==='Волга'?580:s.id==='rail'||s.id==='event-rail'?131:s.id?.startsWith('house-')?179:sm?340:311
- let yaw=map?0:s.place==='Волга'?-2.13:s.id==='rail'||s.id==='event-rail'?-1.84:s.id==='house-3010032002'?.23:.76
- let angle=map?1.57077:s.h>35?.25:.47
+ const map=view.map,sm=mobile(),near=!map&&aim[s.id],d=near?near[0]*(sm?1.35:1):map?limit(view.d,640,2460):s.x==null?2350:s.id==='wood'||s.id==='stone'?680:s.id==='smoke'?460:s.id==='enemyplan'?900:s.place==='Волга'?580:s.id==='rail'||s.id==='event-rail'?131:s.id?.startsWith('house-')?179:sm?340:311
+ let yaw=map?0:near?near[1]:s.place==='Волга'?-2.13:s.id==='rail'||s.id==='event-rail'?-1.84:s.id==='house-3010032002'?.23:.76
+ let angle=map?1.57077:near?.3:s.h>35?.25:.47
  fly({...beside(s,{yaw,d,map}),yaw,angle,d,h:map?0:s.h*.56,map,walk:false},false)
 }
 function story(s){

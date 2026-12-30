@@ -4,6 +4,7 @@ import * as T from 'three'
 import earcut from 'earcut'
 import {temples,formOf,crossingsAt} from './dated'
 import {overRoad,crossingRise} from './bridges'
+import {cinema,lostAt,summerTheatre} from './leisure'
 const {PI,sin,cos,hypot,atan2}=Math
 // Levels by drawing or photo and how each is known. stated: printed in a source
 // or on a drawing. scaled: measured off a drawing with printed levels. estimate:
@@ -398,7 +399,7 @@ function kriusha(){
  s.lathe(m,0,[[l.shaft+.3,1.5],[24.7,1.65],[25.7,1.7],[26.5,1.45],[27.2,.7],[27.7,.3]],pale,12);s.crescent(m,0,27.6,l.crescent,.45)
  return s
 }
-const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha}
+const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,1818:cinema}
 export const buildTemple=(key,year,D)=>builders[key](formOf(key,year),D.b[key][2])
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking
 // trestles. Where a road runs along the ground it stays flat, and a bridge that
@@ -441,6 +442,7 @@ export function sites(year,D,roads,deckAt){
  for(const [key,{phases}] of temples)if(phases&&year>=phases[0].from&&formOf(key,year)){
   const [x,z]=D.b[key][2];list.push({x,z,make:()=>buildTemple(key,year,D).mesh()})
  }
+ for(const {x,z,key} of lostAt(year))list.push({x,z,key,make:()=>summerTheatre().mesh()})
  for(const c of crossingsAt(year))list.push({x:c[1],z:c[2],make:()=>crossing(c,roads,deckAt).mesh()})
  return list
 }
