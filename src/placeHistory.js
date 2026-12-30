@@ -3,6 +3,7 @@ import {cinemaDates} from './cinemaHistory'
 // One identity per site, independently of the year or the date of a photograph.
 // aliases is bilingual search metadata. Display strings come from the locale build.
 import aliases from './placeAliases.json'
+import {monuments as statues} from './monuments20'
 import {trail,nikRoute} from './volgaWalk'
 import {catalogue} from './layers'
 import {contains} from './addressBook'
@@ -21,14 +22,14 @@ export const archivePlace=ref=>byRecord.get(ref)
 const at=(x,z)=>x+','+z
 const unique=items=>[...new Set(items)]
 const named=(items,ids)=>ids.map(id=>items.find(row=>row.id===id))
-function add(id,{key,name,address,point,nik,walk,church,dates=[],events=[],tales=[],visitors=[],records=[]}={}){
+function add(id,{key,name,address,point,nik,walk,church,about,dates=[],events=[],tales=[],visitors=[],records=[]}={}){
  const house=key!=null?catalogue.find(r=>r[0]===key):undefined
  const [x,z]=point||house?.slice(7,9)||walk?.detail||nik.scenes[0].focus
  const here=unique([...visitors,...(house?people.filter(p=>buildingsByPerson[p.id]===key).map(p=>p.id):[])])
  const all=[...walk?.scenes||[],...nik?.scenes||[]]
  const scenes=[...new Map(all.map(row=>[row.year,row])).values()].sort((a,b)=>a.year-b.year)
  const spot={
-  id,key,x,z,house,nik,walk,church,scenes,
+  id,key,x,z,house,nik,walk,church,about,scenes,
   name:name||house?.[4]||walk?.name||nik.name,
   address:address||house?.[6]||'',
   aliases:unique([...(aliases[id]||[]),house?.[4],house?.[6],nik?.name,walk?.name].filter(Boolean)),
@@ -167,6 +168,9 @@ home('ulyanov','Дом Ульяновых')
 for(const [x,z] of [[51,-235],[57,-230]])byPoint.set(at(x,z),historyPlace('site-ulyanov'))
 home('dogadin','Дом Павла Догадина',23221)
 home('kustodiev','Духовная семинария',1821)
+
+for(const m of statues)add('mon-'+m.id,{name:m.name,address:m.address,point:[m.x,m.z],about:{fact:m.fact,sources:[...m.source,...m.photo]},
+ dates:m.dates||[m.from]})
 
 // No nearest-neighbour matching. Exact gazetteer locations (including courtyards)
 // take precedence. Only accept point containment when a single known site fits.

@@ -6,6 +6,7 @@ import {temples,formOf,crossingsAt} from './dated'
 import {overRoad,crossingRise} from './bridges'
 import {lostAt,summerTheatre} from './leisure'
 import {footprint} from './layers'
+import {shrines} from './shrines20'
 const {PI,sin,cos,hypot,atan2}=Math
 // Levels by drawing or photo and how each is known. stated: printed in a source
 // or on a drawing. scaled: measured off a drawing with printed levels. estimate:
@@ -406,7 +407,11 @@ function kriusha(){
  return s
 }
 const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,24068:waterworks,4413:pavilion,4634:presentation}
-export const buildTemple=(key,year,D)=>builders[key](formOf(key,year),footprint(D,key))
+// The Black mosque before its rebuilding and the shrines without a builder here are in shrines20.js.
+export function buildTemple(key,year,D){
+ const form=formOf(key,year),build=key===525&&form!=='new'?shrines[key]:builders[key]||shrines[key]
+ return build(form,footprint(D,key))
+}
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking
 // trestles. Where a road runs along the ground it stays flat, and a bridge that
 // the road layer already draws only gets its railings, at the height of that deck.
@@ -492,7 +497,7 @@ function opera(form,plan){
 // The church of the Transfiguration on the right bank, after photographs of 1984 and
 // of today. West front with the bell tower, the quadruple with five domes behind.
 function saviour(form,plan){
- const s=new Solid(-2350,-337.5,.06),l=L(23931),blue=0x2f62c4,sky=0x8fc4e2,full=form==='domes',roof=full?blue:0x4f7f62,cap=full?0x3a3034:roof
+ const s=new Solid(-2350,-337.5,.06),l=L(23931),blue=0x2f62c4,sky=0x8fc4e2,full=form==='domes',shorn=form==='shorn',roof=full?blue:0x4f7f62,cap=full?0x3a3034:roof
  s.outline(plan,0,l.eaves,white);s.outline(plan,l.eaves-.5,.5,trim,roof)
  s.roof(-1.6,-.2,27,20.4,l.eaves,2.6,roof,0,5,white)
  plan.forEach((_,i)=>{if(i<5){const p=s.local(plan),[u,v]=p[i],[U,V]=p[(i+1)%5],n=Math.floor(hypot(U-u,V-v)/4.6);if(n)s.side(plan,i,1.9,i?n:2,i?4.6:11.6,1.5,2.7,'r',.3,glass,sky)}})
@@ -505,8 +510,8 @@ function saviour(form,plan){
   const y=u?l.quad-.8:l.quad+.4,h=u?2.3:3.2
   s.lathe(q+u,v,[[y,r],[y+h,r],[y+h,r*1.12]],white,8)
   if(full)s.lathe(q+u,v,[[y+h,r*1.05],[y+h+r*.7,r*1.5],[y+h+r*1.5,r*1.1],[y+h+r*2.4,.12]],cap,8)
-  else s.lathe(q+u,v,[[y+h,r*1.15],[y+h+r*.9,.1]],cap,8)
-  s.cross(q+u,v,y+h+r*(full?2.3:.8),u?1.5:2.1)
+  else s.lathe(q+u,v,[[y+h,r*1.15],[y+h+r*(shorn?.1:.9),.1]],cap,8)
+  if(!shorn)s.cross(q+u,v,y+h+r*(full?2.3:.8),u?1.5:2.1)
  }
  const w=-10.6
  s.box(w,0,0,6.2,6.6,9.3,white);s.roof(w,0,6.4,7,9.1,1.1,roof,0,0,white)
@@ -515,7 +520,7 @@ function saviour(form,plan){
  if(full){
   s.lathe(w,0,[[l.belfry,3.4],[l.tent,.55],[l.tent+.6,.55]],blue,8,PI/8);s.ring(w,0,17.2,2.75,4,PI/4,.7,1.3,'g',.15,glass,white)
   s.lathe(w,0,[[l.tent+.5,.6],[l.tent+1,1],[l.tent+1.6,.75],[l.tent+2.4,.1]],cap,8);s.cross(w,0,l.tent+2.3,l.cross-l.tent-2.3)
- }else{s.lathe(w,0,[[l.belfry,3.9],[l.caps,.15]],roof,8,PI/8);s.cross(w,0,l.caps-.1,2.1)}
+ }else{s.lathe(w,0,[[l.belfry,3.9],[shorn?l.belfry+.5:l.caps,.15]],roof,8,PI/8);if(!shorn)s.cross(w,0,l.caps-.1,2.1)}
  return s
 }
 // The Presentation church after photographs of the 1950s and 2000s on the page of its
