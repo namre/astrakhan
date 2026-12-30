@@ -10,7 +10,7 @@ import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {works42,planned42} from './city1942'
 import {frontViews,details,lineSide} from './stops'
-import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater,waterAt} from './fortifications'
+import {core,belt,defensesAt,stores,nikAngle,floodAt,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
 import {neighbourhoods,settle} from './tiles'
 import {buildTown} from './whitetown'
@@ -19,6 +19,7 @@ import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
+import {kalmykBazaar} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
@@ -915,7 +916,7 @@ export function buildScene(canvas,D){
   }
   put(ground)
   for(const [canal,ar] of D.w)if(isWater(year,canal,ar))flat(sea,ar,.02,0xffffff)
-  if(year<1817)for(let shape of banks.slice(0,year<1744?3:1))flat(sea,[shape],.1,0xffffff)
+  for(let shape of floodAt(year))flat(sea,[shape],.1,0xffffff)
   if(['cut','blocked','works'].includes(canalAt(year))){
    const channel=channelPath
    for(let j=2;j<channel.length;j+=2){
@@ -1104,6 +1105,7 @@ export function buildScene(canvas,D){
   roadside(period,year,D,tree)
   canalWorks(period,year)
   works42(period,year)
+  kalmykBazaar(period,year)
   gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)

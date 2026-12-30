@@ -294,7 +294,7 @@ if(part(4))console.log({people:people.length,figures:Object.keys(portraits).leng
 
 // Dated churches, mosques and bridges appear in their first year, not before.
 if(part(1)){
- const {temples,bridges}=load('dated'),{inside,waterAt,isWater,banks,lineDistance}=load('fortifications'),{scatter}=load('model')
+ const {temples,bridges}=load('dated'),{inside,waterAt,isWater,floodAt,lineDistance}=load('fortifications'),{scatter}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  // Shared area in square metres, sampled at half a metre.
  const common=(a,b)=>{
@@ -343,7 +343,7 @@ if(part(1)){
  for(const y of [1975,1985,2003])for(const p of tracksAt(y))for(const [x,z] of pairs(p))clear(x,z,'track '+y)
  const wetBy={}
  for(const y of dates){
-  const fast=waterAt(y,D),shapes=[...D.w.filter(w=>isWater(y,...w)).map(w=>w[1]),...y<1817?banks.slice(0,y<1744?3:1).map(a=>[a]):[]].map(r=>r.map(pairs))
+  const fast=waterAt(y,D),shapes=[...D.w.filter(w=>isWater(y,...w)).map(w=>w[1]),...floodAt(y).map(a=>[a])].map(r=>r.map(pairs))
   // The indexed test must agree with the drawn outlines, holes included.
   const wet=(x,z)=>{const now=shapes.some(r=>r.filter(a=>inside(x,z,a)).length%2>0);assert.equal(fast(x,z),now);return now}
   let planted=0,dropped=0
@@ -353,6 +353,23 @@ if(part(1)){
   wetBy[y]=Math.round(dropped/4)
  }
  console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
+}
+
+// The Volga of 1793 and 1810 after the plans of 1786 and 1810.
+if(part(1)){
+ const {floodAt,waterAt,core,inside}=load('fortifications'),pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),found={}
+ for(const [y,n] of [[1670,3],[1744,1],[1793,1],[1810,1],[1817,0]])assert.equal(floodAt(y).length,n)
+ for(const y of [1793,1810]){
+  const wet=waterAt(y,D),flood=pairs(floodAt(y)[0]),houses=buildingsAt(y,D)
+  assert(core.every(([x,z])=>!wet(x,z)),'kremlin in water '+y)
+  const at=houses.filter(b=>pairs(b.a).some(([x,z])=>inside(x,z,flood)))
+  const lines=roadsAt(y,D).filter(r=>!r[1]&&pairs(r[2]).some(([x,z])=>inside(x,z,flood)))
+  found[y]=[at.map(b=>b.key+' '+b.kind),lines.map(r=>r[4]||r[2].slice(0,4).join())]
+ }
+ // The site of the later quarters: river, then a spit with a creek behind it, then town.
+ const at=(x,z)=>[1793,1810,1817].map(y=>waterAt(y,D)(x,z))
+ assert.deepEqual([at(-350,-150),at(-231,24),at(-1500,1100)],[[true,false,false],[false,true,false],[true,false,false]])
+ assert.deepEqual(found,{1793:[[],[]],1810:[[],[]]})
 }
 
 // The city of 1926-1957 off the plan of 1942.
@@ -712,7 +729,7 @@ if(part(4)){
 // Suburbs and kremlin yards before 1817: sourced, dated, on dry land and clear of the walls.
 if(part(4)){
  const {oldPlan,districtsAt,namedAt,oldTownLots}=load('oldTown'),F=load('fortifications')
- for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1817&&/^https:/.test(d.source)&&d.guess&&d.name,d.id)
+ for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1817&&/^https?:/.test(d.source)&&d.guess&&d.name,d.id)
  const count={}
  for(const y of [1558,1636,1670,1710,1722,1744,1793,1810,1817]){
   const lots=oldTownLots(y,D,roadsAt(y,D)),wet=F.waterAt(y,D),yards=lots.filter(b=>b.key<=-1000000)
@@ -1756,4 +1773,30 @@ if(part(4)){
   assert(cinemaHistory(year).sources.some(([url])=>url.startsWith('https://pastvu.com/p/')))
  }
  assert.equal(new Set(shapes.values()).size,3)
+}
+if(part(3)){
+ // Each game has a story to open it from and a file of its own in both languages.
+ const {games,gameOf}=load('games'),{bazaar}=load('bazaar')
+ const files=fs.readdirSync('src/games').filter(f=>!['shell.js','stage.js'].includes(f)).sort()
+ assert.deepEqual(files,Object.keys(games).map(id=>id+'.js').sort())
+ for(const [id,game] of Object.entries(games)){
+  assert(stories.some(s=>s.id===game.story)&&still.has(game.story)&&game.button,id)
+  assert.equal(gameOf(game.story),id)
+ }
+ const spot=stories.find(s=>s.id==='alchiki');assert.deepEqual([spot.x,spot.z],bazaar)
+ for(const root of ['docs/','docs/en/']){
+  assert.deepEqual(fs.readdirSync(root+'games').sort(),files)
+  const stamp=createHash('sha256');for(const f of files)stamp.update(fs.readFileSync(root+'games/'+f))
+  const app=read(root+'app.js')
+  assert(app.includes('"'+stamp.digest('hex').slice(0,12)+'"'),root+' asks for another build of the games')
+  assert(!app.includes('data-again'),'the games are fetched on demand')
+ }
+ for(const f of files)assert(!/[А-Яа-яЁё]/.test(read('docs/en/games/'+f)),f+' is not fully in English')
+ // The window of a game: loading may fail or be left, and only one game is open.
+ const {gameRoom}=load('games')
+ globalThis.document??={baseURI:'file:///nowhere/'}
+ let failed=0;const room=gameRoom({icon(){},changed(){},failed(){failed++}})
+ await room.start('nothing');assert(!failed&&!room.on)
+ await room.start('alchiki');assert(failed===1&&!room.on)
+ const late=room.start('alchiki');room.leave();await late;assert(failed===1&&!room.on)
 }
