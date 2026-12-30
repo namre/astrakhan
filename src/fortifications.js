@@ -92,16 +92,16 @@ export function defensesAt(y){
 const banks=[[-1350,-260,-280,-980,390,-1030,210,-375,50,-182,-207,-22,-480,170,-900,370],
  [227,514,281,443,368,389,459,391,505,426,505,566,449,627,371,655,275,620],
  [492,463,509,399,622,342,726,357,782,414,790,484,716,531,598,554,501,532]]
-// The river off the plans of 1786, 1810 and 1820 with both banks, and strips along the sandy spit
-// off those of 1836, 1884 and 1901. Built by research/volga/tools/shores.py, see KOSA.md for
-// what is assumed. No measured plan is older than 1786, so it serves the earlier years too.
-const river=y=>y<1798?'1786':y<1817?'1810':y<1828?'1820':'',strip=y=>y<1828||y>=1925?'':y<1871?'1836':y<1900?'1884':'1901'
+// The river by the plans of 1786, 1810, 1820, 1836, the 1870s and 1901. Built by
+// research/volga/tools/shores.py, see KOSA.md for what is assumed. No measured plan is older
+// than 1786, so it serves the earlier years too. Today's river returns with the sources of 1942.
+const rivers=[[1798,'1786'],[1817,'1810'],[1828,'1820'],[1871,'1836'],[1891,'1880'],[1926,'1901']],river=y=>rivers.find(([to])=>y<to)?.[1]
 // Today's harbour and ponds between the old banks were open river or sand.
 const later=([ring])=>ring.every((v,i)=>i%2?v>-1420&&v<2600:v>-2350&&v<-60)
 // Every water of a year. rings: the outline, then the islands in it. over: lies on top of others.
 export function watersAt(year,D){
- const own=shores[river(year)],now=D.w.filter(([canal,rings])=>isWater(year,canal,rings)&&!(own&&!canal&&(rings.length>5||later(rings))))
- const over=[...shores[strip(year)]||[],...(year<1744?banks:year<1777?banks.slice(0,1):[]).map(a=>[a])]
+ const own=shores[river(year)],now=D.w.filter(([canal,rings])=>isWater(year,canal,rings)&&!(own&&!canal&&(rings.length>5||year<1828&&later(rings))))
+ const over=(year<1744?banks:year<1777?banks.slice(0,1):[]).map(a=>[a])
  return [...now.map(w=>w[1]),...own||[]].map(rings=>({rings,over:false})).concat(over.map(rings=>({rings,over:true})))
 }
 // Streets aligned with the two axes of the old trade quarter.
