@@ -6,7 +6,7 @@ import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {frontViews,details,lineSide} from './stops'
-import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater} from './fortifications'
+import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
 import {quay} from './architecture'
 import {parade} from './parade'
@@ -15,6 +15,8 @@ import {kosa} from './kosa'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion} from './railway'
+import {sites} from './temples'
+import {formOf} from './dated'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
 import * as T from "three"
@@ -674,6 +676,13 @@ function strip(b,x,z,X,Z,w,h,k){
  const t=w/2/(Math.hypot(X-x,Z-z)||1),s=(Z-z)*t,v=(x-X)*t
  b.quad([x-s,h,z-v],[x+s,h,z+v],[X+s,h,Z+v],[X-s,h,Z-v],k)
 }
+// Draw every position in every year, so no other scenery moves with the shoreline.
+export function scatter(wet,plant,drop){
+ for(let i=0;i<670;i++){
+  const x=-2250+rand()*3000,z=-2930-.76*x+rand()*955,size=7+rand()*10
+  if(wet(x,z))drop(x,z,size);else plant(x,z,size)
+ }
+}
 export function buildScene(canvas,D){
  let rend=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
  rend.shadowMap.enabled=true;rend.shadowMap.type=T.PCFShadowMap;rend.shadowMap.autoUpdate=false
@@ -862,6 +871,7 @@ export function buildScene(canvas,D){
   put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
   for(const {key,a,h,kind,style} of buildings){
+   if(formOf(key,year))continue
    if(key===2685&&year<=1925){
     period.push(696.5,0,82.08,-Math.atan2(2,31),2.22)
     realSchool(period);period.pop()
@@ -891,7 +901,7 @@ export function buildScene(canvas,D){
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
    tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:tops[u],yards(key),type])
   }
-  grid=[...tiles.values()]
+  grid=[...tiles.values(),...sites(year,D,roads)]
   city.add(kremlin(year))
   // Static detail is batched per neighbourhood, so a close view can cull the rest.
   for(const build of [parade,nikolskaya,kosa]){
@@ -929,10 +939,8 @@ export function buildScene(canvas,D){
   historicFigure(period,year)
   period.end()
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
-  for(let i=0;i<670;i++){
-   let x=-2250+rand()*3000,z=-2930-.76*x+rand()*955
-   tree(x,z,7+rand()*10)
-  }
+  const seen=M,lost=new Batch()
+  scatter(waterAt(year,D),tree,(...a)=>{M=lost;tree(...a);M=seen})
   if(year>=1838&&year<=1864)for(let j=0;j<42;j++)for(let side of [-1,1])tree(-95+6*j,645-1.69*j+side*31,year===1838?2.75:6.4)
   if(year>=1900&&year<=1925){
    for(let j=0;j<3;j++)for(let i=0;i<32;i++)tree(-253+i*12.35,237+j*19-i*.43,5+rand()*4.5)
@@ -975,6 +983,7 @@ export function buildScene(canvas,D){
   sky.position.copy(camera.position)
   scene.fog.density=map?.000048:Math.min(.00091,(angle>.5?.34:.64)/d)
   for(const t of grid){const ds=Math.hypot(t.x-x,t.z-z);const vis=ds<Math.max(1460,d*1.18+480);
+   if(vis&&t.make&&!t.m)city.add(t.m=t.make())
    if(vis&&!t.m){let b=new Batch();for(const args of t.arr)house(b,...args);t.m=putTile(b)}
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
   const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
