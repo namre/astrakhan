@@ -20,7 +20,7 @@ import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
-import {kalmykBazaar,nogaiCamp} from './bazaar'
+import {cossackFair,kalmykBazaar,nogaiCamp} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
@@ -1112,6 +1112,7 @@ export function buildScene(canvas,D){
   works58(period,year,D,skiff)
   kalmykBazaar(period,year)
   nogaiCamp(period,year)
+  cossackFair(period,year)
   gardenBeds(period,year)
   riverbank(period,year,D)
   landings(period,year)
