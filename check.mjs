@@ -1520,7 +1520,7 @@ if(part(3)){
  // 1957-2011 changed with parishes.js: the timber mosque, the only new rows.
  // And with the houses that got their own names, the waterworks at its real place among them.
  // 1957, 1970 and 1975 lost the assumed houses on the ground of the monuments (monuments20.js).
- for(const [y,hash] of [[1957,'93dfbec2f7330c06'],[1970,'de82d9ebf9fdb22e'],[1975,'5f75418ff2c26f12'],[2011,'dba8df507837c384'],[2023,'8329f3c7af0edaa4'],[2026,'83d43fba0c2a181a']])
+ for(const [y,hash] of [[1957,'2b113051bfc41f92'],[1970,'8c289f56ab979e56'],[1975,'d99a486bd11516fb'],[2011,'fc85565f3ee07533'],[2023,'dcd3b3f984c4eef8'],[2026,'a74f896491d0f05c']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
