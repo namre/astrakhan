@@ -11,7 +11,7 @@ import {fleet,lineFor,byCar} from './railway'
 import {distance,dateOf,routeName,journey} from './journey'
 import chronicle from './chronicle.json'
 import {catalogue,modernSource,houseNote,buildingsAt} from './layers'
-import {heightOf,house as houseFacts,fields as houseFields,addFields,monuments,source as registerSource,yearOf,stageAt} from './register'
+import {heightOf,house as houseFacts,fields as houseFields,addFields,carded,yearOf,stageAt} from './register'
 import {occupied} from './satellite'
 import {houseUnder} from './pick'
 import {theatre,captions} from './theatre'
@@ -1012,12 +1012,12 @@ $('#rideView').onclick=()=>{
 const tramLink='<button class="cta" data-lib="Трамвай">'+icon('TramFront',16)+' Трамвай в фотографиях и схемах</button>'
 const momentRow=e=>'<button class="item" data-moment="'+e.id+'"><b>'+e.year+'</b><span>'+escape(e.title)+'<small>'+escape(e.place)+'</small></span>'+icon('ChevronRight',16)+'</button>'
 // Everyone who has a card: the catalogue at once, the other monuments of the register with
-// loadFacts(). number → {key: contour, id, name, date, street, x, z}. Only the catalogue has
-// a group and the year, only a monument may have a fact with its source.
+// loadFacts(). number → {key: contour, id, name, date, street, x, z}, for some a fact with its
+// source. Only the catalogue has a group and the year.
 const cards=new Map(catalogue.map(([key,id,group,start,name,date,street,x,z])=>[id,{key,id,group,start,name,date,street,x,z}]))
 const cardOf=key=>[...cards.values()].find(a=>a.key===key)
-// A list of a hundred «Жилой дом» says nothing, so such a house goes by its address.
-const nameless=a=>a.street&&/^(Жилой дом( с (магазином|лавками|хозяйственной пристройкой|лавками и хоз.+))?|Городская усадьба|Усадьба|Особняк|Лавка|Торговый корпус|Флигель|Общественное здание|Административное здание|Общежитие|Хозпостройка|Residential house( with .+)?|Town estate|Estate|Mansion|Shop|Commercial building|Wing|Public building|Administrative building|Hostel|Outbuilding|House with shops)$/.test(a.name)
+// Fifty rows «Жилой дом» say nothing, so in the list such a house goes by its address.
+const nameless=a=>a.street&&/^(Жилой дом( с (магазином|лавками|хозяйственной пристройкой|лавками и хоз.+))?|Городская усадьба|Усадьба|Особняк|Лавка|Торговый корпус|Флигель|Административное здание|Общежитие|Хозпостройка|Residential house( with .+)?|Town estate|Estate|Mansion|Shop|Commercial building|Wing|Administrative building|Hostel|Outbuilding|House with shops)$/.test(a.name)
 const houseRow=a=>{const [title,...rest]=nameless(a)?[a.street,a.name,a.date]:[a.name,a.street,a.date];return '<button class="item" data-building="'+a.id+'">'+icon('Landmark',17)+'<span>'+escape(title)+'<small>'+rest.filter(Boolean).map(escape).join(' · ')+'</small></span>'+icon('ChevronRight',16)+'</button>'}
 const order=new Intl.Collator(useEnglish?'en':'ru',{numeric:true}).compare
 const plain=t=>t.replace(/^(улица|переулок|набережная|площадь) /,'')
@@ -1091,49 +1091,47 @@ async function openHouse(id,date){
  showHouse(a,y)
 }
 function showHouse(a,y,near=false){
- const {key:i,id,group}=a,uid='house-'+(id||'at-'+i),same=state==='house'&&selected?.id===uid
+ const {key:i,id,group}=a,uid='house-'+id,same=state==='house'&&selected?.id===uid
  rememberList()
  const visitors=people.filter(p=>buildingsByPerson[p.id]===i)
  const guests=visitors.length?'<h3>Люди и дом</h3>'+visitors.map(visitPerson).join(''):''
  const years=a.start?[...new Set([eras.find(e=>e[0]>=a.start)[0],...visitors.map(r=>r.year),1793,1858,1900,1912,1925,1975,2026,y])].filter(y=>y>=a.start).sort((a,b)=>a-b):[]
  let storiesHere=i===3890?['bank','film']:i===3178?['india']:[]
- const title=i===3890?'Дом Григорьева':a.name||a.street
+ const title=i===3890?'Дом Григорьева':a.name
  const period=i!==3890?'':y<1912?'Магазин «Карданах» и Северный банк':y<1991?'Дом после перестройки 1910–1912 годов':'Астраханский театр кукол'
- sheet('house',icon('ChevronLeft',15)+' Здания',(a.date?'<div class="label">'+escape(a.date)+'</div>':'')+'<h2>'+escape(title)+'</h2>'+(a.street&&title!==a.street?'<div class="minor">'+icon('MapPin',14)+' '+escape(a.street)+'</div>':'')+(a.fact?'<p>'+escape(a.fact)+'</p>':'')+(years.length?'<h3>Сравнить годы</h3><div class="options">'+years.map(v=>'<button data-building="'+id+'" data-date="'+v+'" aria-pressed="'+(v===y)+'" class="'+(v===y?'active':'')+'">'+label(v)+'</button>').join('')+'</div>':'')+(period?'<p>'+period+'</p>':'')+storiesHere.map(id=>btn(find(id))).join('')+guests+'<h3>Источники</h3><div class="origins" id="houseLinks">'+(years.length?linkOut(modernSource(group),'Памятники Астрахани · '+id):'')+(i===2685?'<button class="source" data-lib="sh81">Описание улицы · 1896</button><button class="source" data-lib="sh82">Вид училища · 1896</button>':'')+(i===3890?'<button class="source" data-lib="source-bldg">История здания '+icon('ArrowRight',15)+'</button>':'')+'</div>')
+ sheet('house',icon('ChevronLeft',15)+' Здания',(a.date?'<div class="label">'+escape(a.date)+'</div>':'')+'<h2>'+escape(title)+'</h2>'+(a.street?'<div class="minor">'+icon('MapPin',14)+' '+escape(a.street)+'</div>':'')+'<div id="houseFact"></div>'+(years.length?'<h3>Сравнить годы</h3><div class="options">'+years.map(v=>'<button data-building="'+id+'" data-date="'+v+'" aria-pressed="'+(v===y)+'" class="'+(v===y?'active':'')+'">'+label(v)+'</button>').join('')+'</div>':'')+(period?'<p>'+period+'</p>':'')+storiesHere.map(id=>btn(find(id))).join('')+guests+'<h3>Источники</h3><div class="origins" id="houseLinks">'+(years.length?linkOut(modernSource(group),'Памятники Астрахани · '+id):'')+(i===2685?'<button class="source" data-lib="sh81">Описание улицы · 1896</button><button class="source" data-lib="sh82">Вид училища · 1896</button>':'')+(i===3890?'<button class="source" data-lib="source-bldg">История здания '+icon('ArrowRight',15)+'</button>':'')+'</div>')
  const links=$('#houseLinks')
  loadFacts().then(()=>{
   if(!links.isConnected)return
-  const rows=factRows(i).filter(r=>r.field!=='name')
+  // Where the register names another house, its architect and its link belong there too.
+  const rows=a.misnamed?[]:factRows(i).filter(r=>r.field!=='name')
+  if(a.fact)put('#houseFact','<p>'+escape(a.fact)+'</p>')
   links.previousElementSibling.insertAdjacentHTML('beforebegin',rows.map(r=>'<p>'+escape(r.text)+'</p>').join(''))
-  links.insertAdjacentHTML('beforeend',[...new Set([...factLinks(i),...[...(a.sources||[]),...rows].map(factSource)])].join(''))
+  links.insertAdjacentHTML('beforeend',[...new Set([...(a.sources||[]).map(source=>factSource({source})),...(a.misnamed?[]:factLinks(i)),...rows.filter(r=>r.by!=='dataset').map(factSource)])].join(''))
  })
- const place=[uid,title,[a.x,a.z],a.h??heightOf(i,D)]
+ const place=[uid,title,[a.x,a.z],heightOf(i,D)]
  if(near)pinNear(...place);else if(!same)pinPlace(...place)
- changeYear(y);syncHash(id?uid+'-'+y:y===2026?'':String(y))
+ changeYear(y);syncHash(uid+'-'+y)
 }
-const builtNote=({state,value})=>(state==='before'?'Построен до ':'Год постройки: ')+value
 // Names, links and the cards of the monuments load with the first list, search or card, see register/.
 let factsLoad,factsReady=false
 const loadFacts=()=>factsLoad??=Promise.all([unpack([(useEnglish?'../':'')+'data/houses.bin']),unpack(['data/monuments.bin'])]).then(([fields,found])=>{
  addFields(fields)
- for(const [id,[key,x,z,name,date,street,fact,source,yearSource]] of Object.entries(found)){
-  const listed={by:'dataset',source:registerSource}
-  cards.set(id,{key,id,name,date,street,x,z,fact,sources:[...new Set([source,yearSource].flatMap(s=>s||[]))].map(source=>({source})).concat(listed)})
- }
+ for(const [id,[key,x,z,name,date,street,fact,source,yearSource,misnamed]] of Object.entries(found.houses))cards.set(id,{key,id,name,date,street,x,z,fact,misnamed,sources:[...new Set([source,yearSource])].filter(Boolean)})
+ for(const [id,[fact,source]] of Object.entries(found.facts))Object.assign(cards.get(id),{fact,sources:[source]})
  sortHouses();factsReady=true
 }).catch(()=>{factsLoad=null})
 const factText=({type,values},v)=>values?values[v][useEnglish?'en':'ru']:type==='text'&&useEnglish?latin(v):v
 const factRows=i=>{const all=houseFacts(i,D);return Object.entries(houseFields).filter(([k,f])=>f.card&&all[k].state==='known').map(([k,f])=>({...all[k],field:k,text:(f.card[useEnglish?'en':'ru']?f.card[useEnglish?'en':'ru']+': ':'')+factText(f,all[k].value)}))}
 const factLinks=i=>{const all=houseFacts(i,D);return Object.entries(houseFields).filter(([k,f])=>f.link&&all[k].state==='known').map(([k,f])=>linkOut(all[k].value,f.link[useEnglish?'en':'ru']))}
-const factSource=({by,source})=>by==='dataset'?linkOut(source,'how-old-is-this.house · ODbL'):by==='osm'?linkOut(source,'OpenStreetMap · ODbL'):/^https?:/.test(source)?linkOut(source,new URL(source).hostname.replace('www.','')):'<span>'+escape(source)+'</span>'
-// Only a protected house has something to tell. A few have no card of their own but a link in
-// the register. Any other house gets no text beyond its address. The assumed houses never do.
-function linkCard({key,h,year:built,note},title,x,z){
- if(note==='mass'||!factLinks(key).length)return null
- // The names exist only in Russian, so the English card keeps to the address.
- const name=!useEnglish&&factRows(key).find(r=>r.field==='name'),dated=note==='dated'||note==='before'
- return {key,name:name?.text,date:dated?builtNote(built):'',street:title,x,z,h,sources:[...(name?[name]:[]),...(dated?[built]:[])]}
+const sites={'shella-la.livejournal.com':'Живой Журнал shella-la','ru.wikivoyage.org':'Викигид'}
+const factSource=({by,source})=>{
+ if(!/^https?:/.test(source))return '<span>'+escape(source)+'</span>'
+ const site=new URL(source).hostname.replace('www.','')
+ return linkOut(source,by==='osm'?'OpenStreetMap · ODbL':sites[site]||site)
 }
+// An address with a protected house opens its card. Any other house has nothing to tell, the
+// view just flies there.
 async function goToAddress(title,x,z){
  const turn=++asked
  await loadFacts()
@@ -1142,9 +1140,7 @@ async function goToAddress(title,x,z){
   const own=cardOf(occupied(buildingsAt(y,D))(x,z)?.key)
   if(own&&stands(own.key,y))return showHouse(own,y)
  }
- const house=year>=1975&&houseNote(year,D,x,z),card=house&&linkCard(house,title,x,z)
- if(card)return showHouse(card,year)
- pick(house?year:2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64});toast(title,4600)
+ pick(year>=1975&&houseNote(year,D,x,z)?year:2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64});toast(title,4600)
 }
 function backToList(){
  if(state==='photos'){location.assign(nansenPath(selected.number));return}
@@ -1304,12 +1300,12 @@ async function share(){
 for(const b of all('[data-share]'))b.onclick=share
 $('#help').onclick=$('#accuracy').onclick=()=>{
  if(state==='help'){closePanel();return}
- sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Одной кнопкой можно вернуться в сегодняшний день и сравнить. Треугольник листает годы сам.</p><h3>Истории</h3><p>Нажмите на метку в городе или выберите историю из списка. Сцену можно остановить и повернуть. Под рассказом лежат старые снимки и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Ищите по фамилии, профессии или улице. Кнопка «На улице» покажет человека прямо в городе.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Мышью поворачиваете, с Shift сдвигаете, колёсиком приближаете. На телефоне то же самое двумя пальцами. Ходить можно стрелками или WASD. Заблудились: кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
+ sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Одной кнопкой можно вернуться в сегодняшний день и сравнить. Треугольник листает годы сам.</p><h3>Истории</h3><p>Нажмите на метку в городе или выберите историю из списка. Сцену можно остановить и повернуть. Под рассказом лежат старые снимки и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Ищите по фамилии, профессии или улице. Кнопка «На улице» покажет человека прямо в городе.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Мышью поворачиваете, с Shift сдвигаете, колёсиком приближаете. На телефоне то же самое двумя пальцами. Ходить можно стрелками или WASD. Заблудились: кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки и часть памятников: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
-// A tap on a protected house opens its card. Only a short press of one finger or of the main
+// A tap on a house with a card opens it. Only a short press of one finger or of the main
 // button that stays in place, while the city is open or a card is, counts. A second tap is
 // a zoom, and whatever else the reader opens meanwhile wins.
-const known=new Set([...monuments,...catalogue.map(a=>a[0])])
+const known=new Set([...carded,...catalogue.map(a=>a[0])])
 let press=null,tapTimer,lastTap=-1e3
 function tapHouse(x,y,last){
  const ray=scene.ray(x,y),hit=houseUnder(ray,buildingsAt(year,D))
