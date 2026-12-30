@@ -25,7 +25,9 @@ const dogYears=[
 const cartYears=[
  {from:1809,to:1861,streets:['Соборная','Никольская','Екатерининская','Полицейская','Белогородская','Индийская','Адмиралтейская']},
  {from:1862,to:1924,streets:['Соборная','Никольская','Екатерининская','Полицейская','Большие Исады']},
- {from:1925,to:1925,streets:['Никольская','Екатерининская','Полицейская','Большие Исады']}
+ {from:1925,to:1925,streets:['Никольская','Екатерининская','Полицейская','Большие Исады']},
+ // Cars and buses. The streets of https://pastvu.com/p/1155726 and https://pastvu.com/p/1155732, the rest условно.
+ {from:1958,to:1960,streets:['Александровская','Белогородская','Никольская','Екатерининская','Полицейская','Адмиралтейская','Большие Исады','Эспланадная вдоль кремля']}
 ]
 export function hasCarts(year,street){return cartYears.some(c=>year>=c.from&&year<=c.to&&c.streets.includes(street))}
 
@@ -177,7 +179,7 @@ export function streets(rend,D,sky,water){
     return true
    }
    if(!walk&&!rail&&vehicle&&!transportLane(year,x+dx*len*.5,z+dz*len*.5)){
-    const modern=year>=1975
+    const modern=year>=1958
     for(let dir of w>=6.8?[1,-1]:[1]){
      const per=modern?(year>=1970?31:65):54
      let speed=modern?(year>1950?8.3:5.7):2.02
@@ -185,7 +187,7 @@ export function streets(rend,D,sky,water){
       const n=seed*39+j*3+dir,shift=central?dir>0?12:19:hash(seed*dir)*per
       let u=mod(j*per+shift+dir*speed*t,Math.ceil(len/per)*per)
       if(!on(u,deck?drive.filter(o=>o*dir>=0)[j%2]??drive.find(o=>o*dir>=0)??drive[0]:w<6.8?0:dir*w*.217,dir,1,true))continue
-      if(modern)car(k,n,year,t*speed,year>=1970&&w>=9&&n%6===0)
+      if(modern)car(k,n,year,t*speed,year>=1958&&w>=9&&n%6===0)
       // The leg from x 1746 leads to the market at Большие Исады.
       else cart(k,n,year,t,t*speed,n%2===1,true,harnessed(year,n,n%2===1,x===1746&&dir>0&&j<2))
       k.pop()
