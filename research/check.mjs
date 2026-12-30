@@ -19,7 +19,7 @@ export function districtAt(x,z){
 }
 const precision=['house','street','district','city'],trust=['proven','single','disputed','guess'],use=['free','permission','link'],site=['new','fixes','present']
 const text=v=>typeof v==='string'&&v.trim()!=='',link=v=>/^https?:\/\/\S+$/.test(v||''),day=v=>/^20\d\d-\d\d-\d\d$/.test(v||'')
-const year=v=>Number.isInteger(v)&&v>=1500&&v<=2035
+const year=v=>Number.isInteger(v)&&v>=1200&&v<=2035
 const fields=['id','title','place','from','to','when','change','sources','trust','images','site','contour','note']
 export function problems(f,folder){
  const bad=[],need=(ok,say)=>{if(!ok)bad.push(say)}
