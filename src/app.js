@@ -20,6 +20,8 @@ import {LAYER,step} from './steps'
 import {theatre,captions} from './theatre'
 import {belt,fortified,defensesAt} from './fortifications'
 import {wallHistory} from './wallHistory'
+import {cinemaHistory} from './cinemaHistory'
+import {cinemaKey} from './cinemaSite'
 import {buildScene} from './model'
 import {flatScene} from './plan'
 import {eras,stories,still} from './stories'
@@ -1303,7 +1305,10 @@ function placeView(site){
  const height=key==null?9:heightOf(key,D)
  const d=map?flat?282:385:Math.max(145,height*3.6)
  const preset=site.nik?.scenes[1]?.focus
- if(preset&&!map&&year>=1858){
+ if(key===cinemaKey){
+  if(map)fly({x:723,z:-22,h:0,yaw:0,angle:1.57078,d:flat?175:240,map,walk:false},false)
+  else fly({x:705.5,z:-33,h:8.6,yaw:-2.52,angle:-.054,d:45,map,walk:false},false)
+ }else if(preset&&!map&&year>=1858){
   const [x,z,h,yaw,angle,d]=preset
   fly({x,z,h,yaw,angle,d,map:false,walk:false},false)
  }else fly({x,z,h:map?0:height*.45,d,yaw:map?0:.71,angle:map?1.57078:.5,map,walk:false},false)
@@ -1320,6 +1325,7 @@ function photoFigure(photo,record){
  return record?.[3]?'<figure><button data-lib="'+photo+'"><img alt="'+escape(record[0])+'" src="'+record[3]+'"></button><figcaption><button data-lib="'+photo+'">'+icon('BookOpen',14)+escape(record[0])+' · '+escape(record[4])+'</button></figcaption></figure>':''
 }
 function evidence(site,y){
+ if(site.key===cinemaKey)return '<section class="site-evidence"><p>'+escape(cinemaHistory(y).text)+'</p></section>'
  const current=site.scenes?.find(s=>s.year===y),event=site.events?.find(s=>s.year===y)
  const story=site.stories?.find(s=>s.y===y),person=site.people?.find(s=>s.year===y)
  const item=current||event||story||person
@@ -1334,6 +1340,7 @@ function evidence(site,y){
  return '<section class="site-evidence"><h3>'+escape(item.title)+'</h3>'+narrative+'<p>'+escape(item.text||item.summary)+'</p>'+image+'</section>'
 }
 function registerDetails(site,y){
+ if(site.key===cinemaKey)return {html:'',sources:cinemaHistory(y).sources.map(([url,title])=>linkOut(url,title)),dates:[]}
  if(site.key==null)return {html:'',sources:[],dates:[]}
  const i=site.key,record=houseFacts(i,D),built=record.year,end=record.demolished?.value
  const source=site.house?[linkOut(modernSource(site.house[2]),'Памятники Астрахани · '+site.house[1])]:[]
@@ -1401,7 +1408,7 @@ function showSite(site,y,hold=false,auto=false){
  const same=state==='house'&&selected?.site===site
  if(!same&&!originSite)rememberList()
  if(originSite)returnList=originSite.list
- const key=site.key,name=site.name||'Участок на карте'
+ const key=site.key,name=key===cinemaKey?cinemaHistory(y).name:site.name||'Участок на карте'
  const described=evidence(site,y),facts=registerDetails(site,y)
  const moments=(site.events||[]).map(momentRow).join('')
  const tales=(site.stories||[]).map(btn).join('')

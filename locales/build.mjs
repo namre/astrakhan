@@ -52,7 +52,7 @@ function localise(v){
   if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,localise(x)]))
   return v
 }
-const modules='app|placeHistory|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
+const modules='app|cinemaHistory|placeHistory|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
 const lang=read('locales/language.js','utf8')
 const site='https://astrakhan.namre.app/'
 // Messengers and search engines read these tags without running any script.

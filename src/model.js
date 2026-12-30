@@ -1,3 +1,5 @@
+import {cinemaModel} from './oktyabr'
+import {cinemaBlock} from './cinemaSite'
 import {historicFigure} from './portraits'
 import {depot} from './depot'
 import {avenue} from './raf'
@@ -925,7 +927,7 @@ export function buildScene(canvas,D){
   function land(x,z){return Math.hypot(x-125,z-50)<radius&&!(year<1817&&z<(-.67*x-116))&&!(year<1710&&z>342)}
   const roads=roadsAt(year,D)
   const lines=network(year,route),track=exclusion(lines)
-  const buildings=buildingsAt(year,D,roads)
+  const buildings=cinemaBlock(buildingsAt(year,D,roads),year)
   // Houses beyond the plans and photographs and the added monuments are new to the street
   // scenes up to 2010, so are the houses of 1942: no tree or passer-by stands inside them.
   const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.key>=0&&yearOf(b.key,D).by==='monument'))
@@ -1010,6 +1012,10 @@ export function buildScene(canvas,D){
   const landmarks=sites(year,D,roads,decks.at)
   for(const lot of buildings){
    const {key,a,h,kind,style}=lot
+   if(style==='cinema'){
+    landmarks.push({x:728,z:-31.5,lot,make:()=>cinemaModel(year).mesh()})
+    continue
+   }
    if(formOf(key,year)){
     const [x,z]=D.b[key][2],tile=landmarks.find(t=>t.x===x&&t.z===z)
     if(tile)tile.lot=lot
@@ -1118,7 +1124,7 @@ export function buildScene(canvas,D){
   rend.shadowMap.needsUpdate=true
  }
  function putTile(b,ends){let m=b.mesh(facade,ends); if(m)city.add(m);return m}
- let lastX=0,lastZ=0,streetLight=false
+ let lastX=0,lastZ=0,streetLight=false,cinemaLight=false
  // What the walker stands on, see floorAt(). Any other view, a new year or a move
  // too long for a step means that the walker is put down afresh.
  function ground(x,z,walk){
@@ -1156,7 +1162,10 @@ export function buildScene(canvas,D){
     t.m=putTile(b,t.ends)
    }
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
-  const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
+  // Raking light from the northwest for the folded glazing and cornices.
+  const atCinema=!map&&era>=1909&&d<125&&Math.hypot(x-710,z+32)<85
+  if(atCinema!==cinemaLight){cinemaLight=atCinema;mapMode=null}
+  const close=atCinema||!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
   if(close!==streetLight){
    streetLight=close
    const span=close?76:410
@@ -1166,7 +1175,7 @@ export function buildScene(canvas,D){
    mapMode=null
   }
   if(Math.abs(lastX-x)+Math.abs(lastZ-z)>(close?33:145)||mapMode!==map){
-   lastX=x;lastZ=z;sun.position.set(x+(close?383:-165),close?625:380,z+(close?118:650));sun.target.position.set(x,0,z);rend.shadowMap.needsUpdate=true;mapMode=map
+   lastX=x;lastZ=z;sun.position.set(x+(atCinema?-573:close?383:-165),close?625:380,z+(atCinema?-316:close?118:650));sun.target.position.set(x,0,z);rend.shadowMap.needsUpdate=true;mapMode=map
   }
   life.render(scene,camera,view,now,run,moon)
  }
