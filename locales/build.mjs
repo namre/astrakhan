@@ -1,6 +1,7 @@
 // Generate a second, static site. Only translate authored display strings.
 // Never run translation against user input, source URLs, OCR, IDs or 3D geometry.
-import { readFileSync as read, writeFileSync as write, mkdirSync } from 'node:fs'
+import { readFileSync as read, writeFileSync as write, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { gzipSync,gunzipSync } from 'node:zlib'
 import { tokenizer } from 'acorn'
@@ -52,7 +53,7 @@ function localise(v){
   if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,localise(x)]))
   return v
 }
-const modules='app|placeHistory|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
+const modules='app|placeHistory|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river|games'
 const lang=read('locales/language.js','utf8')
 const site='https://astrakhan.namre.app/'
 // Messengers and search engines read these tags without running any script.
@@ -84,8 +85,16 @@ function language(page,english,file){
   if(file==='archive.html')return page.replace('<body><header>','<body><header>'+button).replace('</style>','#language{float:right;border:1px solid #fff6;color:#ffdc94;background:#16333a;padding:8px 13px;border-radius:22px;font:bold 13px Manrope;cursor:pointer;margin:0 0 6px 12px}</style>')
   return page.replace('<div class="actions">','<div class="actions">'+button)
 }
+const games=readdirSync('src/games').filter(f=>!['shell.js','stage.js'].includes(f)).sort()
+rmSync(join(en,'games'),{recursive:true,force:true})
 await build({
-  entryPoints:['src/app.js'],bundle:true,minify:true,outfile:join(en,'app.js'),
+  entryPoints:games.map(f=>'src/games/'+f),bundle:true,minify:true,format:'esm',outdir:join(en,'games'),
+  plugins:[{name:'language',setup(b){b.onLoad({filter:/\/src\/games\/\w+\.js$/},({path})=>({contents:literals(read(path,'utf8'))}))}}]
+})
+const stamp=createHash('sha256')
+for(const f of games)stamp.update(read(join(en,'games',f)))
+await build({
+  entryPoints:['src/app.js'],bundle:true,minify:true,outfile:join(en,'app.js'),define:{GAMES_BUILD:JSON.stringify(stamp.digest('hex').slice(0,12))},
   plugins:[{name:'language',setup(b){
     b.onLoad({filter:new RegExp('/src/('+modules+')\\.js$')},({path})=>{
       let js=literals(read(path,'utf8'))
@@ -113,7 +122,7 @@ const index=read(join(root,'index.html'),'utf8')
 const arc=read(join(root,'archive.html'),'utf8')
 const photoPaths=s=>s.replaceAll('"img/','"../img/').replaceAll('"data/','"../data/')
 const english=s=>s.replace('lang="ru"','lang="en"').replaceAll('"/promo/?lang=ru"','"/en/promo/"').replaceAll('"/?lang=ru"','"/en/"')
-const revision=(await import('node:crypto')).createHash('sha256').update(read(join(en,'app.js'))).digest('hex').slice(0,12)
+const revision=createHash('sha256').update(read(join(en,'app.js'))).digest('hex').slice(0,12)
 let city=english(photoPaths(markup(index.replace('Не удалось открыть данные карты. Обновите страницу в современном браузере.',tr('Не удалось открыть данные карты. Обновите страницу в современном браузере.'))))).replace(/app\.js\?v=\w+/, 'app.js?v='+revision)
 const [before,code]=arc.split('<script>')
 const start=code.indexOf('let library={'),end=code.indexOf(';records=library.rows;',start)
