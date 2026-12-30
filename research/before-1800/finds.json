@@ -3917,6 +3917,1043 @@
   "site": "new"
  },
  {
+  "id": "before-1800-old-views-1638-gate-letters",
+  "title": "Имена ворот по местам на плане Олеария",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.03854,
+    46.35168
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "На плане Олеария подписаны ворота. Две южные, Мочаговские и Решёточные, стоят там же, где проезды в нашей модели. Гарянские отмечены на 130 м восточнее, чем на плане Гмелина: у башни, которой в модели нет.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "disputed",
+  "images": [
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "fixes",
+  "note": "Для Гарянских ворот планы 1656 и 1774 годов дают разные башни; какой вернее, по ним не решить."
+ },
+ {
+  "id": "before-1800-old-views-1638-grain-yard",
+  "title": "Стрелецкий провиантский двор у южной стены",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.03178,
+    46.34789
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "Провиантский двор стрельцов в 1636–1638 годах уже стоял у южной стены кремля на том месте, где он в модели. Своя сплошная стена, без башен.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "present"
+ },
+ {
+  "id": "before-1800-old-views-1638-kremlin-blocks",
+  "title": "Дворы и монастырь в кремле на плане Олеария",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.031,
+    46.34928
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "В 1636–1638 годах кремль плотно застроен рядами домов с двускатными крышами. Сразу за Никольскими воротами стоит мужской монастырь: замкнутый двор с палатами и шатровыми верхами.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "fixes"
+ },
+ {
+  "id": "before-1800-old-views-1638-north-shore-1647",
+  "title": "Берег Кутума на виде 1647 года",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.03828,
+    46.3527
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "Перед стеной Белого города на берегу Кутума в 1636–1638 годах жилых дворов почти нет. Стоят навесы, настил с округлыми копнами или мешками, вытащены длинные струги.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Offt begehrte Beschreibung der Newen Orientalischen Reyse, Шлезвиг, 1647, лист «fol. 526», кадр n602",
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "date": "1647, рисунок 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1638-plan-fits-white-town",
+  "title": "Стена Белого города по обмеру Олеария",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.04011,
+    46.34973
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "Олеарий сам несколько раз обмерил стену и начертил план. Линия стены почти совпадает с той, что стоит в нашей модели по плану 1777 года: башни расходятся на 15–45 м. Значит, к 1638 году Белый город уже имел свой полный контур и 12 башен, почти все под шатрами.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "present"
+ },
+ {
+  "id": "before-1800-old-views-1638-roofed-wall",
+  "title": "Крытая зубчатая стена на виде 1647 года",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.02944,
+    46.34982
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "На виде Астрахани 1647 года над зубцами тянется полоса, похожая на дощатую крышу над ходом по стене. На позднейших листах её нет.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Offt begehrte Beschreibung der Newen Orientalischen Reyse, Шлезвиг, 1647, лист «fol. 526», кадр n602",
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "guess",
+  "images": [
+   {
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "date": "1647, рисунок 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "new",
+  "note": "Крышей штриховку считаю я, подписи у неё нет."
+ },
+ {
+  "id": "before-1800-old-views-1638-shore-bulwark",
+  "title": "Бревенчатая стенка у Волги под Красными воротами",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.02853,
+    46.35072
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "В 1636–1638 годах берег под кремлём укрепляла стенка из брёвен между столбами. За ней стояли деревянные дома и большой амбар со сходнями. Это самый ранний причал, который видно на рисунке.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Offt begehrte Beschreibung der Newen Orientalischen Reyse, Шлезвиг, 1647, лист «fol. 526», кадр n602",
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "date": "1647, рисунок 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   },
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1638-sloboda-kutum",
+  "title": "Слобода с церковью за восточной стеной",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.04687,
+    46.35117
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "За северо-восточным углом Белого города у воды на плане Олеария теснятся около 15 домов и церковь с острым верхом.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1638-tatar-town",
+  "title": "Татарский город за протокой у Олеария",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.02775,
+    46.34568
+   ]
+  },
+  "from": 1636,
+  "to": 1670,
+  "change": "Напротив южного конца кремля, за узкой водой, стоял татарский город: около 25 круглых юрт за частоколом с тремя угловыми вышками. Юрты примерно 3 м в поперечнике, из камыша, крыты войлоком.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Offt begehrte Beschreibung der Newen Orientalischen Reyse, Шлезвиг, 1647, лист «fol. 526», кадр n602",
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   },
+   {
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "date": "1647, рисунок 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1638-white-town-blocks",
+  "title": "Кварталы и церкви Белого города у Олеария",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.04011,
+    46.34973
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "На плане 1656 года Белый город застроен целиком: около 27 кварталов, прямые улицы, примерно девять церквей. Рынок лежит у кремля, на оси восточных ворот кремля. Ровность улиц могла добавить рука гравёра.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "fixes"
+ },
+ {
+  "id": "before-1800-old-views-1638-white-town-tents",
+  "title": "Шатры на башнях Белого города и кремля",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.03105,
+    46.35057
+   ]
+  },
+  "from": 1636,
+  "to": null,
+  "change": "В 1636–1638 годах над башнями стояли высокие четырёхскатные шатры, почти в рост самой башни. На каждом сидела маленькая дозорная вышка, кое-где с флажком. К 1703 году у волжских башен кремля шатров уже нет, остались открытые зубцы.",
+  "sources": [
+   {
+    "title": "Адам Олеарий, Offt begehrte Beschreibung der Newen Orientalischen Reyse, Шлезвиг, 1647, лист «fol. 526», кадр n602",
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Vermehrte Newe Beschreibung der Muscowitischen und Persischen Reyse, Шлезвиг, 1656, с. 748, кадр n885",
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Адам Олеарий, Ausführliche Beschreibung der kundbaren Reyse, Шлезвиг, собрание Рамзи, 1663, с. 748",
+    "url": "https://archive.org/details/dr_text-page-to-das-sechste-buch-der-newen-persianischen-reisebschreibung--13423446",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/OleariusBeschreibung1647",
+    "date": "1647, рисунок 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   },
+   {
+    "url": "https://archive.org/details/bub_gb_LS5OAAAAcAAJ",
+    "date": "1656, обмер 1636–1638",
+    "rights": "гравюра: общественное достояние; скан archive.org с пометкой Public Domain Mark",
+    "use": "free"
+   }
+  ],
+  "site": "fixes"
+ },
+ {
+  "id": "before-1800-old-views-1678-struys-view",
+  "title": "Вид Астрахани из книги Стрейса",
+  "place": {
+   "precision": "city",
+   "at": [
+    48.031,
+    46.35
+   ]
+  },
+  "from": 1669,
+  "to": 1670,
+  "change": "Знаменитый вид из книги Стрейса сочинил амстердамский гравёр: круглые башни, храмы с минаретами и плоские крыши выдуманы. Полезна подпись: рыбный рынок и соляные кучи у берега, городской магазин на сваях и высокая ярусная башня в кремле.",
+  "sources": [
+   {
+    "title": "Ян Стрейс, Sehr schwere, wiederwertige, und denckwürdige Reysen, Амстердам; гравёр Coenraet Decker, 1678, лист между с. 102 и 103, кадры n135–n136",
+    "url": "https://archive.org/details/11055589bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "disputed",
+  "images": [
+   {
+    "url": "https://archive.org/details/11055589bsb",
+    "date": "1678, автор в городе в 1669–1670",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "Гравюра расходится с рисунком Олеария и видом де Бруина, который он снял с натуры."
+ },
+ {
+  "id": "before-1800-old-views-1703-belfry-clock",
+  "title": "Колокольня и часовая башня собора в 1703 году",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.03347,
+    46.35
+   ]
+  },
+  "from": 1703,
+  "to": 1709,
+  "change": "До пожара у Пречистенских ворот стояли две башни под шатрами: колокольня и рядом башня с часами. Обе ростом почти до карниза собора.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1703-bruin-station",
+  "title": "Откуда рисовал город де Бруин",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.03185,
+    46.36017
+   ]
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "Де Бруин два дня рисовал город с судна на якоре. Расчёт ставит его на Волгу, примерно в 1,1 км к северу от кремля. Башни и церкви кремля на листе стоят там, где должны, поэтому этот вид годится как образец силуэта.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Cornelis de Bruyn, Travels into Muscovy, Persia…, т. 1, 1737, с. 88",
+    "url": "https://archive.org/details/bim_eighteenth-century_travels-into-muscovy-pe_bruyn-cornelis-de_1737_1",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1703-cathedral-scaffold",
+  "title": "Успенский собор в лесах, 1703 год",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.03307,
+    46.3494
+   ]
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "В 1703 году у собора ещё нет глав. Стоит высокий куб стен, над ним один недостроенный барабан, кругом жердевые леса.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1703-governor-palace",
+  "title": "Воеводский двор у Никольских ворот на виде 1703 года",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.03077,
+    46.35022
+   ]
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "Воеводский дом стоял в кремле у самой Волжской стены, сразу за Никольскими воротами. В 1703 году это большой трёхъярусный дом с галереей и высокой крышей с вышкой, он выше башни ворот.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, 1774, с. 94",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1703-kremlin-small-churches",
+  "title": "Церкви Иоанна Богослова и Воскресенская на виде 1703 года",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.02954,
+    46.34973
+   ]
+  },
+  "from": 1703,
+  "to": 1721,
+  "change": "Вдоль Волжской стены кремля в 1703 году стояли две малые церкви: Иоанна Богослова у воеводского дома и Воскресенская с шатровой колокольней ближе к Красным воротам.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1703-kutum-shore",
+  "title": "Берег от Вознесенских ворот до Кутума в 1703 году",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.04401,
+    46.35207
+   ]
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "Берег Кутума в 1703 году занят длинными амбарами в два ряда и большим навесом с галереей. Над Вознесенскими воротами две зубчатые ступени, широкая и поменьше. Смоленская церковь уже есть: тонкий шатёр с главкой.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "fixes"
+ },
+ {
+  "id": "before-1800-old-views-1703-nikolsky-gate",
+  "title": "Никольские ворота в 1703 году",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.03105,
+    46.35057
+   ]
+  },
+  "from": 1703,
+  "to": 1728,
+  "change": "До перестройки 1728 года Никольские ворота выглядели просто: прямоугольная башня без шатра, одна арка и маленькая главка с крестом рядом.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1703-red-gate",
+  "title": "Красные ворота в 1703 году",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.02764,
+    46.34915
+   ]
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "В 1703 году Красные ворота служили проездом к Волге: в широкой башне видна арка. Шатра уже нет, над зубцами стоит деревянная вышка с наклонной мачтой.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "fixes"
+ },
+ {
+  "id": "before-1800-old-views-1703-rozhdestva-wood",
+  "title": "Деревянная церковь Рождества Богородицы, 1703 год",
+  "place": {
+   "precision": "district",
+   "district": "white-town"
+  },
+  "from": 1703,
+  "to": 1707,
+  "change": "В 1703 году над стеной Белого города поднимался высокий рубленый храм с пятью тесно посаженными главками, подписанный как церковь Рождества. Рядом отдельная колокольня под шатром, с открытым ярусом звона.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "Место на листе ближе к кремлю, чем у поздней каменной церкви."
+ },
+ {
+  "id": "before-1800-old-views-1703-tatar-tents-sheet",
+  "title": "Юрты с войлочным парусом, 1703 год",
+  "place": {
+   "precision": "district",
+   "district": "yug"
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "У татарских юрт под Астраханью был заметный силуэт: низкий круглый кузов и высокий войлочный клапан на косой жерди, как парус. Рядом стояли саманные домики и квадратная вышка.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, листы 36 и 37, кадр n163",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1703-town-hall-annunciation",
+  "title": "Белая церковь и ратуша у Кабацких ворот",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.0349,
+    46.35108
+   ]
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "У северной стены рядом с кремлём в 1703 году стояла белёная каменная церковь: золотая главка, зелёная нижняя кровля, отдельная ярусная колокольня. Рядом был деревянный городской дом с высокой крышей, который де Бруин назвал ратушей.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, с. 86, кадр n153",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "disputed",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new",
+  "note": "Автор называет церковь двумя похожими на слух именами: Благовещенская или Воздвиженская."
+ },
+ {
+  "id": "before-1800-old-views-1703-trinity",
+  "title": "Троицкий монастырь на виде 1703 года",
+  "place": {
+   "precision": "house",
+   "at": [
+    48.03209,
+    46.35019
+   ]
+  },
+  "from": 1703,
+  "to": 1703,
+  "change": "В 1703 году Троицкий монастырь виден над стеной двумя пятиглавыми верхами: большой храм и рядом поменьше.",
+  "sources": [
+   {
+    "title": "Корнелис де Бруин, Reizen over Moskovie, door Persie en Indie, Амстердам, 1714, лист 32 и с. 86–87, кадры n153, n155–n158",
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/bruincdereizenovermoskoviedoorpersie78",
+    "date": "1714, рисунок 1703",
+    "rights": "гравюра: общественное достояние; в карточке скана на archive.org лицензия не указана",
+    "use": "link"
+   }
+  ],
+  "site": "present"
+ },
+ {
+  "id": "before-1800-old-views-1767-nikolsky-pier",
+  "title": "Никольская пристань 1767 года",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.03061,
+    46.35117
+   ]
+  },
+  "from": 1767,
+  "to": null,
+  "change": "В 1767 году против Никольских ворот устроили пристань: четырёхугольный помост на сваях вокруг открытой воды. От неё вниз по берегу шла сплошная свайная набережная с деревянными амбарами.",
+  "sources": [
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, 1774, с. 102",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, табл. 44, 1774, табл. 44",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/11450086bsb",
+    "date": "1774, рисунок между 1769 и 1773",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1770-breached-tower",
+  "title": "Разрушенная башня у Кутума",
+  "place": {
+   "precision": "district",
+   "district": "kremlin"
+  },
+  "from": 1770,
+  "to": null,
+  "change": "На виде около 1770 года в одной из башен восточнее Никольских ворот зияет дыра в половину её высоты, под ней груда кирпича.",
+  "sources": [
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, табл. 44, 1774, табл. 44",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/11450086bsb",
+    "date": "1774, рисунок между 1769 и 1773",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1770-kremlin-river-front",
+  "title": "Кремль с Волги около 1770 года",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.02944,
+    46.34982
+   ]
+  },
+  "from": 1770,
+  "to": null,
+  "change": "Около 1770 года башни на Волжской стороне кремля открытые, с зубцами, без шатров. На Красной стоит тонкий шпиль на треноге. Над Никольскими воротами церковь под высокой крышей с одной главкой.",
+  "sources": [
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, табл. 44, 1774, табл. 44",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, табл. 45, 1774, табл. 45",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/11450086bsb",
+    "date": "1774, рисунок между 1769 и 1773",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   },
+   {
+    "url": "https://archive.org/details/11450086bsb",
+    "date": "1774, рисунок между 1769 и 1773",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   }
+  ],
+  "site": "present"
+ },
+ {
+  "id": "before-1800-old-views-1770-parobichev",
+  "title": "Паробичев бугор на виде Гмелина",
+  "place": {
+   "precision": "district",
+   "district": "yug"
+  },
+  "from": 1770,
+  "to": null,
+  "change": "На Паробичевом бугре около 1770 года стояла слобода садовников: три ряда деревянных домов, малая церковь и большой трёхэтажный дом со ступенчатыми фронтонами. По краям огороженные виноградники с ветряками, через воду узкий мост на сваях.",
+  "sources": [
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, табл. 45, 1774, табл. 45",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   },
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, 1774, с. 114",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "proven",
+  "images": [
+   {
+    "url": "https://archive.org/details/11450086bsb",
+    "date": "1774, рисунок между 1769 и 1773",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1770-south-mosques-mills",
+  "title": "Мельницы и мечети на берегу, около 1770 года",
+  "place": {
+   "precision": "district",
+   "at": [
+    48.02372,
+    46.34496
+   ]
+  },
+  "from": 1770,
+  "to": null,
+  "change": "Ниже кремля около 1770 года по берегу стояли три ветряные мельницы. В татарском Царёве над домами видны три низкие круглые башенки с куполом и полумесяцем.",
+  "sources": [
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, табл. 44, 1774, табл. 44",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/11450086bsb",
+    "date": "1774, рисунок между 1769 и 1773",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   }
+  ],
+  "site": "new"
+ },
+ {
+  "id": "before-1800-old-views-1770-southeast-bishop-corner",
+  "title": "Дома под южной стеной кремля, около 1770 года",
+  "place": {
+   "precision": "street",
+   "at": [
+    48.03337,
+    46.34825
+   ]
+  },
+  "from": 1770,
+  "to": null,
+  "change": "С юго-востока к стене кремля около 1770 года вплотную подступали деревянные дома, шесть или семь рядов. На углу стояла большая Архиерейская башня с зубцами на широком откосе.",
+  "sources": [
+   {
+    "title": "С. Г. Гмелин, Reise durch Rußland, ч. 2, табл. 45, 1774, табл. 45",
+    "url": "https://archive.org/details/11450086bsb",
+    "checked": "2026-12-30"
+   }
+  ],
+  "trust": "single",
+  "images": [
+   {
+    "url": "https://archive.org/details/11450086bsb",
+    "date": "1774, рисунок между 1769 и 1773",
+    "rights": "гравюра: общественное достояние; скан Баварской государственной библиотеки на archive.org, лицензия в карточке не указана",
+    "use": "link"
+   }
+  ],
+  "site": "fixes"
+ },
+ {
   "id": "before-1800-orthodox-churches-afanasievskaya",
   "title": "Церковь Афанасия Афонского в монастырском саду",
   "place": {

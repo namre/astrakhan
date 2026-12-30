@@ -1,10 +1,14 @@
+import shores from './shores.json'
 // X east, Z south, metres. See FORTIFICATIONS.md for sources and uncertainties.
 // The stone Kremlin, the adjoining posad, the grain yard and the outer rampart
 // are independent works. Do not scale one to simulate expansion of another.
 export const core=[[-335,209],[-258,95],[4,-63],[222,-136],[200,36],[182,195],[-70,208],[-335,209]]
-// 1777 survey + project, registered on the three Kremlin corners. 1 = opening,
-// 2 = bend without a tower. The seven gates are the c.1722 interpretation.
-export const belt=[core[3],[433,-220,1],[564,-214,2],[713,-183],[894,-150,1],[1090,-128],[1150,-48,2],[1172,41,1],[1184,176],[937,209,1],[691,243,1],[495,281,1],[407,293,2],[256,309,1],[191,280],core[5]]
+// Traced from the survey of May 1798, registered on 75 points (research/before-1800).
+// 1 = opening,
+// 2 = bend without a tower. Which side each gate faced comes from Gmelin and Olearius:
+// four to the north, one to the east, two to the south. The survey names them all but the
+// bricked-up Kabatskie (belt[1], assumed) and the ruined Reshetochnye (belt[12], the breach).
+export const belt=[core[3],[333,-206,1],[432,-234,1],[608,-206,2],[696,-194,1],[857,-146,1],[1033,-115],[1092,-45,2],[1107,62,1],[1112,201],[916,246],[642,270],[474,284,1],[372,294,2],[267,304,1],[191,277],core[5]]
 // 1760 separates two render states. It is not a recorded demolition date.
 export const fortified=y=>y>=1631&&y<1760
 const earthWest=[[-799,702],[-548,988],[-459,1129],[-106,1064],[209,806],[320,850],[647,800],[980,936]]
@@ -32,18 +36,22 @@ export function defensesAt(y){
   // The junctions still appear on the 1798 and 1810 plans. Vorobyev
   // dates removal of the adjoining southern masonry specifically to 1825.
   if(y<1825){
-   add(belt[14],belt[15],'ruin')
-   if(y<1817)add(belt[13],belt[14],'ruin')
+   add(belt[15],belt[16],'ruin')
+   if(y<1817)add(belt[14],belt[15],'ruin')
   }
-  add(belt[0],y<1817?belt[1]:split(belt[0],belt[1],.21),'ruin')
-  if(y<1817){
-   add(belt[1],split(belt[1],belt[2],.54),'ruin')
-   add(belt[3],belt[4],'ruin')
-   add(belt[4],split(belt[4],belt[5],.69),'ruin')
-   add(belt[5],belt[6],'ruin')
+  add(belt[0],y<1817?belt[1]:split(belt[0],belt[1],.36),'ruin')
+  if(y<1801){
+   // In 1798 the northern and eastern sides still stand, a palisade replaces most of the south.
+   for(let j=2;j<=9;j++)add(belt[j-1],belt[j],'ruin')
+   add(belt[11],belt[12],'ruin')
+   for(const j of [10,11,13,14])add(belt[j-1],belt[j],'pale')
+  }else if(y<1817){
+   add(belt[1],belt[2],'ruin')
+   add(belt[2],split(belt[2],belt[3],.4),'ruin')
+   add(belt[4],belt[5],'ruin')
+   add(belt[5],split(belt[5],belt[6],.69),'ruin')
    add(belt[6],belt[7],'ruin')
-   add(belt[7],split(belt[7],belt[8],.68),'ruin')
-   if(y<1805)for(let j=9;j<=13;j++)add(belt[j-1],belt[j],'pale')
+   // The houses of the plan of 1810 stand on the line of the eastern wall.
   }
  }
  if(yardHere)for(let j=1;j<yard.length;j++){
@@ -84,35 +92,27 @@ export function defensesAt(y){
 const banks=[[-1350,-260,-280,-980,390,-1030,210,-375,50,-182,-207,-22,-480,170,-900,370],
  [227,514,281,443,368,389,459,391,505,426,505,566,449,627,371,655,275,620],
  [492,463,509,399,622,342,726,357,782,414,790,484,716,531,598,554,501,532]]
-// The bank of 1786 below the kremlin and south of it, then back along the river.
-// https://etomesto.com/map-astrahan_1786/, good to 50 m (research/volga, shore1786-left).
-// The spit west of the harbour is on the plan of 1836 only, so it is water here. The outer
-// side lies in today's river, except by the Tsarev mouth, where the plan ends: assumed there.
-const bank1786=[192,-492,96,-448,0,-370,-77,-294,-154,-207,-231,-111,-288,-24,-346,82,-404,217,-461,313,-519,399,-596,476,-663,521,-707,548,-798,644,-884,746,-961,832,-1038,938,-1115,1034,-1211,1140,-1269,1236,-1365,1309,-1461,1394,-1576,1483,-1672,1573,-1730,1660,-1807,1775,-1884,1881,-1941,1997,-1999,2122,-2057,2238,-2124,2353,-2153,2450,-2162,2546,-2149,2642,-2124,2748,
- -2330,2620,-2690,2250,-2650,1900,-2500,1400,-2200,900,-1500,300,-1000,0,-600,-300,-300,-600,-73,-640,-63,-538,0,-538,192,-607,330,-590]
-// By 1810 the river had left a wide spit and this creek behind it, down to the harbour.
-// https://etomesto.com/map-astrahan_1810/, the line is traced, the width is assumed.
-const creek=[310,-590,192,-492,86,-467,-19,-303,-58,-207,-67,-111,-154,-34,-231,24,-308,120,-365,217,-423,294,-480,390,-538,486]
-function ribbon(line,w){
- const left=[],right=[]
- for(let i=0;i<line.length;i+=2){
-  const a=Math.max(0,i-2),b=Math.min(line.length-2,i+2),x=line[b]-line[a],z=line[b+1]-line[a+1],d=Math.hypot(x,z)
-  left.push(line[i]-z/d*w/2,line[i+1]+x/d*w/2);right.unshift(line[i]+z/d*w/2,line[i+1]-x/d*w/2)
- }
- return [...left,...right]
-}
-const spit=ribbon(creek,24)
-// Water beyond today's outlines, closed rings. After 1817 today's bank is close enough.
-export function floodAt(year){
- return year>=1817?[]:year<1744?banks:year<1777?banks.slice(0,1):year<1798?[bank1786]:[spit]
+// The river off the plans of 1786, 1810 and 1820 with both banks, and strips along the sandy spit
+// off those of 1836, 1884 and 1901. Built by research/volga/tools/shores.py, see KOSA.md for
+// what is assumed. No measured plan is older than 1786, so it serves the earlier years too.
+const river=y=>y<1798?'1786':y<1817?'1810':y<1828?'1820':'',strip=y=>y<1828||y>=1925?'':y<1871?'1836':y<1900?'1884':'1901'
+// Today's harbour and ponds between the old banks were open river or sand.
+const later=([ring])=>ring.every((v,i)=>i%2?v>-1420&&v<2600:v>-2350&&v<-60)
+// Every water of a year. rings: the outline, then the islands in it. over: lies on top of others.
+export function watersAt(year,D){
+ const own=shores[river(year)],now=D.w.filter(([canal,rings])=>isWater(year,canal,rings)&&!(own&&!canal&&(rings.length>5||later(rings))))
+ const over=[...shores[strip(year)]||[],...(year<1744?banks:year<1777?banks.slice(0,1):[]).map(a=>[a])]
+ return [...now.map(w=>w[1]),...own||[]].map(rings=>({rings,over:false})).concat(over.map(rings=>({rings,over:true})))
 }
 // Streets aligned with the two axes of the old trade quarter.
 export function lanes(y,D){
  if(y>=1817)return D.r
  let roads=[[4,false,[-151,152,-8,140,60,121,121,68,200,36]],[4,false,[77,-15,94,76,93,125,108,193]]]
- if(y>=1582)roads.push([10,false,[225,41,435,62,549,75,672,84,846,102,1172,41]],[8,false,[244,-112,225,41,212,162,256,309]])
- if(y>=1636)roads.push([8,false,[246,-60,450,-69,715,-58,942,-30,1172,41]],[8,false,[255,165,475,185,701,171,905,142,1090,118]],[7,false,[433,-220,441,-67,467,68,495,281]],[7,false,[894,-150,876,97,937,209]],[7,false,[655,-175,640,80,691,243]],[6,false,[256,309,350,55,368,-174]])
+ if(y>=1582)roads.push([10,false,[225,41,435,62,549,75,672,84,846,102,1000,90,1107,62]],[8,false,[244,-112,225,41,212,162,267,304]])
+ if(y>=1636)roads.push([8,false,[246,-60,450,-69,715,-58,942,-30,1107,62]],[8,false,[255,165,475,185,701,171,905,142,1060,110]],[7,false,[432,-234,441,-67,467,68,474,284]],[7,false,[857,-146,872,97,905,142]],[7,false,[696,-194,700,-60,697,60,701,171]],[6,false,[267,304,350,55,333,-206]])
  if(y>=1631)roads.push([6,false,[4,-63,36,-8,94,76]])
+ // Outside the walls: from the eastern gate, and from the south-western one to the Volga.
+ if(y>=1636)roads.push([7,false,[1107,62,1210,72,1330,92,...y>=1701?[1430,96,1520,104]:[]]],[6,false,[267,304,212,322,60,356,-75,372]])
  return roads
 }
 export function lineDistance(x,z,points){
@@ -146,8 +146,7 @@ export function oldLots(y,roads){
 // Point test for the water drawn in a given year. Edges are kept in 64 m rows,
 // so hundreds of points cost less than a millisecond. Build it once per year.
 export function waterAt(year,D){
- const shapes=D.w.filter(([canal,rings])=>isWater(year,canal,rings)).map(w=>w[1])
- shapes.push(...floodAt(year).map(a=>[a]))
+ const shapes=watersAt(year,D).map(w=>w.rings)
  const areas=shapes.map(rings=>{
   const rows=new Map()
   for(const p of rings)for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
@@ -163,7 +162,7 @@ export function waterAt(year,D){
   return result
  })
 }
-export function isWater(year,canal,rings){
+function isWater(year,canal,rings){
  if(canal&&year<1817)return false
  const [x,z]=rings[0]
  if(year<1975&&x>-415&&x<195&&z>220&&z<319&&rings[0].length<40)return false

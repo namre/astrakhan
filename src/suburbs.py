@@ -28,9 +28,9 @@ const require=createRequire(process.cwd()+'/x.js'),{buildSync}=require('esbuild'
 const load=e=>{const c=buildSync({entryPoints:['src/'+e+'.js'],bundle:true,write:false,platform:'node',format:'cjs'}).outputFiles[0].text,m={exports:{}};Function('module','exports','require',c)(m,m.exports,require);return m.exports}
 const f=fs.readdirSync('docs/data').filter(f=>/^geo\\d+\\.bin$/.test(f)).sort((a,b)=>+a.slice(3,-4)-b.slice(3,-4))
 const D=JSON.parse(gunzipSync(Buffer.concat(f.map(f=>fs.readFileSync('docs/data/'+f)))))
-const L=load('layers'),R=load('register'),ours=k=>k<=-500000&&k>-520000,years={}
+const L=load('layers'),F=load('fortifications'),R=load('register'),ours=k=>k<=-500000&&k>-520000,years={}
 for(const y of YEARS){const roads=L.roadsAt(y,D).filter(r=>!(r[5]<=-40000)),b=L.buildingsAt(y,D,roads).filter(b=>!b.outer&&!ours(b.key));years[y]={roads,tracks:L.tracksAt(y),b}}
-process.stdout.write(JSON.stringify({b:D.b.map(b=>[b[0],b[2]]),r:D.r,w:D.w,years,reg:D.b.map((_,i)=>{const y=R.yearOf(i,D);return [y.state,y.value??null,y.by??'']})}))
+process.stdout.write(JSON.stringify({b:D.b.map(b=>[b[0],b[2]]),r:D.r,w:YEARS.flatMap(y=>F.watersAt(y,D).map(w=>w.rings)),years,reg:D.b.map((_,i)=>{const y=R.yearOf(i,D);return [y.state,y.value??null,y.by??'']})}))
 """.replace('YEARS',str(YEARS))
 M=json.loads(subprocess.run(['node','--input-type=module','-e',DUMP],cwd=src.parent,check=True,capture_output=True).stdout)
 pts=lambda a:[(a[i],a[i+1]) for i in range(0,len(a)-1,2)]
@@ -112,7 +112,7 @@ trade=[box(1000,-2400,1480,-1700),box(1050,-1420,1500,-850)]
 work=[any(b.contains(p.centroid) for b in trade) for p in blocks]
 
 # ---- Ground that is taken
-water=unary_union([Polygon(pts(r[0]),[pts(h) for h in r[1:]]).buffer(0) for _,r in M['w']])
+water=unary_union([Polygon(pts(r[0]),[pts(h) for h in r[1:]]).buffer(0) for r in M['w']])
 known={}
 for y in YEARS:
  for b in M['years'][str(y)]['b']:known[(b['key'],y==1925)]=Polygon(pts(b['a'])).buffer(0)
