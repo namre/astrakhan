@@ -148,6 +148,9 @@ export const stories=[
  ['lapshin',1984,'Весь город','Кино','Где находится Унчанск',null,null,0,'Астрахань','Без точной метки',
  'Города Унчанска на карте нет. Алексей Герман придумал его для фильма «Мой друг Иван Лапшин», а снимал в основном в Астрахани. Местные дворы и переулки сыграли провинцию 1930-х.',
  ['lap'],null],
+ ['arcade',1985,'Октябрь','Город','Десять торпед перед сеансом',716,-29,12,'Молодой Гвардии, 2/13, второй этаж','Здание',
+ 'Один из первых в городе залов игровых автоматов открыли в конце 1970-х в парке имени Горького. Потом автоматы перевезли на второй этаж «Октября» и в парк имени Карла Маркса. Легендой тех лет был «Морской бой»: перископ, нарисованное море и десять торпед. Кто не промахнулся ни разу, получал ещё три.',
+ ['arcade-parks','arcade-boy'],null],
  ['tram85',1985,'Фиолетова','Фотографии','«Двойка» у Никольской',-23,-294,4,'Фиолетова у улицы Розы Люксембург','Участок линии',
  'Красно-кремовая «двойка» шла от Мясокомбината через вокзал и центр к реке Царев. Этот вагон, № 255, кто-то снял на цветной слайд у дома Григорьева. В 2005 году трамваи из центра уберут.',
  ['electric-rose','electric-seventies','electric-fleet','electric-map','electric-centre'],null],
@@ -160,4 +163,4 @@ export const stories=[
 ].map(([id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend])=>({id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend}))
 // Not played as a scene: air raids and hospitals, and the places that the city of the
 // year shows by itself. A game is its own scene.
-export const still=new Set(['alchiki','nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75'])
+export const still=new Set(['alchiki','arcade','nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75'])
