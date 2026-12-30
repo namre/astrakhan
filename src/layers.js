@@ -8,6 +8,7 @@ import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
 import {kriushaAt,paved,absent} from './kriusha'
+import {suburbRoads,suburbHouses} from './suburbs'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {lostLots} from './leisure'
@@ -71,7 +72,7 @@ export function roadsAt(y,D){
  if(y>=1896&&y<=1900){
   routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
  }
- routes.push(...quarter,...roads42(y,D))
+ routes.push(...quarter,...roads42(y,D),...suburbRoads(y,D))
  return planRoads(routes,y,false)
 }
 export function corridors(y){
@@ -189,7 +190,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
- out=year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
+ out=year>=1975?withYears(out,year,D):planLots(suburbHouses(houses42(out,year,D),year,D),year)
  const lost=lostLots(year)
  return lost.length?[...yieldTo(out,lost),...lost]:out
 }
