@@ -4,6 +4,7 @@ const sobory='https://sobory.ru/article/?object='
 const saviour='https://azbyka.ru/palomnik/%D0%A5%D1%80%D0%B0%D0%BC_%D0%9F%D1%80%D0%B5%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F_%D0%93%D0%BE%D1%81%D0%BF%D0%BE%D0%B4%D0%BD%D1%8F_(%D0%90%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%B0%D0%BD%D1%8C)'
 const tower='https://archvuz.ru/files/N69_14_Berezkin.pdf',planet='https://love-astrakhan.ru/sgt/pavilon-astrahanskiy-planetariy'
 const vatravel='https://vatravel.ru/%EF%BB%BFkrasnaya-mechet-astraxani/',pastvu='https://pastvu.com/p/',churches='https://russian-church.ru/viewpage.php?page='
+const arena='https://circus-astrahan.ru/istorija-tsirka.html',lotos='https://alexsolovyev.livejournal.com/431861.html'
 const arkanon='https://jarkanon.ru/',kirche='https://astrakult.ru/astrahan-perekryostok-religij-evangelichesko-lyuteranskaya-tserkov/',persian='https://islam30.ru/mosques/49-persian'
 // Contour index in D.b → current building. `at` is the label or address that
 // lies inside the contour: neighbours are easily confused, check.mjs tests it.
@@ -11,6 +12,7 @@ const arkanon='https://jarkanon.ru/',kirche='https://astrakult.ru/astrahan-perek
 // 1776 is the drum of the Nativity church at 1775, 522 the dome of 526. That church
 // was Orthodox until 1938 and went to the Old Believers in 1946. A stone church of
 // 1759 stood on its site, the present one is the rebuilding "to a new plan" of 1845.
+// `h` is a height that the map does not know.
 // `phases` name the form in temples.js by first year. An empty form is a plain
 // house: the shape of those years is unknown. `guess` tells what the source of
 // a phase does not cover, and stays out of the interface.
@@ -72,6 +74,16 @@ export const temples=new Map([
  // The bell tower at its west end is a row of parishes.js.
  [4634,{from:1826,at:'улица Белинского 14/25',source:'https://uspenskiysobor.narod.ru/html/1_41.html',phases:[
   {from:1826,form:'drum',source:'https://uspenskiysobor.narod.ru/html/1_41.html',guess:'the consecration was in 1822, 1826 is the end of the works in the list of monuments; the walls before 1902, when the refectory was widened; all sizes'}]}],
+ // Forms of landmarks20.js: circus, hotel and fire house.
+ [3083,{from:1960,h:20,at:'Астраханский государственный цирк',source:arena,phases:[
+  {from:1960,form:'dome',source:arena,guess:'the canvas roof of the first two seasons is left out, colours after a photograph of 2000'},
+  {from:2010,form:'circus',source:arena,guess:'the sides and the back'}]}],
+ [12,{from:1971,h:28,at:'Кремлёвская улица 4',source:lotos,phases:[
+  {from:1971,form:'lotos',source:'https://pastvu.com/p/681401',guess:'the side towards the kremlin'},
+  {from:2006,form:'azimut',source:'https://pastvu.com/p/826715',guess:'that the walls kept their look'}]}],
+ [23171,{from:1917,h:11,at:'улица Красная набережная 67',source:'https://pastvu.com/p/1364960',phases:[
+  {from:1917,form:'lookout',source:'https://pastvu.com/p/1364960',guess:'year of building, the register only says before 1917'},
+  {from:1976,form:'stump',source:'https://pastvu.com/p/1364960',guess:'the month of the fire of 1975, so 1975 still shows the lookout; the roof over the brick base'}]}],
  // Not a temple, but the same kind of row: a building with a form of its own.
  [3093,{from:2011,at:'улица Марии Максаковой 2',source:'https://www.astoperahouse.ru/page/istoriya',phases:[
   {from:2011,form:'opera',source:'https://www.astoperahouse.ru/page/istoriya',guess:'all heights and the colours, taken from photographs'}]}],

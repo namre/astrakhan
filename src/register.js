@@ -27,7 +27,7 @@ const storeys=H.storeys.split('\t'),scene=(i,D)=>(along??=new Set(nikSites(2026,
 const byHand=new Set([2685,3178,3576,3890,15396])
 // The height of the house of today, in every year in which it stands. Earlier houses
 // on the spot have their own in blocks.js, stops.js and nikolskayaLots.js.
-export const heightOf=(i,D)=>storeys[i]&&!byHand.has(i)&&!temples.has(i)&&!frontViews.has(i)&&!scene(i,D)?tall(storeys[i]):D.b[i][0]
+export const heightOf=(i,D)=>temples.get(i)?.h||(storeys[i]&&!byHand.has(i)&&!temples.has(i)&&!frontViews.has(i)&&!scene(i,D)?tall(storeys[i]):D.b[i][0])
 const ownYear=i=>i===3576?1909:homes.get(i)||temples.get(i)?.from||recordByIndex.get(i)?.[3]
 // A year is a number, or "<1917" for a house built before 1917.
 const dated=(v,by,source)=>String(v)[0]==='<'?{state:'before',value:+v.slice(1),by,source}:{state:'known',value:+v,by,source}

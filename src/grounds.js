@@ -2,6 +2,7 @@
 // house. Plan from OpenStreetMap (ODbL): stairs, fountains and the paths that frame
 // the ponds. Heights, slopes, colours and every tree are by eye from photographs.
 import {Solid,operaFrame,sizes} from './temples'
+import {stadium,earlyStadium,oldLake} from './landmarks20'
 const {PI,sin,cos,max,hypot}=Math
 const grass=0x8ea850,paving=0xcdbfa6,stone=0xb9a88c,water=0x4f9fae,foam=0xe9f3f2,rim=0xe3dccb,willow=0x9db455,iron=0x2c3235
 // The mound is a flat top with a slope to each side, in the frame of the house:
@@ -135,6 +136,12 @@ function lady(){
 // the water, the lamps, benches and swans are by eye. In winter the real one is taken away.
 export const lakeShore=[[-674,470],[-654,485],[-649,486],[-640,487],[-622,498],[-621,504],[-600,516],[-591,516],[-573,498],[-540,445],[-500,387],[-500,382],[-571,346],[-578,349],[-676,464]]
 const lakeHouse=[-597,428]
+export function swan(s,x,z,a){
+ // Body, tail, neck and head.
+ const c=cos(a),e=sin(a),f=(u,h,v=0)=>[x+u*c-v*e,h,z+u*e+v*c],w=0xfbfaf6
+ for(const v of [-1,1]){s.tri(f(.45,.12),f(0,.42),f(.05,.05,.27*v),w);s.tri(f(0,.42),f(-.62,.4),f(.05,.05,.27*v),w)}
+ s.quad(f(.4,.15),f(.5,.15),f(.62,.85),f(.52,.88),w);s.tri(f(.5,.92),f(.62,.76),f(.8,.76),w);s.tri(f(.72,.79),f(.74,.74),f(.88,.73),0xd98532)
+}
 function lake(year){
  const [ox,oz]=lakeHouse,s=new Solid(ox,oz),late=year>=2020,n=lakeShore.length
  const out=lakeShore.map(([x,z],i)=>{
@@ -159,12 +166,7 @@ function lake(year){
   for(let i=0;i<8;i++)s.lathe(1.25*cos(i*PI/4),1.25*sin(i*PI/4),[[.55,.12],[3.05,.1]],white,6)
   s.lathe(0,0,[[3.05,0],[3.05,1.5],[3.3,1.5],[3.3,1.25],[3.9,1.05],[4.4,.65],[4.7,0]],white,12)
  }
- for(const [x,z,a] of [[6,3,.4],[8.5,5.2,.9],[-9,8,2.6],[14,-9,4],[-22,17,1.2],[31,-26,5.4]]){
-  // A swan: body, tail, neck and head.
-  const c=cos(a),e=sin(a),f=(u,h,v=0)=>[x+u*c-v*e,h,z+u*e+v*c],w=0xfbfaf6
-  for(const v of [-1,1]){s.tri(f(.45,.12),f(0,.42),f(.05,.05,.27*v),w);s.tri(f(0,.42),f(-.62,.4),f(.05,.05,.27*v),w)}
-  s.quad(f(.4,.15),f(.5,.15),f(.62,.85),f(.52,.88),w);s.tri(f(.5,.92),f(.62,.76),f(.8,.76),w);s.tri(f(.72,.79),f(.74,.74),f(.88,.73),0xd98532)
- }
+ for(const [x,z,a] of [[6,3,.4],[8.5,5.2,.9],[-9,8,2.6],[14,-9,4],[-22,17,1.2],[31,-26,5.4]])swan(s,x,z,a)
  return s
 }
 // Lenin square. The monument has stood since 1958: 17 m, of which the figure is 9 m.
@@ -215,6 +217,8 @@ export const grounds=[
  {id:'petrovsky',from:2009,x:-273.5,z:-280,make:()=>fountain(-273.5,-280,11.4,true)},
  {id:'waltz',from:2009,x:164,z:-664,make:()=>fountain(164,-664,5)},
  {id:'lake',from:2007,x:lakeHouse[0],z:lakeHouse[1],make:lake},
+ {id:'lake58',from:1958,to:2007,x:lakeHouse[0],z:lakeHouse[1],make:year=>oldLake(year,lakeShore,lakeHouse,lamp,swan)},
+ {id:'stadium55',from:stadium.from,to:stadium.to,x:stadium.x,z:stadium.z,reach:320,make:earlyStadium},
  {id:'lenin',from:1958,x:-64.2,z:250.5,make:lenin},
  {id:'corners',from:2008,x:-59.5,z:279,make:corners},
  {id:'volga',from:2008,x:-369.9,z:271.4,make:()=>river(-369.9,271.4,7,PI)},
@@ -224,4 +228,4 @@ export const grounds=[
  // Its year was not found: shown with the embankment it stands on.
  {id:'lady',from:2009,x:-148,z:-427,make:lady}
 ]
-export function groundsAt(year){return grounds.filter(g=>year>=g.from).map(({id,x,z,reach,make})=>({id,x,z,reach,make:()=>make(year).mesh()}))}
+export function groundsAt(year){return grounds.filter(g=>year>=g.from&&!(year>=g.to)).map(({id,x,z,reach,make})=>({id,x,z,reach,make:()=>make(year).mesh()}))}
