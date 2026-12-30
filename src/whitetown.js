@@ -47,12 +47,24 @@ const cross=(a,b,c,d)=>{
  const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
  return s(a,b,c)*s(a,b,d)<0&&s(c,d,a)*s(c,d,b)<0
 }
+// The same box for a flat outline or path, kept with it: the lists of a year compare
+// every road with every church and yard, and nearly all of them lie far apart.
+const boxes=new WeakMap()
+function boxOf(a){
+ let b=boxes.get(a)
+ if(!b){
+  b=[Infinity,Infinity,-Infinity,-Infinity]
+  for(let i=0;i<a.length;i+=2){const x=a[i],z=a[i+1];if(x<b[0])b[0]=x;if(z<b[1])b[1]=z;if(x>b[2])b[2]=x;if(z>b[3])b[3]=z}
+  boxes.set(a,b)
+ }
+ return b
+}
 const apart=(a,b)=>a[2]<b[0]||b[2]<a[0]||a[3]<b[1]||b[3]<a[1]
 export function clash(a,b){
  // Most pairs are far apart and end at this line.
  if(a[0]-b[0]>200||b[0]-a[0]>200||a[1]-b[1]>200||b[1]-a[1]>200)return false
+ if(apart(boxOf(a),boxOf(b)))return false
  const p=pairs(a),q=pairs(b)
- if(apart(box(p),box(q)))return false
  return p.some(v=>inside(...v,q))||q.some(v=>inside(...v,p))||p.some((v,i)=>q.some((w,j)=>cross(v,p[(i+1)%p.length],w,q[(j+1)%q.length])))
 }
 const shrink=(a,k=.86)=>{
@@ -230,11 +242,19 @@ const yard=(c,g)=>{
  const r=c.rects.filter(r=>r[0]!=='tower'),u=[min(...r.map(r=>r[1]-r[3]/2))-g,max(...r.map(r=>r[1]+r[3]/2))+g],v=[min(...r.map(r=>r[2]-r[4]/2))-g,max(...r.map(r=>r[2]+r[4]/2))+g]
  return [[u[0],v[0]],[u[1],v[0]],[u[1],v[1]],[u[0],v[1]]].map(q=>place(c,...q))
 }
-const cut=(routes,poly)=>routes.flatMap(r=>{const parts=outside(r[2],poly);return parts?parts.map(a=>[r[0],r[1],a,...r.slice(3)]):[r]})
+const cut=(routes,poly)=>{
+ const edge=boxOf(poly.flat())
+ return routes.flatMap(r=>{const parts=apart(boxOf(r[2]),edge)?null:outside(r[2],poly);return parts?parts.map(a=>[r[0],r[1],a,...r.slice(3)]):[r]})
+}
+// Around every church, as far as the width of each road asks.
+const spare=(roads,churches,margin)=>churches.reduce((list,c)=>{
+ const yards=new Map(),around=w=>yards.get(w)||yards.set(w,yard(c,margin(w))).get(w)
+ return list.flatMap(q=>cut([q],around(q[0])))
+},roads)
 export function planRoads(routes,year,lanes){
  const plans=ruled(year)
  // A carriageway passes a standing church, not through it.
- if(!plans.length)return year<1975?churchesAt(year).filter(c=>c.id!=='belfry').reduce((r,c)=>r.flatMap(q=>cut([q],yard(c,q[0]*(year<1817?.31:.5)+1.5))),routes):routes
+ if(!plans.length)return year<1975?spare(routes,churchesAt(year).filter(c=>c.id!=='belfry'),w=>w*(year<1817?.31:.5)+1.5):routes
  // 1793: the streets of the White Town are only a projected outline on the engraving of
  // about 1770, and none is certain yet. The first lanes of the list lie in the kremlin and
  // along its eastern wall. South of the canal the same grid was already built.
@@ -244,7 +264,7 @@ export function planRoads(routes,year,lanes){
  const streets=plans.flatMap(({area,state})=>rowsIn(area.data.streets,state)),k=lanes?.97:.6
  const beside=churchesAt(year).filter(c=>kriusha.churches.includes(c))
  // The way through the gardens of Kriusha ended up under St Elijah of 1834: it stops at the yard.
- const out=beside.reduce((r,c)=>r.flatMap(q=>cut([q],yard(c,q[0]*.5+1.5))),streets.map(s=>[s.w*k,0,s.a,'unclassified',s.name]))
+ const out=spare(streets.map(s=>[s.w*k,0,s.a,'unclassified',s.name]),beside,w=>w*.5+1.5)
  if(W.plaza.years.includes(planYear(year))){
   const {at:[x,z],r}=W.plaza
   // A ring round the church, in short overlapping strips so that no seams show.

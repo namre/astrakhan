@@ -29,7 +29,7 @@ export function oldTownLots(year,D,roads){
  if(year>=1925)return []
  if(kept.has(year))return kept.get(year)
  const houses=named(year),out=[...houses]
- const wet=waterAt(year,D),d=defensesAt(year),lanes=roads.map(r=>[r[0]*.31+5,pairs(r[2])]),plan=planYear(year)
+ const wet=waterAt(year,D),d=defensesAt(year),lanes=roads.map(r=>{const p=pairs(r[2]),g=r[0]*.31+7,x=p.map(v=>v[0]),z=p.map(v=>v[1]);return [g,p,min(...x)-g,min(...z)-g,max(...x)+g,max(...z)+g]}),plan=planYear(year)
  const walls=[...d.enclosure.map(e=>[e.a,e.b]),...d.outer]
  const stand=houses.map(b=>{const p=pairs(b.a);return [min(...p.map(v=>v[0])),min(...p.map(v=>v[1])),max(...p.map(v=>v[0])),max(...p.map(v=>v[1]))]})
  const cells=new Map(),cell=(x,z)=>Math.floor(x/12)+' '+Math.floor(z/12)
@@ -55,7 +55,7 @@ export function oldTownLots(year,D,roads){
    if(home?lineDistance(x,z,core)<13||core.some(v=>hypot(v[0]-x,v[1]-z)<19)||keep(year).some(r=>x>r[0]-5&&x<r[2]+5&&z>r[1]-5&&z<r[3]+5)
     :inside(x,z,core)||lineDistance(x,z,core)<18||(year>=1817||fortified(year))&&inside(x,z,belt))continue
    if(walls.some(w=>lineDistance(x,z,w)<14)||plan&&corners.some(v=>covered(...v)))continue
-   if(lanes.some(([r,l])=>lineDistance(x,z,l)<r+2)||taken(x,z,yurt?6:10.5))continue
+   if(lanes.some(([r,l,a,b,c,d])=>x>a&&z>b&&x<c&&z<d&&lineDistance(x,z,l)<r)||taken(x,z,yurt?6:10.5))continue
    if(stand.some(r=>x>r[0]-7&&x<r[2]+7&&z>r[1]-7&&z<r[3]+7))continue
    const k=cell(x,z);if(!cells.has(k))cells.set(k,[])
    cells.get(k).push(at)
