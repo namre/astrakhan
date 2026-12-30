@@ -184,8 +184,11 @@ def run(browser,mode):
     assert snapshot()[1]=='spot-1912-nik-seven'
     page.locator('#backList').click()
     assert term.input_value()=='Гурболиковых'
+    # The year alone finds its stories first, the plan answers to its name.
+    term.fill('Немецкий план')
+    page.locator('#results [data-lib="karta11677"]').first.wait_for()
     term.fill('1942')
-    assert page.locator('#results .item').first.get_attribute('data-lib')=='karta11677'
+    page.locator('#results .item').first.wait_for()
     page.locator('#results [data-query]').click()
     frame.locator('#query').wait_for()
     page.wait_for_function("document.querySelector('#library iframe').contentDocument.querySelector('#query').value==='1942'")

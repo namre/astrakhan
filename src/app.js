@@ -22,11 +22,11 @@ import {belt,fortified,defensesAt} from './fortifications'
 import {wallHistory} from './wallHistory'
 import {buildScene} from './model'
 import {flatScene} from './plan'
-import {eras,stories} from './stories'
+import {eras,stories,still} from './stories'
 const D=window.cityData
 import lib from './small.json'
-import {Maximize,Minimize,RotateCcw,RotateCw,Send,Footprints,Map as MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2} from 'lucide'
-const icons={Maximize,Minimize,RotateCcw,RotateCw,Send,Footprints,Map:MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2}
+import {Ellipsis,Maximize,Minimize,RotateCcw,RotateCw,Send,Footprints,Map as MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2} from 'lucide'
+const icons={Ellipsis,Maximize,Minimize,RotateCcw,RotateCw,Send,Footprints,Map:MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2}
 function icon(n,w=18){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n].map(([tag,attr])=>'<'+tag+' '+Object.entries(attr).map(([k,v])=>k+'="'+v+'"').join(' ')+' />').join('')+'</svg>'}
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)], put=(q,t)=>$(q).innerHTML=t
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n)),find=id=>stories.find(t=>t.id===(id==='painting'?'kutum1894':id))
@@ -183,7 +183,7 @@ $('#wallDates').onclick=()=>wallPanel(year)
 let panning=false,frame=0,last=0,keys=new Set(),motion=null,pt=new Map(),badgeTimer
 const label=y=>y===2026?'Сегодня':y
 const colorPin={tram85:'TramFront',tram07:'TramFront',school:'BookOpen',white:'Castle',kutum1894:'Camera',lapshin:'Film',wood:'Castle',stone:'Castle',salute:'Ship',trade:'Ship',razin:'ScrollText',domes:'Church',india:'Landmark',bees:'Feather',river:'Feather',canal:'Ship',square:'Landmark',moon:'Feather',photo:'Camera',pier:'Ship',nik:'BookOpen',tram:'TramFront',clock:'Clock3',nansen:'Camera',bridge:'Camera',advert:'ScrollText',film:'Film',opera:'Landmark'}
-const shortTitle={tram85:'Трамвай · 1985',tram07:'Победы · 2007',school:'Училище · 1896',water:'Стрелка · 1880',market:'Исады · 1896',bank:'Банк · 1912',rail:'Вокзал · 1909',canal:'Канал · 1817',canalwork:'Канал · 1810',drain:'Канал · 1744',white:'Белый город · 1722',kutum1894:'Кутум · 1894',razin:'Разинцы · 1670',film:'«Не может быть!»',domes:'Успенский собор',bees:'Дюма · 1858',nansen:'Фото · 1925',salute:'Олеарий · 1636',india:'Паллас · 1793',clock:'Часы · 1912',stone:'Красные ворота',tram:'Трамвай · 1900',pier:'Пристань · 1890',photo:'Площадь · 1864',wood:'Крепость · 1558',moon:'На Волге · 1858',bridge:'Кутум · 1925',nik:'Никольская · 1896'}
+const shortTitle={enemyplan:'План · 1942',smoke:'Дым · 1942',ferry:'Паром · 1942',hospital:'Госпиталь · 1942',canalbomb:'Канал · 1942',tram85:'Трамвай · 1985',tram07:'Победы · 2007',school:'Училище · 1896',water:'Стрелка · 1880',market:'Исады · 1896',bank:'Банк · 1912',rail:'Вокзал · 1909',canal:'Канал · 1817',canalwork:'Канал · 1810',drain:'Канал · 1744',white:'Белый город · 1722',kutum1894:'Кутум · 1894',razin:'Разинцы · 1670',film:'«Не может быть!»',domes:'Успенский собор',bees:'Дюма · 1858',nansen:'Фото · 1925',salute:'Олеарий · 1636',india:'Паллас · 1793',clock:'Часы · 1912',stone:'Красные ворота',tram:'Трамвай · 1900',pier:'Пристань · 1890',photo:'Площадь · 1864',wood:'Крепость · 1558',moon:'На Волге · 1858',bridge:'Кутум · 1925',nik:'Никольская · 1896'}
 const pins=stories.filter(s=>s.x!=null).map(s=>{
  let b=document.createElement('button');b.title=s.title+' · '+s.y;b.className='pin';b.setAttribute('aria-label',b.title)
  b.innerHTML=icon(colorPin[s.id]||'MapPin',17)+'<span></span>';b.lastChild.textContent=shortTitle[s.id]||s.title
@@ -329,7 +329,7 @@ function tick(t){
   const step=dt*(view.walk?12:view.d*.57),f=held('KeyW','ArrowUp')-held('KeyS','ArrowDown')-lever.y,dx=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')+lever.x
   view.x+=(Math.cos(view.yaw)*dx-Math.sin(view.yaw)*f)*step
   view.z-=(Math.sin(view.yaw)*dx+Math.cos(view.yaw)*f)*step
-  view.yaw+=dt*1.1*(held('KeyQ')-held('KeyE')-lever.turn);draw()
+  view.yaw+=dt*1.1*(held('KeyQ')-held('KeyE')-lever.turn);stir();draw()
  }
  view.x=limit(view.x,-7800,7800);view.z=limit(view.z,-7800,7800)
  if(!motion&&isPinned()&&!matching)queueView()
@@ -355,6 +355,13 @@ function modeUI(){
  all('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.mode===type);b.setAttribute('aria-pressed',String(b.dataset.mode===type))})
  // The map is dragged. Beside an open card there is room for the lever only on foot.
  $('#steps').hidden=view.map||!view.walk&&!panel.hidden;letGo();remember()
+}
+// While the visitor moves, everything but the city and the lever steps aside.
+let calm
+function stir(){
+ document.body.classList.add('moving')
+ clearTimeout(calm)
+ calm=setTimeout(()=>{if(keys.size||pt.size||$('#steps .held'))stir();else document.body.classList.remove('moving')},700)
 }
 const wayOf=v=>v.map?'map':v.walk?'walk':'fly'
 // The last switch between the three ways of moving, the last view from above and,
@@ -408,7 +415,7 @@ function mode(type){
  fly(to,false)
  $('#hint').hidden=true
  switched={from,to:{...view}}
- if(type==='walk')toast(touch?'Ведите пальцем, чтобы осмотреться. Рычаг слева ведёт, ползунок под ним поворачивает.':'Смотрите вокруг мышью. Шагайте стрелками или WASD, поворачивайте Q и E.')
+ if(type==='walk')toast(touch?'Ведите пальцем, чтобы осмотреться. Рычаг справа ведёт, ползунок под ним поворачивает.':'Смотрите вокруг мышью. Шагайте стрелками или WASD, поворачивайте Q и E.')
 }
 function zoom(f){
  if(show){orbit.zoom=limit(orbit.zoom*f,.57,1.67);draw();return}
@@ -444,6 +451,7 @@ function changeYear(y,scroll=true){
  wallRuns=wallDate(y)&&!fortified(y)?defensesAt(y).enclosure.filter(e=>e.work==='town'):[]
  put('#read',!era&&!stories.some(t=>t.y===y)?places.some(p=>p.year===y)?icon('MapPin',15)+' Жизнь города':fleet.some(r=>r.year===y)?icon('TramFront',15)+' В поездку':'Открыть хронику'+icon('ArrowRight',15):flat?'Читать историю'+icon('ArrowRight',17):icon('Play',15)+(y===2026?'Смотреть истории':'Смотреть сцену'))
  $('#swap').setAttribute('aria-label',y===2026?'Сравнить с '+previous:'Показать сегодня')
+ $('#swap').classList.toggle('back',y!==2026)
  put('#swap',icon('Layers2',16)+(y===2026?'Сравнить с '+previous:'Показать сегодня'))
  draw()
 }
@@ -837,6 +845,11 @@ $('#walkLock').onclick=()=>{locked=!locked;updateLock();if(!locked)resetWalk();p
 updateLock()
 all('#walkYears [data-year]').forEach(b=>b.onclick=()=>walkMenuAt(walkIndex,+b.dataset.year,locked||view.map&&(!flat||view.d>590),addressIndex))
 $('#startWalk').onclick=startWalk
+// Rare actions wait in one menu. Light and traffic keep it open to see the change.
+function menu(open){$('#menu').hidden=!open;$('#more').setAttribute('aria-expanded',String(open))}
+$('#more').onclick=()=>menu($('#menu').hidden)
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!['night','live'].includes(b.id))menu(false)})
+window.addEventListener('pointerdown',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu,#more'))menu(false)},true)
 
 function sections(active){
  return '<div class="sections">'+[['list','Истории'],['chronicle','Хроника'],['buildings','Здания']].map(([key,name])=>'<button data-section="'+key+'" aria-pressed="'+(key===active)+'">'+name+'</button>').join('')+'</div>'
@@ -1455,14 +1468,14 @@ function focusSpot(s){
   }
   fly(v,false);return
  }
- const map=view.map,sm=mobile(),d=map?limit(view.d,640,2460):s.x==null?2350:s.id==='wood'||s.id==='stone'?680:s.place==='Волга'?580:s.id==='rail'||s.id==='event-rail'?131:s.id?.startsWith('house-')?179:sm?340:311
+ const map=view.map,sm=mobile(),d=map?limit(view.d,640,2460):s.x==null?2350:s.id==='wood'||s.id==='stone'?680:s.id==='smoke'?460:s.id==='enemyplan'?900:s.place==='Волга'?580:s.id==='rail'||s.id==='event-rail'?131:s.id?.startsWith('house-')?179:sm?340:311
  let yaw=map?0:s.place==='Волга'?-2.13:s.id==='rail'||s.id==='event-rail'?-1.84:s.id==='house-3010032002'?.23:.76
  let angle=map?1.57077:s.h>35?.25:.47
  fly({...beside(s,{yaw,d,map}),yaw,angle,d,h:map?0:s.h*.56,map,walk:false},false)
 }
 function story(s){
  if(!s)return
- const filmed=!flat&&s.id!=='nansen'
+ const filmed=!flat&&!still.has(s.id)
  if(tab!=='Все'&&tab!==s.tag)tab='Все'
  selected=s;pinFilter=false;syncHash(s.id)
  let route=filtered(),i=route.indexOf(s),same=stories.filter(t=>t.place===s.place)
@@ -1652,7 +1665,7 @@ async function share(){
 for(const b of all('[data-share]'))b.onclick=share
 $('#help').onclick=$('#accuracy').onclick=()=>{
  if(state==='help'){closePanel();return}
- sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Одной кнопкой можно вернуться в сегодняшний день и сравнить. Треугольник листает годы сам.</p><h3>Истории</h3><p>Нажмите на метку в городе или выберите историю из списка. Сцену можно остановить и повернуть. Под рассказом лежат старые снимки и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Ищите по фамилии, профессии или улице. Кнопка «На улице» покажет человека прямо в городе.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Мышью двигаете город, с Shift или правой кнопкой поворачиваете, колёсиком приближаете. На телефоне один палец двигает, два поворачивают и приближают. Рычаг слева ведёт, ползунок под ним поворачивает: чем дальше от середины, тем быстрее. На клавиатуре это стрелки или WASD, поворот Q и E. «Назад» возвращает туда, где вы были. Заблудились: кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки и часть памятников: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
+ sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Одной кнопкой можно вернуться в сегодняшний день и сравнить. Треугольник листает годы сам.</p><h3>Истории</h3><p>Нажмите на метку в городе или выберите историю из списка. Сцену можно остановить и повернуть. Под рассказом лежат старые снимки и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Ищите по фамилии, профессии или улице. Кнопка «На улице» покажет человека прямо в городе.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Мышью двигаете город, с Shift или правой кнопкой поворачиваете, колёсиком приближаете. На телефоне один палец двигает, два поворачивают и приближают. Рычаг справа ведёт, ползунок под ним поворачивает: чем дальше от середины, тем быстрее. На клавиатуре это стрелки или WASD, поворот Q и E. «Назад» возвращает туда, где вы были. Заблудились: кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки и часть памятников: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
 // A second tap zooms. Cancel a delayed selection if another panel has opened.
 let tap=null,tapTimer,lastTap=-1000
@@ -1696,6 +1709,7 @@ canvas.onpointermove=e=>{
   if(pt.size===1){orbit.yaw=selected?.car?orbit.yaw-dx*.006:limit(orbit.yaw-dx*.004,-.82,.82);orbit.height=limit(orbit.height+dy*.002,-.09,.61)}
   draw();return
  }
+ stir()
  if(overCity()?!panning&&pt.size===1:panning||view.map||pt.size>1){
   if(!taught&&overCity()){taught=true;toast(touch?'Одним пальцем двигаете город, двумя поворачиваете и приближаете.':'Мышью двигаете город, с Shift или правой кнопкой поворачиваете.',5200)}
   const k=(view.walk?26:view.d)*.9/innerHeight/pt.size,v=dy/Math.max(.4,Math.sin(view.angle))
@@ -1753,7 +1767,8 @@ for(const el of all('#steps [data-lever]')){
 window.addEventListener('keydown',e=>{
  if($('dialog[open]'))return
  if(e.key==='Escape'){
-  if(!$('#library').hidden){$('#library').hidden=true;remember();if(matching)$('#readPrint').focus();draw()}
+  if(!$('#menu').hidden){menu(false);$('#more').focus()}
+  else if(!$('#library').hidden){$('#library').hidden=true;remember();if(matching)$('#readPrint').focus();draw()}
   else if(matching)dismissPlate()
   else if(!$('#printLayer').hidden)$('#printLayer').hidden=true
   else if(show)toggleStage(false)

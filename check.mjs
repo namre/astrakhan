@@ -3,7 +3,7 @@ import {gunzipSync} from 'node:zlib'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {eras,stories} from './src/stories.js'
+import {eras,stories,still} from './src/stories.js'
 import {spawn} from 'node:child_process'
 // Four parts run at the same time, each in its own process: `node check.mjs 2` runs one.
 // A block names its part, long ones apart. Code outside the blocks runs in every part.
@@ -39,7 +39,7 @@ const script=read('src/theatre.js')
 for(let s of stories){
  assert(s.refs.length>0)
  for(const id of [...s.refs,s.pic].filter(Boolean))assert(ids.has(id),id)
- assert(script.includes(' '+s.id+':['),s.id)
+ assert(still.has(s.id)&&s.id!=='nansen'||script.includes(' '+s.id+':['),s.id)
 }
 for(const e of events){
  assert(/^https?:/.test(e.url))
@@ -339,6 +339,34 @@ if(part(1)){
  console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
 }
 
+// The city of 1926-1957 off the plan of 1942.
+if(part(3)){
+ const {city42:C,planned42,roads42,houses42,LOT,PLANT}=load('city1942'),{waterAt,inside,lineDistance}=load('fortifications')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=b=>b.key<=PLANT&&b.key>PLANT-1000||b.key<=LOT&&b.key>LOT-20000
+ assert.deepEqual([1925,1926,1957,1958].map(planned42),[false,true,true,false])
+ for(const y of [1925,1958,1975]){assert.equal(roads42(y,D).length,0);const known=[];assert.equal(houses42(known,y,D),known);assert(!buildingsAt(y,D).some(ours))}
+ for(let i=0;i<C.roads.length;i+=4){const [j,a,b,w]=C.roads.slice(i,i+4);assert(a<b&&2*b+1<D.r[j][2].length&&w>=4&&w<=20,'road '+i)}
+ assert(C.houses.every(i=>D.b[i])&&C.lots.length%4===0)
+ // Counted on the plan: 33 and 9 tanks at two depots of the right bank, a railway bridge of about 1150 m.
+ assert.deepEqual([C.tanks.filter(t=>t[0]<-3000).length,C.tanks.length,C.piers.length],[33,42,10])
+ const [x,z,X,Z]=C.span,L=Math.hypot(X-x,Z-z),wet=waterAt(1942,D)
+ assert(Math.abs(L-1150)<60&&!wet(x,z)&&!wet(X,Z))
+ assert([...Array(100).keys()].some(i=>wet(x+(X-x)*i/100,z+(Z-z)*i/100)))
+ const all=buildingsAt(1942,D),mine=all.filter(ours)
+ assert.equal(new Set(all.map(b=>b.key)).size,all.length)
+ assert(mine.length>8000&&mine.length<9000)
+ for(const b of mine)for(const [u,v] of pairs(b.a))assert(!wet(u,v),b.key+' in the water')
+ for(const [u,v] of C.tanks){assert(!wet(u,v));assert(!mine.some(b=>inside(u,v,pairs(b.a))),'house in a tank')}
+ for(let i=0;i<10;i+=2)assert(wet(C.piers[i],C.piers[i+1]),'pier on land')
+ // Nothing assumed stands on the axis of a street.
+ const cells=new Map,at=(u,v)=>Math.floor(u/40)*1e4+Math.floor(v/40)
+ for(const b of mine){const p=pairs(b.a);for(const k of new Set(p.map(v=>at(...v))))cells.set(k,[...cells.get(k)||[],p])}
+ let on=0,steps=0
+ for(const [,,p] of roads42(1942,D)){const v=pairs(p);for(let i=1;i<v.length;i++){const [[a,b],[c,d]]=[v[i-1],v[i]],n=Math.ceil(Math.hypot(c-a,d-b)/2);for(let t=0;t<n;t++){const u=a+(c-a)*t/n,w=b+(d-b)*t/n;steps++;if(cells.get(at(u,w))?.some(h=>inside(u,w,h)))on++}}}
+ console.log({city1942:{houses:C.houses.length,lots:C.lots.length/4,plants:C.plants.length,shown:all.length,roads:roads42(1942,D).length,on,steps}})
+ assert(on<steps*.002)
+}
+
 // Bridges: the table, the height of every deck, trams on it, the walker, triangles.
 if(part(2)){
  const {table,tableAt,bridgesAt,floorAt,LEVEL,ROOM}=load('bridges'),{buildBridge}=load('bridgeForms'),{waterAt}=load('fortifications'),{fleet,lineFor,network}=load('railway')
@@ -360,7 +388,7 @@ if(part(2)){
  const has=(y,id)=>tableAt(y).decks.some(d=>d.id===id)
  for(const [id,y] of [['sapozhnikov',1805],['commercial',1867],['yamgurcheev',1874],['lovers',1885],['victory',1912],['old',1952],['militia',1961],['kirikili',1965],['new',1988],['friendship',2012]])assert(!has(y-1,id)&&has(y,id),id+' '+y)
  const report={}
- for(const y of [1805,1817,1867,1896,1912,1925,1975,1985,1991,2003,2011,2020,2026]){
+ for(const y of [1805,1817,1867,1896,1912,1925,1942,1975,1985,1991,2003,2011,2020,2026]){
   const roads=roadsAt(y,D),field=bridgesAt(y,roads),wet=waterAt(y,D)
   let all=0
   assert.equal(bridgesAt(y,roads),field)
@@ -479,8 +507,8 @@ if(part(4)){
   assert.deepEqual(shown.sort(),Object.keys(forms).map(Number).filter(k=>formOf(k,y)).sort(),y)
   assert.equal(sites(y,D,roads).length,shown.filter(k=>k!==522).length+crossingsAt(y).length)
  }
- for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
- for(const y of [1817,1858,1871,1896,1912,1925]){
+ for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,7],[1942,7],[1957,7],[1958,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
+ for(const y of [1817,1858,1871,1896,1912,1925,1942]){
   const wet=waterAt(y,D),roads=roadsAt(y,D)
   for(const c of crossingsAt(y)){
    const [name,x,z,dx,dz,a,b]=c,l=Math.hypot(dx,dz),m=crossing(c,roads),on=t=>wet(x+dx*t/l,z+dz*t/l)
@@ -741,7 +769,8 @@ if(part(2)){
    }
    for(const [x,z,g] of along(line,2))for(const e of [-w/2,0,w/2])assert(!wet(x-e*Math.sin(g),z+e*Math.cos(g)),[y,name,Math.round(x),Math.round(z),'water'].join('/'))
    // One carriageway: nothing else runs on the same axis.
-   const same=along(line,2).filter(([x,z,g])=>rest.some(([,over,q])=>!over&&pairs(q).slice(1).some((v,i)=>{const u=pairs(q)[i];return Math.abs(Math.sin(Math.atan2(v[1]-u[1],v[0]-u[0])-g))<.05&&lineDistance(x,z,[u,v])<.5})))
+   const near=rest.filter(([,,q])=>{const v=pairs(q);return Math.min(...v.map(e=>e[0]))<r+1&&Math.max(...v.map(e=>e[0]))>l-1&&Math.min(...v.map(e=>e[1]))<b+1&&Math.max(...v.map(e=>e[1]))>t-1})
+   const same=along(line,2).filter(([x,z,g])=>near.some(([,over,q])=>!over&&pairs(q).slice(1).some((v,i)=>{const u=pairs(q)[i];return Math.abs(Math.sin(Math.atan2(v[1]-u[1],v[0]-u[0])-g))<.05&&lineDistance(x,z,[u,v])<.5})))
    assert(same.length<4,[y,name,same.length*2,'m twice',same[0]?.slice(0,2).map(Math.round)].join('/'))
   }
   // The bridges keep the deck they had.
@@ -1160,10 +1189,10 @@ if(part(3)){
  assert(classes.every(y=>y===Infinity||y>=1985&&y<=2010)&&firstBuilt(D.b.length)===undefined)
  assert(classes.filter(y=>y===Infinity).length>500)
  assert.deepEqual([1984,1985,2010,2011].map(satelliteYear),[false,true,true,false])
- // 1957 and 2026 are what they were before the two datasets. 1975 and 2011 changed on
+ // 1957 changed on purpose with the plan of 1942. 2026 is what it was before the two datasets. 1975 and 2011 changed on
  // purpose: 1975 gained the houses dated by then and lost the assumed ones in their
  // place, 2011 lost the houses dated 2012-2023. Heights by storeys have their own check.
- for(const [y,hash] of [[1957,'e56511de4f3c1d1f'],[1970,'d05707c68f86a32d'],[1975,'2e67c9577773126f'],[2011,'922ba1d1c5c35e60'],[2023,'6be55d4a96b53186'],[2026,'da0ccf16546d3cd1']])
+ for(const [y,hash] of [[1957,'b4e65347ba861802'],[1970,'d05707c68f86a32d'],[1975,'2e67c9577773126f'],[2011,'922ba1d1c5c35e60'],[2023,'6be55d4a96b53186'],[2026,'da0ccf16546d3cd1']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')

@@ -55,7 +55,7 @@ export function formOf(key,year){
 // marked on the plans of 1896 and 1925, their axes are those of today's streets.
 // `early`: also shown in 1817-1895. That is an assumption. The chronicle counts
 // six bridges in 1817 without naming them, so the two footbridges and the one
-// over the Admiralty basin are left out. After 1925 the street layer takes over.
+// over the Admiralty basin are left out. After 1957 the street layer takes over.
 // The timber trestle is known for the Police bridge and for one bridge in the
 // Armenian quarter in 1903. The look of the others, all widths and the rise are
 // guesses. No bridge survives on the Armenian site, its place is within 30 m.
@@ -72,7 +72,8 @@ export const crossings=[
  ['Троицкий',1423,500,-26,33,-12,16,6,1],
  ['Ивановский',1698,722,-25,33,-13,11,6,1]
 ]
-export const crossingsAt=year=>year<1817||year>1925?[]:crossings.filter(c=>year>=1896||c[8])
+// The seven road bridges are on the plan of 1942 too, the footbridges are not legible.
+export const crossingsAt=year=>year<1817||year>=1958?[]:crossings.filter(c=>year>1925?c[7]===6:year>=1896||c[8])
 // Indices in D.r. The New Bridge opened on 29 December 1988: every segment that
 // carries its name, viaducts and the road over the island included. The
 // Militseysky bridge dates from the 1950s, 2021 is only the end of its repair.
