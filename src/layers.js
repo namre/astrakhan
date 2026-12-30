@@ -204,7 +204,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  if(planned42(year)||year<1975)out=planLots(houses42(out,year,D),year)
  // The register has dated houses for the whole city from the 1950s on.
  if(year>=1975||postwar(year))out=withYears(out,year,D)
- if(special)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
+ if(year<1925)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
  const lost=lostLots(year),rising=shellLots(year,D)
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
