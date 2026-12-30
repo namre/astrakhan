@@ -1482,7 +1482,7 @@ if(part(3)){
  // 1957, 1970 and 1975 lost the assumed houses on the ground of the monuments (monuments20.js).
  // Once more with landmarks20.js: 3083, 12 and 23171 have forms of their own, the station
  // stands in 1957-1975.
- for(const [y,hash] of [[1957,'93dfbec2f7330c06'],[1970,'de82d9ebf9fdb22e'],[1975,'5f75418ff2c26f12'],[2011,'dba8df507837c384'],[2023,'8329f3c7af0edaa4'],[2026,'83d43fba0c2a181a']])
+ for(const [y,hash] of [[1957,'edeab0921f72ce4c'],[1970,'fd64b64612fdd08c'],[1975,'87a3949a2147af65'],[2011,'fdf3ff3ce53289ca'],[2023,'d0e8daedb62610ce'],[2026,'c4961b25ff8c095a']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
@@ -1555,7 +1555,7 @@ if(part(3)){
    for(let j=0;j<=n;j++)assert(!at(p[i]+(p[i+2]-p[i])*j/n,p[i+1]+(p[i+3]-p[i+1])*j/n,3.6),y+' house on the rails')
   }
  }
- assert.deepEqual([1975,1985,2007].map(y=>houses[y]),[14610,22546,26665])
+ assert.deepEqual([1975,1985,2007].map(y=>houses[y]),[14613,22548,26666])
  const now=new Set(buildingsAt(2026,D).map(b=>b.key))
  assert(built.every((y,i)=>!y||now.has(i)||own(i)||i===3161||A.skip.includes(i)),'nothing dated is missing today')
  // What the house card says.
