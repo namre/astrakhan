@@ -5,8 +5,11 @@
 import W from './whitetown.json'
 import {inside} from './fortifications'
 import {kriusha,shrines} from './kriusha'
+import {lost,lostShrines} from './lostShrines'
 const {PI,sin,cos,hypot,atan2,max,min,round}=Math
 export const plan=W
+// Two masses of the plan have since got their real shape.
+const masses=W.masses.filter(m=>!lost.instead.includes(m.id))
 const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
 const noise=n=>{const s=sin(n*12.9898+4.1)*43758.5453;return s-Math.floor(s)}
 // Nearest supported state. The grid was approved in 1801 and is drawn as existing on
@@ -37,7 +40,7 @@ const shrink=(a,k=.86)=>{
 
 // ---- Churches: footprints by year
 const place=(c,u,v)=>[c.at[0]+u*cos(c.turn)-v*sin(c.turn),c.at[1]+u*sin(c.turn)+v*cos(c.turn)]
-const churches=[...W.churches,...kriusha.churches]
+const churches=[...W.churches,...kriusha.churches,...lost.churches]
 export const churchesAt=year=>churches.filter(c=>year>=c.from&&year<c.to)
 export const partsAt=(c,year)=>c.rects.filter(r=>!(year<r[5]))
 export const footprints=(c,year)=>partsAt(c,year).map(([,u,v,w,d])=>[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([s,t])=>place(c,u+s*w/2,v+t*d/2)))
@@ -122,7 +125,7 @@ const built=memo(state=>{
   // for the two houses it calls stone.
   for(const e of W.early)for(const a of e.a)line(a,30,e.stone?'town':'timber')
  }
- for(const m of W.masses)if(m.years.includes(state))add(m.a,'mass',m.h)
+ for(const m of masses)if(m.years.includes(state))add(m.a,'mass',m.h)
  return {out,gates}
 })
 export const gatesAt=year=>planYear(year)?built(planYear(year)).gates:[]
@@ -252,7 +255,7 @@ export function buildTown(g,year,lots){
   g.box(x,z,5.4,depth+.4,5.6,.4,iron,a)
  }
  // Churches on the plan whose form is unknown: blank walls, a low roof, a cross.
- for(const m of W.masses)if(m.years.includes(state)){
+ for(const m of masses)if(m.years.includes(state)){
   g.next()
   const p=pairs(m.a),x=p.reduce((s,v)=>s+v[0]/4,0),z=p.reduce((s,v)=>s+v[1]/4,0),up=(v,y,k=1)=>[x+(v[0]-x)*k,y,z+(v[1]-z)*k]
   p.forEach((v,i)=>{
@@ -310,7 +313,7 @@ function frame(g,c){
 }
 // Shapes follow photographs of about 1890–1918, sizes were read by eye, ±15–25 %.
 const forms={
- ...shrines,
+ ...shrines,...lostShrines,
  // Tall cube, low roof, octagonal drum, three apses, long refectory, two turrets.
  nativity(f,c,year,r){
   const H=c.height,[u,,w,d]=r.get('cube')
