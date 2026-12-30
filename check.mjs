@@ -1052,6 +1052,8 @@ if(part(4)){
  s=start();run(s,1,90);run(s,60,90);assert.equal(s.state,'still','an evenly slow phone is not blamed on sharpness')
  // Without repeating street life one delayed frame is enough.
  s=start();assert(run(s,1,50,{loop:false})>0);assert.equal(run(s,1,260,{loop:false}),0);assert.equal(ratio,2.5)
+ // The graphics context was lost in full view: the finer picture never comes back.
+ s=start();run(s,1,90);s.bar();s.fit(3,390,844);run(s,60,40);assert.equal(s.state,'barred');assert.equal(ratio,1.6)
  s=sharpness(n=>ratio=n);s.fit(1.5,1440,900);assert.equal(run(s,1,50,{loop:false}),0);run(s,40,50);assert.equal(ratio,1.5)
 }
 
@@ -1494,6 +1496,13 @@ if(part(4)){
 
 if(part(4)){
  const {pickPlan,pickCity}=load('pickLot'),T=require('three')
+ // Faces without area are not drawn, so the ends of the houses count only the drawn ones.
+ {
+  const {Batch}=load('model'),b=new Batch(),ends=[]
+  b.quad([0,0,0],[1,0,0],[1,0,1],[0,0,1],0xffffff);ends.push(b.n)
+  b.tri([5,0,5],[5,0,5],[6,0,5],0xffffff);b.tri([5,0,5],[6,0,5],[6,0,6],0xffffff);ends.push(b.n)
+  assert.equal(b.mesh(undefined,ends).geometry.index.count,9);assert.deepEqual(ends,[2,3])
+ }
  const a=[-3,-3,3,-3,3,3,-3,3],lot={key:0,a,h:6},rear={key:8,a,h:6},unknown={key:-1,a,h:6}
  const plan=(x,z,top)=>pickPlan([rear,top],x,z,k=>k===0?[[-1,-1,1,-1,1,1,-1,1]]:[],()=>true)
  assert.equal(plan(0,0,lot),rear) // Courtyard

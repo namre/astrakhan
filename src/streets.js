@@ -9,6 +9,7 @@ import {service} from './railway'
 import {pose} from './sharpness'
 import {stand} from './bridges'
 import * as T from 'three'
+import {direct} from './haze'
 import {Kit,person,animal,walkDog,car,cart,bird,PI,hash,mod} from './figures'
 
 // Dogs by year: strays in groups on the roadway, or one walker in 'every' with a
@@ -262,7 +263,8 @@ export function streets(rend,D,sky,water){
    sun.intensity=moon?.9:2.68;ambient.intensity=moon?1.12:1.75
    moving.fog=city.fog;posed=view.ride?'':key
   }
-  if(!cached){lastKey='';rend.render(city,camera)}
+  if(view.ride){lastKey='';rend.render(city,camera)}
+  else if(!cached){lastKey='';direct(rend,city,camera)}
   else if(lastKey!==key){
    rend.getDrawingBufferSize(size)
    if(!tile){

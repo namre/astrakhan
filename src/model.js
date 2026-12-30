@@ -26,6 +26,7 @@ import {formOf} from './dated'
 import {buildingSite} from './buildingSite'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
+import {soft,softly} from './haze'
 import {sharpness} from './sharpness'
 import {pickCity} from './pickLot'
 import * as T from "three"
@@ -90,7 +91,7 @@ facade.onBeforeCompile=s=>{
 }
 facade.defines={USE_UV:1}
 // Growing typed buffers: n is the number of used position (and colour) values.
-class Batch{
+export class Batch{
  constructor(size=1152){this.n=0;this.starts=[];this.p=new Float32Array(size);this.c=new Float32Array(size);this.u=null}
  grow(){
   for(const key of ['p','c','u'])if(this[key]){
@@ -823,8 +824,8 @@ export function buildScene(canvas,D){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.56;sun.shadow.bias=-.00022
  const skyLight=new T.HemisphereLight(0xdeebff,0xd4bbaf,1.16)
  scene.add(sun,sun.target,skyLight)
- const sky=new T.Mesh(new T.SphereGeometry(9800,28,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0}},vertexShader:'varying vec3 ray;void main(){ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
- varying vec3 ray;uniform float night;
+ const sky=new T.Mesh(new T.SphereGeometry(9800,28,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0},soft},vertexShader:'varying vec3 ray;void main(){ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 ray;uniform float night,soft;
  float hash(vec2 p){return fract(sin(dot(mod(p,300.),vec2(23.12,78.95)))*4834.15);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 v=normalize(ray);float y=max(.001,v.y);vec2 p=v.xz/(y+.092)*vec2(1.2,1.9);
@@ -835,7 +836,7 @@ export function buildScene(canvas,D){
  color=mix(color,vec3(1.,.72,.42),.59*exp(-s*4.))+vec3(1,.72,.44)*(.61*exp(-s*9.)+.52*exp(-s*38.));
  color+=vec3(.7,.57,.45)*(1.-smoothstep(.028,.031,s));
  color=mix(color,vec3(.059,.102,.193)+vec3(.4,.25,.23)*pow(1.-y,8.)+.7*step(.998,hash(floor(v.xy*980.))),night);
- gl_FragColor=vec4(color,1.);}
+ gl_FragColor=vec4(color,1.);${softly}}
  `}))
  scene.add(sky)
  // The bank card shows a broken, uneven paving. No identification of
@@ -880,14 +881,14 @@ export function buildScene(canvas,D){
   return m
  }
  const pavement=surfacing(true),squareFace=surfacing(false)
- const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0}},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
- varying vec3 P;uniform float night;
+ const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0},soft},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 P;uniform float night,soft;
  void main(){vec3 V=P-cameraPosition;float d=length(V);vec3 v=normalize(V);vec2 p=P.xz;
  float waves=sin(p.x*.27+p.y*.745+sin(p.y*.35))+sin(p.y*.45+cos(p.x*.337))+sin(p.x*.53+p.y*.273);
  float g=pow(max(0.,dot(normalize(v.xz),normalize(vec2(-.84,-.42)))),18.);
  vec3 w=mix(vec3(.157,.405,.47),vec3(.7,.803,.78),pow(1.+v.y,3.))+waves*.021;
  w=mix(w,vec3(1.,.699,.395),g*.72)+vec3(1.,.89,.58)*g*smoothstep(1.1,2.9,waves);
- gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);}
+ gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);${softly}}
  `})
  const life=streets(rend,D,sky,waterMat)
  const oldTown=new Map()
@@ -1114,7 +1115,7 @@ export function buildScene(canvas,D){
   M=new Batch()
   rend.shadowMap.needsUpdate=true
  }
- function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
+ function putTile(b,ends){let m=b.mesh(facade,ends); if(m)city.add(m);return m}
  let lastX=0,lastZ=0,streetLight=false
  // What the walker stands on, see floorAt(). Any other view, a new year or a move
  // too long for a step means that the walker is put down afresh.
@@ -1150,7 +1151,7 @@ export function buildScene(canvas,D){
     const b=new Batch()
     t.ends=new Uint32Array(t.arr.length)
     for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n}
-    t.m=putTile(b)
+    t.m=putTile(b,t.ends)
    }
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
   const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235

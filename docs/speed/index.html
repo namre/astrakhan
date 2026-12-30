@@ -58,7 +58,7 @@ async function device(){
  return d
 }
 async function load(){
- const stage={},box=document.createElement('iframe');box.title='Город';box.src='/?lang=ru';document.body.append(box)
+ const stage={},box=document.createElement('iframe');box.title='Город';box.src='../?lang=ru';document.body.append(box)
  // The frame starts as an empty page. Wait for the city's own script.
  win=await until(()=>box.contentWindow?.openCity&&box.contentWindow,60000,'страница города')
  const root=win.document.documentElement,mark=()=>{stage[root.dataset.city]??=win.performance.now()}
