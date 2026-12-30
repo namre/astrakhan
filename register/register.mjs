@@ -1,15 +1,17 @@
 // The house register, see README.md.
 //   node register/register.mjs                     write the part the application needs
 //   node register/register.mjs find Епишина 38     what is known about a house and the point for a correction
-import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
+import {readFileSync,readdirSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gunzipSync,gzipSync} from 'node:zlib'
 import {fileURLToPath,pathToFileURL} from 'node:url'
+import {latinAddress} from '../locales/addresses.js'
+import {englishDate} from '../locales/dates.js'
 const at=name=>fileURLToPath(new URL(name,import.meta.url))
 const json=name=>JSON.parse(readFileSync(at(name),'utf8'))
 export function files(){
  const dir=at('../docs/data/'),parts=readdirSync(dir).filter(f=>/^geo\d+\.bin$/.test(f)).sort((a,b)=>a.slice(3,-4)-b.slice(3,-4))
- return {schema:json('schema.json'),corrections:json('corrections.json'),meta:json('base.json'),tsv:readFileSync(at('base.tsv'),'utf8'),osm:json('osm.json'),atlas:json('../src/atlas.json'),skip:json('../src/atlas.json').skip,
+ return {schema:json('schema.json'),monuments:json('monuments.json'),corrections:json('corrections.json'),meta:json('base.json'),tsv:readFileSync(at('base.tsv'),'utf8'),osm:json('osm.json'),atlas:json('../src/atlas.json'),skip:json('../src/atlas.json').skip,
   D:JSON.parse(gunzipSync(Buffer.concat(parts.map(f=>readFileSync(dir+f)))))}
 }
 // The local grid of the map in degrees, fitted on the outlines of the dataset to 0.3 m.
@@ -158,10 +160,21 @@ export function compile(F){
  const cells=Object.fromEntries(Object.entries(table).map(([k,c])=>[k,c.join('\t').trimEnd()])),{year,...more}=cells
  return {more,houses:{source:meta.source,version:meta.version,license:meta.license,geometry:meta.geometry,
   fields:Object.fromEntries(shown.map(k=>[k,pick(k,'type','card','link','values')])),
-  base:{year},storeys:storeys(F).join('\t').trimEnd(),corrected}}
+  base:{year},monuments:F.monuments.houses.map(({contour,year,from})=>from===null?[contour]:from?[contour,year,from]:[contour,year]),storeys:storeys(F).join('\t').trimEnd(),corrected}}
 }
-// A point well inside the contour and in no other one.
-function point(D,skip,i){
+// What the card of a monument says, in one language, for data/monuments.bin:
+// {number in the state register: [contour, x, z, name, date, address, fact, source, source of the year]}.
+export const number=url=>url.split('/').pop()
+export function cards(F,english){
+ const byFid=new Map(readBase(F).map(r=>[+r.fid,r]))
+ return Object.fromEntries(F.monuments.houses.map(h=>{
+  const row=[h.contour,...middle(F.D,h.contour).map(v=>+v.toFixed(1)),english?h.nameEn:h.name,english?englishDate(h.date):h.date,english?latinAddress(h.address||''):h.address||'',(english?h.factEn:h.fact)||'',h.source||'',h.yearSource||'']
+  while(!row.at(-1))row.pop()
+  return [number(byFid.get(h.fid).heritage),row]
+ }))
+}
+// A point well inside the contour and, for a correction, in no other one.
+function middle(D,i,skip){
  const a=D.b[i][2],xs=a.filter((_,j)=>!(j%2)),zs=a.filter((_,j)=>j%2),x0=Math.min(...xs),z0=Math.min(...zs),w=Math.max(...xs)-x0,d=Math.max(...zs)-z0
  let best,most=-1
  for(let u=1;u<20;u++)for(let v=1;v<20;v++){
@@ -172,8 +185,12 @@ function point(D,skip,i){
    const k=(j+2)%a.length,dx=a[k]-a[j],dz=a[k+1]-a[j+1],t=Math.max(0,Math.min(1,((x-a[j])*dx+(z-a[j+1])*dz)/(dx*dx+dz*dz||1)))
    near=Math.min(near,Math.hypot(a[j]+dx*t-x,a[j+1]+dz*t-z))
   }
-  if(near>most&&contoursAt(D,skip,[x,z]).length===1){most=near;best=[x,z]}
+  if(near>most&&(!skip||contoursAt(D,skip,[x,z]).length===1)){most=near;best=[x,z]}
  }
+ return best
+}
+function point(D,skip,i){
+ const best=middle(D,i,skip)
  return best&&lonlat(...best).map(v=>+v.toFixed(5))
 }
 export function find(F,words){
@@ -196,6 +213,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(wrong.length){console.error(wrong.slice(0,20).join('\n'));process.exit(1)}
   const {houses,more}=compile(F)
   writeFileSync(at('../src/houses.json'),JSON.stringify(houses)+'\n')
-  writeFileSync((command||at('../docs'))+'/data/houses.bin',gzipSync(JSON.stringify(more),{level:9}))
+  const docs=(command||at('../docs'))
+  mkdirSync(docs+'/en/data',{recursive:true})
+  for(const [file,data] of [['data/houses.bin',more],['data/monuments.bin',cards(F)],['en/data/monuments.bin',cards(F,true)]])writeFileSync(docs+'/'+file,gzipSync(JSON.stringify(data),{level:9}))
  }
 }

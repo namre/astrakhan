@@ -149,12 +149,12 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
    if(year>=first)out.push(lot(i,footprint(D,i),height,'front','photo'))
    continue
   }
-  if(yr?year<yr:year<2011)continue
+  if(yr?stage==='absent':year<2011)continue
   const style=phase(i,year)
   let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:heightOf(i,D)
   if(i===2685&&year<=1925)height=16.1
   if(style==='court')height=4.3
-  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
+  out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref||by==='monument'?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
   if(special){
    let xs=a.filter((v,j)=>j%2===0),zs=a.filter((v,j)=>j%2===1)
    blocking.push([Math.min(...xs)-9,Math.min(...zs)-8,Math.max(...xs)+9,Math.max(...zs)+8])
@@ -179,6 +179,8 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   if(year>=1893&&(site.key===-200735||site.key===-200736))continue
   out.push(site)
  }
+ // The assumed houses of the old plans know nothing of the protected ones.
+ out=yieldTo(out,out.filter(b=>b.key>=0&&yearOf(b.key,D).by==='monument'))
  nikLots(out,year,D)
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
@@ -186,7 +188,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  return year>=1975?withYears(out,year,D):planLots(out,year)
 }
 // The evidence that counts for every year on the scale, see register.js.
-const always=new Set(['project','correction','osm'])
+const always=new Set(['project','correction','monument','osm'])
 // From 1975 on. Our own years, period photographs and plans come first, then the
 // years of how-old-is-this.house, then in 1985-2010 the satellite class of the place.
 let later,laterIn

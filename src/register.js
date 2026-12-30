@@ -10,6 +10,11 @@ import {firstBuilt,TOWER} from './satellite'
 // Khlebnikov family (Poliakov building), Janumov estate and Babushkina 62.
 export const homes=new Map([[3618,1909],[16536,1885],[3673,1919]])
 export const recordByIndex=new Map(A.houses.map(a=>[a[0],a]))
+// Protected houses that our catalogue does not have, see register/monuments.json.
+// contour → [the year, the first year in which nothing of the old city is in its way].
+// Without a year of its own a monument stands by the evidence below, like any house.
+export const monuments=H.monuments.map(m=>m[0])
+const listed=new Map(H.monuments.filter(m=>m[1]).map(([i,year,from=year])=>[i,[year,from]]))
 const base=Object.fromEntries(Object.entries(H.base).map(([k,t])=>[k,t.split('\t')]))
 // The fields that only a card shows come later, from data/houses.bin.
 export const addFields=more=>{for(const k in more)base[k]=more[k].split('\t')}
@@ -27,21 +32,24 @@ const dated=(v,by,source)=>String(v)[0]==='<'?{state:'before',value:+v.slice(1),
 const corrected=(i,k)=>H.corrected[i]?.[k]
 // Order of evidence for the year, the first one that says something wins:
 // 1. project    our catalogue, temples and address dates, for every year on the scale
-// 2. correction register/corrections.json, likewise. A null there drops 3 and 6
-// 3. osm        start_date in OpenStreetMap, likewise
-// 4. scene      Nikolskaya street, drawn by dated scenes, no single year
-// 5. photo      houses seen on a dated photograph, no year either
-// 6. dataset    how-old-is-this.house, used from 1975 on
-// 7. satellite  the place was built up by then, used in 1985-2010
+// 2. correction register/corrections.json, likewise. A null there drops 3, 4 and 7
+// 3. monument   register/monuments.json, likewise. Not on 5 and 6, made by hand
+// 4. osm        start_date in OpenStreetMap, likewise
+// 5. scene      Nikolskaya street, drawn by dated scenes, no single year
+// 6. photo      houses seen on a dated photograph, no year either
+// 7. dataset    how-old-is-this.house, used from 1975 on
+// 8. satellite  the place was built up by then, used in 1985-2010
 // States: known, before (this year), construction (since the source was checked),
 // scene, place (not the house), unknown.
-// In one view a photograph or an old plan may still outweigh 6, see layers.js.
+// In one view a photograph or an old plan may still outweigh 7, see layers.js.
 let along
 function findYear(i,D){
  const own=ownYear(i);if(own)return {state:'known',value:own,by:'project'}
  const [fix,source]=corrected(i,'year')||[],[status,site,checked]=corrected(i,'status')||[]
  if(status==='construction')return {state:'construction',value:+checked.slice(0,4),by:'correction',source:site}
  if(fix)return dated(fix,'correction',source)
+ const listing=listed.get(i)
+ if(fix!==null&&listing&&!scene(i,D)&&!frontViews.has(i))return {state:'known',value:listing[0],by:'monument'}
  if(fix!==null&&D.b[i][1])return {state:'known',value:D.b[i][1],by:'osm',source:'https://www.openstreetmap.org/copyright'}
  if(scene(i,D))return {state:'scene',by:'scene'}
  if(frontViews.has(i))return {state:'scene',by:'photo'}
@@ -55,15 +63,17 @@ export function yearOf(i,D){
  return years[i]??=findYear(i,D)
 }
 // The life of a house, the only place that decides what a year shows.
-//   absent        the year is before it was built, or before a site was seen
+//   absent        the year is before it was built, or before a site was seen, or a
+//                 street, a bank or a scene of that year needs the place of a monument
 //   construction  a building site
 //   standing
 //   demolished    from the year in which it was gone
 //   undated       photographs, plans and the satellite class decide, see layers.js
 export function stageAt(i,year,D){
- const {state,value}=yearOf(i,D),end=corrected(i,'demolished')?.[0]
+ const {state,value,by}=yearOf(i,D),end=corrected(i,'demolished')?.[0]
  if(end&&year>=end)return 'demolished'
  if(!value||state==='place')return 'undated'
+ if(by==='monument'&&year<listed.get(i)[1])return 'absent'
  return year<value?'absent':state==='construction'?state:'standing'
 }
 // Contours whose life our corrections change.
@@ -80,4 +90,4 @@ export function house(i,D){
  return all
 }
 // Names of the fields for the card, in both languages.
-export const fields=H.fields
+export const fields=H.fields,source=H.source
