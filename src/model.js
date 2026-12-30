@@ -27,6 +27,7 @@ import {buildingSite} from './buildingSite'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
 import {sharpness} from './sharpness'
+import {pickCity} from './pickLot'
 import * as T from "three"
 import earcut from 'earcut'
 const PI=Math.PI, fround=Math.fround, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
@@ -121,7 +122,7 @@ class Batch{
   return out
  }
  // The sphere three.js would compute on the first frame, without its per-vertex calls.
- bounds(p){
+ bounds(p,g){
   let x=p[0],y=p[1],z=p[2],X=x,Y=y,Z=z
   for(let i=3;i<p.length;i+=3){
    const u=p[i],v=p[i+1],w=p[i+2]
@@ -129,6 +130,7 @@ class Batch{
    if(v<y)y=v;else if(v>Y)Y=v
    if(w<z)z=w;else if(w>Z)Z=w
   }
+  g.boundingBox=new T.Box3(new T.Vector3(x,y,z),new T.Vector3(X,Y,Z))
   x=(x+X)*.5;y=(y+Y)*.5;z=(z+Z)*.5
   let far=0
   for(let i=0;i<p.length;i+=3){const u=x-p[i],v=y-p[i+1],w=z-p[i+2],d=u*u+v*v+w*w;if(d>far)far=d}
@@ -141,7 +143,7 @@ class Batch{
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(this.c.slice(0,n),3))
   if(this.u)g.setAttribute('uv',new T.BufferAttribute(this.u.slice(0,n/3*2),2))
   g.setAttribute('normal',new T.BufferAttribute(this.normals(p),3))
-  g.boundingSphere=this.bounds(p)
+  g.boundingSphere=this.bounds(p,g)
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=mesh.castShadow=true;return mesh
  }
 }
@@ -715,7 +717,7 @@ function flat(batch,ar,y,k){
  for(let i=0;i<ix.length;i+=3)batch.tri(v(ix[i]),v(ix[i+1]),v(ix[i+2]),k)
 }
 const fac=[0xefd2a6,0xc38261,0xf2dfa8,0xe3aa7a,0xf2e5cb,0xeaac86,0xe9c291,0xf6e3bc,0xc6cead,0xe4c3a9],tops=[0x97513e,0x804940,0xa26046,0x657876,0x617575,0x873f32,0xc07d58,0x80544a,0x49736c]
-function house(b,outline,h,r,k,top,holes,type){
+function house(b,{a:outline},h,r,k,top,holes,type){
  for(const points of [outline,...holes]){
  const n=points.length
  for(let i=0;i<n;i+=2){
@@ -832,14 +834,14 @@ export function buildScene(canvas,D){
  const life=streets(rend,D,sky,waterMat)
  const oldTown=new Map()
  let decks=null,wetAt=null,floor=0,stood=null
- let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[]
+ let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[],extras=[],fortress
  scene.add(city)
  let variant=''
  function setYear(year,route=null){
   if(year===era&&variant===(route?.id||''))return
   variant=route?.id||''
   era=year;seed=248134
-  city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[]
+  city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[];extras=[]
   const put=(batch,m,cast=false)=>{let item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
   const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch(),stones=new Batch()
   for(let x=-9200;x<9200;x+=400)for(let z=-9200;z<9200;z+=400){
@@ -949,13 +951,20 @@ export function buildScene(canvas,D){
   }
   put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
-  for(const {key,a,h,kind,style} of buildings){
-   if(formOf(key,year))continue
+  const landmarks=sites(year,D,roads,decks.at)
+  for(const lot of buildings){
+   const {key,a,h,kind,style}=lot
+   if(formOf(key,year)){
+    const [x,z]=D.b[key][2],tile=landmarks.find(t=>t.x===x&&t.z===z)
+    if(tile)tile.lot=lot
+    continue
+   }
    if(key===2685&&year<=1925){
     period.push(696.5,0,82.08,-Math.atan2(2,31),2.22)
     realSchool(period);period.pop()
    }
    if(style==='station'){
+    extras.push(lot)
     period.push(2144,0,-1186,-1.332)
     period.push(0,0,4.31);station(period);period.pop()
     // Track and apron in the station frame. Keep the train side east of the concourse.
@@ -967,7 +976,7 @@ export function buildScene(canvas,D){
     period.pop();continue
    }
    if(kind==='church'||style==='mass')continue
-   if(kind==='site'){buildingSite(period,a);continue}
+   if(kind==='site'){extras.push(lot);buildingSite(period,a);continue}
    let dx=Math.floor(a[0]/500),dz=Math.floor(a[1]/500),k=dx+' '+dz
    if(!tiles.has(k))tiles.set(k,{arr:[],x:dx*500+250,z:dz*500+250})
    const seed=Math.abs(Math.imul(key+5327,2654435761)),v=seed%fac.length,u=(seed>>>4)%tops.length
@@ -981,10 +990,11 @@ export function buildScene(canvas,D){
    if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
    if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
-   tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
+   tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
   }
-  grid=[...tiles.values(),...sites(year,D,roads,decks.at),...bridgeSites(decks,wet,year,roads)]
-  city.add(kremlin(year))
+  grid=[...tiles.values(),...landmarks,...bridgeSites(decks,wet,year,roads)]
+  fortress=kremlin(year)
+  city.add(fortress)
   // Static detail is batched per neighbourhood, so a close view can cull the rest.
   for(const build of [parade,nikolskaya,kosa]){
    const kit=new Kit(city,true)
@@ -1087,7 +1097,13 @@ export function buildScene(canvas,D){
   scene.fog.density=map?.000048:Math.min(.00091,(angle>.5?.34:.64)/d)
   for(const t of grid){const ds=Math.max(0,Math.hypot(t.x-x,t.z-z)-(t.reach||0));const vis=ds<Math.max(1460,d*1.18+480);
    if(vis&&t.make&&!t.m)city.add(t.m=t.make())
-   if(vis&&!t.m){let b=new Batch();for(const args of t.arr)house(b,...args);t.m=putTile(b)}
+   if(vis&&!t.m){
+    // One exclusive triangle end per house. No separate picking geometry.
+    const b=new Batch()
+    t.ends=new Uint32Array(t.arr.length)
+    for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n/9}
+    t.m=putTile(b)
+   }
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
   const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
   if(close!==streetLight){
@@ -1117,15 +1133,8 @@ export function buildScene(canvas,D){
   if(v.z>1||v.z<-1)return null
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
- // The way from the eye through a point of the screen, and whether something stands on it.
- const caster=new T.Raycaster()
- function ray(x,y){
-  caster.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera)
-  return {o:caster.ray.origin.toArray(),d:caster.ray.direction.toArray()}
+ function pickLot(clientX,clientY){
+  return pickCity([...grid,{m:fortress},{m:oldTown.get(era)}],extras,camera,clientX/innerWidth*2-1,1-clientY/innerHeight*2)
  }
- function blocked({o,d},far){
-  caster.set(new T.Vector3(...o),new T.Vector3(...d));caster.far=far-2
-  return caster.intersectObjects(scene.children.filter(m=>m!==sky)).length>0
- }
- return {setYear,light,render,resize,pos,ray,blocked,rend,sharp,restart:life.restart,invalidate:life.invalidate}
+ return {setYear,light,render,resize,pos,pickLot,rend,sharp,restart:life.restart,invalidate:life.invalidate}
 }
