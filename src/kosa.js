@@ -72,7 +72,7 @@ function boat(k,x,z,a,scale,year,rig=false){
  k.pop()
 }
 function early(k,y){
- // In 1793 by the bank of the plan of 1786, see floodAt() in fortifications.js.
+ // In 1793 by the bank of the plan of 1786, see watersAt() in fortifications.js.
  if(y===1670)k.push(-152,.055,-96,.558);else k.push(-248,.055,-136,.94)
  if(y===1670){
   boat(k,0,0,.05,1.54,y)
