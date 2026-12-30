@@ -1,5 +1,5 @@
-// Contours without any year in 1985-2010, see years.js for the rest. A contour appears once the 30 m cell under it was
-// first marked as built. That dates the place, never the house: the cell also marks
+// Contours without any year in 1985-2010, see register.js for the rest. A contour appears once
+// the 30 m cell under it was first marked as built. That dates the place, never the house: the cell also marks
 // 172 of 198 houses known to be later than 2007. satellite.py regenerates both files.
 // wsf.json: World Settlement Footprint Evolution, © DLR, CC BY 4.0. Kept apart from the
 // ODbL geometry and from the CC BY-SA catalogue. clash.json: ODbL, geometry only.

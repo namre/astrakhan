@@ -11,10 +11,10 @@ const chunks=fs.readdirSync('docs/data').filter(x=>/^geo\d+\.bin$/.test(x)).sort
 const D=JSON.parse(gunzipSync(Buffer.concat(chunks.map(f=>fs.readFileSync('docs/data/'+f)))))
 const A=json('src/atlas.json'),events=json('src/chronicle.json'),library=json('catalog.json')
 const {buildSync}=require('esbuild')
-function load(entry){
- const compiled=buildSync({entryPoints:['src/'+entry+'.js'],bundle:true,write:false,platform:'node',format:'cjs',nodePaths:(process.env.NODE_PATH||'').split(':').filter(Boolean)})
+function load(entry,houses){
+ const compiled=buildSync({entryPoints:['src/'+entry+'.js'],bundle:true,external:houses?['./houses.json']:[],write:false,platform:'node',format:'cjs',nodePaths:(process.env.NODE_PATH||'').split(':').filter(Boolean)})
  const m={exports:{}}
- Function('module','exports','require',compiled.outputFiles[0].text)(m,m.exports,require)
+ Function('module','exports','require',compiled.outputFiles[0].text)(m,m.exports,name=>name==='./houses.json'?houses:require(name))
  return m.exports
 }
 const {roadsAt,tracksAt,buildingsAt,footprint,canalAt,phase,anchors,corridors}=load('layers')
@@ -966,13 +966,24 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 // From 1975 on houses follow the years of how-old-is-this.house, and the undated
 // ones in 1985-2010 the satellite class of their place.
 {
- const {firstBuilt,satelliteYear,occupied,free,TOWER}=load('satellite'),{houseNote}=load('layers'),{builtIn,BEFORE}=load('years'),{onPhoto,planMass}=load('blocks')
- const wsf=json('src/wsf.json'),hoith=json('src/hoith.json'),clash=json('src/clash.json'),blocks=json('src/blocks.json')
+ const {files,readBase,builtIn,...register}=await import('./register/register.mjs'),F=files()
+ // The counts below hold without corrections, so a corrected house does not fail them.
+ const ready=register.compile(F),bare={...ready.houses,corrected:{}}
+ const {firstBuilt,satelliteYear,occupied,free,TOWER}=load('satellite'),{houseNote,buildingsAt}=load('layers',bare),{yearOf}=load('register',bare),BEFORE=1917,{onPhoto,planMass}=load('blocks')
+ const wsf=json('src/wsf.json'),clash=json('src/clash.json'),blocks=json('src/blocks.json')
  const pin=createHash('sha256').update(JSON.stringify(D.b.map(b=>b[2]))).digest('hex').slice(0,16)
  assert.deepEqual([wsf.geometry,clash.geometry,wsf.contours],[pin,pin,D.b.length],'run src/satellite.py again')
- assert.deepEqual([hoith.geometry,hoith.contours,hoith.version,hoith.license],[pin,D.b.length,'2023-11-18','ODbL 1.0'],'run src/hoith.py again')
- const built=D.b.map((b,i)=>builtIn(i))
- assert(built.every(y=>y===0||y>=BEFORE&&y<=2023)&&builtIn(D.b.length)===undefined)
+ // Every message names the record and the field.
+ assert.deepEqual([...register.checkBase(F),...register.readCorrections(F).wrong],[])
+ assert.deepEqual([F.meta.features,F.meta.records,F.meta.version,F.meta.license],[44658,40256,'2023-11-18','ODbL 1.0'])
+ const again='run npm run build'
+ assert.deepEqual(json('src/houses.json'),ready.houses,again)
+ assert.deepEqual(JSON.parse(gunzipSync(fs.readFileSync('docs/data/houses.bin'))),ready.more,again)
+ assert(!fs.readdirSync('docs',{recursive:true}).some(f=>String(f).endsWith('base.tsv')),'visitors do not need the full register')
+ // The dataset alone, before our own evidence.
+ const built=Array(D.b.length).fill(0)
+ for(const row of readBase(F))for(const m of row.contours?.split(' ')||[]){const i=parseInt(m),y=builtIn(row,D.b[i][0]);if(y)built[i]=y==='<1917'?BEFORE:y}
+ for(const [i,y] of built.entries()){const r=yearOf(i,D);if(r.by==='dataset')assert.equal(r.value,y);else if(y)assert(!['satellite',undefined].includes(r.by),'lost year '+i)}
  assert.deepEqual([built.filter(y=>y===BEFORE).length,built.filter(y=>y>BEFORE).length],[3475,13908])
  // The year of an old house at the same address does not go to a new block.
  for(const [i,y] of built.entries())assert(!(D.b[i][0]>=17&&y===BEFORE)&&!(D.b[i][0]>=25&&y&&y<1960),'tall '+i)
@@ -1003,7 +1014,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   return n
  }
  // The ground for hiding undated towers.
- const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673].includes(i)&&1885)||D.b[i][1]||nik.has(i),towers=D.b.map((b,i)=>[b[0],own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
+ const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[b[0],own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
  assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[63,53])
  let last=new Set()
  for(const [y,n,m] of [[1975,0,10173],[1985,7437,10989],[1991,7988,11530],[2003,8694,13109],[2005,null],[2007,8852,14056],[2010,9076,14664]]){
@@ -1064,13 +1075,52 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  let told=0
  for(const b of buildingsAt(2007,D).filter(b=>b.kind==='place'||b.kind==='dated').filter((b,i)=>i%40===0)){
   const [x,z]=inner(b.a);if(x===undefined)continue
-  const r=houseNote(2007,D,x,z),y=built[b.key];assert.deepEqual([r.key,r.year,r.note],[b.key,y||undefined,y===BEFORE?'before':y?'dated':'place']);told++
+  const r=houseNote(2007,D,x,z),y=built[b.key];assert.deepEqual([r.key,r.year.by,r.note],[b.key,y?'dataset':'satellite',y===BEFORE?'before':y?'dated':'place']);if(y)assert.equal(r.year.value,y);told++
   assert.equal(houseNote(2011,D,x,z).note,y===BEFORE?'before':y?'dated':'undated')
  }
  assert(told>300)
  for(const [i] of listed){const [x,z]=inner(D.b[i][2]);if(x!==undefined)assert.equal(houseNote(2007,D,x,z),null)}
- for(const [dir,line] of [['docs','по спутниковым данным. Год постройки дома неизвестен'],['docs','по данным how-old-is-this.house'],['docs','до 1917 года'],['docs/en','according to satellite data. The year the house was built is unknown'],['docs/en','according to how-old-is-this.house'],['docs/en','Built before 1917']]){
+ for(const [dir,line] of [['docs','по спутниковым данным. Год постройки дома неизвестен'],['docs','по данным how-old-is-this.house'],['docs','Год постройки: до '],['docs/en','according to satellite data. The year the house was built is unknown'],['docs/en','according to how-old-is-this.house'],['docs/en','Year built: before ']]){
   const app=read(dir+'/app.js').replace(/\\u([\da-f]{4})|\\x([\da-f]{2})/gi,(_,a,b)=>String.fromCharCode(parseInt(a||b,16)));assert(app.includes(line)&&app.includes('© DLR'),dir)
+ }
+ // The register with an invented correction and a new field. Nothing here is a fact.
+ {
+  const example=json('register/example.json'),id=227,copy=x=>JSON.parse(JSON.stringify(x)),G={...F,schema:copy(F.schema),corrections:example}
+  const wrong=x=>register.readCorrections({...G,corrections:{houses:x}}).wrong.join('\n')
+  assert.match(register.readCorrections({...F,corrections:example}).wrong[0],/record 1 \(улица Епишина 38\), field "material" is not in schema\.json/)
+  G.schema.fields.material={type:'enum',values:{brick:{ru:'кирпич',en:'brick'}},card:{ru:'Стены',en:'Walls'}}
+  assert.deepEqual([register.checkSchema(G.schema),register.readCorrections(G).wrong],[[],[]])
+  const [good]=example.houses,change=(k,v)=>{const h=copy(good);h.set[k]=v;return [h]},source='x'
+  for(const [bad,text] of [[change('year',{value:1964}),/record 1 .*field "year" has no "source"/],[change('year',{value:'60s',source}),/field "year" must be a whole number or "<1917"/],[change('year',{value:3000,source}),/must be between 1550 and 2035, not 3000/],[change('material',{value:'straw',source}),/field "material" must be one of: brick/],[change('floors',{value:2,source,by:'me'}),/unknown key "by"/],[change('heritage',{value:'no',source}),/must be a link/],[change('yearText',{value:'1964',source}),/correct another field/],
+   [[{...good,at:[48.5,46.1]}],/record 1 .*field "at" lies in no contour/],[[{...good,at:[46.3,48]}],/no contour/],[[{...good,at:0}],/field "at" must be/],[[good,good],/record 2 .*same house as an earlier record/],[[{...good,set:{}}],/field "set" is empty/],[[{at:good.at,set:good.set}],/field "address" is missing/]])assert.match(wrong(bad),text)
+  assert.match(register.checkBase({...F,tsv:F.tsv.replace('Епишина','Епишинa')})[0],/edited by hand/)
+  assert.match(register.checkSchema({fields:{a:{type:'colour'}}})[0],/field "a" has the type "colour"/)
+  const {houses,more}=register.compile(G),R=load('register',houses),L=load('layers',houses),{house,addFields}=R,at=(y,i)=>L.buildingsAt(y,D).find(b=>b.key===i)
+  assert.equal(built[id],1982)
+  addFields(more)
+  const h=house(id,D)
+  assert.deepEqual(h.year,{state:'known',value:1964,by:'correction',source:'https://example.org/house-passport'})
+  assert.deepEqual([h.floors.state,h.material.value,h.material.source,h.architect.state],['unknown','brick','Invented for the tests','unknown'])
+  // It counts in every year on the scale, the dataset only from 1975 on.
+  assert.deepEqual([1957,1970,1975,2026].map(y=>!!at(y,id)),[false,true,true,true])
+  assert.deepEqual([1970,1975,1985].map(y=>buildingsAt(y,D).some(b=>b.key===id)),[false,false,true])
+  const [x,z]=inner(D.b[id][2]),note=L.houseNote(1975,D,x,z);assert.deepEqual([note.key,note.note,note.year.by],[id,'dated','correction'])
+  // Our catalogue wins over a correction, a correction over OpenStreetMap, null over the dataset.
+  const osm=D.b.findIndex((b,i)=>b[1]&&!own0(i)&&!A.skip.includes(i)),[old]=A.houses[0],other=load('register',{...houses,corrected:{[osm]:{year:['<1900','x']},[old]:{year:[2000,'x']},[id]:{year:[null,'x']}}}).yearOf
+  assert.deepEqual([osm,old,id].map(i=>other(i,D)).map(r=>[r.state,r.value,r.by]),[['before',1900,'correction'],['known',A.houses[0][3],'project'],D.b[id][0]<TOWER&&classes[id]<Infinity?['place',classes[id],'satellite']:['unknown',undefined,undefined]])
+  // Without the example everything comes from the base.
+  const plain=load('register',bare);plain.addFields(ready.more)
+  assert(!/жилой дом\t|\tбул\. Победы/i.test(ready.more.name))
+  assert.deepEqual([plain.house(id,D).year.value,plain.house(id,D).floors],[1982,{state:'known',value:4,by:'dataset',source:F.meta.source}])
+  // What a correction cannot change here: these years and scenes have their own file.
+  for(const [i,h] of register.readCorrections(F).found)assert(!h.set.year||!own0(i),'corrections.json: record ('+h.address+'), field "year" is already set in src/atlas.json, src/dated.js, src/register.js or src/nikolskayaLots.js, change it there')
+ }
+ // HOITH=extract.json.gz,extra.json.gz npm test also repeats the import.
+ if(process.env.HOITH){
+  const dir=fs.mkdtempSync(require('node:os').tmpdir()+'/register-')
+  require('node:child_process').execFileSync('python3',['register/import.py',...process.env.HOITH.split(','),dir])
+  for(const f of ['base.tsv','base.json'])assert.equal(read(dir+'/'+f),read('register/'+f),f+' differs after a new import')
+  fs.rmSync(dir,{recursive:true})
  }
  console.log({satellite:houses,told})
 }
