@@ -1,6 +1,7 @@
 // Only build search rows when somebody uses the search panel. Keep the forms
 // used in the documents as well as today's names and spellings on the map.
 import {latin} from '../locales/addresses.js'
+import former from './formerNames.json'
 
 export function normal(s){
  let text=String(s).toLowerCase().replaceAll('ё','е').replaceAll('ѣ','е').replaceAll('і','и').replaceAll('ѳ','ф')
@@ -66,6 +67,25 @@ export function addressList(D,en){
  }
  return rows
 }
+// One row per former street name. Houses were renumbered, so it leads to the middle of
+// the street and never to a door with the same number.
+export function formerStreets(D,en){
+ const label=s=>en?latin(s):s,houses=new Map(),[until,since]=former.words[en?'en':'ru']
+ for(const [i,num,x,z] of D.a){
+  const street=D.q[i]
+  if(!former.streets[street])continue
+  if(!houses.has(street))houses.set(street,[])
+  houses.get(street).push([label(street)+' '+label(num),x,z])
+ }
+ return Object.entries(former.streets).flatMap(([street,names])=>{
+  const list=houses.get(street)
+  if(!list)return []
+  const mid=n=>list.map(r=>r[n]).sort((a,b)=>a-b)[list.length>>1],x=mid(1),z=mid(2)
+  const door=list.reduce((a,b)=>Math.hypot(b[1]-x,b[2]-z)<Math.hypot(a[1]-x,a[2]-z)?b:a)
+  return names.map(([name,from,to])=>({street:label(street),name:label(name),years:from&&to?from+'–'+to:to?until+to:since+from,from,to,door,words:clean(name)+' '+clean(latin(name))}))
+ })
+}
+export const findFormer=(rows,query)=>query.number?[]:rows.filter(r=>query.matches(r.words))
 export function findAddresses(rows,query,skip=new Set()){
  const hits=[],seen=new Set()
  for(const row of rows){
