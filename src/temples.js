@@ -25,9 +25,13 @@ export const sizes={
  528:{ground:0,estimate:{eaves:7.3,balcony:13,shaft:18.5,finial:23}},
  525:{ground:0,estimate:{eaves:7.5,dome:12.4,stage:13,balcony:18,shaft:23,cap:26.5}},
  4251:{ground:0,estimate:{cornice:9.5,dome:15,turret:15.5}},
+ 23931:{ground:0,estimate:{eaves:6.4,quad:12.6,belfry:16,caps:18.5,tent:23.4,cross:27.6}},
+ 22282:{ground:0,estimate:{plinth:4.3,eaves:4.5,ridge:8.2,brick:13,chamber:17.6,roof:19.6,spire:23.8}},
+ 4413:{ground:0,estimate:{terrace:1.7,cornice:7.2,lantern:11.4}},
+ 3093:{ground:-3.6,estimate:{cornice:21,dome:29.6,tower:37}},
  4598:{ground:0,estimate:{eaves:9,ridge:11.5,belfry:21.5,spire:32,flats:13.5}}
 }
-const white=0xf1eee4,trim=0xfaf7ee,glass=0x2d3b45,gold=0xf0bb45,brick=0xb25a41,leaf=0x2f7d57,steel=0x9ea6a8,slate=0x3e4346,wood=0x8a6241
+const white=0xf1eee4,trim=0xfaf7ee,glass=0x2d3b45,gold=0xf0bb45,brick=0xb25a41,leaf=0x2f7d57,steel=0x9ea6a8,slate=0x3e4346,opal=0x2f5f78,wood=0x8a6241
 const cache=new Map(),rgb=k=>cache.get(k)||(cache.set(k,new T.Color(k).toArray()),cache.get(k))
 const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
 material.shadowSide=T.DoubleSide
@@ -399,7 +403,7 @@ function kriusha(){
  s.lathe(m,0,[[l.shaft+.3,1.5],[24.7,1.65],[25.7,1.7],[26.5,1.45],[27.2,.7],[27.7,.3]],pale,12);s.crescent(m,0,27.6,l.crescent,.45)
  return s
 }
-const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha}
+const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,22282:waterworks,4413:pavilion}
 export const buildTemple=(key,year,D)=>builders[key](formOf(key,year),D.b[key][2])
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking
 // trestles. Where a road runs along the ground it stays flat, and a bridge that
@@ -435,6 +439,136 @@ export function crossing(c,roads,deckAt){
   }
  }
  return Object.assign(s,{over,rise})
+}
+// The opera house. u runs from the park entrance in the north to the south stairs,
+// v to the west. No drawing with levels was found: every height is measured off two
+// photographs against the width of the contour, so ±15 %. The 52 m of the newspapers
+// do not fit them and may count the basement. The square rests on a mound, see grounds.js.
+export const operaFrame=[1009,-1129,1.6928]
+const tiles=0x1f6f55,railing=0x54655f,pale=0xf5f3ec,belt=0xd6d1c3
+function mansard(s,u,v,r,y,n,turn){
+ // Drum, tiled slope, flat top and the wrought crest round it.
+ s.lathe(u,v,[[y,r],[y+2.6,r]],pale,n,turn);s.lathe(u,v,[[y+2.6,r+.5],[y+8.6,r*.6],[y+8.6,0]],tiles,n,turn)
+ s.ring(u,v,y+.7,r,n,turn,1.5,1.4,'f')
+ for(let i=0;i<n;i++){
+  const p=j=>[u+r*.6*cos(turn+j*2*PI/n),v+r*.6*sin(turn+j*2*PI/n)],[a,b]=[p(i),p(i+1)]
+  for(const h of [8.7,9.7])s.quad([a[0],y+h,a[1]],[b[0],y+h,b[1]],[b[0],y+h+.14,b[1]],[a[0],y+h+.14,a[1]],railing)
+  {const [x,z]=a,w=.09;s.tri([x-w,y+8.6,z-w],[x+w,y+8.6,z+w],[x,y+10.5,z],railing)}
+ }
+}
+function opera(form,plan){
+ const [x,z,a]=operaFrame,s=new Solid(x,z,a,sizes[3093].ground),h=L(3093).cornice
+ const grown=k=>plan.map((q,i)=>i%2?z+(q-z)*k:x+(q-x)*k)
+ s.outline(plan,0,h,pale,0x8d9490)
+ // Belts over the ground floor, under the attic and the cornice.
+ for(const [y,t,k] of [[5.4,.5,1.006],[16.4,.5,1.006],[h-1.1,.85,1.011]])s.outline(grown(k),y,t,belt,y>17&&belt)
+ const path=s.local(plan),turned=path.reduce((q,[u,v],i)=>{const [U,V]=path[(i+1)%path.length];return q+u*V-U*v},0)>0
+ path.forEach(([u,v],i)=>{
+  const [U,V]=path[(i+1)%path.length],l=hypot(U-u,V-v),n=Math.floor(l/4.9)||(l>3.1?1:0),step=l/n
+  if(!n)return
+  const t=turned?atan2(u-U,V-v):atan2(U-u,v-V),m=[(u+U)/2,(v+V)/2],w=Math.min(3,step*.62)
+  s.row(...m,.5,t,n,step,w,4.1,'f',0,opal);s.row(...m,6.9,t,n,step,w,8.6,'r',.35,opal)
+  s.row(...m,17.6,t,n,step,w*.9,1.5,'',0,opal)
+  // Piers between the bays, the strongest shadow of this facade.
+  const c=cos(t)*.32,e=sin(t)*.32
+  for(let j=0;j<=n;j++){
+   const f=j/n,p=.42/l,at=q=>[u+(U-u)*q,v+(V-v)*q],[A,B]=[at(Math.max(0,f-p)),at(Math.min(1,f+p))]
+   s.quad([A[0]+c,0,A[1]+e],[B[0]+c,0,B[1]+e],[B[0]+c,h-.9,B[1]+e],[A[0]+c,h-.9,A[1]+e],belt)
+  }
+ })
+ mansard(s,62,.4,10.5,h,8,PI/8);mansard(s,-62,-1.5,10.5,h,8,PI/8)
+ mansard(s,-19,33,8.6,h,8,PI/8);mansard(s,-19,-32,8.6,h,8,PI/8)
+ for(const v of [18,-19.5]){
+  // Towers on both sides of the park entrance.
+  s.box(-66,v,h,8.6,8.6,6,pale);s.box(-66,v,h+6,9.3,9.3,.5,trim);s.box(-66,v,h+6.5,7,7,4.6,pale)
+  for(const t of four)s.row(-66+cos(t)*3.5,v+sin(t)*3.5,h+7.1,t,2,2.2,1.6,3.4,'f')
+  s.box(-66,v,h+11.1,8,8,.6,trim);s.lathe(-66,v,[[h+11.7,4.4],[h+16,0]],opal,4,PI/4)
+ }
+ for(const v of [10,-9.3])s.lathe(51,v,[[h,3.4],[h+4,0]],opal,4,PI/4)
+ return s
+}
+// The church of the Transfiguration on the right bank, after photographs of 1984 and
+// of today. West front with the bell tower, the quadruple with five domes behind.
+function saviour(form,plan){
+ const s=new Solid(-2350,-337.5,.06),l=L(23931),blue=0x2f62c4,sky=0x8fc4e2,full=form==='domes',roof=full?blue:0x4f7f62,cap=full?0x3a3034:roof
+ s.outline(plan,0,l.eaves,white);s.outline(plan,l.eaves-.5,.5,trim,roof)
+ s.roof(-1.6,-.2,27,20.4,l.eaves,2.6,roof,0,5,white)
+ plan.forEach((_,i)=>{if(i<5){const p=s.local(plan),[u,v]=p[i],[U,V]=p[(i+1)%5],n=Math.floor(hypot(U-u,V-v)/4.6);if(n)s.side(plan,i,1.9,i?n:2,i?4.6:11.6,1.5,2.7,'r',.3,glass,sky)}})
+ s.pane(-14.6,0,.2,PI,2,3.8,'r',.4,0x4c79a8,sky)
+ const four5=[[0,0,1.25],[-2.7,-2.7,.75],[2.7,-2.7,.75],[-2.7,2.7,.75],[2.7,2.7,.75]],q=5.6
+ s.box(q,0,l.eaves,9.6,9.6,l.quad-l.eaves-1.4,white);s.box(q,0,l.quad-1.7,10.1,10.1,.35,trim)
+ for(const t of four)s.row(q+4.8*cos(t),4.8*sin(t),l.eaves+1.9,t,2,2.4,1,2.4,'r',.2,glass,sky)
+ s.lathe(q,0,[[l.quad-1.4,6.9],[l.quad+.9,2.2]],roof,4,PI/4)
+ for(const [u,v,r] of four5){
+  const y=u?l.quad-.8:l.quad+.4,h=u?2.3:3.2
+  s.lathe(q+u,v,[[y,r],[y+h,r],[y+h,r*1.12]],white,8)
+  if(full)s.lathe(q+u,v,[[y+h,r*1.05],[y+h+r*.7,r*1.5],[y+h+r*1.5,r*1.1],[y+h+r*2.4,.12]],cap,8)
+  else s.lathe(q+u,v,[[y+h,r*1.15],[y+h+r*.9,.1]],cap,8)
+  s.cross(q+u,v,y+h+r*(full?2.3:.8),u?1.5:2.1)
+ }
+ const w=-10.6
+ s.box(w,0,0,6.2,6.6,9.3,white);s.roof(w,0,6.4,7,9.1,1.1,roof,0,0,white)
+ s.lathe(w,0,[[9.3,3.5],[l.belfry-.5,3.3],[l.belfry-.5,3.7,trim],[l.belfry,3.7,trim]],white,8,PI/8)
+ s.ring(w,0,10.7,3.42,8,PI/8,1.3,3.3,'r',.25,glass,sky)
+ if(full){
+  s.lathe(w,0,[[l.belfry,3.4],[l.tent,.55],[l.tent+.6,.55]],blue,8,PI/8);s.ring(w,0,17.2,2.75,4,PI/4,.7,1.3,'g',.15,glass,white)
+  s.lathe(w,0,[[l.tent+.5,.6],[l.tent+1,1],[l.tent+1.6,.75],[l.tent+2.4,.1]],cap,8);s.cross(w,0,l.tent+2.3,l.cross-l.tent-2.3)
+ }else{s.lathe(w,0,[[l.belfry,3.9],[l.caps,.15]],roof,8,PI/8);s.cross(w,0,l.caps-.1,2.1)}
+ return s
+}
+// The waterworks after the measured elevation by S. A. Berezkin (2019): tower at the
+// corner towards the Volga, the engine hall along the street, a gable to the river.
+function waterworks(form,plan){
+ const s=new Solid(-2276,-385,-2.119),l=L(22282),block=0xc9b27c,red=0xb5583a,timber=0x7d5638,scale=0x8f3b30,green=0x5f9a92,cream=0xe0cfa0
+ // u runs along the street from the tower, v from the street into the plot.
+ s.outline(plan,0,1.2,block);s.outline(plan,1.2,l.eaves-1.8,red);s.outline(plan,l.eaves-.6,.6,cream,green)
+ const flip=s.local(plan).reduce((a,p)=>a+p[1],0)>0?1:-1,at=v=>v*flip,street=-PI/2*flip,H=[7.4,at(7.5)]
+ s.roof(13.4,at(7.4),14.8,14.6,l.eaves,l.ridge-l.eaves,green,0,5,red)
+ for(let i=0;i<4;i++){const u=8.4+i*3;s.pane(u,at(0),1,street,2.2,3,'k',.18,glass,cream)}
+ s.box(20,at(.25),0,1.9,.9,l.eaves+.7,block);s.pane(20,at(-.2),2.6,street,.35,1.2,'r',.12,glass,cream)
+ for(let i=0;i<3;i++)s.pane(0,at(8+i*2.4),1.1,PI,1.6,2.8,'k',.15,glass,cream)
+ // The two sides away from the street are walled up behind sheds, their windows are a guess.
+ for(let i=0;i<3;i++)s.pane(21.1,at(3+i*4.2),1.2,0,1.8,2.7,'k',.15,glass,cream)
+ for(let i=0;i<5;i++)s.pane(4+i*3.4,at(14.7),1.2,-street,1.8,2.7,'k',.15,glass,cream)
+ const u=3.1,v=at(3.1)
+ s.lathe(u,v,[[0,4.75],[l.plinth,4.6],[l.plinth,4.1]],block,4,PI/4);s.lathe(u,v,[[l.plinth,4.05],[l.brick-.7,4.05],[l.brick,4.35,cream]],red,4,PI/4)
+ s.box(u,v,l.brick,6.1,6.1,.6,cream);s.box(u,v,l.brick+.6,5.8,5.8,l.chamber-l.brick-.6,timber);s.box(u,v,l.chamber-.35,6.2,6.2,.35,cream)
+ s.lathe(u,v,[[l.chamber,4.35],[l.chamber+.6,4],[l.roof,1]],scale,4,PI/4)
+ s.box(u,v,l.roof,1.2,1.2,.9,glass);s.lathe(u,v,[[l.roof+.9,1.1],[l.roof+1.5,.85],[l.roof+2.5,0]],scale,4,PI/4);s.box(u,v,l.roof+2.3,.07,.07,l.spire-l.roof-2.3,iron)
+ for(const t of four){
+  const c=Math.round(cos(t)),d=Math.round(sin(t)),f=k=>[u+k*c,v+k*d]
+  // The bay window of the timber storey, on a keel below.
+  s.box(...f(2.95),l.brick+.3,c?.9:3.2,c?3.2:.9,l.chamber-l.brick-.9,timber);s.row(...f(3.42),l.brick+1.5,t,3,.85,.6,1.8,'',.08,glass,cream);s.box(...f(3),l.chamber-.7,c?1.2:3.6,c?3.6:1.2,.18,scale)
+  for(const [o,y] of [[-.75,8.2],[0,8.6],[.75,9]])s.pane(u+2.88*c-o*d,v+2.88*d+o*c,y,t,.42,2.3,'r',.14,glass,block)
+  s.row(...f(3.32),1.7,t,3,1.35,.8,1.5,'',0);s.pane(...f(3.25),l.plinth-.9,t,.9,1.1,'f',.3,glass,cream)
+ }
+ return s
+}
+const iron=0x2f3436
+// The pavilion of 1958 by Swan lake, later the planetarium. After one photograph.
+function pavilion(form,plan){
+ const s=new Solid(-648,395,2.266),l=L(4413),cream=0xe6c98c,path=s.local(plan),us=path.map(p=>p[0]),a=Math.min(...us),b=Math.max(...us)
+ s.outline(plan,0,l.terrace,cream,0xd9d2c4);s.outline(plan,l.terrace-.2,.2,trim)
+ // The house is a bar, the round terrace with the columns lies to the park.
+ const [ou,ov]=s.local([-651.5,394])[0],side=Math.sign(ov)||1,bar=-side*1.6,d=7
+ s.box((a+b)/2,bar,l.terrace,b-a-1.6,d,l.cornice-l.terrace-.6,cream);s.box((a+b)/2,bar,l.cornice-.6,b-a-.9,d+.7,.6,trim,0xc9c4b8)
+ for(const w of [-1,1]){
+  const t=w*PI/2
+  for(let i=0;i<8;i++)s.box(a+2.2+i*(b-a-4.4)/7,bar+w*(d/2+.08),l.terrace,.55,.3,l.cornice-l.terrace-.6,trim)
+  s.row((a+b)/2,bar+w*d/2,l.terrace+.7,t,7,(b-a-4.4)/7,1.5,3.1,'r',.18,glass,trim)
+ }
+ const r=6.1,n=14
+ for(let i=0;i<n;i++){
+  const t=i*2*PI/n,u=ou+r*cos(t),v=ov+r*sin(t)
+  if(side*(v-bar)<d/2+.2)continue
+  s.lathe(u,v,[[l.terrace,.36],[l.cornice-.7,.29]],trim,6)
+ }
+ // Entablature ring over the columns and the open lantern on the roof.
+ s.lathe(ou,ov,[[l.cornice-.75,r-.45],[l.cornice-.75,r+.5],[l.cornice-.05,r+.6],[l.cornice-.05,r-.45],[l.cornice-.75,r-.45]],trim,20)
+ s.lathe(ou,bar,[[l.cornice,2],[l.cornice+.5,2],[l.cornice+.5,0]],trim,12)
+ for(let i=0;i<8;i++)s.lathe(ou+1.5*cos(i*PI/4),bar+1.5*sin(i*PI/4),[[l.cornice+.5,.15],[l.cornice+2.3,.13]],trim,5)
+ s.lathe(ou,bar,[[l.cornice+2.3,0],[l.cornice+2.3,1.85],[l.cornice+2.7,1.85],[l.cornice+2.7,1.6],[l.cornice+3.5,1.3],[l.lantern,0]],trim,12)
+ return s
 }
 // Entries of the tile grid. Each is built when the camera first comes near.
 export function sites(year,D,roads,deckAt){
