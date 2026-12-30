@@ -26,6 +26,7 @@ import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
 import {yearOf} from './register'
 import {sites} from './temples'
+import {groundsAt,hillAt} from './grounds'
 import {parkOpen,lawn,alleys,forecourt,parkTrees,gardenBeds} from './leisure'
 import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
@@ -938,7 +939,8 @@ export function buildScene(canvas,D){
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   const wet=waterAt(year,D)
   decks=bridgesAt(year,roads);wetAt=wet;stood=null
-  life.set(year,land,radius,roads,lines,onTrack,decks)
+  // Nobody walks inside the mound: the streets of the passers-by lie on level ground.
+  life.set(year,land,radius,roads.filter(([,,a])=>!hillAt(year,(a[0]+a.at(-2))/2,(a[1]+a.at(-1))/2)),lines,onTrack,decks)
   if(year<1817){
    if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
    for(let [x,z] of [[300,520],[645,448],[778,483],[433,360],[567,598],[200,626]]){
@@ -1064,7 +1066,7 @@ export function buildScene(canvas,D){
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
    tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:style==='adobe'?0xa88d61:kind==='old'&&type===1?[0x8f6a49,0x7d5a40,0x9c7b56][u%3]:tops[u],yards(key),type])
   }
-  grid=[...tiles.values(),...landmarks,...bridgeSites(decks,wet,year,roads)]
+  grid=[...tiles.values(),...landmarks,...groundsAt(year),...bridgeSites(decks,wet,year,roads)]
   fortress=kremlin(year)
   add(fortress)
   for(const build of [parade,nikolskaya,kosa])build(period,year,D)
@@ -1135,6 +1137,8 @@ export function buildScene(canvas,D){
  // too long for a step means that the walker is put down afresh.
  function ground(x,z,walk){
   if(!walk){stood=null;return 0}
+  const hill=hillAt(era,x,z)
+  if(hill){stood=[x,z];return floor=hill}
   const jump=!stood||Math.hypot(stood[0]-x,stood[1]-z)>9
   floor=floorAt(floor,decks.at(x,z),{solid:decks.solid(x,z),jump,wet:jump&&wetAt(x,z)})
   stood=[x,z];return floor

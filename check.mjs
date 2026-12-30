@@ -57,6 +57,7 @@ for(const [i,id,group,year,name,date,address,x,z,stamp] of A.houses){
 }
 const dates=[...new Set([...eras.map(a=>a[0]),...stories.map(s=>s.y),...events.map(a=>a.year),1805,1871,1903,2006])].sort((a,b)=>a-b)
 let appearances=0
+const {yearOf}=load('register')
 for(const y of dates){
  const all=buildingsAt(y,D)
  const sites=new Map(all.map(b=>[b.key,b]))
@@ -65,7 +66,7 @@ for(const y of dates){
   if(y>=from){assert.equal(sites.get(i).a,footprint(D,i),id);appearances++}
  }
  for(let b of all){
-  if(b.key>=0&&y<2011&&b.kind==='building')assert(D.b[b.key][1]>0||b.key===3576)
+  if(b.key>=0&&y<2011&&b.kind==='building')assert(D.b[b.key][1]>0||b.key===3576||yearOf(b.key,D).by==='correction',b.key+' in '+y)
  }
  for(const key of corridors(y))for(const [x,z,l,r] of anchors(key))assert(Number.isFinite(x+z)&&(l||r))
 }
@@ -303,7 +304,7 @@ if(part(1)){
   for(let x=Math.min(...xs)+.25;x<Math.max(...xs);x+=.5)for(let z=Math.min(...zs)+.25;z<Math.max(...zs);z+=.5)if(inside(x,z,p)&&inside(x,z,q))n+=.25
   return n
  }
- const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909,522:1909,4598:1892,4251:1860}
+ const expected={4031:1902,1460:1907,1775:1845,1776:1845,524:1826,23931:1885,523:1810,525:1816,528:1898,3559:1900,526:1909,522:1909,4598:1892,4251:1860,3093:2011,22282:1911,4413:1958}
  assert.deepEqual(Object.fromEntries([...temples].map(([i,t])=>[i,t.from])),expected)
  const points=[...D.n,...D.a.map(([q,n,x,z])=>[D.q[q]+' '+n,x,z])]
  for(const [i,{from,at,source}] of temples){
@@ -496,6 +497,8 @@ if(part(4)){
   4251:{1859:'',1860:'domed',1925:'domed',1939:'plain',2026:'plain'},
   525:{1816:'',1912:'',1985:'',2007:'',2008:'new',2026:'new'},
   526:{1908:'',1909:'whole',2026:'whole'},522:{1908:'',1909:'whole',2026:'whole'},
+  23931:{1884:'',1885:'domes',1945:'domes',1946:'caps',2010:'caps',2011:'domes'},22282:{1910:'',1911:'works',2026:'works'},4413:{1957:'',1958:'pavilion'},
+  3093:{2010:'',2011:'opera',2026:'opera'},
   3559:{1900:'',2026:''},1460:{1912:''}
  }
  for(const [key,years] of Object.entries(forms))for(const [y,form] of Object.entries(years))assert.equal(formOf(+key,+y),form,key+' in '+y)
@@ -506,7 +509,8 @@ if(part(4)){
   assert(phases.every((p,i)=>/^https:/.test(p.source)&&(!i||p.from>phases[i-1].from))&&phases[0].from===temples.get(key).from,key)
   for(const {from,form} of phases)if(form&&!model[key+form]){
    const m=model[key+form]=buildTemple(key,from,D),outline=pairs(D.b[key][2]),n=m.p.length/9
-   assert(n>200&&n<=4000&&m.p.length===m.c.length&&m.p.every(Number.isFinite),key+form)
+   // The opera house is 150 m long, four times the largest church.
+   assert(n>200&&n<=(form==='opera'?4400:4000)&&m.p.length===m.c.length&&m.p.every(Number.isFinite),key+form)
    triangles[key+form]=n
    const reach=key===526?3.2:1.7
    for(let i=0;i<m.p.length;i+=3){
@@ -539,6 +543,26 @@ if(part(4)){
   const lots=buildingsAt(y,D),roads=roadsAt(y,D),shown=lots.filter(b=>formOf(b.key,y)).map(b=>b.key)
   assert.deepEqual(shown.sort(),Object.keys(forms).map(Number).filter(k=>formOf(k,y)).sort(),y)
   assert.equal(sites(y,D,roads).length,shown.filter(k=>k!==522).length+crossingsAt(y).length+lostAt(y).length)
+ }
+ // Squares, lake and embankment of the present city.
+ {
+  const {grounds,groundsAt,hillAt,quayLine,lakeShore}=load('grounds'),ids=y=>groundsAt(y).map(g=>g.id)
+  assert.deepEqual([ids(1957),ids(1958),ids(1985),ids(2006)],[[],['lenin'],['lenin'],['lenin']])
+  assert(ids(2007).includes('peter')&&!ids(2008).includes('quay0')&&ids(2009).includes('quay0')&&!ids(2010).includes('opera')&&ids(2011).includes('opera'))
+  for(const g of grounds)for(const y of [g.from,2026]){
+   const m=g.make(y),n=m.p.length/9
+   assert(n>50&&n<2200&&m.p.length===m.c.length&&m.p.every(Number.isFinite),g.id+' '+n)
+  }
+  const wet=waterAt(2026,D),lots=buildingsAt(2026,D).filter(b=>b.key!==3093)
+  // The walk follows the river and leaves the houses alone.
+  for(const [i,[x,z,w]] of quayLine.entries()){
+   const [X,Z]=quayLine[i+1]||quayLine[i-1],k=(i+1<quayLine.length?1:-1)/Math.hypot(X-x,Z-z),u=(Z-z)*k,v=(x-X)*k
+   assert(wet(x-u*9,z-v*9)&&!wet(x+u*w,z+v*w),'quay '+x+' '+z)
+  }
+  for(const [x,z] of lakeShore)assert([-6,6].some(d=>wet(x+d,z)||wet(x,z+d)),'lake '+x+' '+z)
+  // The mound carries the opera house and ends before its neighbours and the past.
+  assert(Math.abs(hillAt(2026,1009,-1129)+sizes[3093].ground)<.01&&hillAt(2010,1009,-1129)===0)
+  for(const b of lots)assert(pairs(b.a).every(([x,z])=>!hillAt(2026,x,z)),'house '+b.key+' in the mound')
  }
  // The wooden theatre of the Arkadia garden: 1899 to the fire of 13 November 1976.
  for(const [y,n] of [[1896,0],[1898,0],[1899,1],[1942,1],[1975,1],[1976,0],[1985,0]])assert.equal(lostAt(y).length,n,'arkadia '+y)
@@ -1311,7 +1335,9 @@ if(part(3)){
  // purpose: 1975 gained the houses dated by then and lost the assumed ones in their
  // place, 2011 lost the houses dated 2012-2023. Heights by storeys have their own check.
  // 1957, 1970 and 1975 changed again with the theatre of leisure.js, the only new house.
- for(const [y,hash] of [[1957,'f460210887db7bf7'],[1970,'f5bb24bf1cbe6299'],[1975,'89a16936a8c0c20a'],[2011,'922ba1d1c5c35e60'],[2023,'6be55d4a96b53186'],[2026,'da0ccf16546d3cd1']])
+ // All six changed with research/after-1991: the forms of the opera house, the waterworks and
+ // the pavilion by the lake, and the years of the houses corrected on 2026-12-30.
+ for(const [y,hash] of [[1957,'c0c24afba59e2d2b'],[1970,'c42ae198ffdb3e73'],[1975,'202ad8245fb8b298'],[2011,'5fe33c1091d3aae2'],[2023,'8329f3c7af0edaa4'],[2026,'83d43fba0c2a181a']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
@@ -1333,7 +1359,7 @@ if(part(3)){
  const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[heightOf(i,D),own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
  assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[86,70])
  let last=new Set()
- for(const [y,n,m] of [[1975,0,10172],[1985,7435,10988],[1991,7986,11529],[2003,8691,13108],[2005,null],[2007,8849,14055],[2010,9073,14663]]){
+ for(const [y,n,m] of [[1975,0,10171],[1985,7435,10987],[1991,7986,11528],[2003,8691,13107],[2005,null],[2007,8849,14054],[2010,9073,14662]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
   assert.equal(keys.size,all.length)
   if(m)assert.deepEqual([loose.length,dated.length],[n,m],String(y))
