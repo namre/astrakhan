@@ -628,6 +628,18 @@
   },
   {
    "id": "tolstoy",
+   "voice": {
+    "title": "Говорит Лев Толстой",
+    "about": "Ясная Поляна, 1909 год. Толстому 81, он читает из своей книги «На каждый день»: «Мы не имеем никакого права быть недовольными этой жизнью».",
+    "ru": {
+     "file": "tolstoy-ru",
+     "source": "https://www.phonobase.org/fiche/12807"
+    },
+    "en": {
+     "file": "tolstoy-en",
+     "source": "https://www.phonobase.org/fiche/17061"
+    }
+   },
    "title": "Лев Толстой",
    "year": 1851,
    "role": "Писатель",
@@ -1139,6 +1151,18 @@
   },
   {
    "id": "shalyapin",
+   "voice": {
+    "title": "Поёт Фёдор Шаляпин",
+    "about": "«Дубинушка» со старой пластинки. Шаляпин записывал эту песню в 1908, 1910 и 1923 годах. Какая из записей здесь, неизвестно.",
+    "ru": {
+     "file": "shalyapin",
+     "source": "http://oldstars.narod.ru/starina.html"
+    },
+    "en": {
+     "file": "shalyapin",
+     "source": "http://oldstars.narod.ru/starina.html"
+    }
+   },
    "title": "Фёдор Шаляпин",
    "year": 1909,
    "role": "Оперный певец",
