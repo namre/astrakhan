@@ -1,6 +1,6 @@
 // Local station coordinates on Nikolskaya. Props shared by free walking and
 // the comparison cameras. People are street types and have no assigned identity.
-import {person,animal,wheel,hash,cos,sin,PI} from './figures'
+import {person,hitch,grip,wheel,hash,cos,sin,PI} from './figures'
 import {words} from './architecture'
 const tar=0x33272a,ink=0x183633,iron=0x3b4146,wood=0x734831,gilt=0xc39c59,paper=0xffefcd,china=0xe6e1d6
 const sides=[-1,1]
@@ -130,14 +130,11 @@ function droshky(k,y,u,v,angle,id){
   }
   k.box(-.716,1.046,s*.556,1.524,.285,.081,tar)
   k.box(-.716,1.197,s*.556,1.527,.036,.094,gilt)
-  k.rod([.632,.796,s*.531],[3.261,1.022,s*.488],.076,wood)
-  k.rod([1.028,1.723,s*.116],[3.933,1.696,s*.111],.023,tar)
-  k.rod([3.051,1.036,s*.468],[3.077,1.741,s*.275],.098,tar)
-  k.rod([3.065,1.71,s*.291],[3.171,1.887,0],.066,tar)
  }
  k.box(.447,1.015,0,.632,.459,.872,tar)
- k.push(.446,1.213,0,0,.922);person(k,id*3,y,0,null,'sit');k.pop()
- k.push(2.571,0,0);animal(k,id,'horse',0,null);k.pop()
+ k.push(.446,.85,0,0,.922);person(k,id*3,y,0,null,'sit');k.pop()
+ const [x,h]=grip(id*3,0)
+ hitch(k,2.571,id,0,null,[.632,.796,.5],[.446+.922*x,.85+.922*h],wood)
  k.pop()
 }
 function telegraph(k,u,v,top,rows,turn=0,cross=false){
