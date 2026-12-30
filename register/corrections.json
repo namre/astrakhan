@@ -72,5 +72,7 @@
  {"at":[48.05721,46.36182],"address":"улица Анри Барбюса 29В","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/320588065","checked":"2026-12-29","note":"Автовокзал, а в наборе 14 этажей"}}},
  {"at":[48.07297,46.34668],"address":"улица Софьи Перовской 81А","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/718132471","checked":"2026-12-29","note":"Кафе «Юлия», а в наборе 9 этажей"}}},
  {"at":[48.03388,46.32542],"address":"3-я Рыбацкая улица 7","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/131383026","checked":"2026-12-29","note":"Колледж, а в наборе 10 этажей, как у соседних жилых корпусов"}}},
- {"at":[48.03336,46.35361],"address":"улица Свердлова 12","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/1557960927","checked":"2026-12-29","note":"Магазины у девятиэтажного дома, а в наборе его этажность"}}}
+ {"at":[48.03336,46.35361],"address":"улица Свердлова 12","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/1557960927","checked":"2026-12-29","note":"Магазины у девятиэтажного дома, а в наборе его этажность"}}},
+ {"at":[48.0056,46.33608],"address":"улица Набережная Приволжского затона 20Б","set":{"year":{"value":2022,"source":"https://www.openstreetmap.org/way/236950591","checked":"2026-12-29"},"floors":{"value":23,"source":"https://www.openstreetmap.org/way/236950591","checked":"2026-12-29"}}},
+ {"at":[48.00565,46.33792],"address":"улица Набережная Приволжского затона 20Г","set":{"year":{"value":2018,"source":"https://www.openstreetmap.org/way/712618148","checked":"2026-12-29"},"floors":{"value":18,"source":"https://www.openstreetmap.org/way/712618148","checked":"2026-12-29"}}}
 ]}
