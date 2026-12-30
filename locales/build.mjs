@@ -52,7 +52,7 @@ function localise(v){
   if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,localise(x)]))
   return v
 }
-const modules='app|placeHistory|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
+const modules='app|cinemaHistory|placeHistory|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
 const lang=read('locales/language.js','utf8')
 const site='https://astrakhan.namre.app/'
 // Messengers and search engines read these tags without running any script.
@@ -80,7 +80,7 @@ function language(page,english,file){
   const alt='<link rel="alternate" hreflang="ru" href="'+ru+'?lang=ru"><link rel="alternate" hreflang="en" href="'+ru.replace('.app/','.app/en/')+'">'
   const button=english?'<button id="language" type="button" class="glass" lang="ru" aria-label="На русском" title="На русском">RU</button>':'<button id="language" type="button" class="glass" lang="en" aria-label="Switch to English" title="English">EN</button>'
   page=page.replace(/<meta charset="utf-8">/i,m=>m+'<script>'+lang+'</script>'+alt)
-  if(!file)return page.replace('</section>\n</header>',button+'</section>\n</header>')
+  if(!file)return page.replace('<button id="more"',m=>button+m)
   if(file==='archive.html')return page.replace('<body><header>','<body><header>'+button).replace('</style>','#language{float:right;border:1px solid #fff6;color:#ffdc94;background:#16333a;padding:8px 13px;border-radius:22px;font:bold 13px Manrope;cursor:pointer;margin:0 0 6px 12px}</style>')
   return page.replace('<div class="actions">','<div class="actions">'+button)
 }

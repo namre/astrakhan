@@ -234,22 +234,26 @@ export function fencesAt(year,lots){
 const white=0xf3ecdc,trim=0xfffaf0,shade=0xd8c6a8,glass=0x2c4450,slate=0x596862,dark=0x3d4a4b,iron=0x6d4a35,gold=0xf0bb45,brick=0xa9614a
 export function buildTown(g,year,lots){
  for(const c of churchesAt(year)){
+  g.next()
   const f=frame(g,c)
   forms[c.id](f,c,year,new Map(partsAt(c,year).map(([n,...r])=>[n,r])))
  }
  const state=planYear(year)
  if(!state)return
  for(const {type,a:[x,z],b:[X,Z]} of fencesAt(year,lots)){
+  g.next()
   if(type==='wall'){g.line(x,z,X,Z,0,1,3.7,white);g.line(x,z,X,Z,3.7,1.4,.35,shade)}
   else g.line(x,z,X,Z,0,.16,2.1,0x8c6a4b)
  }
  for(const {x,z,a,depth} of gatesAt(year)){
+  g.next()
   g.vault(x,z,a,0,3.2,2.3,5.4,depth)
   for(const s of [-1,1])g.box(x-sin(a)*s*2.1,z+cos(a)*s*2.1,0,depth,1.02,5.4,white,a)
   g.box(x,z,5.4,depth+.4,5.6,.4,iron,a)
  }
  // Churches on the plan whose form is unknown: blank walls, a low roof, a cross.
  for(const m of W.masses)if(m.years.includes(state)){
+  g.next()
   const p=pairs(m.a),x=p.reduce((s,v)=>s+v[0]/4,0),z=p.reduce((s,v)=>s+v[1]/4,0),up=(v,y,k=1)=>[x+(v[0]-x)*k,y,z+(v[1]-z)*k]
   p.forEach((v,i)=>{
    const w=p[(i+1)%4]
@@ -259,6 +263,7 @@ export function buildTown(g,year,lots){
   g.quad(...p.map(v=>up(v,m.h+2,.3)),slate)
   if(m.cross)g.cross(x,z,m.h+1.9,.8)
  }
+ g.next()
  const t=W.tower,[x,z]=t.at,h=t.height
  g.lathe(x,z,0,[[0,3.9],[5.2,3.6],[5.2,4],[5.6,4],[5.6,3.2],[9,3.1],[9,3.6],[9.4,3.6],[h-2.6,.5]],white,8,PI/8)
  for(let i=0;i<8;i++)g.arch(x+2.92*cos(i*PI/4),z+2.92*sin(i*PI/4),6.4,.8,1.9,i*PI/4,glass)

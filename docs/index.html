@@ -71,8 +71,11 @@ nav{display:flex;padding:5px;position:absolute;left:50%;transform:translateX(-50
 nav button.active,#play,#read{background:var(--gold);color:var(--ink)}nav button.active svg{stroke-width:2}
 #actions,#go{display:flex;align-items:center;gap:8px}
 #actions button{height:45px;padding:0 16px}#actions svg,#swap svg{color:var(--gold)}#actions #search{width:45px;padding:0}#search svg{color:white}
-.tools{position:absolute;right:var(--pad);top:45%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;align-items:center}.tools button,#steps button{width:44px;height:44px;border-radius:100%}.pair{display:flex;flex-direction:column;position:relative}.pair:before{content:'';position:absolute;height:1px;background:#fff3;width:25px;top:50%;left:10px}
-#steps{position:absolute;left:var(--pad);top:42%;display:flex;flex-direction:column}#steps button{touch-action:none}
+.tools{position:absolute;right:var(--pad);top:45%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;align-items:center}.tools button{width:44px;height:44px;border-radius:100%}.pair{display:flex;flex-direction:column;position:relative}.pair:before{content:'';position:absolute;height:1px;background:#fff3;width:25px;top:50%;left:10px}
+#steps{position:absolute;right:var(--pad);bottom:135px;display:flex;flex-direction:column;gap:8px;align-items:center}#steps[hidden]{display:none}
+#steps [data-lever]{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;width:112px;height:112px;border-radius:50%}#steps [data-lever=turn]{height:40px;border-radius:20px}
+#steps b{position:absolute;z-index:1;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--gold);box-shadow:0 2px 8px #0008;transition:transform .16s}#steps [data-lever=turn] b{width:32px;height:32px;margin:-16px}#steps .held{cursor:grabbing}#steps .held b{transition:none}
+#steps svg{position:absolute;width:16px;height:16px;left:calc(50% - 8px);top:calc(50% - 8px);pointer-events:none}#steps [data-lever=move] svg:nth-of-type(1){top:8px}#steps [data-lever=move] svg:nth-of-type(2){left:auto;right:8px}#steps [data-lever=move] svg:nth-of-type(3){top:auto;bottom:8px}#steps [data-lever=move] svg:nth-of-type(4){left:8px}#steps [data-lever=turn] svg:nth-of-type(1){left:11px}#steps [data-lever=turn] svg:nth-of-type(2){left:auto;right:11px}
 #hint{position:absolute;top:112px;left:50%;transform:translateX(-50%);padding:10px 20px;max-width:70%;font-size:13px;text-align:center;pointer-events:none;z-index:3}
 footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-events:none}footer button,footer a,#timeline{pointer-events:auto}
 #era{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:0 7px 25px;color:#fff;text-shadow:0 1px 9px #0b162581}
@@ -100,14 +103,14 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 .item span{flex:1}.item b{font-weight:750;color:#93601e;font-size:13px}.item small{font-weight:550;display:block;color:#546968;margin-top:3px}.item svg{color:#577275}#content .ref{font-size:13px;padding:10px 0}
 .options{display:flex;flex-wrap:wrap;gap:6px}.options button,.next button,#content .cta{font-size:12px;border:1px solid #163a4038;border-radius:25px;padding:7px 11px;font-weight:700}
 .options .active,#content .cta,.next button:last-child{color:#fff;background:#1a4146}#content .cta{padding:11px 15px;font-size:13px;margin:6px 0}.next{display:flex;gap:8px;justify-content:space-between;margin:17px 0 6px}.next button{padding:10px 14px}#content input{width:100%;border:1px solid #425c5a6b;border-radius:10px;padding:12px;margin:0 0 8px;background:#fff;font-size:16px}#content input:focus{border-color:#175d64}
-#library{background:#f7f4ed;z-index:10}.panel-open #era{visibility:hidden}.panel-open #steps{left:auto;right:calc(var(--pad) + 60px)}
+#library{background:#f7f4ed;z-index:10}.panel-open #era{visibility:hidden}
 @media(hover:hover){.glass button:hover:not(.active):not(#play),button.glass:hover:not(#read){background:#335359}#play:hover,#read:hover{background:#ffe5b6}#content button.item:hover,.options button:hover:not(.active),#close:hover,#sharePanel:hover{background:#1b444711}#credit :is(a,button):hover{text-decoration:underline}}
 @media(max-width:1050px){#actions button{padding:0;width:45px}#actions span{display:none}nav button{padding:0 13px}#subtitle{font-size:13px}#brand{font-size:27px}#brand small{font-size:8px;letter-spacing:2.3px}#panel{width:365px}#era{padding-left:0;padding-right:0}#go button{padding:0 12px}#timeline{gap:2px}}
 @media(max-width:800px){:root{--pad:16px}header{top:16px}#brand{font-size:24px;gap:7px}#brand small{letter-spacing:1.6px;font-size:7.6px;margin-top:5px}#brand svg{width:25px;height:39px}nav{top:55px;gap:0;padding:4px}nav button{height:32px;font-size:12px;gap:6px}#actions button,#actions #search,.tools button{width:37px;height:37px}#actions{gap:6px}#actions #stories{width:auto;padding:0 12px;font-size:12px;gap:6px}#stories span{display:block}.tools{right:12px;gap:6px;top:43%}.pair:before{left:8px;width:21px}#hint{top:125px;font-size:11px;max-width:82%;width:max-content}.tools svg,header button:not(#brand) svg{width:17px}#compass svg{width:25px}
 .vignette{background:linear-gradient(to bottom,#0f243bb0,transparent 22%),linear-gradient(to top,#081f2bf2,#0e2736ae 16%,transparent 41%)}h1{font-size:clamp(26px,6.6vw,36px);margin-top:5px;letter-spacing:-.6px}#subtitle{margin:5px 0 0;font-size:12px;line-height:1.4}#era{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:12px}#go button{height:33px;font-size:12px}.label{font-size:10px;letter-spacing:1.6px}#timeline{border-radius:18px;padding:1px 4px 1px 10px}#scale{height:61px;margin:0 38px;min-width:576px;transform:translateY(-4px)}#scale button{font-size:12px}#play{width:36px;height:36px}#credit{font-size:9px;margin:5px 2px 0}#panel{width:auto;left:var(--pad);right:var(--pad);top:auto;bottom:calc(91px + env(safe-area-inset-bottom));max-height:48%;border-radius:19px}.panel-top{padding:8px 10px 8px 18px}#content{padding:14px 18px 17px}#content p{font-size:13px}#panel h2{font-size:24px}.panel-open .tools,.panel-open #steps{display:none}.pin{height:32px;min-width:32px}.pin span{font-size:11px}footer{bottom:calc(6px + env(safe-area-inset-bottom))}#panel.tall{max-height:calc(100% - 164px - env(safe-area-inset-bottom))}}
 @media(max-width:370px){#actions #stories span{display:none}#actions #stories{padding:0;width:37px}#brand small{font-size:7px}#subtitle{display:none}}
 @media(max-height:690px){#subtitle{display:none}#intro h1{font-size:28px}.tools{gap:4px}.tools button{height:35px;width:35px}.tools #compass{display:none}#era{padding-bottom:10px}#panel{top:70px;bottom:84px;max-height:none}#brand small{display:none}#timeline{padding-block:0}header{top:10px}#scale{height:62px}#hint{top:76px}}
-@media(max-height:550px){#era .label,.tools #shareCity,.tools #help,.tools #home,nav button svg{display:none}nav{top:0}#brand span,#actions #stories span{display:none}#era{flex-direction:row}#go button{height:32px}#scale{height:54px;transform:translateY(-6px)}.tools{top:43%}#panel{top:62px;left:12px;max-width:400px}#panel.tall{max-height:none}}
+@media(max-height:550px){#era .label,nav button svg{display:none}nav{top:0}#brand span,#actions #stories span{display:none}#era{flex-direction:row}#go button{height:32px}#scale{height:54px;transform:translateY(-6px)}.tools{top:43%}#panel{top:62px;left:12px;max-width:400px}#panel.tall{max-height:none}}
 .source{font-size:13px;font-weight:800;color:#275957;text-align:left;justify-content:flex-start}.source:hover{text-decoration:underline}
 #content p{font-size:16px;line-height:1.56}#content .minor,figcaption{font-size:13px}
 #scale button{font-size:14px}#scale span{display:block;min-width:51px;height:34px}
@@ -284,6 +287,7 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 .pickers select{padding:9px 5px;font-weight:650;font-size:13px}
 .who-meta{font-size:12px;color:#425b5f;display:flex;align-items:center;justify-content:space-between;font-weight:700;min-height:31px}
 .who-meta button,.transcript summary,.phonogram a{font-size:13px;font-weight:750;color:#20585c;cursor:pointer}
+.original-voice{margin:14px 0;padding:12px 14px;border-radius:14px;background:#efe9d9;font-size:13px}.original-voice h3{margin:0 0 4px}.original-voice p{margin:4px 0 9px}.original-voice audio{display:block;width:100%;height:40px;margin-bottom:7px}.original-voice a{font-weight:750;color:#20585c}
 .featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 16px}
 .featured button{display:flex;flex-direction:column;gap:3px;padding:8px 3px;border-radius:13px;background:#efe9d9;font-size:12px;font-weight:800}
 .featured button:hover,.visit:hover{background:#e2d6bc}
@@ -317,9 +321,8 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 #content .walk{gap:12px}
 
 /* Kremlin to Volga. Dates stay reachable while the story scrolls. */
-#startWalk{position:absolute;left:var(--pad);top:97px;height:40px;padding:0 15px;font-size:13px;font-weight:750;background:#19393ef0}
 #startWalk svg:first-child{color:var(--gold)}
-.panel-open #startWalk,#walkYears,.walking #timeline,.walking #era{display:none}
+#walkYears,.walking #timeline,.walking #era{display:none}
 .walking #walkYears{display:flex;gap:12px;width:min(820px,100%);align-items:center;margin:auto;padding:6px;border-radius:26px;background:#10292fef;pointer-events:auto}
 #walkYears>div{flex:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:1px}
 #walkYears button{height:38px;border-radius:25px;font-size:13px;font-weight:750}
@@ -355,7 +358,6 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 #closePrint{min-width:24px}
 @media(min-width:801px) and (max-width:1050px){#printLayer{left:calc(var(--pad) + 378px)}}
 @media(max-width:800px) and (min-height:551px){
- #startWalk{top:124px;left:50%;transform:translateX(-50%);white-space:nowrap;height:34px;font-size:12px}
  .walking #panel{bottom:calc(82px + env(safe-area-inset-bottom));max-height:43%;height:43%}
  .walking .panel-top{padding:5px 10px 4px 17px}
  .walking #content h2{font-size:23px}
@@ -370,7 +372,6 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
  .walking:has(#printLayer:not([hidden])) #walkLock{visibility:hidden}
 }
 @media(max-height:550px){
- #startWalk{top:59px;font-size:11px;height:31px}
  .walking #panel{top:61px;max-height:none;bottom:79px;right:auto;width:42%;min-width:240px}
  .walking .panel-top{padding:3px 7px 3px 13px}
  .walking #content{padding:0 12px 15px}
@@ -387,7 +388,7 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 #walkPath button{position:absolute;transform:translate(-50%,-50%);background:#17363a;color:white;width:30px;height:30px;border:2px solid #fff4d8;border-radius:50%;pointer-events:auto;font-weight:800;box-shadow:0 2px 6px #0005}
 #walkPath button[aria-current=true],#walkPath button:hover{background:#ffda92;color:#17363a}
 @media(max-width:800px){
- .walking.panel-open #steps:not([hidden]){display:flex;top:129px;right:13px}
+ .walking.panel-open #steps:not([hidden]){display:flex;top:129px;right:13px;bottom:auto}
  #walkPath button{width:26px;height:26px;font-size:12px}
 }
 
@@ -478,11 +479,9 @@ dialog.seven a{color:#15494b;text-decoration:underline}
 }
 /* Locale switch sits beside Search. Keep the primary map controls clear on narrow phones. */
 #actions #language{padding:0;width:45px;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--gold)}
-@media(max-width:1460px){#actions #fleet{width:45px;padding:0}#fleet span{display:none}}
-@media(max-width:1220px){#actions #archive{width:45px;padding:0}#archive span{display:none}}
 @media(max-width:1130px){#actions #stories{width:45px;padding:0}#actions #stories span{display:none}}
-@media(max-width:890px) and (min-width:801px){nav button{padding:0 10px}#actions{gap:4px}#actions button,#actions #search,#actions #language,#actions #stories,#actions #archive,#actions #fleet{width:39px;height:39px}}
-@media(max-width:800px){#actions #language,#actions #stories,#actions #archive,#actions #fleet{width:37px;font-size:12px}}
+@media(max-width:890px) and (min-width:801px){nav button{padding:0 10px}#actions{gap:4px}#actions button,#actions #search,#actions #language,#actions #stories{width:39px;height:39px}}
+@media(max-width:800px){#actions #language,#actions #stories{width:37px;font-size:12px}}
 @media(max-width:420px){#brand{font-size:20px;gap:4px}#brand small{font-size:6.4px;letter-spacing:1.3px}#actions{gap:3px}}
 @media(max-width:365px){#brand span{display:none}#actions{gap:5px}}
 @media(max-height:550px) and (max-width:640px){nav button{padding:0 7px}nav{left:34%}#actions{gap:2px}}
@@ -528,7 +527,7 @@ html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){v
  .inspecting #panel{top:auto;bottom:calc(91px + env(safe-area-inset-bottom));height:43%;max-height:43%}
  .inspecting #content{padding:10px 16px 16px}
  .inspecting .site-dates{margin:10px 0}
- .inspecting.panel-open #steps:not([hidden]){display:flex;top:129px;right:13px}
+ .inspecting.panel-open #steps:not([hidden]){display:flex;top:129px;right:13px;bottom:auto}
 }
 @media(max-height:550px){
  .inspecting #panel{top:60px;bottom:78px;right:auto;width:42%;min-width:225px}
@@ -537,6 +536,48 @@ html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){v
  #content .site-dates{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
  #content .site-dates button{flex:none}
 }
+
+/* The city comes first: a few buttons, the rest in one menu. */
+#search span{display:none}#actions #more{width:45px;padding:0}
+#menu{position:absolute;right:var(--pad);top:78px;z-index:6;display:flex;flex-direction:column;padding:8px;border-radius:20px;background:#12333aef;min-width:236px;max-height:calc(100% - 180px);overflow:auto}
+#menu button{height:42px;padding:0 14px;gap:12px;justify-content:flex-start;border-radius:12px;font-size:14px;font-weight:650;flex-shrink:0;text-align:left}
+#menu svg{width:18px;height:18px;color:var(--gold)}#menu hr{width:calc(100% - 28px);border:0;border-top:1px solid #fff2;margin:6px 14px}
+#menu :is(#night,#live,#home,#shareCity,#help):after{content:attr(title)}
+/* The lever stands in the band of the title, off the city, and lets it show through. */
+#steps .glass{background:#102b3355;box-shadow:none;backdrop-filter:blur(3px)}
+#steps [data-lever]{width:96px}#steps [data-lever=move]{height:96px}#steps [data-lever=turn]{height:34px}
+#steps b{width:36px;height:36px;margin:-18px}#steps [data-lever=turn] b{width:26px;height:26px;margin:-13px}
+body:not(.panel-open) #era{padding-right:122px}
+/* Moving: only the city, its places and the lever stay. */
+header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
+.moving :is(header,.tools,#era,#timeline,#credit,#walkYears){opacity:0;pointer-events:none;transition-delay:.18s}
+.moving :is(#timeline,#credit,#walkYears) *,.moving :is(header,.tools,#era) button{pointer-events:none}
+@media(max-width:800px){
+ #menu{top:62px}.tools .pair,#go #swap,body:not(.first) #subtitle{display:none}
+ .tools{top:122px;transform:none}
+ #intro h1{font-size:24px}#era{gap:9px}body:not(.panel-open) #era{padding-right:98px}
+ #steps{bottom:calc(100px + env(safe-area-inset-bottom));gap:6px}
+ #steps [data-lever]{width:86px}#steps [data-lever=move]{height:86px}#steps [data-lever=turn]{height:32px}
+}
+@media(max-height:690px){#steps{bottom:96px}}
+@media(max-height:550px){#steps{bottom:92px}#steps [data-lever]{width:78px}#steps [data-lever=move]{height:78px}#menu{top:56px;max-height:calc(100% - 70px)}#menu button{height:36px}}
+#actions #more{width:45px}.vignette{transition:opacity .3s}.moving .vignette{opacity:.25;transition-delay:.18s}
+/* A short card leaves the city open below it. */
+@media(min-width:801px) and (min-height:551px){.inspecting #panel{bottom:auto;max-height:calc(100% - 210px)}}
+@media(max-width:800px){#actions #more{width:37px}#go svg{display:none}}
+#go #swap b,#menu #allStories{display:none}
+@media(max-width:800px) and (min-height:551px){
+ /* The year to compare with stands in the header, the list of stories in the menu. */
+ #actions #stories{display:none}#menu #allStories{display:flex}
+ #go #swap{display:flex;position:fixed;top:calc(16px + (39px - 37px)/2);right:calc(var(--pad) + 111px + 18px);width:auto;height:37px;padding:0 12px;gap:6px;font-size:12px}
+ #go #swap span{display:none}#go #swap b,#go #swap svg{display:block}#go #swap b{font-weight:800}
+ body.first #subtitle{display:block}
+ .first #timeline{animation:scale-hint 1.4s 1.2s 3}
+}
+@media(max-width:389px){#brand span{display:none}}
+@keyframes scale-hint{50%{box-shadow:0 0 0 3px var(--gold)}}
+@media(prefers-reduced-motion:reduce){.first #timeline{animation:none}}
+@media(max-width:800px) and (min-height:551px) and (max-height:690px){#go #swap{top:11px}}
 </style></head>
 <body>
 <canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><script>// The city has one opening state, kept on <html data-city>:
@@ -578,15 +619,14 @@ html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){v
 <header>
 <button id="brand" title="Вернуться к кремлю"><svg width="35" height="51" viewBox="0 0 42 61" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 0v9m-3-6h6M10 26l11-18 11 18H10Zm9 0 2-17 3 17M11 26v14m20-14v14M8 40h26v3H8zM10 43v11m22-11v11M16 54v-5q5-7 10 0v5M7 54h28M1 59q5-4 10-1t10 0 10 0 10 0"/><circle cx="21" cy="33" r="4.3"/><path d="M21 30v3l2 1m-9-5v8m14-8v8"/></svg><span>Астрахань<small>ГОРОД ВО ВРЕМЕНИ</small></span></button>
 <nav class="glass"><button data-mode="fly"><i data-i="Send"></i>Полёт</button><button data-mode="walk"><i data-i="Footprints"></i>Пешком</button><button data-mode="map"><i data-i="Map"></i>Карта</button></nav>
-<section id="actions"><button id="fleet" class="glass" aria-label="Трамваи" title="Трамваи"><i data-i="TramFront"></i><span>Трамваи</span></button><button id="stories" class="glass" aria-label="Истории" title="Истории"><i data-i="BookOpen"></i><span>Истории</span></button><button id="archive" class="glass" aria-label="Архив" title="Архив"><i data-i="Library"></i><span>Архив</span></button><button id="search" class="glass" aria-label="Найти адрес или историю" title="Поиск"><i data-i="Search"></i></button><button id="language" type="button" class="glass" lang="en" aria-label="Switch to English" title="English">EN</button></section>
+<section id="actions"><button id="stories" class="glass" aria-label="Истории" title="Истории"><i data-i="BookOpen"></i><span>Истории</span></button><button id="search" class="glass" aria-label="Найти адрес или историю" title="Поиск"><i data-i="Search"></i><span>Поиск</span></button><button id="language" type="button" class="glass" lang="en" aria-label="Switch to English" title="English">EN</button><button id="more" class="glass" aria-label="Меню" title="Меню" aria-expanded="false" aria-controls="menu"><i data-i="Ellipsis"></i></button></section>
 </header>
-<button id="startWalk" class="glass"><i data-i="Footprints"></i>От кремля до Волги<i data-i="ChevronRight"></i></button>
+<div id="menu" class="glass" hidden><button id="allStories"><i data-i="BookOpen"></i><span>Истории</span></button><button id="startWalk"><i data-i="Footprints"></i>От кремля до Волги</button><button id="archive" aria-label="Архив" title="Архив"><i data-i="Library"></i><span>Архив</span></button><button id="fleet" aria-label="Трамваи" title="Трамваи"><i data-i="TramFront"></i><span>Трамваи</span></button><hr><button id="night" aria-label="Сменить освещение" title="Сменить освещение"><i data-i="Moon"></i></button><button id="live"></button><button id="home" title="К кремлю" aria-label="К кремлю"><i data-i="LocateFixed"></i></button><button id="shareCity" data-share title="Поделиться" aria-label="Поделиться"><i data-i="Share2"></i></button><button id="help" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="CircleHelp"></i></button></div>
 <section class="tools">
 <button id="compass" class="glass" title="Ориентировать на север" aria-label="Ориентировать на север"><svg width="29" height="29" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="#fff6"/><path d="M16 4 21 16H11Z" fill="#ffcf83"/><path d="M16 28 21 16H11Z" fill="#faf6ee"/></svg></button>
 <div class="glass pair"><button id="zoomIn" title="Приблизить" aria-label="Приблизить"><i data-i="Plus"></i></button><button id="zoomOut" title="Отдалить" aria-label="Отдалить"><i data-i="Minus"></i></button></div>
-<button id="live" class="glass"></button><button id="night" class="glass" aria-label="Сменить освещение" title="Сменить освещение"><i data-i="Moon"></i></button><button id="shareCity" class="glass" data-share title="Поделиться" aria-label="Поделиться"><i data-i="Share2"></i></button><button id="home" class="glass" title="К кремлю" aria-label="К кремлю"><i data-i="LocateFixed"></i></button><button id="help" class="glass" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="CircleHelp"></i></button>
 </section>
-<div id="steps" class="glass" hidden><button data-dir="1" aria-label="Вперёд"><i data-i="ArrowUp"></i></button><button data-dir="-1" aria-label="Назад"><i data-i="ArrowDown"></i></button></div>
+<div id="steps" role="group" aria-label="Движение" hidden><div data-lever="move" class="glass" title="Двигаться"><b></b><i data-i="ArrowUp"></i><i data-i="ArrowRight"></i><i data-i="ArrowDown"></i><i data-i="ArrowLeft"></i></div><div data-lever="turn" class="glass" title="Повернуть"><b></b><i data-i="RotateCcw"></i><i data-i="RotateCw"></i></div></div>
 <div id="hint" class="glass" hidden></div>
 <footer>
 <section id="era">
@@ -618,7 +658,7 @@ html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){v
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
  // Fetch the code next to the map data. One address for both, or it downloads twice.
- const app='app.js?v=a0a796563bad',early=document.createElement('link')
+ const app='app.js?v=2669bafb15ae',early=document.createElement('link')
  early.rel='preload';early.as='script';early.href=app;document.head.append(early)
  unpack(["data/geo0.bin", "data/geo1.bin"]).then(async d=>{
   window.cityData=d;await openCity.seen;openCity.stage('building')
