@@ -121,6 +121,26 @@ export function oldLots(y,roads){
  }
  return lots
 }
+// Point test for the water drawn in a given year. Edges are kept in 64 m rows,
+// so hundreds of points cost less than a millisecond. Build it once per year.
+export function waterAt(year,D){
+ const shapes=D.w.filter(([canal,rings])=>isWater(year,canal,rings)).map(w=>w[1])
+ if(year<1817)shapes.push(...banks.slice(0,year<1744?3:1).map(a=>[a]))
+ const areas=shapes.map(rings=>{
+  const rows=new Map()
+  for(const p of rings)for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
+   const from=Math.floor(Math.min(p[i+1],p[j+1])/64),to=Math.floor(Math.max(p[i+1],p[j+1])/64)
+   for(let k=from;k<=to;k++){if(!rows.has(k))rows.set(k,[]);rows.get(k).push(p[i],p[i+1],p[j],p[j+1])}
+  }
+  return rows
+ })
+ return (x,z)=>areas.some(rows=>{
+  const e=rows.get(Math.floor(z/64))||[]
+  let result=false
+  for(let i=0;i<e.length;i+=4)if((e[i+1]>z)!=(e[i+3]>z)&&x<e[i]+(z-e[i+1])*(e[i+2]-e[i])/(e[i+3]-e[i+1]))result=!result
+  return result
+ })
+}
 export function isWater(year,canal,rings){
  if(canal&&year<1817)return false
  const [x,z]=rings[0]
