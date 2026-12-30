@@ -64,5 +64,11 @@ export function suburbHouses(known,year,D){
  const {houses,lots}=data(D),used=new Set(known.map(b=>b.key)),of=rows=>rows.filter(r=>r[0]<=year).map(r=>r[1])
  return [...known,...of(houses).filter(b=>!used.has(b.key)),...yieldTo(of(lots),known)]
 }
+// The yards of the plans of 1820 and 1836 fill the gaps, but do not crowd the rows of 1901.
+export function spaced(yards,known){
+ const at=b=>{let x=0,z=0;for(let i=0;i<b.a.length;i+=2){x+=b.a[i];z+=b.a[i+1]}return [2*x/b.a.length,2*z/b.a.length]}
+ const rows=known.filter(b=>b.outer).map(at)
+ return rows.length?yards.filter(b=>{const [x,z]=at(b);return !rows.some(r=>hypot(r[0]-x,r[1]-z)<15)}):yards
+}
 // Our guess stands on the outline of a house of today. For the card of that house.
 export const guessed=(key,year)=>suburbYear(year)&&S.houses.some(([from,...keys])=>from<=year&&keys.includes(key))

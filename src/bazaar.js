@@ -47,6 +47,29 @@ export function kalmykBazaar(k,year){
  k.pop()
 }
 
+// The holiday of 19 August on the plain between the Armenian hill and the Kazachy Yerik:
+// tents along the road, a crowd and riders (Rybushkin, 1841, p. 177). Neither the spot
+// nor the tents, clothes and numbers are recorded, and 1858 itself has no such account.
+export const plain=[5180,-400]
+function booth(k,x,z,yaw,c){
+ k.push(x,0,z,yaw)
+ for(const s of [-1,1])k.box(s*1.02,1.3,0,.07,3.3,3.6,c,s*.67)
+ k.box(0,2.6,0,.12,.12,3.8,plank);for(const e of [-1.75,1.75])k.box(0,1.3,e,.1,2.6,.1,plank)
+ k.pop()
+}
+export function cossackFair(k,year){
+ if(year!==1858)return
+ k.push(plain[0],0,plain[1],.5)
+ k.box(0,.03,0,120,.05,6,0xcfb17c)
+ for(let i=0;i<20;i++){const s=i%2?1:-1;booth(k,-48+i*5,s*(11+i%3*1.6),.12*(i%4),[0xf2ead8,0xe2d0a8,0xd6dcdc][i%3])}
+ for(let i=0;i<3;i++){
+  k.push(-14+i*15,0,(i-1)*1.3);animal(k,i,'horse',i,.7+i*.9)
+  k.push(-.05,.98,0);person(k,3+i*6,1858,i,null,'sit',true,0x2f4a6b);k.pop();k.pop()
+ }
+ for(let i=0;i<34;i++){const s=i%2?1:-1;k.push(-42+i*2.6,0,s*(5+i%3*.8),s*PI/2);person(k,200+i,1858,i,null,'stand');k.pop()}
+ k.pop()
+}
+
 // Nogai huts within a mile of the town, a falcon or an eagle beside each one, and cattle
 // treading out millet around a stake (Olearius, 1663, pp. 373, 383). The spot is ours.
 export const nogai=[1500,700]

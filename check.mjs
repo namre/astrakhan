@@ -759,7 +759,10 @@ if(part(4)){
 // Both renderers must follow the same dated openings, including the missing
 // bell tower and the interruption of the southern wall before the 1840s.
 if(part(4)){
- const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
+ const {kremlin,waterTower}=load('model'),F=load('fortifications'),T=require('three')
+ // The water tower stands inside the wall in the years of its photographs, 1926-1962.
+ assert(F.inside(waterTower.x,waterTower.z,F.core)&&F.lineDistance(waterTower.x,waterTower.z,F.core)>6)
+ assert.deepEqual([waterTower.from,waterTower.to],[1926,1962])
  const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
  const expected=new Map([[1744,[16,0,0]],[1793,[0,12,4]],[1810,[0,8,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
@@ -816,18 +819,18 @@ if(part(4)){
  }
  console.log({fortDates:years.length,gates:gates.length})
 }
-// Suburbs and kremlin yards before 1817: sourced, dated, on dry land and clear of the walls.
+// Kremlin yards before 1800 and suburbs before 1925: sourced, dated, on dry land and clear of the walls.
 if(part(4)){
  const {oldPlan,districtsAt,namedAt,oldTownLots}=load('oldTown'),F=load('fortifications')
- for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1817&&/^https?:/.test(d.source)&&d.guess&&d.name,d.id)
+ for(const d of [...oldPlan.districts,...oldPlan.buildings])assert(d.from<d.to&&d.to<=1925&&/^https?:/.test(d.source)&&d.guess&&d.name,d.id)
  const count={}
- for(const y of [1558,1636,1670,1710,1722,1744,1793,1810,1817]){
+ for(const y of [1558,1636,1670,1710,1722,1744,1793,1810,1817,1840,1858,1880,1912,1925]){
   const lots=oldTownLots(y,D,roadsAt(y,D)),wet=F.waterAt(y,D),yards=lots.filter(b=>b.key<=-1000000)
   count[y]=yards.length
   assert.equal(new Set(lots.map(b=>b.key)).size,lots.length)
   for(const {a,key} of yards)for(let i=0;i<a.length;i+=2){
    assert(!wet(a[i],a[i+1]),y+' in water '+key)
-   assert(!F.fortified(y)||!F.inside(a[i],a[i+1],F.belt),y+' inside the White Town '+key)
+   assert(!F.fortified(y)&&y<1817||!F.inside(a[i],a[i+1],F.belt),y+' inside the White Town '+key)
    for(const e of F.defensesAt(y).enclosure)assert(F.lineDistance(a[i],a[i+1],[e.a,e.b])>5,y+' wall '+key)
   }
  }
@@ -836,7 +839,10 @@ if(part(4)){
  assert(Math.abs(inCore(1710)-155)<25);assert.equal(inCore(1722),0)
  assert(districtsAt(1636).some(d=>d.id==='tatar-town')&&!districtsAt(1670).some(d=>d.id==='tatar-town'))
  assert(namedAt(1670).some(b=>b.id==='raskat')&&!namedAt(1710).some(b=>b.id==='raskat'))
- assert.equal(count[1817],0)
+ assert.equal(count[1925],0)
+ // The suburbs of the plans of 1820 and 1836 stand from 1817 on, about 3800 houses in all the town of 1790.
+ const beyond=y=>oldTownLots(y,D,roadsAt(y,D)).filter(b=>b.a[0]>450&&b.a[0]<2100&&b.a[1]<-420).length
+ for(const y of [1817,1840,1858])assert(count[y]>1500&&count[y]<2800&&beyond(y)>250,y+' suburbs '+count[y]+' '+beyond(y))
  console.log({oldTown:count})
 }
 // Neighbourhoods for culling: every instance once, in the order of drawing, inside its sphere.
@@ -1868,14 +1874,14 @@ if(part(4)){
 }
 if(part(3)){
  // Each game has a story to open it from and a file of its own in both languages.
- const {games,gameOf}=load('games'),{bazaar,nogai}=load('bazaar')
+ const {games,gameOf}=load('games'),{bazaar,nogai,plain}=load('bazaar')
  const files=fs.readdirSync('src/games').filter(f=>!['shell.js','stage.js'].includes(f)).sort()
  assert.deepEqual(files,Object.keys(games).map(id=>id+'.js').sort())
  for(const [id,game] of Object.entries(games)){
   assert(stories.some(s=>s.id===game.story)&&still.has(game.story)&&game.button,id)
   assert.equal(gameOf(game.story),id)
  }
- for(const [id,place] of [['alchiki',bazaar],['falconry',nogai]]){const s=stories.find(s=>s.id===id);assert.deepEqual([s.x,s.z],place)}
+ for(const [id,place] of [['alchiki',bazaar],['falconry',nogai],['coins',plain]]){const s=stories.find(s=>s.id===id);assert.deepEqual([s.x,s.z],place)}
  for(const root of ['docs/','docs/en/']){
   assert.deepEqual(fs.readdirSync(root+'games').sort(),files)
   const stamp=createHash('sha256');for(const f of files)stamp.update(fs.readFileSync(root+'games/'+f))
@@ -1910,6 +1916,11 @@ if(part(3)){
  })
  assert(chase[1]===24&&chase[0]>=18,'the falcon catches '+chase[0])
  assert(run('falcon',()=>{})[0]<12)
+ // A tap at the ring takes everything, taps at random miss a lot, and nothing comes by itself.
+ const ahead=g=>{const {next,speed}=g.look();return next&&[next.side,-next.z/speed]}
+ const neat=run('ride',g=>{const n=ahead(g);if(n&&n[1]<.26)g.lean(n[0])});assert.deepEqual(neat.slice(0,2),[24,24])
+ let beats=0;const wild=run('ride',g=>{if(++beats%50===0)g.lean(beats%100?1:-1)});assert(wild[0]<18,'random taps take '+wild[0])
+ assert.equal(run('ride',()=>{})[0],0)
  globalThis.matchMedia=media
  // The window of a game: loading may fail or be left, and only one game is open.
  const {gameRoom}=load('games')

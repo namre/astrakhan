@@ -3,6 +3,7 @@
 //   idle -> loading -> open -> idle      loading -> idle when the visitor left or the network failed
 export const games={
  falcon:{story:'falconry',button:'Выпустить сокола'},
+ ride:{story:'coins',button:'Проскакать за монетами'},
  alchiki:{story:'alchiki',button:'Сыграть в альчики'},
  boy:{story:'arcade',button:'Сыграть в «Морской бой»'}
 }
