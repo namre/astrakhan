@@ -2,13 +2,18 @@
 // Axis convention for all moving models: X forward, Y up. Lengths in metres.
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 export const {sin,cos,PI}=Math, TAU=2*PI
 export const clamp=(a,b=0,c=1)=>Math.max(b,Math.min(c,a))
 export function ease(a,b,t){t=clamp((t-a)/(b-a));return t*t*(3-2*t)}
 export const mod=(a,b)=>a-b*Math.floor(a/b)
 export const hash=i=>mod(sin(i*12.682+2.35)*4758.239,1)
+// Comes with three separate corners per triangle. Nothing here is textured, and without
+// the texture coordinates most corners are the same.
+const round=new RoundedBoxGeometry(1,1,1,1,.115)
+round.deleteAttribute('uv')
 const shapes={
- b:new T.BoxGeometry(), r:new RoundedBoxGeometry(1,1,1,1,.115),
+ b:new T.BoxGeometry(), r:mergeVertices(round),
  orb:new T.SphereGeometry(.5,24,16),o:new T.SphereGeometry(.5,9,7),c:new T.CylinderGeometry(.5,.5,1,12),
  w:new T.CylinderGeometry(.5,.34,1,10),t:new T.CylinderGeometry(.33,.5,1,10),
  p:new T.ConeGeometry(.5,1,10), l:new T.IcosahedronGeometry(.55,0),
@@ -35,7 +40,9 @@ export class Kit {
   let obj=this.parts[shape]
   if(!obj||obj.count===obj.instanceMatrix.count){
    let old=obj,capacity=old?old.count*2:64
-   obj=this.parts[shape]=new T.InstancedMesh(shapes[shape]||shapes.b,shape==='s'?shades:(shape==='lit'||shape==='orb')?glow:mat,capacity)
+   obj=this.parts[shape]=new T.InstancedMesh(shapes[shape]||shapes.b,shape==='s'?shades:(shape==='lit'||shape==='orb')?glow:mat,0)
+   // Set here, or three.js first fills every place with an identity matrix.
+   obj.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(capacity*16),16)
    obj.count=0;obj.frustumCulled=false
    obj.castShadow=this.shadow&&shape!=='s'&&shape!=='lit'
    obj.receiveShadow=obj.castShadow
