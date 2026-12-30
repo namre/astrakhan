@@ -6,6 +6,7 @@ import {temples,isOpen} from './dated'
 // An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
 import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
+import {planYear,planRoads,planLots} from './whitetown'
 export const catalogue=A.houses
 export const recordByIndex=new Map(catalogue.map(a=>[a[0],a]))
 export const modernSource=i=>A.lists[i]
@@ -28,7 +29,7 @@ export function roadsAt(y,D){
  if(y<1817){
   let r=lanes(y,D).map(([w,b,a])=>[w,b,a,y===1722?'sand':'earth'])
   if(y>=1805)r.push([5,true,[916,-391,906,-331],'wood','Сапожниковский мост'])
-  return r
+  return planRoads(r,y,true)
  }
  const routes=streetsAt(y,D)
  for(let [i,[label,...p]] of A.roads.entries()){
@@ -62,7 +63,7 @@ export function roadsAt(y,D){
  if(y>=1896&&y<=1900){
   routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
  }
- return routes
+ return planRoads(routes,y,false)
 }
 export function corridors(y){
  if(y>=1975&&y<2005)return ['center','volga','tatishcheva','pobedy']
@@ -156,7 +157,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   }
  }
  if(special){
-  for(let [x,z,n] of oldLots(year,roads)){
+  if(!planYear(year))for(let [x,z,n] of oldLots(year,roads)){
    if([[653,-35],[304,-24],[665,9]].some(([u,v])=>Math.abs(x-u)<40&&Math.abs(z-v)<35)||blocking.some(r=>overlaps(x,z,r)))continue
    let w=5+Math.sin(n)*1.34,d=4.22+Math.cos(n)*.724
    out.push(lot(-100000-n,[x-w,z-d,x+w,z-d,x+w,z+d,x-w,z+d],3.87,'timber'))
@@ -174,5 +175,5 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   out.push(site)
  }
  nikLots(out,year,D)
- return out
+ return planLots(out,year)
 }

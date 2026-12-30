@@ -1,5 +1,6 @@
 import {network} from './railway'
 import {yards,channelPath,canalAt,roadsAt,buildingsAt,surfaceColours} from './layers'
+import {fencesAt} from './whitetown'
 import {core,banks,defensesAt,nikAngle,stores,isWater} from './fortifications'
 export function flatScene(c,D){
  let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false
@@ -31,7 +32,11 @@ export function flatScene(c,D){
    g.lineWidth=6;g.strokeStyle='#c19f67';g.stroke()
   }
   for(const [w,b,a,surf] of streets){g.beginPath();path(a,false);g.lineWidth=w;g.strokeStyle=night?'#5c6872':'#'+surfaceColours[surf].toString(16).padStart(6,'0');g.stroke()}
-  for(const {key,a,kind} of buildingsAt(current,D,streets))if(Math.abs(v.x-a[0])<c.width/ratio+100&&Math.abs(v.z-a[1])<v.d+100)paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='front'?'#c79f74':'#b8825c',key)
+  const lots=buildingsAt(current,D,streets)
+  for(const {type,a,b} of fencesAt(current,lots)){
+   g.beginPath();path([...a,...b],false);g.lineWidth=type==='wall'?2.6:1.1;g.strokeStyle=type==='wall'?'#8f4a30':'#94704c';g.stroke()
+  }
+  for(const {key,a,kind} of lots)if(Math.abs(v.x-a[0])<c.width/ratio+100&&Math.abs(v.z-a[1])<v.d+100)paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='church'?'#2a756b':kind==='front'?'#c79f74':'#b8825c',key)
   for(const {row:{path:a}} of lines){g.beginPath();path(a,false);g.lineWidth=2.7;g.strokeStyle='#9a3219';g.stroke()}
   if(current>=1838&&current<=1917)paint([321,-47,335,-47,335,9,321,9],'#a04b2d')
   const wall=night?'#868f8c':'#efe3c1'
