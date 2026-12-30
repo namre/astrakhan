@@ -48,8 +48,9 @@ export class Solid{
  constructor(x,z,a=0,ground=0){this.p=[];this.c=[];this.x=x;this.z=z;this.cos=cos(a);this.sin=sin(a);this.ground=ground}
  at([u,y,v]){return [this.x+u*this.cos-v*this.sin,y-this.ground,this.z+u*this.sin+v*this.cos]}
  tri(a,b,c,k){
-  this.p.push(...this.at(a),...this.at(b),...this.at(c))
-  const v=rgb(k);this.c.push(...v,...v,...v)
+  const {x,z,cos:C,sin:S,ground:g}=this,[r,G,B]=rgb(k)
+  this.p.push(x+a[0]*C-a[2]*S,a[1]-g,z+a[0]*S+a[2]*C,x+b[0]*C-b[2]*S,b[1]-g,z+b[0]*S+b[2]*C,x+c[0]*C-c[2]*S,c[1]-g,z+c[0]*S+c[2]*C)
+  this.c.push(r,G,B,r,G,B,r,G,B)
  }
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
  box(u,v,y,w,d,h,k,top=k){
