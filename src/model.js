@@ -954,7 +954,7 @@ export function buildScene(canvas,D){
   const buildings=cinemaBlock(buildingsAt(year,D,roads),year)
   // Houses beyond the plans and photographs and the added monuments are new to the street
   // scenes up to 2010, so are the houses of 1942: no tree or passer-by stands inside them.
-  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
+  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='gone'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   const wet=waterAt(year,D)
   decks=bridgesAt(year,roads);wetAt=wet;stood=null
