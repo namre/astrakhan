@@ -473,7 +473,7 @@ if(part(4)){
  assert(top(model['4251domed'])>15&&top(model['4251plain'])<12)
  // A modelled contour stays in the shared list for the flat map and the
  // search, and the city leaves out its generic house.
- assert(read('src/model.js').includes('if(formOf(key,year))continue'))
+ assert.match(read('src/model.js'),/if\(formOf\(key,year\)\)\{[^}]*tile\.lot=lot\s*continue/)
  for(const y of dates){
   const lots=buildingsAt(y,D),roads=roadsAt(y,D),shown=lots.filter(b=>formOf(b.key,y)).map(b=>b.key)
   assert.deepEqual(shown.sort(),Object.keys(forms).map(Number).filter(k=>formOf(k,y)).sort(),y)
@@ -1393,4 +1393,178 @@ if(part(1)){
  assert(page.includes('[data-mode=walk]')&&city.includes('data-mode="walk"'))
  for(const part of ['openCity','data-city'])assert(page.includes(part)&&read('src/start.js').includes(part.replace('data-','')))
  const eras=load('stories').eras.map(e=>e[0]);for(const y of JSON.parse(page.match(/YEARS=(\[[\d,]+\])/)[1]))assert(eras.includes(y))
+}
+
+if(part(4)){
+ const {readViewHash,viewHash}=load('viewLink')
+ const {trail,angles,nikRoute}=load('volgaWalk')
+ const id='nik-1912-seven',link=(camera,opts)=>viewHash(id,camera,opts)
+ const verify=(r,v,opts={})=>{
+  const hash=viewHash(r,v,opts),got=readViewHash('#'+hash)
+  assert.equal(got.id,r)
+  assert(got.view,hash)
+  for(const k of ['x','z','h','d','yaw','angle'])assert(Math.abs(got.view[k]-v[k])<.001,hash+' '+k)
+  assert.equal(viewHash(r,got.view,got),hash)
+  assert.deepEqual(readViewHash(encodeURIComponent(hash)),got)
+  return got
+ }
+ for(const s of [...trail,...nikRoute])for(const entry of s.scenes){
+  const pair=entry.other?[entry.focus,entry.other]:angles(s,entry)
+  pair.forEach(([x,z,h,yaw,angle,d],i)=>{
+   const key=(entry.other?'nik-':'walk-')+entry.year+'-'+s.id
+   const got=verify(key,{x,z,h,yaw,angle,d},{locked:true,walkAngle:i})
+   assert(got.locked&&got.walkAngle===i)
+  })
+ }
+ const v={x:125,z:-321,h:0,yaw:0,angle:1.57078,d:170,map:true,walk:false}
+ assert.deepEqual(verify('address-1912-125.-321.0',v).view,v)
+ const w={...v,x:7799,z:-7800,d:0,map:false,walk:true,angle:-.114,yaw:Math.PI}
+ assert(verify('house-3010032002-1912',w).view.walk)
+ assert.equal(verify('walk-1912-bank',{...v,map:false,angle:0},{lens:{key:'1912-bank'}}).lens,'1912-bank')
+ assert.equal(readViewHash(link({...v,yaw:Math.PI*200})).view.yaw,0)
+ assert.equal(readViewHash('#'+id).id,id)
+ for(const bad of ['%','<script>','%00','?','a'.repeat(999)])assert.equal(readViewHash('#'+bad).id,'')
+ for(const bad of ['m,0,0,0,0,NaN,1','m,0,0,0,0,1,1e9','m,0,0,0,0,1,-1','f,0,0,0,0,0,0','w,0,0,0,0,1,100','m,0,0,0,0,2,12','m,7801,0,0,0,1,12','x,0,0,0,0,0,1','m,,,0,0,0,171','m,0,0,0,0,0,2,9','m,0,0,0,0,0,2,1,<x>']){
+  const got=readViewHash('#'+id+'~'+bad)
+  assert(got.view===null&&got.id===id)
+ }
+ assert.equal(link({...v,d:Infinity}),id)
+}
+
+if(part(4)){
+ const {historyPlaces,historyPlace,placeForKey,addressPlace,archivePlace}=load('placeHistory')
+ const {trail,nikRoute}=load('volgaWalk'),mini=json('src/small.json'),photos=new Set()
+ assert.equal(new Set(historyPlaces.map(p=>p.id)).size,historyPlaces.length)
+ assert.equal(historyPlaces.filter(p=>p.house).length,A.houses.length)
+ for(const p of historyPlaces){
+  assert(p.name&&Number.isFinite(p.x)&&Number.isFinite(p.z),p.id)
+  assert.equal(historyPlace(p.id),p)
+  assert.equal(addressPlace(D,p.x,p.z),p,p.id)
+  if(p.key!=null)assert(D.b[p.key]&&placeForKey(p.key)===p,p.id)
+  assert.deepEqual(p.years,[...new Set(p.years)].sort((a,b)=>a-b))
+  assert.equal(p.years.at(-1),2026)
+  for(const date of [...p.scenes,...p.people,...p.events,...p.stories])assert(p.years.includes(date.year??date.y),p.id)
+  for(const id of p.refs){
+   assert(ids.has(id)&&mini[id],p.id+' '+id)
+   if(archivePlace(id)){assert(archivePlace(id).refs.includes(id));photos.add(id)}
+  }
+ }
+ for(const s of trail)assert.equal(historyPlace('walk-'+s.id).walk.id,s.id)
+ for(const s of nikRoute)assert.equal(historyPlace('nik-'+s.id).nik.id,s.id)
+ for(const [key,code] of A.houses)assert.equal(historyPlace('house-'+code).house[0],key)
+ const corner=historyPlace('nik-seven'),theatre=historyPlace('walk-bank')
+ assert.equal(theatre,historyPlace('nik-grigoriev'))
+ assert.equal(theatre,historyPlace('house-3010032002'))
+ assert.equal(theatre,placeForKey(3890))
+ assert(theatre.years.includes(1991)&&theatre.people.some(p=>p.id==='gaidai'))
+ assert.equal(corner,placeForKey(29685))
+ assert(corner.years.includes(2015)&&mini['nik-view0'][4]==='2015'&&mini['nik-view0'][3])
+ for(const address of ['Никольская 13','Адмиралтейская 25','семь окон','seven windows'])assert(corner.aliases.includes(address))
+ for(const ref of ['pv196701','nik-view0'])assert.equal(archivePlace(ref),corner)
+ assert.equal(archivePlace('8c94fb0f78'),undefined) // General plan, multiple sites
+ for(const x of [128,130])assert.equal(addressPlace(D,x,-248),corner)
+ assert.equal(addressPlace(D,4,-366),theatre) // Address in a courtyard
+ assert.equal(addressPlace(D,-61,-415),undefined) // Different outline with the same street number
+ assert.equal(addressPlace(D,56,-372),undefined)
+ assert.equal(addressPlace(D,20000,20000),undefined)
+ console.log({historyPlaces:historyPlaces.length,archiveLinks:photos.size})
+}
+
+if(part(4)){
+ const {pickPlan,pickCity}=load('pickLot'),T=require('three')
+ const a=[-3,-3,3,-3,3,3,-3,3],lot={key:0,a,h:6},rear={key:8,a,h:6},unknown={key:-1,a,h:6}
+ const plan=(x,z,top)=>pickPlan([rear,top],x,z,k=>k===0?[[-1,-1,1,-1,1,1,-1,1]]:[],()=>true)
+ assert.equal(plan(0,0,lot),rear) // Courtyard
+ assert.equal(plan(2,0,lot),lot)
+ assert.equal(plan(2,0,unknown),null)
+ assert.equal(plan(4,4,lot),null)
+ const camera=new T.PerspectiveCamera(48,1,.25,500)
+ camera.setViewOffset(620,720,-460,0,1080,720)
+ const mesh=(z,lot)=>{
+  const m=new T.Mesh(new T.BoxGeometry(6,6,6))
+  m.position.set(0,3,z);m.updateMatrixWorld()
+  return {m,lot}
+ }
+ const back=mesh(-18,rear),front=mesh(0,lot)
+ const pick=(grid,extras=[])=>pickCity(grid,extras,camera,2*770/1080-1,0)
+ camera.position.set(0,3,21);camera.lookAt(0,3,0);camera.updateMatrixWorld()
+ assert.equal(pick([back,front]),lot)
+ assert.equal(pick([front,back]),lot)
+ assert.equal(pick([back,mesh(0,unknown)]),null)
+ assert.equal(pick([back,mesh(0,null)]),null)
+ front.m.visible=false
+ assert.equal(pick([back,front]),rear)
+ assert.equal(pick([back],[lot]),lot) // Station facade
+ camera.position.set(0,30,0);camera.lookAt(0,0,0);camera.updateMatrixWorld()
+ assert.equal(pick([],[lot]),lot) // Roof
+ front.m.visible=true
+ // Two lots in a batch. Hit the upper face (triangles 4 and 5).
+ front.arr=[[rear],[lot]];front.ends=new Uint32Array([4,12])
+ assert.equal(pick([front]),lot)
+ assert.equal(pickCity([front],[],camera,0,0),null) // Outside the shifted view
+}
+if(part(4)){
+ const {archive,names}=JSON.parse(gunzipSync(fs.readFileSync('docs/data/search.bin')))
+ const translations=json('locales/catalog.en.json')
+ assert.deepEqual(archive.map(([id,ru,en])=>[id,ru[0],en[0]]),library.map(r=>[r.id,r.title,translations[r.id].title]))
+ const {makeIndex,queryOf,findRows,addressList,findAddresses}=load('search')
+ const {historyPlaces}=load('placeHistory'),add=makeIndex(names)
+ const index=historyPlaces.map(p=>add(p.id,[p.name,p.address,...p.aliases]))
+ for(const term of ['Гурболиковых','Семь окон','Никольская, 13','Адмиралтейская 25','13 Nikolskaya St','Gurbolikov House']){
+  assert.equal(findRows(index,queryOf(term),true)[0]?.item,'nik-seven',term)
+ }
+ assert(!findRows(index,queryOf('Никольская, 25'),true).some(r=>r.item==='nik-seven'))
+ const tram=load('railway').fleet.map(r=>add(r.id,[r.name]))
+ for(const word of ['КТМ-1','KTM-1'])assert.equal(findRows(tram,queryOf(word),true)[0]?.item,'ktm1')
+ const map=addressList(D,false)
+ assert.equal(map.length,D.n.length+D.s.length+D.a.length)
+ for(const name of ['Никольская, 13','Admiralteyskaya 25'])assert(findAddresses(map,queryOf(name)).some(([,x,z])=>x===128&&z===-248))
+ assert(!findAddresses(map,queryOf('Никольская, 25')).some(([,x,z])=>x===128&&z===-248))
+}
+if(part(4)){
+ const {makeBook,contains}=load('addressBook'),{addressList}=load('search')
+ const ru=addressList(D,false),en=addressList(D,true)
+ const a=makeBook(D,ru),b=makeBook(D,en)
+ let matched=0
+ for(const [name,x,z] of ru){
+  const spot=a.at(x,z,name)
+  assert.equal(spot,a.read(spot.id))
+  const other=b.read(spot.id)
+  assert(other&&other.x===x&&other.z===z&&other.key===spot.key,spot.id)
+  if(spot.key!=null){assert(contains(spot.key,D,x,z));matched++}
+ }
+ assert(matched>0)
+ for(const i of [0,3890,29685,D.b.length-1]){
+  const spot=a.parcel(i)
+  assert.equal(a.read(spot.id).key,i)
+  assert.equal(b.read(spot.id).key,i)
+ }
+ for(const id of ['address-0.0.-1','address-0.0.1_extra','parcel--2','parcel-NaN','parcel-'+D.b.length])assert.equal(a.read(id),undefined)
+ console.log({mapEntries:ru.length,matched})
+}
+if(part(4)){
+ const loadCards=path=>JSON.parse(gunzipSync(fs.readFileSync(path+'/data/monuments.bin')))
+ const {names}=JSON.parse(gunzipSync(fs.readFileSync('docs/data/search.bin')))
+ const {makeIndex,queryOf,findRows}=load('search')
+ for(const path of ['docs','docs/en']){
+  const {historyPlaces,addMonument,historyPlace,placeForKey}=load('placeHistory')
+  const {houses,facts}=loadCards(path),before=historyPlaces.length
+  for(const [id,[key,x,z,name,date,street,fact]] of Object.entries(houses)){
+   const card={id,key,x,z,name,date,street,fact}
+   const spot=addMonument(card)
+   assert.equal(spot,historyPlace('house-'+id))
+   assert.equal(spot,placeForKey(key))
+   assert.equal(spot,addMonument(card))
+   assert(spot.aliases.includes(name))
+   assert(spot.card.fact===fact)
+  }
+  for(const id of Object.keys(facts))assert(historyPlace('house-'+id).house)
+  const bank=historyPlace('nik-azov')
+  assert.equal(bank,placeForKey(1848))
+  assert.equal(bank,placeForKey(1856))
+  assert.equal(historyPlaces.length,before+Object.keys(houses).length-1)
+  const add=makeIndex(names),index=historyPlaces.map(p=>add(p.id,[p.name,...p.aliases]))
+  for(const q of ['Октябрь','Oktyabr'])assert(findRows(index,queryOf(q)).some(r=>r.item==='house-185236'))
+  console.log({path,sitesWithRegister:historyPlaces.length})
+ }
 }

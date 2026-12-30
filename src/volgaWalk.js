@@ -110,8 +110,7 @@ export function angles(stop,scene){
  return [scene.focus,alt]
 }
 
-// A shorter walk with two common survey dates. Moving to a different
-// century returns to the corresponding stop of the city walk.
+// Two survey dates. Other years keep the same stop and use the site history.
 function atStreet(u,v,z,U,V,h){
  const c=Math.cos(.631),s=Math.sin(.631),r=Math.hypot(u-U,v-V)
  return [-3+c*U-s*V,-324+s*U+c*V,h,Math.atan2(u-U,v-V)-.631,Math.atan2(z-h,r),Math.hypot(r,z-h)]

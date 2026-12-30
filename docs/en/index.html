@@ -498,6 +498,45 @@ html[lang=en] #walkViews button{white-space:normal}
 #content .photo-thumb{width:50px;min-width:0;aspect-ratio:1;display:flex;align-items:end;justify-content:center;text-decoration:none;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 3px #001c23;background:url(/nansen/roll.webp);background-size:500% 300%;border-radius:4px;box-shadow:inset 0 -18px 10px -8px #08212699}
 .photo-thumb:hover,.photo-thumb[aria-current=true]{outline:2px solid #b37727;outline-offset:1px}
 html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){visibility:hidden}
+
+/* A stable viewport keeps the same target visible when the card changes height. */
+.inspecting #panel{bottom:112px;max-height:none}
+#content .place-history{overflow-wrap:anywhere}
+.place-history .site-heading{display:flex;align-items:center;justify-content:space-between}
+.place-history .label{display:flex;align-items:center;gap:6px}
+.place-history [data-recenter]{border-radius:100%;width:32px;height:32px;background:#1a414610}
+.place-history h2{margin-top:5px;font-size:26px}
+.place-history .site-dates{margin:15px 0 12px}
+#content .site-dates button{padding:7px 10px;font-size:12px}
+#content .site-evidence h3{font:400 20px/1.26 Lora,serif;text-transform:none;color:var(--ink);letter-spacing:0;margin:17px 0 4px}
+#content .site-evidence p{margin:6px 0}
+#content .site-evidence figure{margin:12px 0 4px}
+.site-evidence figcaption button{display:flex;text-align:left;gap:7px}
+.site-evidence figcaption svg{flex-shrink:0}
+#content .site-gap,.site-register{font-size:13px;color:#51645f;line-height:1.55}
+.site-register:not(:empty){border-left:2px solid #c9974e;padding:3px 11px;margin:12px 0}
+#content .history-link{display:flex;width:100%;padding:10px 12px;gap:7px;background:#e6ecdf;color:#163e40;border-radius:12px;font-size:13px;font-weight:730;margin:8px 0}
+#content .history-link:hover,.place-history [data-recenter]:hover,.site-time button:hover{background:#dce5d2}
+.site-time button{display:grid;grid-template-columns:46px 1fr 16px;align-items:center;width:100%;text-align:left;padding:10px 7px;gap:6px;border-bottom:1px solid #163a401f;font-size:13px;font-weight:610}
+.site-time button b{color:#8e5e20;font-size:13px}
+.site-time button[aria-pressed=true]{background:#e5ebe0;border-radius:9px}
+.site-sources{margin-top:18px;padding:13px 0;border-top:1px solid #163a4038}
+.site-sources summary{cursor:pointer;font-weight:750;color:#205154;font-size:13px}
+#results>h3:first-child{margin-top:14px}
+#results .options{margin-top:8px}
+@media(max-width:800px) and (min-height:551px){
+ .inspecting #panel{top:auto;bottom:calc(91px + env(safe-area-inset-bottom));height:43%;max-height:43%}
+ .inspecting #content{padding:10px 16px 16px}
+ .inspecting .site-dates{margin:10px 0}
+ .inspecting.panel-open #steps:not([hidden]){display:flex;top:129px;right:13px}
+}
+@media(max-height:550px){
+ .inspecting #panel{top:60px;bottom:78px;right:auto;width:42%;min-width:225px}
+}
+@media(max-width:800px){
+ #content .site-dates{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+ #content .site-dates button{flex:none}
+}
 </style></head>
 <body>
 <canvas id="city" aria-label="Interactive model of Astrakhan" tabindex="0"></canvas><script>// The city has one opening state, kept on <html data-city>:
@@ -579,7 +618,7 @@ html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){v
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
  // Fetch the code next to the map data. One address for both, or it downloads twice.
- const app='app.js?v=44d4a4e58824',early=document.createElement('link')
+ const app='app.js?v=1de5ce589875',early=document.createElement('link')
  early.rel='preload';early.as='script';early.href=app;document.head.append(early)
  unpack(["../data/geo0.bin", "../data/geo1.bin"]).then(async d=>{
   window.cityData=d;await openCity.seen;openCity.stage('building')
