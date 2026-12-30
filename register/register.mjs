@@ -9,7 +9,7 @@ const at=name=>fileURLToPath(new URL(name,import.meta.url))
 const json=name=>JSON.parse(readFileSync(at(name),'utf8'))
 export function files(){
  const dir=at('../docs/data/'),parts=readdirSync(dir).filter(f=>/^geo\d+\.bin$/.test(f)).sort((a,b)=>a.slice(3,-4)-b.slice(3,-4))
- return {schema:json('schema.json'),corrections:json('corrections.json'),meta:json('base.json'),tsv:readFileSync(at('base.tsv'),'utf8'),skip:json('../src/atlas.json').skip,
+ return {schema:json('schema.json'),corrections:json('corrections.json'),meta:json('base.json'),tsv:readFileSync(at('base.tsv'),'utf8'),osm:json('osm.json'),atlas:json('../src/atlas.json'),skip:json('../src/atlas.json').skip,
   D:JSON.parse(gunzipSync(Buffer.concat(parts.map(f=>readFileSync(dir+f)))))}
 }
 // The local grid of the map in degrees, fitted on the outlines of the dataset to 0.3 m.
@@ -110,6 +110,31 @@ export function builtIn({year,yearText},height){
  if(!year||year>1917&&!/^\d{4}$/.test(yearText)||height>=17&&year<=1917||height>=25&&year<1960)return undefined
  return year<=1917?'<1917':year
 }
+// Storeys for the contours whose height on the map is only a placeholder by floor area:
+// 4 to 12 m, and no tag in OpenStreetMap that confirms it. The first one that knows them:
+// a correction, OpenStreetMap, the dataset. Left out: churches and mosques, records of an
+// older house at the address, and storeys the outline cannot carry.
+const placeholder=[4,5,6,8,9,10,12],sacred=/церк|собор|мечет|храм|монаст|часовн/i
+const area=a=>{let s=0;for(let i=0;i<a.length;i+=2)s+=a[i]*a[(i+3)%a.length]-a[(i+2)%a.length]*a[i+1];return Math.abs(s)/2}
+export function storeys(F){
+ const {D,osm,atlas}=F,{found}=readCorrections(F),rows=new Map(),names=new Map(atlas.houses.map(a=>[a[0],a[4]])),lost=new Set(osm.missing)
+ for(const r of readBase(F))for(const m of matches(r))rows.set(parseInt(m),r)
+ return D.b.map(([h,start,a],i)=>{
+  const {levels,height,construction,start:since}=osm.contours[i]||{},set=found.get(i)?.set||{},r=rows.get(i)||{}
+  if(!placeholder.includes(h)||lost.has(i)||height&&Math.abs(height-h)<=1||levels&&Math.abs(3.3*levels+.9-h)<=3)return ''
+  if(sacred.test(names.get(i))||sacred.test(r.name))return ''
+  if(set.floors)return set.floors.value??''
+  if(construction&&!set.year)return ''
+  // A later house than the map has, and no year for it yet: wait for a correction.
+  if(since&&!start&&!set.year&&!r.year)return ''
+  if(levels>=1)return Math.round(levels)
+  const n=r.floors,size=area(a),year=set.year?.value||start
+  if(!n||year>2022||start&&r.year&&start-r.year>5)return ''
+  // A hall has one tall storey. Many storeys on a small plot or before 1917 are errors.
+  if(n===1&&size>=600||n>=4&&size<200||n>=5&&r.year<=1917)return ''
+  return n
+ })
+}
 // The part for the application, one cell per contour in every field. `houses` is
 // src/houses.json: the years, the corrections with their sources and the names of the
 // fields. `more` is docs/data/houses.bin: the fields only a card shows.
@@ -133,7 +158,7 @@ export function compile(F){
  const cells=Object.fromEntries(Object.entries(table).map(([k,c])=>[k,c.join('\t').trimEnd()])),{year,...more}=cells
  return {more,houses:{source:meta.source,version:meta.version,license:meta.license,geometry:meta.geometry,
   fields:Object.fromEntries(shown.map(k=>[k,pick(k,'type','card','link','values')])),
-  base:{year},corrected}}
+  base:{year},storeys:storeys(F).join('\t').trimEnd(),corrected}}
 }
 // A point well inside the contour and in no other one.
 function point(D,skip,i){

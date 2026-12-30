@@ -9,7 +9,7 @@ import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
 import {kriushaAt,paved,absent} from './kriusha'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
-import {yearOf,stageAt,correctedLives,homes,recordByIndex} from './register'
+import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
 export {recordByIndex}
 export const modernSource=i=>A.lists[i]
@@ -139,7 +139,7 @@ const stationCore=[2135,-1201,2145,-1204,2153,-1171,2143,-1168]
 export const channelPath=[-609,602,-408,722,-111,646,178,565,735,502,1335,437,1547,606,1766,783]
 export function buildingsAt(year,D,roads=roadsAt(year,D)){
  let out=[],blocking=[],special=year<1817
- for(let [i,[h,,a]] of D.b.entries()){
+ for(let [i,[,,a]] of D.b.entries()){
   if(skip.has(i))continue
   const ref=recordByIndex.get(i),{by,value}=yearOf(i,D),yr=always.has(by)&&value,stage=stageAt(i,year,D)
   if(stage==='demolished')continue
@@ -151,7 +151,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   }
   if(yr?year<yr:year<2011)continue
   const style=phase(i,year)
-  let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:h
+  let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:heightOf(i,D)
   if(i===2685&&year<=1925)height=16.1
   if(style==='court')height=4.3
   out.push(lot(i,style==='station'?stationCore:footprint(D,i),height,ref?'heritage':homes.has(i)?'home':temples.has(i)?'temple':'building',style))
@@ -195,7 +195,7 @@ function withYears(out,year,D){
   laterIn=D;later=[]
   for(let i=0;i<D.b.length;i++){
    if(skip.has(i))continue
-   const {by,value}=yearOf(i,D),b=kind=>lot(i,footprint(D,i),D.b[i][0],kind)
+   const {by,value}=yearOf(i,D),b=kind=>lot(i,footprint(D,i),heightOf(i,D),kind)
    if(by==='dataset')later.push([value,b('dated')])
    else if(by==='satellite'&&!sitedFrom.has(i)&&placeOpen(i,2010))later.push([0,b('place')])
   }
@@ -208,7 +208,7 @@ function withYears(out,year,D){
    // The house of today is not there yet. On the old plans an earlier one is.
    const mass=planMass(b.key,D)
    if(mass)kept.push(mass)
-  }else if(from&&b.kind==='context')kept.push(lot(b.key,b.a,D.b[b.key][0],'dated',b.style==='timber'&&D.b[b.key][0]>8?'':b.style))
+  }else if(from&&b.kind==='context')kept.push(lot(b.key,b.a,heightOf(b.key,D),'dated',b.style==='timber'&&heightOf(b.key,D)>8?'':b.style))
   else kept.push(b)
  }
  if(year>=2011)return kept

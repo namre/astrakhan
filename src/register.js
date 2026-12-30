@@ -13,6 +13,14 @@ export const recordByIndex=new Map(A.houses.map(a=>[a[0],a]))
 const base=Object.fromEntries(Object.entries(H.base).map(([k,t])=>[k,t.split('\t')]))
 // The fields that only a card shows come later, from data/houses.bin.
 export const addFields=more=>{for(const k in more)base[k]=more[k].split('\t')}
+// Metres for n storeys, the rule the map itself follows where OpenStreetMap has them.
+export const tall=n=>Math.round(3.3*n+.9)
+const storeys=H.storeys.split('\t'),scene=(i,D)=>(along??=new Set(nikSites(2026,D).map(b=>b.key))).has(i)
+// Houses built by hand, see model.js and cityLife.js.
+const byHand=new Set([2685,3178,3576,3890,15396])
+// The height of the house of today, in every year in which it stands. Earlier houses
+// on the spot have their own in blocks.js, stops.js and nikolskayaLots.js.
+export const heightOf=(i,D)=>storeys[i]&&!byHand.has(i)&&!temples.has(i)&&!frontViews.has(i)&&!scene(i,D)?tall(storeys[i]):D.b[i][0]
 const ownYear=i=>i===3576?1909:homes.get(i)||temples.get(i)?.from||recordByIndex.get(i)?.[3]
 // A year is a number, or "<1917" for a house built before 1917.
 const dated=(v,by,source)=>String(v)[0]==='<'?{state:'before',value:+v.slice(1),by,source}:{state:'known',value:+v,by,source}
@@ -35,11 +43,11 @@ function findYear(i,D){
  if(status==='construction')return {state:'construction',value:+checked.slice(0,4),by:'correction',source:site}
  if(fix)return dated(fix,'correction',source)
  if(fix!==null&&D.b[i][1])return {state:'known',value:D.b[i][1],by:'osm',source:'https://www.openstreetmap.org/copyright'}
- if((along??=new Set(nikSites(2026,D).map(b=>b.key))).has(i))return {state:'scene',by:'scene'}
+ if(scene(i,D))return {state:'scene',by:'scene'}
  if(frontViews.has(i))return {state:'scene',by:'photo'}
  if(fix!==null&&base.year[i])return dated(base.year[i],'dataset',H.source)
  const place=firstBuilt(i)
- return place<Infinity&&D.b[i][0]<TOWER?{state:'place',value:place,by:'satellite',source:'https://geoservice.dlr.de/web/datasets/wsf_evo'}:{state:'unknown'}
+ return place<Infinity&&heightOf(i,D)<TOWER?{state:'place',value:place,by:'satellite',source:'https://geoservice.dlr.de/web/datasets/wsf_evo'}:{state:'unknown'}
 }
 let years,yearsIn
 export function yearOf(i,D){

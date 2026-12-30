@@ -980,6 +980,35 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({eras:9,gait:'planted'})
 }
 
+// Heights by storeys against the same city with the heights of the map alone.
+function storeyHeights(F,storeys,bare,{temples,nik}){
+ const osm=json('register/osm.json').contours,floors=storeys(F),before=load('layers',{...bare,storeys:''}),after=load('layers',bare),{heightOf,tall}=load('register',bare),{frontViews}=load('stops')
+ assert.deepEqual([1,2,3,5,9,12].map(tall),[4,8,11,17,31,40])
+ // Where OpenStreetMap knows both, the rule gives the height the map already has.
+ const known=Object.entries(osm).filter(([,o])=>o.levels>=1&&!o.height&&!o.construction)
+ assert(known.filter(([i,o])=>Math.abs(D.b[i][0]-tall(o.levels))<=1).length>known.length*.97)
+ let changed=0
+ for(const [i,n] of floors.entries()){
+  if(heightOf(i,D)===D.b[i][0])continue
+  changed++
+  assert(n&&heightOf(i,D)===tall(n)&&D.b[i][0]<=12,'height of '+i)
+  assert(!temples.has(i)&&!nik.has(i)&&!frontViews.has(i)&&![2685,3178,3576,3890,15396].includes(i),'has its own height '+i)
+  const {height}=osm[i]||{};assert(!height||Math.abs(height-D.b[i][0])>1,'height in OpenStreetMap '+i)
+ }
+ // The same houses in the same years. Assumed and photographed ones keep their heights.
+ const moved={}
+ for(const y of [1744,1800,1817,1838,1864,1900,1925,1957,1975,1985,2007,2011,2026]){
+  const a=before.buildingsAt(y,D),b=after.buildingsAt(y,D);assert.deepEqual(b.map(b=>b.key),a.map(b=>b.key),String(y))
+  moved[y]=b.filter((b,i)=>{
+   assert.deepEqual([b.a,b.kind],[a[i].a,a[i].kind])
+   if(b.h===a[i].h)return false
+   assert(b.key>=0&&b.h===heightOf(b.key,D)&&['heritage','home','building','dated','place'].includes(b.kind),y+' '+b.key);return true
+  }).length
+ }
+ assert.deepEqual([moved[1744],moved[1800],moved[1817]],[0,0,0])
+ console.log({storeys:floors.filter(Boolean).length,changed,moved})
+}
+
 // What the corrections say about the last years, against the plain dataset.
 function recentChanges(found,{pin,buildingsAt:plain,inner}){
  const osm=json('register/osm.json'),real=load('layers'),{stageAt}=load('register'),now=new Map(real.buildingsAt(2026,D).map(b=>[b.key,b]))
@@ -1014,8 +1043,8 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
 {
  const {files,readBase,builtIn,...register}=await import('./register/register.mjs'),F=files()
  // The counts below hold without corrections, so a corrected house does not fail them.
- const ready=register.compile(F),bare={...ready.houses,corrected:{}}
- const {firstBuilt,satelliteYear,occupied,free,TOWER}=load('satellite'),{houseNote,buildingsAt}=load('layers',bare),{yearOf}=load('register',bare),BEFORE=1917,{onPhoto,planMass}=load('blocks')
+ const ready=register.compile(F),alone={...F,corrections:{houses:[]}},bare=register.compile(alone).houses
+ const {firstBuilt,satelliteYear,occupied,free,TOWER}=load('satellite'),{houseNote,buildingsAt}=load('layers',bare),{yearOf,heightOf}=load('register',bare),mapped=load('layers',{...bare,storeys:''}),BEFORE=1917,{onPhoto,planMass}=load('blocks')
  const wsf=json('src/wsf.json'),clash=json('src/clash.json'),blocks=json('src/blocks.json')
  const pin=createHash('sha256').update(JSON.stringify(D.b.map(b=>b[2]))).digest('hex').slice(0,16)
  assert.deepEqual([wsf.geometry,clash.geometry,wsf.contours],[pin,pin,D.b.length],'run src/satellite.py again')
@@ -1040,9 +1069,9 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
  assert.deepEqual([1984,1985,2010,2011].map(satelliteYear),[false,true,true,false])
  // 1957 and 2026 are what they were before the two datasets. 1975 and 2011 changed on
  // purpose: 1975 gained the houses dated by then and lost the assumed ones in their
- // place, 2011 lost the houses dated 2012-2023.
+ // place, 2011 lost the houses dated 2012-2023. Heights by storeys have their own check.
  for(const [y,hash] of [[1957,'c4627c0a6c95177d'],[1970,'b03018bcb4e3a63d'],[1975,'6412037ceadf3b14'],[2011,'cdef30bbbf4fe11e'],[2023,'139daf1f0ff51b01'],[2026,'cf88db041353deb0']])
-  assert.equal(createHash('sha256').update(JSON.stringify(buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
+  assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),houses={}
@@ -1060,8 +1089,8 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
   return n
  }
  // The ground for hiding undated towers.
- const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[b[0],own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
- assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[63,53])
+ const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[heightOf(i,D),own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
+ assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[86,70])
  let last=new Set()
  for(const [y,n,m] of [[1975,0,10173],[1985,7437,10989],[1991,7988,11530],[2003,8694,13109],[2005,null],[2007,8852,14056],[2010,9076,14664]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
@@ -1070,7 +1099,7 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
   assert(loose.every(b=>b.h<TOWER))
   houses[y]=all.length
   for(const b of loose)assert(classes[b.key]<=y&&!built[b.key]&&!sited.has(b.key),y+' '+b.key)
-  for(const b of dated)assert(built[b.key]&&built[b.key]<=y&&b.h===D.b[b.key][0],y+' '+b.key)
+  for(const b of dated)assert(built[b.key]&&built[b.key]<=y&&b.h===heightOf(b.key,D),y+' '+b.key)
   // A house built later is absent. An old plan or a photograph may keep its place.
   for(const b of all)if(b.key>=0&&!own(b.key)&&built[b.key]>y)assert(b.style==='photo'||b.kind==='context'&&(onPhoto(b.key)||planMass(b.key,D)),y+' too early '+b.key)
   for(let i=0;i<D.b.length;i++)if(built[i]&&built[i]<=y&&!own(i)&&!sited.has(i)&&!A.skip.includes(i)&&free(i,y))assert(keys.has(i),y+' missing '+i)
@@ -1155,7 +1184,7 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
   const [x,z]=inner(D.b[id][2]),note=L.houseNote(1975,D,x,z);assert.deepEqual([note.key,note.note,note.year.by],[id,'dated','correction'])
   // Our catalogue wins over a correction, a correction over OpenStreetMap, null over the dataset.
   const osm=D.b.findIndex((b,i)=>b[1]&&!own0(i)&&!A.skip.includes(i)),[old]=A.houses[0],other=load('register',{...houses,corrected:{[osm]:{year:['<1900','x']},[old]:{year:[2000,'x']},[id]:{year:[null,'x']}}}).yearOf
-  assert.deepEqual([osm,old,id].map(i=>other(i,D)).map(r=>[r.state,r.value,r.by]),[['before',1900,'correction'],['known',A.houses[0][3],'project'],D.b[id][0]<TOWER&&classes[id]<Infinity?['place',classes[id],'satellite']:['unknown',undefined,undefined]])
+  assert.deepEqual([osm,old,id].map(i=>other(i,D)).map(r=>[r.state,r.value,r.by]),[['before',1900,'correction'],['known',A.houses[0][3],'project'],heightOf(id,D)<TOWER&&classes[id]<Infinity?['place',classes[id],'satellite']:['unknown',undefined,undefined]])
   // The life of a house: site, standing, gone. Nothing of it reaches the years before.
   const life=load('layers',{...houses,corrected:{[id]:{status:['construction','x','2026-12-29']},[id+1]:{}}}),torn=load('layers',{...houses,corrected:{[id]:{demolished:[2007,'x']}}})
   const show=(L,y)=>L.buildingsAt(y,D).find(b=>b.key===id)
@@ -1168,6 +1197,7 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
   // What a correction cannot change here: these years and scenes have their own file.
   for(const [i,h] of register.readCorrections(F).found)assert(!h.set.year||!own0(i),'corrections.json: record ('+h.address+'), field "year" is already set in src/atlas.json, src/dated.js, src/register.js or src/nikolskayaLots.js, change it there')
  }
+ storeyHeights(alone,register.storeys,bare,{temples,nik})
  recentChanges(register.readCorrections(F).found,{pin,buildingsAt,inner})
  // HOITH=extract.json.gz,extra.json.gz npm test also repeats the import.
  if(process.env.HOITH){

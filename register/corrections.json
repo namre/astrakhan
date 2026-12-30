@@ -68,5 +68,9 @@
  {"at":[48.10986,46.35825],"address":"Украинская улица 3 с2","set":{"status":{"value":"construction","source":"https://www.openstreetmap.org/way/1512800659","checked":"2026-12-29","note":"Объект в OpenStreetMap изменён 2026-05-13"}}},
  {"at":[48.0271,46.34052],"address":"Бакинская улица 65","set":{"status":{"value":"construction","source":"https://www.openstreetmap.org/way/1535967023","checked":"2026-12-29","note":"Объект в OpenStreetMap изменён 2026-07-06"}}},
  {"at":[48.02789,46.34057],"address":"Бакинская улица 65","set":{"status":{"value":"construction","source":"https://www.openstreetmap.org/way/1535967024","checked":"2026-12-29","note":"Объект в OpenStreetMap изменён 2026-07-06"}}},
- {"at":[48.06059,46.37932],"address":"улица Латышева 7Д","set":{"status":{"value":"construction","source":"https://www.openstreetmap.org/way/1550338182","checked":"2026-12-29","note":"Объект в OpenStreetMap изменён 2026-08-17"}}}
+ {"at":[48.06059,46.37932],"address":"улица Латышева 7Д","set":{"status":{"value":"construction","source":"https://www.openstreetmap.org/way/1550338182","checked":"2026-12-29","note":"Объект в OpenStreetMap изменён 2026-08-17"}}},
+ {"at":[48.05721,46.36182],"address":"улица Анри Барбюса 29В","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/320588065","checked":"2026-12-29","note":"Автовокзал, а в наборе 14 этажей"}}},
+ {"at":[48.07297,46.34668],"address":"улица Софьи Перовской 81А","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/718132471","checked":"2026-12-29","note":"Кафе «Юлия», а в наборе 9 этажей"}}},
+ {"at":[48.03388,46.32542],"address":"3-я Рыбацкая улица 7","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/131383026","checked":"2026-12-29","note":"Колледж, а в наборе 10 этажей, как у соседних жилых корпусов"}}},
+ {"at":[48.03336,46.35361],"address":"улица Свердлова 12","set":{"floors":{"value":null,"source":"https://www.openstreetmap.org/way/1557960927","checked":"2026-12-29","note":"Магазины у девятиэтажного дома, а в наборе его этажность"}}}
 ]}
