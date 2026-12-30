@@ -98,6 +98,9 @@ export const stories=[
  ['arkadia',1900,'Аркадия','Город','Терем для летних вечеров',1523,-811,14,'Сад «Аркадия», улица Калинина','Место с точностью до 30 метров',
  'Летний театр в саду «Аркадия» построили из дерева в 1899 году. Резные галереи, лестницы прямо по фасаду, две башни под острыми шпилями. В зале 1200 мест и электрический свет. В саду пели Шаляпин и Собинов.',
  ['485d6c8b0b','8b45b4410d','arkadia-history'],null],
+ ['alchiki',1904,'Правый берег','Свидетели','Альчики на Калмыцком базаре',-530,-4460,3,'Правый берег Волги, выше города','Место условно',
+ 'На Калмыцкий базар пригоняли овец и лошадей. Рядом с деревянными домами стояли кибитки, а между ними, пишет С. К. Круковская в книге 1904 года, дети «с азартом играли и бросали бараньи кости». Это и есть альчики. Одну косточку заливали свинцом, и она становилась битой. Такие же, со свинцом внутри, находят на золотоордынских городищах.',
+ ['book2a31','slovechki'],null],
  ['rail',1909,'Вокзал','События','Через Бузан до Астрахани',2144,-1186,10,'Вокзальная площадь','Астрахань I',
  'Поезда в Астрахань не доходили: мешала река Бузан. Через неё построили мост, и 28 декабря 1909 года открыли последний участок до города. Теперь отсюда можно было ехать по всей Рязано-Уральской дороге.',
  ['source-rv2','source-oldtrain'],null],
@@ -169,5 +172,5 @@ export const stories=[
  ['new','kutum'],null]
 ].map(([id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend])=>({id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend}))
 // Not played as a scene: air raids and hospitals, and the places that the city of the
-// year shows by itself.
-export const still=new Set(['nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75','leninsq','tram58','laundry58','train58'])
+// year shows by itself. A game is its own scene.
+export const still=new Set(['alchiki','nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75','leninsq','tram58','laundry58','train58'])

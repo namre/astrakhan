@@ -426,8 +426,9 @@
   "book2a31": {
     "title": "The Astrakhan Region",
     "author": "S. K. Krukovskaya",
-    "note": "Catalogue entry only. Consult the original publication for details of its contents and the terms of reproduction.",
-    "rights": "See the source for terms of use."
+    "note": "Pp. 89–95: a steamer trip to the Kalmyk Bazaar, the horse races, and children playing alchiki, “the favourite game of Kalmyk children”. P. 41: in winter the skating rink often thawed. Published in 1904 in the series “Across Our Native Land”.",
+    "rights": "An old edition. The summary was written for this atlas.",
+    "place": "Kalmyk Bazaar"
   },
   "book3a2": {
     "title": "A Guide to the Volga, the Kama, Their Tributaries, the Caspian Sea and Western Siberia",
@@ -3074,6 +3075,12 @@
     "title": "The fire at the summer theatre",
     "author": "PastVu, author not stated",
     "note": "The summer theatre on fire, with both towers in view.",
+    "rights": "Link to the rights holder’s publication."
+  },
+  "slovechki": {
+    "title": "Astrakhan Words (in Russian)",
+    "author": "G. A. Losev, M. A. Kirokosyan",
+    "note": "A dictionary of local words published by Chilim. The entry “Alchik”: a bone from the leg joint of a sheep. The striker filled with lead was called a svinchatka. Such pieces are also found at Golden Horde sites.",
     "rights": "Link to the rights holder’s publication."
   },
   "spartak-stadium": {

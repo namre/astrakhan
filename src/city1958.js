@@ -2,7 +2,7 @@
 // plan of 1942 stays underneath and the dated houses of the register stand over it.
 // roads:  today's axes that run beside houses dated by 1958 and are not on the plan of
 //         1942. That the street was there follows from the houses, its width is a guess.
-// Lenin Square: the monument, the steps, the beds and the lamps after photographs of
+// Lenin Square: the beds and the lamps after photographs of
 // 1958-1959, https://pastvu.com/p/2467914 and https://pastvu.com/p/210695. Sizes by eye.
 // Boats below the Red Bridge: https://pastvu.com/p/2494275. Where each one lay is a guess.
 import S from './city1958.json'
@@ -27,7 +27,7 @@ export function roads58(year,D){
 export const shells=[{key:23,h:10.5,until:1960},{key:22,h:7,until:1959}]
 export const shellsAt=year=>postwar(year)?shells.filter(s=>year<s.until):[]
 export const shellLots=(year,D)=>shellsAt(year).map(s=>({key:s.key,a:D.b[s.key][2],h:s.h,kind:'dated',style:'brick'}))
-const brick=0xa9624a,stone=0x8d8a86,granite=0x7a4f45,bronze=0x4d4a40,asphalt=0x8f8b84,grass=0x6f8d49,sand=0xc2b08c
+const brick=0xa9624a,stone=0x8d8a86,grass=0x6f8d49
 const steel=0xb0893a,cast=0x39413d,glow=0xfff0c8,plank=0x9a7a54
 // The square in front of the kremlin wall. The stadium stood here until the mid-1950s.
 export const square=[-274,226,149,214,144,287,-262,310]
@@ -77,23 +77,11 @@ function bed(k,x,z,w,d,yaw=0){
  for(let i=0;i<n;i++)for(const s of [-1,1])k.egg((i+.5)*w/n-w/2,.34,s*(d/2-.75),.7,.4,.6,[0xc94f4a,0xe3b04b,0xe9e2d0][(i+(s>0))%3])
  k.pop()
 }
-function statue(k){
+// The monument itself is in grounds.js.
+function flowers(k){
  const [x,z]=monument
- k.push(x,0,z)
- for(let i=0;i<4;i++)k.box(0,.13+i*.26,0,13-i*1.5,.27,11-i*1.5,stone)
- k.box(0,1.5,0,4.6,.9,4.6,granite);k.box(0,4.1,0,3.3,4.6,3.3,granite);k.box(0,6.5,0,3.8,.35,3.8,granite)
- // A standing figure in an open coat, facing the square, 4.6 m.
- k.push(0,6.68,0,-PI/2,1.32)
- k.box(0,.06,0,1.1,.12,1.1,bronze)
- for(const s of [-.2,.2])k.part('t',s>0?.12:-.04,.62,s,.34,1.1,.32,bronze)
- k.part('t',-.03,1.35,0,.8,1.15,.95,bronze);k.part('t',0,2.15,0,.68,1.05,.88,bronze)
- k.egg(0,2.62,0,.62,.42,1.02,bronze);k.egg(.05,3.08,0,.46,.56,.42,bronze)
- k.rod([0,2.62,.45],[.12,1.9,.6],.23,bronze);k.rod([.12,1.9,.6],[.42,1.75,.34],.19,bronze)
- k.rod([0,2.62,-.45],[-.05,1.92,-.6],.23,bronze);k.rod([-.05,1.92,-.6],[.1,1.35,-.55],.19,bronze)
- k.pop()
- k.pop()
  for(const s of [-1,1]){
-  bed(k,x+s*15,z+2,12,4);bed(k,x+s*31,z+2.5,13,4)
+  bed(k,x+s*17,z+2,12,4);bed(k,x+s*32,z+2.5,13,4)
   for(const [u,v,n] of [[8.6,6.8,3],[22.5,6.5,2],[39,6,2],[8.6,-5,2]])lamp(k,x+s*u,z+v,n)
  }
 }
@@ -118,7 +106,7 @@ function boats(k,skiff){
 }
 export function works58(k,year,D,skiff){
  if(!postwar(year))return
- statue(k)
+ flowers(k)
  for(const u of [-196,-150,20,66,112])bed(k,u,256-.036*(u+64),17,6,.036)
  for(let u=-250;u<=130;u+=38)if(Math.abs(u+64)>44)lamp(k,u,284-.036*(u+64),2)
  for(const s of shellsAt(year))shell(k,D.b[s.key][2],s.h)
