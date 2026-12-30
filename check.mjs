@@ -591,6 +591,14 @@ if(part(4)){
   assert(Math.abs(hillAt(2026,1009,-1129)+sizes[3093].ground)<.01&&hillAt(2010,1009,-1129)===0)
   for(const b of lots)assert(pairs(b.a).every(([x,z])=>!hillAt(2026,x,z)),'house '+b.key+' in the mound')
  }
+ // Houses gone by today: a source for each, no later house on the plot while they stand.
+ const {gone,goneLots}=load('gone')
+ assert.equal(new Set(goneLots(1985).map(l=>l.key)).size,gone.length)
+ for(const h of gone)assert(h.fid&&/^https:/.test(h.source)&&h.from<h.to&&h.a.length>=8&&h.floors>0&&h.note,'gone '+h.address)
+ for(const [y,n] of [[1957,0],[1958,3],[1970,3],[1985,4],[2010,4],[2011,1],[2020,1],[2021,0],[2026,0]]){
+  const l=goneLots(y),all=buildingsAt(y,D);assert.equal(l.length,n,'gone '+y)
+  for(const g of l)assert(!all.some(b=>b.key!==g.key&&pairs(b.a).some(v=>inside(...v,pairs(g.a)))),'house in '+g.key+' '+y)
+ }
  // The wooden theatre of the Arkadia garden: 1899 to the fire of 13 November 1976.
  for(const [y,n] of [[1896,0],[1898,0],[1899,1],[1942,1],[1975,1],[1976,0],[1985,0]])assert.equal(lostAt(y).length,n,'arkadia '+y)
  const terem=summerTheatre(),[plot]=lostLots(1900),ring42=pairs(plot.a)
@@ -1371,7 +1379,8 @@ if(part(3)){
  // 1957, 1970 and 1975 changed again with the theatre of leisure.js, the only new house.
  // All six changed with research/after-1991: the forms of the opera house, the waterworks and
  // the pavilion by the lake, and the years of the houses corrected on 2026-12-30.
- for(const [y,hash] of [[1957,'c0c24afba59e2d2b'],[1970,'c42ae198ffdb3e73'],[1975,'202ad8245fb8b298'],[2011,'5fe33c1091d3aae2'],[2023,'8329f3c7af0edaa4'],[2026,'83d43fba0c2a181a']])
+ // 1970, 1975 and 2011 changed once more with the vanished houses of gone.json: +3, +3 and +1.
+ for(const [y,hash] of [[1957,'c0c24afba59e2d2b'],[1970,'5b8b27a2e0a2aee2'],[1975,'dd129227c84ed6c6'],[2011,'952e44ad0806f52e'],[2023,'8329f3c7af0edaa4'],[2026,'83d43fba0c2a181a']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
@@ -1444,7 +1453,7 @@ if(part(3)){
    for(let j=0;j<=n;j++)assert(!at(p[i]+(p[i+2]-p[i])*j/n,p[i+1]+(p[i+3]-p[i+1])*j/n,3.6),y+' house on the rails')
   }
  }
- assert.deepEqual([1975,1985,2007].map(y=>houses[y]),[14609,22544,26660])
+ assert.deepEqual([1975,1985,2007].map(y=>houses[y]),[14612,22548,26664])
  const now=new Set(buildingsAt(2026,D).map(b=>b.key))
  assert(built.every((y,i)=>!y||now.has(i)||own(i)||i===3161||A.skip.includes(i)),'nothing dated is missing today')
  // What the house card says.
