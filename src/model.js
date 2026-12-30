@@ -19,6 +19,7 @@ import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
 import {sites} from './temples'
 import {formOf} from './dated'
+import {buildingSite} from './buildingSite'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
 import {sharpness} from './sharpness'
@@ -872,6 +873,7 @@ export function buildScene(canvas,D){
   }
   if(year>=1975)for(const points of D.g)flat(gr,[points],-.07,choose([0x92a568,0x739547,0xabc16c,0xa7ab62]))
   flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
+  for(const b of buildings)if(b.kind==='site')flat(gr,[b.a],-.05,0xa88a64)
   if(year>=1900&&year<=1925)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
@@ -955,6 +957,7 @@ export function buildScene(canvas,D){
     period.pop();continue
    }
    if(kind==='church'||style==='mass')continue
+   if(kind==='site'){buildingSite(period,a);continue}
    let dx=Math.floor(a[0]/500),dz=Math.floor(a[1]/500),k=dx+' '+dz
    if(!tiles.has(k))tiles.set(k,{arr:[],x:dx*500+250,z:dz*500+250})
    const seed=Math.abs(Math.imul(key+5327,2654435761)),v=seed%fac.length,u=(seed>>>4)%tops.length
