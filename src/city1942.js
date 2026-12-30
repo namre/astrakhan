@@ -1,4 +1,4 @@
-// The city between 1926 and 1957, from the German town plan of September 1942
+// The city between 1926 and 1960, from the German town plan of September 1942
 // (catalogue karta11677). The sheet was laid over today's map by 18 street corners
 // and shores, the mean error is 17 m. What is taken from it and what is not:
 // roads:  today's axes that run in a street of the plan. Widths and paving are guesses.
@@ -12,7 +12,7 @@ import {churchesAt,footprints} from './whitetown'
 import {yieldTo} from './satellite'
 import {inside,lineDistance} from './fortifications'
 const {PI,cos,sin,hypot,atan2,ceil}=Math
-export const planned42=year=>year>=1926&&year<1958
+export const planned42=year=>year>=1926&&year<1961
 export const city42=C
 export const LOT=-300000,PLANT=-400000
 // The line without the stretches [from, to, from, to...], in metres from its start.
@@ -168,5 +168,7 @@ export function works42(k,year){
   for(let i=0;i<n;i++){const a=i/n*2*PI;k.box(x+r*cos(a),.8,z+r*sin(a),2*PI*r/n+.8,1.7,3.4,earth,0,PI/2-a)}
  }
  for(const path of C.rail)rails(k,path)
- boldaBridge(k);ferry(k)
+ boldaBridge(k)
+ // Trains crossed the Old Bridge from April 1952.
+ if(year<1952)ferry(k)
 }

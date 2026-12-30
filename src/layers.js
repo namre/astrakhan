@@ -12,6 +12,7 @@ import {kriushaAt,paved,absent} from './kriusha'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {lostLots} from './leisure'
+import {postwar,roads58,shellLots} from './city1958'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
 export {recordByIndex}
@@ -72,7 +73,7 @@ export function roadsAt(y,D){
  if(y>=1896&&y<=1900){
   routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
  }
- routes.push(...quarter,...roads42(y,D))
+ routes.push(...quarter,...roads42(y,D),...roads58(y,D))
  return planRoads(routes,y,false)
 }
 export function corridors(y){
@@ -82,6 +83,7 @@ export function corridors(y){
  return []
 }
 export const anchors=key=>A.poles[key]
+export const late=key=>A.late[key]
 export const doubleTrack=k=>k==='pobedy'||k==='volga'||k==='volgaSouth'
 export const onRails=(y,i)=>corridors(y).some(c=>A.railsOn[c].includes(i))
 // A corner of a street rounded for the rails, r metres before and after it.
@@ -199,10 +201,12 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
- out=year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
+ if(planned42(year)||year<1975)out=planLots(houses42(out,year,D),year)
+ // The register has dated houses for the whole city from the 1950s on.
+ if(year>=1975||postwar(year))out=withYears(out,year,D)
  if(special)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
- const lost=lostLots(year)
- return lost.length?[...yieldTo(out,lost),...lost]:out
+ const lost=lostLots(year),rising=shellLots(year,D)
+ return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.
 const always=new Set(['project','correction','monument','osm'])

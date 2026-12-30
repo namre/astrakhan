@@ -1,7 +1,7 @@
 import {kinds,typeAt,contact} from './rolling'
 import {tram} from './transit'
 import {suspension} from './wire'
-import {tracksAt,corridors,doubleTrack,anchors} from './layers'
+import {tracksAt,corridors,doubleTrack,anchors,late} from './layers'
 import {tableAt,LEVEL} from './bridges'
 import routes from './fleet.json'
 
@@ -99,6 +99,9 @@ export function network(y,ride){
   return [lineFor(ride||byCar('608k')),branch]
  }
  if(ride)return [lineFor(ride)]
+ // 1958: the narrow line is still there, the first broad-gauge lines run beside it.
+ // Their dates: Победы 1953, Татищева 1954, Волжская 6.11.1957, see SOVIET.md.
+ if(y===1958)return [...rows.map(lineFor),...['volga','tatishcheva','pobedy'].map(area=>lineFor({path:late(area),year:y,id:'ktm1',double:doubleTrack(area),area,wire:'bellSpan',lights:false}))]
  if(rows.length&&y!==1903)return rows.filter(a=>!a.shared).map(lineFor)
  return tracksAt(y).map((path,i)=>{
   const area=corridors(y)[i],twin=doubleTrack(area)

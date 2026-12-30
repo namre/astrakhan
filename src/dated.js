@@ -86,7 +86,7 @@ export const crossings=[
  ['Ивановский',1698,722,-25,33,-13,11,6,1]
 ]
 // The seven road bridges are on the plan of 1942 too, the footbridges are not legible.
-export const crossingsAt=year=>year<1817||year>=1958?[]:crossings.filter(c=>year>1925?c[7]===6:year>=1896||c[8])
+export const crossingsAt=year=>year<1817||year>=1961?[]:crossings.filter(c=>year>1925?c[7]===6:year>=1896||c[8])
 // Indices in D.r. The New Bridge opened on 29 December 1988: every segment that
 // carries its name, viaducts and the road over the island included. The
 // Militseysky bridge dates from the 1950s, 2021 is only the end of its repair.
