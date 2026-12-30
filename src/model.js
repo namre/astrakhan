@@ -9,6 +9,7 @@ import {works42,planned42} from './city1942'
 import {frontViews,details,lineSide} from './stops'
 import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
+import {neighbourhoods,settle} from './tiles'
 import {buildTown} from './whitetown'
 import {quay} from './architecture'
 import {parade} from './parade'
@@ -27,18 +28,22 @@ import {formOf} from './dated'
 import {buildingSite} from './buildingSite'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
+import {soft,softly} from './haze'
 import {sharpness} from './sharpness'
 import {pickCity} from './pickLot'
 import * as T from "three"
 import earcut from 'earcut'
-const PI=Math.PI, fround=Math.fround, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
+const PI=Math.PI, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
 let seed=47
 const wall=0xffeed3, trim=0xfff8e6, sand=0xd7ae84, shade=0x9d7862, blue=0x224658,green=0x1d8779,roof=0x246e65,gold=0xffbd3f, dark=0x302a31
 const colors=new Map()
+let lastHex,lastColor
+// Neighbouring faces mostly share a colour.
 function col(v){
+ if(v===lastHex)return lastColor
  let c=colors.get(v)
  if(!c)colors.set(v,c=new T.Color(v).toArray())
- return c
+ lastHex=v;return lastColor=c
 }
 const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
 mat.shadowSide=T.DoubleSide
@@ -88,8 +93,8 @@ facade.onBeforeCompile=s=>{
 }
 facade.defines={USE_UV:1}
 // Growing typed buffers: n is the number of used position (and colour) values.
-class Batch{
- constructor(size=1152){this.n=0;this.p=new Float32Array(size);this.c=new Float32Array(size);this.u=null}
+export class Batch{
+ constructor(size=1152){this.n=0;this.starts=[];this.p=new Float32Array(size);this.c=new Float32Array(size);this.u=null}
  grow(){
   for(const key of ['p','c','u'])if(this[key]){
    const old=this[key];this[key]=new Float32Array(old.length*2);this[key].set(old)
@@ -111,17 +116,6 @@ class Batch{
   u[i]=a;u[i+1]=b;u[i+2]=c;u[i+3]=d;u[i+4]=e;u[i+5]=f
  }
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
- // Flat normals. The shader shades by derivatives, the shadow bias needs these.
- normals(p){
-  const out=new Float32Array(p.length)
-  for(let i=0;i<p.length;i+=9){
-   const bx=p[i+3],by=p[i+4],bz=p[i+5]
-   const x=p[i+6]-bx,y=p[i+7]-by,z=p[i+8]-bz,X=p[i]-bx,Y=p[i+1]-by,Z=p[i+2]-bz
-   const u=fround(y*Z-z*Y),v=fround(z*X-x*Z),w=fround(x*Y-y*X),l=1/(Math.sqrt(u*u+v*v+w*w)||1)
-   out[i]=out[i+3]=out[i+6]=u*l;out[i+1]=out[i+4]=out[i+7]=v*l;out[i+2]=out[i+5]=out[i+8]=w*l
-  }
-  return out
- }
  // The sphere three.js would compute on the first frame, without its per-vertex calls.
  bounds(p,g){
   let x=p[0],y=p[1],z=p[2],X=x,Y=y,Z=z
@@ -137,16 +131,69 @@ class Batch{
   for(let i=0;i<p.length;i+=3){const u=x-p[i],v=y-p[i+1],w=z-p[i+2],d=u*u+v*v+w*w;if(d>far)far=d}
   return new T.Sphere(new T.Vector3(x,y,z),Math.sqrt(far))
  }
- mesh(m=mat){
-  const n=this.n
+ // Runs of faces [from,to,from,to...] as a mesh, 24 bytes a vertex instead of 36. The
+ // halves of a flat quad share its corners, faces without area are left out. The shader
+ // shades by derivatives, only the shadow bias needs the normals: a byte each is enough.
+ // Colours are linear, so a byte would spoil the dark ones, and four shorts keep the
+ // stride a multiple of 4. Places reach 9 km with layers 1 mm apart and stay floats.
+ // 'ends' are places in p, they become numbers of faces drawn before them.
+ build(runs,m,ends=[]){
+  const {p,c,u}=this,{P,C,N,U,I}=room(runs)
+  let v=0,n=0,e=0
+  for(let r=0;r<runs.length;r+=2){
+   let open=false,px=0,py=0,pz=0
+   for(let i=runs[r];i<runs[r+1];i+=9){
+    while(i>=ends[e])ends[e++]=n/3
+    const bx=p[i+3],by=p[i+4],bz=p[i+5]
+    const x=p[i+6]-bx,y=p[i+7]-by,z=p[i+8]-bz,X=p[i]-bx,Y=p[i+1]-by,Z=p[i+2]-bz
+    let nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X
+    const area=Math.sqrt(nx*nx+ny*ny+nz*nz)
+    if(!area){open=false;continue}
+    nx/=area;ny/=area;nz/=area
+    const j=i/3*2
+    // The second half starts at the first corner of the first one and goes on from its last.
+    const half=open&&p[i]===p[i-9]&&p[i+1]===p[i-8]&&p[i+2]===p[i-7]&&bx===p[i-3]&&by===p[i-2]&&bz===p[i-1]
+     &&Math.abs(nx-px)+Math.abs(ny-py)+Math.abs(nz-pz)<.01&&c[i]===c[i-9]&&c[i+1]===c[i-8]&&c[i+2]===c[i-7]
+     &&(!u||u[j]===u[j-6]&&u[j+1]===u[j-5]&&u[j+2]===u[j-2]&&u[j+3]===u[j-1])
+    if(half){I[n++]=v-3;I[n++]=v-1}
+    const R=c[i]*65535+.5,G=c[i+1]*65535+.5,B=c[i+2]*65535+.5,a=Math.round(nx*127),b=Math.round(ny*127),d=Math.round(nz*127)
+    for(let k=half?2:0;k<3;k++){
+     const from=i+k*3,q=v*3,w=v*4
+     P[q]=p[from];P[q+1]=p[from+1];P[q+2]=p[from+2]
+     C[w]=R;C[w+1]=G;C[w+2]=B;C[w+3]=65535
+     N[w]=a;N[w+1]=b;N[w+2]=d
+     if(u){U[v*2]=u[j+k*2];U[v*2+1]=u[j+k*2+1]}
+     I[n++]=v++
+    }
+    open=!half;px=nx;py=ny;pz=nz
+   }
+  }
+  while(e<ends.length)ends[e++]=n/3
   if(!n)return null
-  const g=new T.BufferGeometry(),p=this.p.slice(0,n)
-  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(this.c.slice(0,n),3))
-  if(this.u)g.setAttribute('uv',new T.BufferAttribute(this.u.slice(0,n/3*2),2))
-  g.setAttribute('normal',new T.BufferAttribute(this.normals(p),3))
-  g.boundingSphere=this.bounds(p,g)
+  const g=new T.BufferGeometry(),spot=P.slice(0,v*3)
+  g.setAttribute('position',new T.BufferAttribute(spot,3))
+  g.setAttribute('color',new T.BufferAttribute(C.slice(0,v*4),4,true))
+  g.setAttribute('normal',new T.BufferAttribute(N.slice(0,v*4),4,true))
+  if(u)g.setAttribute('uv',new T.BufferAttribute(U.slice(0,v*2),2))
+  g.setIndex(new T.BufferAttribute(I.slice(0,n),1))
+  g.boundingSphere=this.bounds(spot,g)
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=mesh.castShadow=true;return mesh
  }
+ mesh(m=mat,ends){return this.build([0,this.n],m,ends)}
+ // Another building or tree begins. It stays whole in meshes(), as planes of one building
+ // may coincide, and the order of drawing then has to be the same from every side.
+ next(){if(this.starts.at(-1)!==this.n)this.starts.push(this.n)}
+ // The same in neighbourhoods. Everything has to be behind some next().
+ meshes(m=mat){return neighbourhoods(this.starts,this.p,this.n,0,9).map(runs=>this.build(runs,m)).filter(Boolean)}
+}
+// Working buffers for Batch.build, as large as its largest mesh so far.
+let desk={size:0}
+const short=new Uint16Array(65535)
+function room(runs){
+ let size=0
+ for(let i=0;i<runs.length;i+=2)size+=(runs[i+1]-runs[i])/3
+ if(size>desk.size)desk={size,P:new Float32Array(size*3),C:new Uint16Array(size*4),N:new Int8Array(size*4),U:new Uint16Array(size*2),I:new Uint32Array(size)}
+ return size<short.length?{...desk,I:short}:desk
 }
 let M=new Batch()
 const scrap=new Batch(3000)
@@ -372,14 +419,15 @@ export function landmark(which,year){
 // Lost churches, courts and enclosures of the White Town, see whitetown.js.
 export function town(year,lots){
  const prev=M;M=new Batch()
- buildTown({box,line,lathe,arch,vault,cross,tri:(...a)=>M.tri(...a),quad:(...a)=>M.quad(...a)},year,lots)
- const mesh=M.mesh()
+ buildTown({box,line,lathe,arch,vault,cross,tri:(...a)=>M.tri(...a),quad:(...a)=>M.quad(...a),next:()=>M.next()},year,lots)
+ const parts=M.meshes()
  M=prev
- return mesh
+ return parts
 }
 function outworks(d){
  // A low earthwork. Broken traces on the 1744 sheet are left unconnected.
  for(const path of d.outer)for(let i=1;i<path.length;i++){
+  M.next()
   const [x,z]=path[i-1],[X,Z]=path[i],a=Math.atan2(Z-z,X-x),u=-sin(a),v=cos(a)
   const levels=[[-9,-.15],[-2,2.7],[2,2.7],[9,-.15]]
   for(let q=1;q<levels.length;q++){
@@ -388,6 +436,7 @@ function outworks(d){
   }
  }
  if(d.yardHere)for(const [x,z,w,h] of stores){
+  M.next()
   const a=-.05
   box(x,z,0,w,h,4.2,0xa87246,a)
   const at=(s,t)=>[x+cos(a)*s-sin(a)*t,t?4.12:6.25,z+sin(a)*s+cos(a)*t]
@@ -400,6 +449,7 @@ function outworks(d){
  }
  const seen=new Set()
  for(const {a:start,b:end,type,start:b,end:l} of d.enclosure){
+  M.next()
   const [x,z]=start,[X,Z,G]=end
   const a=Math.atan2(Z-z,X-x),u=cos(a),v=sin(a)
   if(type==='pale'){
@@ -558,6 +608,7 @@ function easternShops(year){
  const a=Math.atan2(331,-40)
  for(let i=-16;i<=15;i++){
   if(i>=-2&&i<=1||year>=1813&&i>=-3&&i<=2||year>=1835&&i< -8)continue
+  M.next()
   const t=(i+.5)*9.44,x=200+t*cos(a),z=36+t*sin(a)
   const p=(s,d)=>[x+s*cos(a)+d*sin(a),z+s*sin(a)-d*cos(a)]
   box(...p(0,6.53),0,9.43,8.48,6.47,i%3===0?0xc99265:0xceae7d,a)
@@ -612,13 +663,14 @@ function artillery(x,z,year,teeth){
 }
 export function kremlin(year){
  const prev=M
- M=new Batch()
+ M=new Batch(720000)
  const d=defensesAt(year),wooden=d.wood
  outworks(d)
  easternShops(year)
  if(year>=1710&&year<1777){
   // Trading courts and outskirts, separately from the military enclosure.
   for(let [x,z] of [[653,-35]]){
+   M.next()
    for(let side of [-1,1]){
     for(let [u,v,w,d] of [[x,z+side*23,62,11],[x+side*26,z,10,37]]){
      box(u,v,0,w,d,7,wall);box(u,v,7,w+1,d+1,1.27,0x864e32)
@@ -627,15 +679,18 @@ export function kremlin(year){
    }
   }
   for(let i=0;i<34&&year<=1722;i++){
+   M.next()
    let x=1141+(i%7)*11+sin(i)*3,z=82+Math.floor(i/7)*12
    lathe(x,z,0,[[0,3.54],[2.12,3.51],[3.79,.81],[3.81,.06,0x30271f]],i%2?0xd4bf98:0xf9dfb1,10)
   }
   for(let j=0;j<3&&year<=1722;j++)for(let k=0;k<8;k++){
+   M.next()
    let x=1051-j*9,z=241+13*k
    box(x,z,0,6,9,3,0xb78855);box(x,z,3,7,10,1,0x7d4835)
   }
  }
  for(const {a:[x,z],b:[X,Z]} of d.curtain){
+  M.next()
   const to=Math.hypot(X-x,Z-z),a=Math.atan2(Z-z,X-x),h=wooden?6:9.2
   const span=(y,w,h,k)=>line(x,z,X,Z,y,w,h,k)
   span(0,4,h,wooden?0x845236:wall)
@@ -659,6 +714,7 @@ export function kremlin(year){
  }
  for(const {i:id,p:[x,z],type} of d.towers){
   if(id===4)continue
+  M.next()
   if(!wooden){
    if(id===3){artillery(x,z,year,d.artTeeth);continue}
    if(id===2){nikolsky(x,z,year);continue}
@@ -682,18 +738,22 @@ export function kremlin(year){
    cyl(x,z,h+r*1.94,.18,2.8,gold,6)
   }
  }
+ M.next()
  if(!wooden)bell(200,36,year)
  else{
   box(200,36,6.14,9,16,5.48,0xb88454)
   lathe(200,36,11.62,[[0,7.511],[7,.18]],0x68442d,4,PI/4,1.55)
  }
+ M.next()
  if(year>=1710)church(...CATHEDRAL,0,1)
  else{box(156,65,0,20,17,14,wooden?0xb48551:wall);box(156,65,14,22,18,1,roof);cyl(155,65,15,3.5,5,wall);dome(155,65,20,3.4)}
+ M.next()
  if(year>=1636){
   church(84,-21,0,.62);box(55,-22,0,43,17,10,wall);box(55,-22,10,45,19,1,green)
   for(let i=0;i<9;i++)arch(37+4.2*i,-13.4,2,2,5.7,PI/2,blue)
   if(year>=1677){cyl(42,-2,0,4,7,wall);dome(42,-2,7,3.6)}
  }
+ M.next()
  if(year>=1710){
   const [x,z]=CATHEDRAL
   cyl(120,69,0,7.5,10.38,wall,24);cyl(120,69,10.38,7.86,.8,trim,24)
@@ -708,9 +768,9 @@ export function kremlin(year){
    box(X-2.36,Z,h,.31,.43,.98,trim)
   }
  }
- const mesh=M.mesh()
+ const parts=M.meshes()
  M=prev
- return mesh
+ return parts
 }
 function flat(batch,ar,y,k){
  const points=ar.flat(),holes=[];let len=0;for(let i=0;i<ar.length-1;i++){len+=ar[i].length/2;holes.push(len)}
@@ -725,7 +785,7 @@ function house(b,{a:outline},h,r,k,top,holes,type){
   const x=points[i],z=points[i+1],X=points[(i+2)%n],Z=points[(i+3)%n],u=Math.max(1,Math.round(Math.hypot(x-X,z-Z)/3.6)),v=Math.max(1,Math.round(h/3.6))
   const a=[x,0,z],c=[X,0,Z],d=[X,h,Z],e=[x,h,z]
   const q=type*128
-  b.tri(a,c,d,k);b.uv(q,0,q+u,0,q+u,v);b.tri(d,e,a,k);b.uv(q+u,v,q,v,q,0)
+  b.tri(a,c,d,k);b.uv(q,0,q+u,0,q+u,v);b.tri(a,d,e,k);b.uv(q,0,q+u,v,q,v)
  }
  }
  if(holes.length){
@@ -766,8 +826,8 @@ export function buildScene(canvas,D){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.56;sun.shadow.bias=-.00022
  const skyLight=new T.HemisphereLight(0xdeebff,0xd4bbaf,1.16)
  scene.add(sun,sun.target,skyLight)
- const sky=new T.Mesh(new T.SphereGeometry(9800,28,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0}},vertexShader:'varying vec3 ray;void main(){ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
- varying vec3 ray;uniform float night;
+ const sky=new T.Mesh(new T.SphereGeometry(9800,28,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0},soft},vertexShader:'varying vec3 ray;void main(){ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 ray;uniform float night,soft;
  float hash(vec2 p){return fract(sin(dot(mod(p,300.),vec2(23.12,78.95)))*4834.15);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 v=normalize(ray);float y=max(.001,v.y);vec2 p=v.xz/(y+.092)*vec2(1.2,1.9);
@@ -778,7 +838,7 @@ export function buildScene(canvas,D){
  color=mix(color,vec3(1.,.72,.42),.59*exp(-s*4.))+vec3(1,.72,.44)*(.61*exp(-s*9.)+.52*exp(-s*38.));
  color+=vec3(.7,.57,.45)*(1.-smoothstep(.028,.031,s));
  color=mix(color,vec3(.059,.102,.193)+vec3(.4,.25,.23)*pow(1.-y,8.)+.7*step(.998,hash(floor(v.xy*980.))),night);
- gl_FragColor=vec4(color,1.);}
+ gl_FragColor=vec4(color,1.);${softly}}
  `}))
  scene.add(sky)
  // The bank card shows a broken, uneven paving. No identification of
@@ -823,14 +883,14 @@ export function buildScene(canvas,D){
   return m
  }
  const pavement=surfacing(true),squareFace=surfacing(false)
- const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0}},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
- varying vec3 P;uniform float night;
+ const waterMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{night:{value:0},soft},vertexShader:'varying vec3 P;void main(){P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 P;uniform float night,soft;
  void main(){vec3 V=P-cameraPosition;float d=length(V);vec3 v=normalize(V);vec2 p=P.xz;
  float waves=sin(p.x*.27+p.y*.745+sin(p.y*.35))+sin(p.y*.45+cos(p.x*.337))+sin(p.x*.53+p.y*.273);
  float g=pow(max(0.,dot(normalize(v.xz),normalize(vec2(-.84,-.42)))),18.);
  vec3 w=mix(vec3(.157,.405,.47),vec3(.7,.803,.78),pow(1.+v.y,3.))+waves*.021;
  w=mix(w,vec3(1.,.699,.395),g*.72)+vec3(1.,.89,.58)*g*smoothstep(1.1,2.9,waves);
- gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);}
+ gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);${softly}}
  `})
  const life=streets(rend,D,sky,waterMat)
  const oldTown=new Map()
@@ -843,7 +903,8 @@ export function buildScene(canvas,D){
   variant=route?.id||''
   era=year;seed=248134
   city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[];extras=[]
-  const put=(batch,m,cast=false)=>{let item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
+  const add=parts=>{for(const item of parts)city.add(item)}
+  const put=(batch,m,cast=false)=>{const item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
   const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch(),stones=new Batch()
   for(let x=-9200;x<9200;x+=400)for(let z=-9200;z<9200;z+=400){
    ground.quad([x,-.14,z],[x,-.14,z+400],[x+400,-.14,z+400],[x+400,-.14,z],year<1710?0xadab71:0xc8b086)
@@ -920,24 +981,19 @@ export function buildScene(canvas,D){
   }
   // Rails are part of the city. They remain visible in map mode and when movement is paused.
   for(const line of lines){
-   const chunks=[],along=near(line,buildings)
-   const batch=d=>chunks[Math.floor(d/280)]??=new Kit(city,true)
-   layTrack(batch,line,(p,w,bed,y)=>{
+   const along=near(line,buildings)
+   layTrack(()=>period,line,(p,w,bed,y)=>{
     const tone=surfaceAt(line,p.at)??(bed?0x998570:year<1926?0xa38b70:year<1966?0x998775:0x807b76)
     if(year<1975&&line.row.anchors)strip(st,p.x,p.z,p.X,p.Z,w+4.4,y-.06,0xbfa482)
     strip(st,p.x,p.z,p.X,p.Z,w,y,tone)
     if(bed)for(let f=.3;f<p.len;f+=.721){
-     const c=line.along(p.at+f),k=batch(p.at)
+     const c=line.along(p.at+f)
      for(let dz of line.row.double?[-1.564,1.564]:[0]){
-      k.box(c.x+sin(c.a)*dz,c.y-.059,c.z+cos(c.a)*dz,.21,.036,2.29,0x684d3c,0,c.a)
+      period.box(c.x+sin(c.a)*dz,c.y-.059,c.z+cos(c.a)*dz,.21,.036,2.29,0x684d3c,0,c.a)
      }
     }
    },along)
    if(line.row.anchors&&!line.row.staticOnly)addPlatforms(period,line,along)
-   for(const chunk of chunks)if(chunk){
-    chunk.end()
-    for(const obj of Object.values(chunk.parts)){obj.computeBoundingSphere();obj.frustumCulled=true}
-   }
   }
   if(year===1896||year===1912){
    // Areas visible between the arcades and the street are continuous on
@@ -998,18 +1054,11 @@ export function buildScene(canvas,D){
   }
   grid=[...tiles.values(),...landmarks,...bridgeSites(decks,wet,year,roads)]
   fortress=kremlin(year)
-  city.add(fortress)
-  // Static detail is batched per neighbourhood, so a close view can cull the rest.
-  for(const build of [parade,nikolskaya,kosa]){
-   const kit=new Kit(city,true)
-   build(kit,year,D);kit.end()
-   for(const obj of Object.values(kit.parts))if(obj.count){
-    obj.computeBoundingSphere();obj.frustumCulled=true
-   }
-  }
+  add(fortress)
+  for(const build of [parade,nikolskaya,kosa])build(period,year,D)
   // The same volumes every time the year comes back, so keep them.
   if(!oldTown.has(year))oldTown.set(year,town(year,buildings))
-  if(oldTown.get(year))city.add(oldTown.get(year))
+  add(oldTown.get(year))
   // Room for the trees of the period, so the buffers rarely have to grow.
   M=new Batch(year<1975?480000:2700000)
   const trees=[[0x294e39,0x4b783d],[0x587539,0x899f42],[0x526132,0x798c39],[0x3c613e,0x5d8052],[0x678442,0x91a446],[0x74863d,0xc0ad40]]
@@ -1020,11 +1069,12 @@ export function buildScene(canvas,D){
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
    // Draw it all the same, so the other trees keep their size and place.
    const kept=M
-   if(housed&&housed(x,z,.3+w*.4)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0}
+   if(housed&&housed(x,z,.3+w*.4)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0;M.starts=[]}
    trunk(x,z,h,w,lo,hi)
    M=kept
   }
   function trunk(x,z,h,w,lo,hi){
+   M.next()
    cyl(x,z,0,.24,h*.51,0x564738,5)
    if(z<-2140&&x>880&&x<1540){
     lathe(x,z,0,[[h*.29,.22],[h*.38,w*.415],[h*.55,w*.624,hi],[h*.797,w*.45,hi],[h*.94,w*.265,hi],[h,.052,hi]],lo,7,rand(),.87)
@@ -1046,7 +1096,7 @@ export function buildScene(canvas,D){
   gardenBeds(period,year)
   riverbank(period,year,D)
   historicFigure(period,year)
-  period.end()
+  settle(period)
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
   const seen=M,lost=new Batch()
   scatter(wet,tree,(...a)=>{M=lost;tree(...a);M=seen})
@@ -1065,14 +1115,15 @@ export function buildScene(canvas,D){
    for(let j=0;j<4;j++)for(let i=0;i<9;i++){
     let x=-135+i*31,z=65+j*32
     if(Math.abs(x-90)<23||Math.abs(z-143)<17||z<-.56*x-12||Math.sin(j*71+i*17)<-.54||year>=1805)continue
+    M.next()
     box(x,z,0,10,7,4,0xc79b68);lathe(x,z,4,[[0,8],[4,.3]],0x774632,4,PI/4,.7)
    }
   }
-  put(M,mat,true)
+  add(M.meshes())
   M=new Batch()
   rend.shadowMap.needsUpdate=true
  }
- function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
+ function putTile(b,ends){let m=b.mesh(facade,ends); if(m)city.add(m);return m}
  let lastX=0,lastZ=0,streetLight=false
  // What the walker stands on, see floorAt(). Any other view, a new year or a move
  // too long for a step means that the walker is put down afresh.
@@ -1107,8 +1158,8 @@ export function buildScene(canvas,D){
     // One exclusive triangle end per house. No separate picking geometry.
     const b=new Batch()
     t.ends=new Uint32Array(t.arr.length)
-    for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n/9}
-    t.m=putTile(b)
+    for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n}
+    t.m=putTile(b,t.ends)
    }
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
   const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
@@ -1140,7 +1191,12 @@ export function buildScene(canvas,D){
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
  function pickLot(clientX,clientY){
-  return pickCity([...grid,{m:fortress},{m:oldTown.get(era)}],extras,camera,clientX/innerWidth*2-1,1-clientY/innerHeight*2)
+  const solid=[...fortress,...oldTown.get(era)].map(m=>({m}))
+  return pickCity([...grid,...solid],extras,camera,clientX/innerWidth*2-1,1-clientY/innerHeight*2)
  }
- return {setYear,light,render,resize,pos,pickLot,rend,sharp,restart:life.restart,invalidate:life.invalidate}
+ // Phones take the graphics context from a hidden tab. three.js uploads the city again,
+ // but the drawn copies, the shadow map and the kept view, are blank until redrawn.
+ canvas.addEventListener('webglcontextlost',()=>{if(!document.hidden)sharp.bar()})
+ canvas.addEventListener('webglcontextrestored',()=>{life.release();rend.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'))})
+ return {setYear,light,render,resize,pos,pickLot,rend,sharp,release:life.release,restart:life.restart,invalidate:life.invalidate}
 }

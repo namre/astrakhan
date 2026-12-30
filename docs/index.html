@@ -287,6 +287,7 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 .pickers select{padding:9px 5px;font-weight:650;font-size:13px}
 .who-meta{font-size:12px;color:#425b5f;display:flex;align-items:center;justify-content:space-between;font-weight:700;min-height:31px}
 .who-meta button,.transcript summary,.phonogram a{font-size:13px;font-weight:750;color:#20585c;cursor:pointer}
+.original-voice{margin:14px 0;padding:12px 14px;border-radius:14px;background:#efe9d9;font-size:13px}.original-voice h3{margin:0 0 4px}.original-voice p{margin:4px 0 9px}.original-voice audio{display:block;width:100%;height:40px;margin-bottom:7px}.original-voice a{font-weight:750;color:#20585c}
 .featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 16px}
 .featured button{display:flex;flex-direction:column;gap:3px;padding:8px 3px;border-radius:13px;background:#efe9d9;font-size:12px;font-weight:800}
 .featured button:hover,.visit:hover{background:#e2d6bc}
@@ -657,7 +658,7 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
  // Fetch the code next to the map data. One address for both, or it downloads twice.
- const app='app.js?v=6aa515c79458',early=document.createElement('link')
+ const app='app.js?v=6131e9c7cb80',early=document.createElement('link')
  early.rel='preload';early.as='script';early.href=app;document.head.append(early)
  unpack(["data/geo0.bin", "data/geo1.bin"]).then(async d=>{
   window.cityData=d;await openCity.seen;openCity.stage('building')
