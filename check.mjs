@@ -683,40 +683,48 @@ if(part(4)){
  }
  console.log({fortDates:years.length,gates:gates.length})
 }
-// The White Town by the plans of 1777, 1810, 1820 and 1844, and its lost churches.
+// Quarters by the old plans: the White Town, the suburbs south of the canal, lost churches.
 if(part(2)){
- const {plan,states,planYear,covered,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside}=load('fortifications'),{town}=load('model')
+ const {plan,suburbs,states,planYear,covered,suburban,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside,waterAt}=load('fortifications'),{town}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const smaller=(a,k=.9)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0);return p.flatMap(v=>[x+(v[0]-x)*k,z+(v[1]-z)*k])}
  const along=(p,step=1.5)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step);return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n])})
  for(const [y,state] of [[1744,0],[1793,1793],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1837,1817],[1838,1844],[1858,1844],[1870,1844],[1871,0],[2026,0]])assert.equal(planYear(y),state)
- assert(states.every(([from,before],i)=>from<before&&(!i||states[i-1][1]===from)))
+ for(const table of Object.values(states))assert(table.every(([from,before],i)=>from<before&&(!i||table[i-1][1]===from)))
+ for(const [y,state] of [[1744,0],[1793,1793],[1810,1810],[1817,1817],[1837,1817],[1838,1844],[1870,1844],[1871,0]])assert.equal(planYear(y,'suburbs'),state)
  assert(plan.source.startsWith('https://')&&plan.early_source.startsWith('https://')&&plan.churches.every(c=>c.source.startsWith('https://')))
- const count={}
- for(const y of [1793,1805,1810,1813,1817,1825,1826,1831,1838,1844,1852,1858,1864,1866,1870]){
-  const roads=roadsAt(y,D),all=buildingsAt(y,D,roads),lots=all.filter(b=>b.kind==='plan'),streets=roads.filter(([,,p])=>pairs(p).some(v=>covered(...v)))
-  count[y]=lots.length
+ for(const rows of [suburbs.blocks,suburbs.streets])for(const b of rows)assert(b.years.every(y=>suburbs.years[y]),b.id)
+ const whiteTown=covered,count={},south={}
+ for(const [covered,total] of [[whiteTown,count],[suburban,south]])for(const y of [1793,1805,1810,1813,1817,1825,1826,1831,1838,1844,1852,1858,1864,1866,1870]){
+  const roads=roadsAt(y,D),all=buildingsAt(y,D,roads),lots=all.filter(b=>b.kind==='plan'&&pairs(b.a).some(v=>covered(...v))),streets=roads.filter(([,,p])=>pairs(p).some(v=>covered(...v)))
+  total[y]=lots.length
   assert.equal(new Set(all.map(b=>b.key)).size,all.length)
+  const wet=waterAt(y,D)
+  for(const b of lots)for(const v of along([...pairs(b.a),pairs(b.a)[0]],3))assert(!wet(...v),[y,b.key,'in water',v.map(Math.round)].join('/'))
   // Only the traced plan, dated contours and churches stand in the traced area.
   for(const b of all)if(pairs(b.a).some(v=>covered(...v)))assert(['plan','church','heritage','building','temple','home'].includes(b.kind),b.key+' '+b.kind)
   // Party walls are shared, floor area is not.
-  for(let i=0;i<all.length;i++)if(covered(all[i].a[0],all[i].a[1])){
-   const a=smaller(all[i].a)
-   for(let j=0;j<all.length;j++)if(j!==i&&!(all[i].kind==='church'&&all[j].kind==='church')&&covered(all[j].a[0],all[j].a[1]))assert(!clash(a,smaller(all[j].a)),[y,all[i].key,all[j].key,all[i].a.map(Math.round)].join('/'))
-  }
+  const here=all.filter(b=>covered(b.a[0],b.a[1])).map(b=>({...b,small:smaller(b.a)}))
+  here.forEach((b,i)=>{for(const c of here.slice(i+1))if(!(b.kind==='church'&&c.kind==='church'))assert(!clash(b.small,c.small),[y,b.key,c.key,b.a.map(Math.round)].join('/'))})
   // Neither a carriageway with its pavements nor a wall ruin crosses a house or a fence.
-  const fences=fencesAt(y,all)
+  const fences=fencesAt(y,all),near=([x,z],[l,t,r,b])=>x>l&&x<r&&z>t&&z<b
   for(const [w,,p,,name] of streets){
-   const half=w*(y<1817?.31:.5),line=pairs(p)
-   for(const b of [...lots,...all.filter(b=>b.kind==='church')])for(const v of along([...pairs(b.a),pairs(b.a)[0]]))if(covered(...v))assert(lineDistance(...v,line)>half,[y,name,b.key,v.map(Math.round),lineDistance(...v,line).toFixed(1),half].join('/'))
-   for(const f of fences)for(const v of along([f.a,f.b]))assert(lineDistance(...v,line)>half,[y,name,'fence',v.map(Math.round)].join('/'))
+   const half=w*(y<1817?.31:.5),line=pairs(p),xs=line.map(v=>v[0]),zs=line.map(v=>v[1]),reach=[Math.min(...xs)-90,Math.min(...zs)-90,Math.max(...xs)+90,Math.max(...zs)+90]
+   for(const b of all)if((b.kind==='plan'||b.kind==='church')&&near(b.a,reach))for(const v of along([...pairs(b.a),pairs(b.a)[0]]))if(covered(...v))assert(lineDistance(...v,line)>half,[y,name,b.key,v.map(Math.round),lineDistance(...v,line).toFixed(1),half].join('/'))
+   for(const f of fences)if(near(f.a,reach)||near(f.b,reach))for(const v of along([f.a,f.b]))assert(lineDistance(...v,line)>half,[y,name,'fence',v.map(Math.round)].join('/'))
   }
   for(const {from,to,type} of defensesAt(y).enclosure)for(const b of lots)for(const v of pairs(b.a))assert(lineDistance(...v,[from,to])>(type==='pale'?.5:2.2),[y,type,b.key,v.map(Math.round)].join('/'))
  }
  assert(count[1793]<200&&count[1810]>450&&count[1817]>400&&count[1810]===count[1805])
  for(const y of [1838,1844,1852,1858,1864,1866,1870])assert(count[y]>430&&count[y]<560,y+' '+count[y])
+ // South of the canal: at most about 350 houses in each quarter, see README.md.
+ const quarter=(y,[l,t,r,b])=>buildingsAt(y,D).filter(({kind,a:[x,z]})=>kind==='plan'&&x>l&&x<r&&z>t&&z<b).length
+ for(const [y,mahalla,kriusha] of [[1793,300,150],[1810,340,330],[1817,350,330],[1838,350,310],[1858,350,310],[1870,350,310]])for(const [n,want,box] of [['Mahalla',mahalla,[-470,480,860,1200]],['Kriusha',kriusha,[860,480,1700,1500]]]){
+  const got=quarter(y,box)
+  assert(got>want*.88&&got<want*1.12&&got<385,[n,y,got].join('/'))
+ }
  // Left nearly empty by decision, see STATUS.md: not a house may move.
- assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1793,D).filter(b=>b.kind==='plan').map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'27c4ab08857d')
+ assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1793,D).filter(b=>b.kind==='plan'&&b.key>-810000).map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'27c4ab08857d')
  // The rows, the library and the governor's house of parade.js have no contours of their own.
  const wing=(x,z,turn,w,d)=>[[-w/2,0],[w/2,0],[w/2,-d],[-w/2,-d]].flatMap(([u,v])=>[x+u*Math.cos(turn)+v*Math.sin(turn),z-u*Math.sin(turn)+v*Math.cos(turn)])
  const drawn=[wing(335,-18,Math.PI/2,55.25,12),wing(453.7,26,-Math.PI/2-.103,57.9,10),wing(292,18,0,61.03,9.62),wing(256,-37,-Math.PI/2-.117,82.57,9.62),wing(295,-83,Math.PI,46.67,9.62)]
@@ -724,6 +732,8 @@ if(part(2)){
  // The town neither empties nor doubles between neighbouring years of the plans.
  const houses=y=>buildingsAt(y,D).filter(b=>covered(b.a[0],b.a[1])).length,run=[1810,1817,1838,1858,1870,1871,1880].map(houses)
  run.forEach((n,i)=>assert(!i||n>run[i-1]*.6&&n<run[i-1]*1.7,'White Town '+run))
+ const across=y=>buildingsAt(y,D).filter(b=>suburban(b.a[0],b.a[1])).length,row=[1810,1817,1838,1858,1870,1871,1880].map(across)
+ row.forEach((n,i)=>assert(!i||n>row[i-1]*.6&&n<row[i-1]*1.7,'Suburbs '+row))
  const hit=(y,x,z)=>buildingsAt(y,D).some(b=>inside(x,z,pairs(b.a)))
  // North-east range of the Russian court is on the plan of 1810 alone, the arc house not yet in 1777.
  for(const [y,range,arc,north] of [[1793,false,false,true],[1810,true,true,true],[1817,false,true,true]]){assert.equal(hit(y,370,-84),range);assert.equal(hit(y,499,-13),arc);assert.equal(hit(y,310,-82),north)}
@@ -757,7 +767,7 @@ if(part(2)){
   triangles[c.id]=tri
  }
  assert.equal(town(1975,[]),null)
- console.log({whiteTown:count,churchTriangles:triangles})
+ console.log({whiteTown:count,suburbs:south,continuity:{whiteTown:run,suburbs:row},churchTriangles:triangles})
 }
 // Streets of Mahalla and Kriusha 1871–1957, two churches and the houses beyond the plan of 1871.
 if(part(2)){
