@@ -1020,8 +1020,8 @@ function storeyHeights(F,storeys,bare,{temples,nik}){
 }
 
 // What the corrections say about the last years, against the plain dataset.
-function recentChanges(found,{pin,buildingsAt:plain,inner}){
- const osm=json('register/osm.json'),real=load('layers'),{stageAt}=load('register'),now=new Map(real.buildingsAt(2026,D).map(b=>[b.key,b]))
+function recentChanges(found,{pin,buildingsAt:plain,houses}){
+ const osm=json('register/osm.json'),real=load('layers',houses),{stageAt}=load('register',houses),now=new Map(real.buildingsAt(2026,D).map(b=>[b.key,b]))
  assert.equal(osm.geometry,pin,'run register/osm.py again')
  const value=(h,k)=>h.set[k]?.value,sites=[...found].filter(([,h])=>value(h,'status')==='construction').map(([i])=>i)
  // A site in OpenStreetMap is either a correction or known to be finished. 10553 has a
@@ -1052,8 +1052,8 @@ function recentChanges(found,{pin,buildingsAt:plain,inner}){
 // ones in 1985-2010 the satellite class of their place.
 if(part(3)){
  const {files,readBase,builtIn,...register}=await import('./register/register.mjs'),F=files()
- // The counts below hold without corrections, so a corrected house does not fail them.
- const ready=register.compile(F),alone={...F,corrections:{houses:[]}},bare=register.compile(alone).houses
+ // The counts below hold without corrections and monuments, so neither fails them.
+ const ready=register.compile(F),alone={...F,corrections:{houses:[]},monuments:{houses:[]}},bare=register.compile(alone).houses
  const {firstBuilt,satelliteYear,occupied,free,TOWER}=load('satellite'),{houseNote,buildingsAt}=load('layers',bare),{yearOf,heightOf}=load('register',bare),mapped=load('layers',{...bare,storeys:''}),BEFORE=1917,{onPhoto,planMass}=load('blocks')
  const wsf=json('src/wsf.json'),clash=json('src/clash.json'),blocks=json('src/blocks.json')
  const pin=createHash('sha256').update(JSON.stringify(D.b.map(b=>b[2]))).digest('hex').slice(0,16)
@@ -1208,7 +1208,7 @@ if(part(3)){
   for(const [i,h] of register.readCorrections(F).found)assert(!h.set.year||!own0(i),'corrections.json: record ('+h.address+'), field "year" is already set in src/atlas.json, src/dated.js, src/register.js or src/nikolskayaLots.js, change it there')
  }
  storeyHeights(alone,register.storeys,bare,{temples,nik})
- recentChanges(register.readCorrections(F).found,{pin,buildingsAt,inner})
+ recentChanges(register.readCorrections(F).found,{pin,buildingsAt,houses:{...ready.houses,monuments:[]}})
  // HOITH=extract.json.gz,extra.json.gz npm test also repeats the import.
  if(process.env.HOITH){
   const dir=fs.mkdtempSync(require('node:os').tmpdir()+'/register-')
@@ -1217,4 +1217,74 @@ if(part(3)){
   fs.rmSync(dir,{recursive:true})
  }
  console.log({satellite:houses,told})
+}
+// The protected houses of register/monuments.json: the data, the cards and their place in the old city.
+if(part(1)){
+ const {files,readBase,cards,number,compile}=await import('./register/register.mjs'),F=files(),{houses,license,geometry}=F.monuments
+ const pin=createHash('sha256').update(JSON.stringify(D.b.map(b=>b[2]))).digest('hex').slice(0,16),base=new Map(readBase(F).map(r=>[+r.fid,r])),ours=new Set([...A.houses.map(a=>a[0]),...A.skip])
+ assert.deepEqual([geometry,license],[pin,'ODbL 1.0'])
+ assert.equal(new Set(houses.map(h=>h.contour)).size,houses.length)
+ const allowed=['contour','fid','year','from','why','date','name','nameEn','address','fact','factEn','source','yearSource']
+ for(const h of houses){
+  const row=base.get(h.fid),say='monuments.json: contour '+h.contour
+  assert(Object.keys(h).every(k=>allowed.includes(k)),say)
+  assert(D.b[h.contour]&&!ours.has(h.contour),say+' is not free')
+  assert(row?.contours.split(' ').some(m=>parseInt(m)===h.contour)&&row.heritage,say+' has another record')
+  assert(Number.isInteger(h.year)&&h.year>=1700&&h.year<=2026,say)
+  assert(h.date&&h.name&&h.nameEn,say)
+  // The year is withheld, wholly or up to a date, only with a reason.
+  assert.equal('from' in h,'why' in h,say);assert(!h.from||h.from>h.year,say)
+  assert.equal(!!h.fact,!!h.factEn,say);assert(!h.fact||h.source,say+' has a fact without a source')
+  for(const url of [h.source,h.yearSource].filter(Boolean))assert.match(url,/^https?:\/\/\S+$/,say)
+ }
+ const read=name=>JSON.parse(gunzipSync(fs.readFileSync(name))),ru=cards(F),en=cards(F,true),{inside,waterAt}=load('fortifications')
+ assert.deepEqual([read('docs/data/monuments.bin'),read('docs/en/data/monuments.bin')],[ru,en],'run npm run build')
+ assert.equal(Object.keys(ru).length,houses.length)
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
+ for(const [id,row] of Object.entries(en)){
+  assert(/^\d{5,9}$/.test(id),id+' looks like a number of the catalogue')
+  assert(!/[а-яё]/i.test(row.slice(3,7).join())&&/[а-яё]/i.test(ru[id][3]),id)
+  assert(inside(row[1],row[2],pairs(D.b[row[0]][2])),id)
+ }
+ // Without them the city is what it was. With them only assumed houses in their way are gone.
+ const compiled=compile(F).houses,L=load('layers',compiled),R=load('register',compiled),bare=load('layers',{...compiled,monuments:[]}),{occupied,meet}=load('satellite')
+ const year=new Map(houses.filter(h=>h.from!==null).map(h=>[h.contour,Math.max(h.year,h.from||0)]))
+ for(const [i] of year)assert.equal(R.yearOf(i,D).by==='monument',!['project','correction','scene','photo'].includes(R.yearOf(i,D).by))
+ const own=new Set([...year.keys()].filter(i=>R.yearOf(i,D).by==='monument')),counts={}
+ for(const y of dates){
+  const now=L.buildingsAt(y,D),was=bare.buildingsAt(y,D),keys=new Map(now.map(b=>[b.key,b])),old=new Set(was.map(b=>b.key)),mine=now.filter(b=>own.has(b.key)&&b.kind==='heritage')
+  assert.equal(keys.size,now.length)
+  // Before its year the plot may hold the assumed house of an old plan, as it did.
+  for(const i of own)assert.equal(keys.get(i)?.kind==='heritage',y>=year.get(i),i+' in '+y)
+  for(const b of now)assert(old.has(b.key)||b.kind==='heritage'&&own.has(b.key),y+' gained '+b.key)
+  const gone=was.filter(b=>!keys.has(b.key))
+  for(const b of gone)assert(own.has(b.key)||b.key<0&&mine.some(m=>meet(m.a,b.a)),y+' lost '+b.key)
+  counts[y]=[mine.filter(b=>!old.has(b.key)).length,gone.filter(b=>b.key<0).length]
+  if(y>=1975)continue
+  // Not in water, on the rails or in the roadway: 1 m of its edge may be covered.
+  const at=occupied(mine),wet=waterAt(y,D)
+  for(const b of mine)for(const [x,z] of pairs(b.a))assert(!wet(x,z),b.key+' in water in '+y)
+  const along=(p,step,r,what)=>{for(let i=0;i<p.length-2;i+=2){const n=Math.ceil(Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1])/step);for(let j=0;j<=n;j++){const hit=at(p[i]+(p[i+2]-p[i])*j/n,p[i+1]+(p[i+3]-p[i+1])*j/n,r);assert(!hit,hit?.key+' '+what+' in '+y)}}}
+  for(const [w,,p,,name] of roadsAt(y,D))along(p,2,Math.max(.1,w*(y<1817?.31:.5)-1),'on '+name)
+  for(const p of tracksAt(y))along(p,2,3,'on the rails')
+  // A neighbour may share 26 m² or three tenths of the smaller one, as from 1975 on.
+  for(const b of mine)for(const c of now){
+   if(b===c||Math.abs(b.a[0]-c.a[0])>200||Math.abs(b.a[1]-c.a[1])>200||!meet(b.a,c.a))continue
+   const [m,n]=[b,c].map(v=>pairs(v.a)),lo=k=>Math.max(Math.min(...m.map(v=>v[k])),Math.min(...n.map(v=>v[k]))),hi=k=>Math.min(Math.max(...m.map(v=>v[k])),Math.max(...n.map(v=>v[k])))
+   let common=0;for(let x=lo(0)+.5;x<hi(0);x++)for(let z=lo(1)+.5;z<hi(1);z++)if(inside(x,z,m)&&inside(x,z,n))common++
+   assert(c.key<0&&c.key>-600000&&c.key!==-200000&&c.key!==-200001?common<=1:common<=26,[y,b.key,c.key,common].join('/'))
+  }
+ }
+ // No saved view of the old city looks into one of them.
+ const {trail,angles,nikRoute}=load('volgaWalk'),{places}=load('cityLife'),{portraits}=load('portraits'),views=[]
+ const add=(y,id,x,z,h,yaw,angle,d)=>{if(y<1975&&dates.includes(y))views.push([y,id,[x+Math.sin(yaw)*d*Math.cos(angle),Math.sin(angle)*d+h,z+Math.cos(yaw)*d*Math.cos(angle)],[x,h,z]])}
+ for(const s of trail)for(const v of s.scenes)for(const a of angles(s,v))add(v.year,s.id,...a)
+ for(const s of nikRoute)for(const v of s.scenes)for(const a of [v.focus,v.other])add(v.year,s.id,...a)
+ for(const r of places)if(!r.outside)add(r.year,r.id,r.x,r.z,r.h,r.yaw,r.angle,r.d)
+ for(const [id,p] of Object.entries(portraits))add(p.year,id,p.x,p.z,(p.y||0)+.985,p.yaw,.105,3.34)
+ for(const s of stories)if(s.x!=null)add(s.y,s.id,s.x,s.z,s.h*.56,s.place==='Волга'?-2.13:s.id==='rail'?-1.84:.76,s.h>35?.25:.47,s.id==='wood'||s.id==='stone'?680:s.place==='Волга'?580:s.id==='rail'?131:311)
+ const through=(lots,C,P)=>lots.filter(b=>{const p=pairs(b.a),n=Math.ceil(Math.hypot(C[0]-P[0],C[2]-P[2])*2)||1;for(let i=0;i<n*.93;i++){const [x,h,z]=C.map((c,k)=>c+(P[k]-c)*i/n);if(h<b.h+1.5&&inside(x,z,p))return true}})
+ for(const [y,id,C,P] of views)for(const b of through(L.buildingsAt(y,D).filter(b=>own.has(b.key)),C,P))assert(through(bare.buildingsAt(y,D),C,P).some(c=>c.key<0),b.key+' hides '+id+' in '+y)
+ assert(views.length>200)
+ console.log({monuments:houses.length,withYear:own.size,views:views.length,counts:Object.fromEntries([1817,1858,1880,1896,1900,1912,1925].map(y=>[y,counts[y]]))})
 }
