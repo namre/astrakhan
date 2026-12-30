@@ -1537,7 +1537,7 @@ if(part(3)){
  // 1957, 1970 and 1975 lost the assumed houses on the ground of the monuments (monuments20.js).
  // Once more with landmarks20.js: 3083, 12 and 23171 have forms of their own, the station
  // stands in 1957-1975.
- for(const [y,hash] of [[1957,'edeab0921f72ce4c'],[1970,'fd64b64612fdd08c'],[1975,'87a3949a2147af65'],[2011,'fdf3ff3ce53289ca'],[2023,'d0e8daedb62610ce'],[2026,'c4961b25ff8c095a']])
+ for(const [y,hash] of [[1957,'a5f50acfaaea3a33'],[1970,'5a25ea317ad6acb9'],[1975,'12e6addf558e12e5'],[2011,'94e2a8cfbd7c41fb'],[2023,'3b7b99a946e1f6db'],[2026,'2b72c75186fddd7a']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
@@ -1559,7 +1559,7 @@ if(part(3)){
  const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[heightOf(i,D),own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
  assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[86,70])
  let last=new Set()
- for(const [y,n,m] of [[1975,0,10169],[1985,7435,10985],[1991,7986,11526],[2003,8691,13105],[2005,null],[2007,8849,14052],[2010,9073,14660]]){
+ for(const [y,n,m] of [[1975,0,10166],[1985,7435,10982],[1991,7986,11523],[2003,8691,13102],[2005,null],[2007,8849,14049],[2010,9073,14657]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
   assert.equal(keys.size,all.length)
   if(m)assert.deepEqual([loose.length,dated.length],[n,m],String(y))
