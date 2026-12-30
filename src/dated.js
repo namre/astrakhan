@@ -5,7 +5,8 @@ const saviour='https://azbyka.ru/palomnik/%D0%A5%D1%80%D0%B0%D0%BC_%D0%9F%D1%80%
 const tower='https://archvuz.ru/files/N69_14_Berezkin.pdf',planet='https://love-astrakhan.ru/sgt/pavilon-astrahanskiy-planetariy'
 const arkanon='https://jarkanon.ru/',kirche='https://astrakult.ru/astrahan-perekryostok-religij-evangelichesko-lyuteranskaya-tserkov/',persian='https://islam30.ru/mosques/49-persian'
 // Contour index in D.b → current building. `at` is the label or address that
-// lies inside the contour: neighbours are easily confused, check.mjs tests it.
+// lies inside the contour: neighbours are easily confused, check.mjs tests it. The
+// waterworks has no label on the map: its place is in check.mjs.
 // St Vladimir and the Kazan cathedral were consecrated in 1902 and 1907.
 // 1776 is the drum of the Old Believer church at 1775, 522 the dome of 526.
 // `phases` name the form in temples.js by first year. An empty form is a plain
@@ -30,8 +31,8 @@ export const temples=new Map([
   {from:1946,form:'caps',source:saviour,guess:'the year: "after 1945", the look from a photograph of 1984'},
   {from:2011,form:'domes',source:saviour,guess:'the year: the domes came back between 1992 and 2011'}]}],
  // The waterworks of Atamanskaya on the right bank and the pavilion by Swan lake.
- [22282,{from:1911,at:'улица Аристова 14А/34',source:tower,phases:[
-  {from:1911,form:'works',source:tower,guess:'the scale of the measured drawing, whose figures cannot be read, and the walls hidden by later sheds'}]}],
+ [24068,{from:1911,source:tower,phases:[
+  {from:1911,form:'works',source:tower,guess:'the walls hidden by later sheds, and the plan: the map only has the south wing, the rest is laid out from the drawing and a satellite picture'}]}],
  [4413,{from:1958,at:'Планетарий',source:planet,phases:[
   {from:1958,form:'pavilion',source:planet,guess:'all sizes, the back of the house, whether the colours are the first ones'}]}],
  [523,{from:1810,at:'Белая мечеть',source:'https://putidorogi-nn.ru/evropa/1287-belaya-mechet-v-astrakhani',phases:[

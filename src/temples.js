@@ -5,6 +5,7 @@ import earcut from 'earcut'
 import {temples,formOf,crossingsAt} from './dated'
 import {overRoad,crossingRise} from './bridges'
 import {lostAt,summerTheatre} from './leisure'
+import {footprint} from './layers'
 const {PI,sin,cos,hypot,atan2}=Math
 // Levels by drawing or photo and how each is known. stated: printed in a source
 // or on a drawing. scaled: measured off a drawing with printed levels. estimate:
@@ -26,7 +27,7 @@ export const sizes={
  525:{ground:0,estimate:{eaves:7.5,dome:12.4,stage:13,balcony:18,shaft:23,cap:26.5}},
  4251:{ground:0,estimate:{cornice:9.5,dome:15,turret:15.5}},
  23931:{ground:0,estimate:{eaves:6.4,quad:12.6,belfry:16,caps:18.5,tent:23.4,cross:27.6}},
- 22282:{ground:0,estimate:{plinth:4.3,eaves:4.5,ridge:8.2,brick:13,chamber:17.6,roof:19.6,spire:23.8}},
+ 24068:{ground:0,estimate:{plinth:6,eaves:6.1,ridge:10.9,brick:18,chamber:24.4,roof:27.2,spire:32.6}},
  4413:{ground:0,estimate:{terrace:1.7,cornice:7.2,lantern:11.4}},
  3093:{ground:-3.6,estimate:{cornice:21,dome:29.6,tower:37}},
  4598:{ground:0,estimate:{eaves:9,ridge:11.5,belfry:21.5,spire:32,flats:13.5}}
@@ -403,8 +404,8 @@ function kriusha(){
  s.lathe(m,0,[[l.shaft+.3,1.5],[24.7,1.65],[25.7,1.7],[26.5,1.45],[27.2,.7],[27.7,.3]],pale,12);s.crescent(m,0,27.6,l.crescent,.45)
  return s
 }
-const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,22282:waterworks,4413:pavilion}
-export const buildTemple=(key,year,D)=>builders[key](formOf(key,year),D.b[key][2])
+const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,24068:waterworks,4413:pavilion}
+export const buildTemple=(key,year,D)=>builders[key](formOf(key,year),footprint(D,key))
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking
 // trestles. Where a road runs along the ground it stays flat, and a bridge that
 // the road layer already draws only gets its railings, at the height of that deck.
@@ -516,31 +517,36 @@ function saviour(form,plan){
  }else{s.lathe(w,0,[[l.belfry,3.9],[l.caps,.15]],roof,8,PI/8);s.cross(w,0,l.caps-.1,2.1)}
  return s
 }
-// The waterworks after the measured elevation by S. A. Berezkin (2019): tower at the
-// corner towards the Volga, the engine hall along the street, a gable to the river.
+// The waterworks after the measured elevation by S. A. Berezkin (2019): the tower at the
+// north corner, the engine hall along the street, a wing with a gable to the river.
 function waterworks(form,plan){
- const s=new Solid(-2276,-385,-2.119),l=L(22282),block=0xc9b27c,red=0xb5583a,timber=0x7d5638,scale=0x8f3b30,green=0x5f9a92,cream=0xe0cfa0
- // u runs along the street from the tower, v from the street into the plot.
- s.outline(plan,0,1.2,block);s.outline(plan,1.2,l.eaves-1.8,red);s.outline(plan,l.eaves-.6,.6,cream,green)
- const flip=s.local(plan).reduce((a,p)=>a+p[1],0)>0?1:-1,at=v=>v*flip,street=-PI/2*flip,H=[7.4,at(7.5)]
- s.roof(13.4,at(7.4),14.8,14.6,l.eaves,l.ridge-l.eaves,green,0,5,red)
- for(let i=0;i<4;i++){const u=8.4+i*3;s.pane(u,at(0),1,street,2.2,3,'k',.18,glass,cream)}
- s.box(20,at(.25),0,1.9,.9,l.eaves+.7,block);s.pane(20,at(-.2),2.6,street,.35,1.2,'r',.12,glass,cream)
- for(let i=0;i<3;i++)s.pane(0,at(8+i*2.4),1.1,PI,1.6,2.8,'k',.15,glass,cream)
- // The two sides away from the street are walled up behind sheds, their windows are a guess.
- for(let i=0;i<3;i++)s.pane(21.1,at(3+i*4.2),1.2,0,1.8,2.7,'k',.15,glass,cream)
- for(let i=0;i<5;i++)s.pane(4+i*3.4,at(14.7),1.2,-street,1.8,2.7,'k',.15,glass,cream)
- const u=3.1,v=at(3.1)
- s.lathe(u,v,[[0,4.75],[l.plinth,4.6],[l.plinth,4.1]],block,4,PI/4);s.lathe(u,v,[[l.plinth,4.05],[l.brick-.7,4.05],[l.brick,4.35,cream]],red,4,PI/4)
- s.box(u,v,l.brick,6.1,6.1,.6,cream);s.box(u,v,l.brick+.6,5.8,5.8,l.chamber-l.brick-.6,timber);s.box(u,v,l.chamber-.35,6.2,6.2,.35,cream)
- s.lathe(u,v,[[l.chamber,4.35],[l.chamber+.6,4],[l.roof,1]],scale,4,PI/4)
- s.box(u,v,l.roof,1.2,1.2,.9,glass);s.lathe(u,v,[[l.roof+.9,1.1],[l.roof+1.5,.85],[l.roof+2.5,0]],scale,4,PI/4);s.box(u,v,l.roof+2.3,.07,.07,l.spire-l.roof-2.3,iron)
+ const s=new Solid(-1988.7,-293.2,1.908),l=L(24068),block=0xc9b27c,red=0xb5583a,timber=0x7d5638,scale=0x8f3b30,green=0x5f9a92,cream=0xe0cfa0
+ // u runs along the street from the tower, v from the street into the plot. The lean-to
+ // on the south side is later and stays out.
+ const flip=s.local(plan).reduce((a,p)=>a+p[1],0)>0?1:-1,at=v=>v*flip,street=-PI/2*flip,H=[29.3,15.7,34.8,16]
+ const walls=[[0,0],[H[0],0],[H[0],H[2]],[H[1],H[2]],[H[1],H[3]],[0,H[3]]].flatMap(([u,v])=>{const [x,,z]=s.at([u,0,at(v)]);return [x,z]})
+ s.outline(walls,0,1.7,block);s.outline(walls,1.7,l.eaves-2.5,red);s.outline(walls,l.eaves-.8,.8,cream,green)
+ s.roof(11.25,at(8),22.5,16.4,l.eaves,l.ridge-l.eaves,green,6,0,red)
+ s.roof(22.5,at(17.4),34.8,14,l.eaves,l.ridge-l.eaves,green,flip>0?7:0,flip>0?0:7,red,true)
+ for(let i=0;i<4;i++)s.pane(11.2+i*4.15,at(0),1.4,street,3,4.1,'k',.2,glass,cream)
+ s.box(28,at(.35),0,2.6,1.2,l.eaves+1,block);s.pane(28,at(-.25),3.6,street,.5,1.7,'r',.15,glass,cream)
+ for(let i=0;i<3;i++)s.pane(18.6+i*3.9,at(H[2]),1.5,-street,2.2,3.9,'k',.2,glass,cream)
+ // The sides away from the street and the river are walled up behind sheds, their windows are a guess.
+ for(let i=0;i<2;i++)s.pane(0,at(10.8+i*3.2),1.5,PI,2.2,3.7,'k',.2,glass,cream)
+ for(let i=0;i<6;i++)s.pane(H[0],at(4.4+i*5.2),1.6,0,2.3,3.6,'k',.2,glass,cream)
+ for(let i=0;i<3;i++)s.pane(H[1],at(20+i*5.2),1.6,PI,2.3,3.6,'k',.2,glass,cream)
+ for(let i=0;i<3;i++)s.pane(3+i*4.6,at(H[3]),1.6,-street,2.3,3.6,'k',.2,glass,cream)
+ const u=4.3,v=at(4.3)
+ s.lathe(u,v,[[0,6.6],[l.plinth,6.4],[l.plinth,5.7]],block,4,PI/4);s.lathe(u,v,[[l.plinth,5.6],[l.brick-1,5.6],[l.brick,6,cream]],red,4,PI/4)
+ s.box(u,v,l.brick,8.4,8.4,.8,cream);s.box(u,v,l.brick+.8,8,8,l.chamber-l.brick-.8,timber);s.box(u,v,l.chamber-.5,8.6,8.6,.5,cream)
+ s.lathe(u,v,[[l.chamber,6],[l.chamber+.8,5.5],[l.roof,1.4]],scale,4,PI/4)
+ s.box(u,v,l.roof,1.7,1.7,1.2,glass);s.lathe(u,v,[[l.roof+1.2,1.5],[l.roof+2,1.2],[l.roof+3.4,0]],scale,4,PI/4);s.box(u,v,l.roof+3.2,.09,.09,l.spire-l.roof-3.2,iron)
  for(const t of four){
   const c=Math.round(cos(t)),d=Math.round(sin(t)),f=k=>[u+k*c,v+k*d]
   // The bay window of the timber storey, on a keel below.
-  s.box(...f(2.95),l.brick+.3,c?.9:3.2,c?3.2:.9,l.chamber-l.brick-.9,timber);s.row(...f(3.42),l.brick+1.5,t,3,.85,.6,1.8,'',.08,glass,cream);s.box(...f(3),l.chamber-.7,c?1.2:3.6,c?3.6:1.2,.18,scale)
-  for(const [o,y] of [[-.75,8.2],[0,8.6],[.75,9]])s.pane(u+2.88*c-o*d,v+2.88*d+o*c,y,t,.42,2.3,'r',.14,glass,block)
-  s.row(...f(3.32),1.7,t,3,1.35,.8,1.5,'',0);s.pane(...f(3.25),l.plinth-.9,t,.9,1.1,'f',.3,glass,cream)
+  s.box(...f(4.1),l.brick+.4,c?1.2:4.4,c?4.4:1.2,l.chamber-l.brick-1.2,timber);s.row(...f(4.73),l.brick+2.1,t,3,1.2,.8,2.5,'',.1,glass,cream);s.box(...f(4.15),l.chamber-.95,c?1.7:5,c?5:1.7,.25,scale)
+  for(const [o,y] of [[-1.04,11.4],[0,11.9],[1.04,12.5]])s.pane(u+3.99*c-o*d,v+3.99*d+o*c,y,t,.6,3.2,'r',.18,glass,block)
+  s.row(...f(4.6),2.4,t,3,1.9,1.1,2.1,'',0);s.pane(...f(4.5),l.plinth-1.25,t,1.25,1.5,'f',.4,glass,cream)
  }
  return s
 }
