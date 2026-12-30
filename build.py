@@ -25,6 +25,7 @@ def store(data,name):
  return json.dumps(ns)
 if __name__=='__main__':
  (dst/'data').mkdir(exist_ok=True)
+ subprocess.run(['node','register/register.mjs',str(dst)],check=True)
  (dst/'img').mkdir(exist_ok=True)
  def data_files(name):
   return sorted((dst/'data').glob(name+'*.bin'),key=lambda f:int(f.stem[len(name):]))
@@ -78,7 +79,7 @@ if __name__=='__main__':
  (dst/'.nojekyll').write_text('')
  (dst/'licenses.txt').write_text('\n\n'.join(f.read_text() for f in sorted((s/'fonts').glob('*.txt'))))
  for f in (dst/'data').glob('*.bin'):
-  if 'data/'+f.name not in geo+books:f.unlink()
+  if f.name!='houses.bin' and 'data/'+f.name not in geo+books:f.unlink()
  print(len(stories),'stories,',len(rows),'archive records,',len(library['photos']),'images')
  subprocess.run(['node','locales/build.mjs',str(dst)],check=True)
  subprocess.run(['python3','src/nansen/build.py',str(dst)],check=True)

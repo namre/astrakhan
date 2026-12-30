@@ -1,0 +1,12 @@
+{
+ "source": "https://how-old-is-this.house",
+ "dataset": "https://kontikimaps.ru/how-old/cities250/datasets?p=cities250",
+ "version": "2023-11-18",
+ "license": "ODbL 1.0",
+ "changes": "Rows of Astrakhan with at least one parameter. Outlines replaced by a point and by the matching contours, see import.py",
+ "features": 44658,
+ "records": 40256,
+ "contours": 30070,
+ "geometry": "2c3edebc240093f3",
+ "sha256": "fd0a8ed7441954ea7d5738f1a360a756fd5986efbe293ac96bcbb7b281a982fe"
+}

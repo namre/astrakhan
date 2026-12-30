@@ -151,6 +151,16 @@ export function exclusion(lines){
   return false
  }
 }
+// Houses that a frame or a platform of the line can meet, see facadeDistance and
+// clear. The whole city is ten times longer than this list.
+export function near(line,buildings){
+ const cells=new Set(),cell=v=>Math.floor(v/215)
+ for(const p of line.parts)for(let i=0,n=Math.ceil(p.len/100);i<=n;i++){
+  const u=cell(p.x+(p.X-p.x)*i/n),v=cell(p.z+(p.Z-p.z)*i/n)
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)cells.add((u+a)*8192+v+b)
+ }
+ return buildings.filter(b=>cells.has(cell(b.a[0])*8192+cell(b.a[1])))
+}
 // Intersect the actual street normal with the displayed building footprints.
 // Where there is no wall at suspension height, leave a free-standing pole.
 function facadeDistance(buildings,p,side){

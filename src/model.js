@@ -15,7 +15,8 @@ import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
 import {realSchool} from './streetViews'
 import {station} from './rail'
-import {network,layTrack,exclusion} from './railway'
+import {network,layTrack,exclusion,near} from './railway'
+import {occupied} from './satellite'
 import {sites} from './temples'
 import {formOf} from './dated'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
@@ -140,6 +141,7 @@ class Batch{
  }
 }
 let M=new Batch()
+const scrap=new Batch(3000)
 function box(x,z,y,w,d,h,k,a=0){
  const u=w/2*cos(a),v=w/2*sin(a),s=-d/2*sin(a),t=d/2*cos(a)
  const b=[[x-u-s,y,z-v-t],[x+u-s,y,z+v-t],[x+u+s,y,z+v+t],[x-u+s,y,z-v+t]],top=b.map(([x,y,z])=>[x,y+h,z])
@@ -853,7 +855,11 @@ export function buildScene(canvas,D){
   const radius=({1558:360,1636:820,1670:1040,1710:1350,1793:1840,1858:2220,1912:3020,1925:3580,1975:5270})[year]||(year<1636?620:year<1670?950:year<1858?2070:year<1912?2700:year<2000?6050:9700)
   function land(x,z){return Math.hypot(x-125,z-50)<radius&&!(year<1817&&z<(-.67*x-116))&&!(year<1710&&z>342)}
   const roads=roadsAt(year,D)
-  const lines=network(year,route),onTrack=exclusion(lines)
+  const lines=network(year,route),track=exclusion(lines)
+  const buildings=buildingsAt(year,D,roads)
+  // Houses beyond the plans and photographs are new to the street scenes of 1975-2010.
+  const housed=year>=1975&&year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'))
+  const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   life.set(year,land,radius,roads,lines,onTrack)
   if(year<1817){
    if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
@@ -897,9 +903,8 @@ export function buildScene(canvas,D){
     quay(period,line,wood,year>=1838&&year<=1864)
   }
   // Rails are part of the city. They remain visible in map mode and when movement is paused.
-  const buildings=buildingsAt(year,D,roads)
   for(const line of lines){
-   const chunks=[]
+   const chunks=[],along=near(line,buildings)
    const batch=d=>chunks[Math.floor(d/280)]??=new Kit(city,true)
    layTrack(batch,line,(p,w,bed,y)=>{
     const tone=surfaceAt(line,p.at)??(bed?0x998570:year<1926?0xa38b70:year<1966?0x998775:0x807b76)
@@ -911,8 +916,8 @@ export function buildScene(canvas,D){
       k.box(c.x+sin(c.a)*dz,c.y-.059,c.z+cos(c.a)*dz,.21,.036,2.29,0x684d3c,0,c.a)
      }
     }
-   },buildings)
-   if(line.row.anchors&&!line.row.staticOnly)addPlatforms(period,line,buildings)
+   },along)
+   if(line.row.anchors&&!line.row.staticOnly)addPlatforms(period,line,along)
    for(const chunk of chunks)if(chunk){
     chunk.end()
     for(const obj of Object.values(chunk.parts)){obj.computeBoundingSphere();obj.frustumCulled=true}
@@ -982,10 +987,17 @@ export function buildScene(canvas,D){
   M=new Batch(year<1975?480000:2700000)
   const trees=[[0x294e39,0x4b783d],[0x587539,0x899f42],[0x526132,0x798c39],[0x3c613e,0x5d8052],[0x678442,0x91a446],[0x74863d,0xc0ad40]]
   function tree(x,z,size){
-   if(onTrack(x,z,1.65)||restored(x,z)||year<1900&&lineDistance(x,z,core)<32)return
+   if(track(x,z,1.65)||restored(x,z)||year<1900&&lineDistance(x,z,core)<32)return
    if(z<-360&&z>-460&&x>-156&&x<-75&&Math.abs((z+324)*.807-(x+3)*.59)<6)return
    let [lo,hi]=choose(trees),h=size||5+rand()*7,w=h*(.24+rand()*.21)
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
+   // Draw it all the same, so the other trees keep their size and place.
+   const kept=M
+   if(housed&&housed(x,z,.3+w*.4)){M=scrap;M.n=0}
+   trunk(x,z,h,w,lo,hi)
+   M=kept
+  }
+  function trunk(x,z,h,w,lo,hi){
    cyl(x,z,0,.24,h*.51,0x564738,5)
    if(z<-2140&&x>880&&x<1540){
     lathe(x,z,0,[[h*.29,.22],[h*.38,w*.415],[h*.55,w*.624,hi],[h*.797,w*.45,hi],[h*.94,w*.265,hi],[h,.052,hi]],lo,7,rand(),.87)

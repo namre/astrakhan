@@ -1,4 +1,4 @@
-import {PI,TAU,sin,cos,mod,cream,gold,black,leather,sides} from './kit'
+import {PI,TAU,sin,cos,mod,cream,gold,black,leather,sides,hash} from './kit'
 import {person,handOf} from './people'
 import {wheel} from './vehicles'
 // Gait: stride in metres, share of the stride a foot is planted, lag of the fore
@@ -238,6 +238,14 @@ const loads={
   k.part('r',-.546,2,0,1.71,.122,1.28,leather)
   for(let s of sides){k.box(-.54,1.544,.607*s,1.339,.663,.033,gold);k.box(-.54,1.544,.631*s,1.23,.579,.035,0x43505c)}
  },
+ // An open droshky: a low padded seat, a rail behind it, guards over the wheels.
+ // Two in three carry a passenger. The shape is условно: no drawing of a local one found.
+ droshky(k,id,y,t){
+  k.box(-.87,1.09,0,.62,.36,1.02,0x3a2f2a);k.box(-.87,1.29,0,.64,.07,1.04,0x6a3f36)
+  k.box(-1.2,1.43,0,.07,.36,1.04,0x6a3f36,.14)
+  for(let s of sides){k.box(-1.02,1.03,.7*s,1.02,.035,.2,0x3a2f2a);k.rod([-.92,1.38,.5*s],[-1.2,1.52,.5*s],.04,leather,'b')}
+  if(hash(id*2.3+5)<2/3){k.push(-.84,.905,0,0,.96);person(k,id*7+1,y,t,null,'sit');k.pop()}
+ },
  // The water carrier's cask lies along the cart, with a bung and a tap.
  barrel(k){
   k.part('c',-.5,1.33,0,.98,1.5,.98,0x9a6a3c,PI/2)
@@ -269,7 +277,7 @@ export function cart(k,id,y,t,path,cargo=true,harness=true,{animal:type='horse',
   if(!harness)k.box(1.84,.92,s*.55,2.583,.081,.072,wood)
   for(let a of [-1.02,.64])wheel(k,a,.474,s*.687,.475,path/.475,true)
  }
- loads[load](k)
+ loads[load](k,id,y,t)
  k.box(.673,1.051,0,.4,.455,.956,leather)
  k.box(1.12,.865,0,.34,.05,.9,wood)
  if(!harness)return

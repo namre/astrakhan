@@ -60,7 +60,7 @@ const wardrobe={
 // pose: 'load' a sack on the back, walks with steps, stands with null. 'stand' at ease,
 //  'talk' one hand slowly moving: both with steps null. The other poses work with roles too.
 // cart(k,id,y,t,path,cargo,harness,{animal,driver,load}) in animals.js:
-//  animal 'horse' 'camel' 'bull'; driver is a role; load 'sacks' 'barrel' 'carriage' 'bales' 'melons'.
+//  animal 'horse' 'camel' 'bull'; driver is a role; load 'sacks' 'barrel' 'carriage' 'droshky' 'bales' 'melons'.
 //
 // Fields override the wardrobe of 1860. looks: whole outfits, one picked by id.
 // men: null is a bare chest. belt, band: sash and hat band. dye: beard colour.

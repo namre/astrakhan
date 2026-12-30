@@ -17,6 +17,16 @@ const dogYears=[
  {from:1975,to:Infinity,stray:false,every:19}
 ]
 
+// Horse carts by year and street. Cabmen are first counted in 1809, their streets are
+// not named: the main streets, the bazaar and the way to the piers are условно.
+// From 1975 cars use every street. No street means no carts.
+const cartYears=[
+ {from:1809,to:1861,streets:['Соборная','Никольская','Екатерининская','Полицейская','Белогородская','Индийская','Адмиралтейская']},
+ {from:1862,to:1924,streets:['Соборная','Никольская','Екатерининская','Полицейская','Большие Исады']},
+ {from:1925,to:1925,streets:['Никольская','Екатерининская','Полицейская','Большие Исады']}
+]
+export function hasCarts(year,street){return cartYears.some(c=>year>=c.from&&year<=c.to&&c.streets.includes(street))}
+
 // The city is stationary between camera moves. Keep both its colour and its depth
 // so people, animals and vehicles can pass behind buildings without redrawing them.
 export function streets(rend,D,sky,water){
@@ -42,8 +52,7 @@ export function streets(rend,D,sky,water){
     if(len<(w<6?28:40))continue
     let az=Math.atan2(-dz,dx),central=x===225&&z===41&&dx===210
     let rail=((y===1985||y===1987)&&isQuayStreet(a,D))||(y>=1975&&!!street)||onTrack(x+dx*.5,z+dz*.5,1.5)
-    let vehicle=y>=1975||y>=1862&&y<=1925&&['Соборная','Никольская','Екатерининская','Полицейская','Большие Исады'].includes(street)
-    if(y===1925&&street==='Соборная')vehicle=false
+    const vehicle=y>=1975||hasCarts(y,street)
     roads.push({vehicle,x,z,len,dx:dx/len,dz:dz/len,az,w:w*(y<1817?.52:1),walk:w<6||surface==="wood",rail,central,seed:roads.length+1,street})
    }
   }

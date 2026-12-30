@@ -1,0 +1,58 @@
+// What is known about a house, field by field, each with its source. The only place
+// that sets the order of evidence. register/ holds the data, README.md explains it.
+import H from './houses.json'
+import A from './atlas.json'
+import {temples} from './dated'
+import {nikSites} from './nikolskayaLots'
+import {frontViews} from './stops'
+import {firstBuilt,TOWER} from './satellite'
+// Documented address dates. Preserve the same OSM footprint after each debut.
+// Khlebnikov family (Poliakov building), Janumov estate and Babushkina 62.
+export const homes=new Map([[3618,1909],[16536,1885],[3673,1919]])
+export const recordByIndex=new Map(A.houses.map(a=>[a[0],a]))
+const base=Object.fromEntries(Object.entries(H.base).map(([k,t])=>[k,t.split('\t')]))
+// The fields that only a card shows come later, from data/houses.bin.
+export const addFields=more=>{for(const k in more)base[k]=more[k].split('\t')}
+const ownYear=i=>i===3576?1909:homes.get(i)||temples.get(i)?.from||recordByIndex.get(i)?.[3]
+// A year is a number, or "<1917" for a house built before 1917.
+const dated=(v,by,source)=>String(v)[0]==='<'?{state:'before',value:+v.slice(1),by,source}:{state:'known',value:+v,by,source}
+const corrected=(i,k)=>H.corrected[i]?.[k]
+// Order of evidence for the year, the first one that says something wins:
+// 1. project    our catalogue, temples and address dates, for every year on the scale
+// 2. correction register/corrections.json, likewise. A null there drops 3 and 6
+// 3. osm        start_date in OpenStreetMap, likewise
+// 4. scene      Nikolskaya street, drawn by dated scenes, no single year
+// 5. photo      houses seen on a dated photograph, no year either
+// 6. dataset    how-old-is-this.house, used from 1975 on
+// 7. satellite  the place was built up by then, used in 1985-2010
+// States: known, before (this year), scene, place (not the house), unknown.
+// In one view a photograph or an old plan may still outweigh 6, see layers.js.
+let along
+function findYear(i,D){
+ const own=ownYear(i);if(own)return {state:'known',value:own,by:'project'}
+ const [fix,source]=corrected(i,'year')||[]
+ if(fix)return dated(fix,'correction',source)
+ if(fix!==null&&D.b[i][1])return {state:'known',value:D.b[i][1],by:'osm',source:'https://www.openstreetmap.org/copyright'}
+ if((along??=new Set(nikSites(2026,D).map(b=>b.key))).has(i))return {state:'scene',by:'scene'}
+ if(frontViews.has(i))return {state:'scene',by:'photo'}
+ if(fix!==null&&base.year[i])return dated(base.year[i],'dataset',H.source)
+ const place=firstBuilt(i)
+ return place<Infinity&&D.b[i][0]<TOWER?{state:'place',value:place,by:'satellite',source:'https://geoservice.dlr.de/web/datasets/wsf_evo'}:{state:'unknown'}
+}
+let years,yearsIn
+export function yearOf(i,D){
+ if(yearsIn!==D){yearsIn=D;years=[]}
+ return years[i]??=findYear(i,D)
+}
+export const correctedYears=Object.keys(H.corrected).filter(i=>H.corrected[i].year?.[0]).map(Number)
+// Every field: {year:{state,value,by,source}, floors:{state,value,by,source}, …}
+export function house(i,D){
+ const all={year:yearOf(i,D)}
+ for(const k in H.fields)if(k!=='year'){
+  const type=H.fields[k].type,[value,source]=corrected(i,k)||[base[k]?.[i]||null,H.source]
+  all[k]=value===null?{state:'unknown'}:{state:'known',value:type==='integer'?+value:value,by:corrected(i,k)?'correction':'dataset',source}
+ }
+ return all
+}
+// Names of the fields for the card, in both languages.
+export const fields=H.fields

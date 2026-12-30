@@ -1,0 +1,14 @@
+{
+ "license": "ODbL 1.0",
+ "houses": [
+  {
+   "at": [48.04015, 46.34285],
+   "address": "улица Епишина 38",
+   "set": {
+    "year": {"value": 1964, "source": "https://example.org/house-passport", "note": "Invented for the tests and the README, not a fact"},
+    "floors": {"value": null, "source": "Invented for the tests"},
+    "material": {"value": "brick", "source": "Invented for the tests"}
+   }
+  }
+ ]
+}
