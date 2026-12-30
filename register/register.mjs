@@ -85,12 +85,16 @@ export function readCorrections({schema:{fields},corrections,D,skip}){
    if(!f){field('is not in schema.json. Known: '+Object.keys(fields).filter(k=>!fields[k].baseOnly).join(', '));continue}
    if(f.baseOnly)field('only keeps what the dataset says, correct another field')
    if(!v||typeof v!=='object'){field('must be {"value": …, "source": "…"}');continue}
-   for(const x in v)if(!['value','source','note'].includes(x))field('has an unknown key "'+x+'"')
+   for(const x in v)if(!['value','source','checked','note'].includes(x))field('has an unknown key "'+x+'"')
    const c=v.value===undefined?'has no "value"':v.value===null?'':complaint(f,v.value)
    if(c)field(c+(v.value===undefined?'':', not '+JSON.stringify(v.value)))
    if(typeof v.source!=='string'||!v.source.trim())field('has no "source"')
+   if(!/^\d{4}-\d\d-\d\d$/.test(v.checked)||isNaN(Date.parse(v.checked)))field('needs "checked", the date the source was last opened, as 2026-12-30')
    if(v.note!==undefined&&typeof v.note!=='string')field('has a "note" that is not text')
   }
+  const life=k=>h.set?.[k]?.value
+  if(life('status')==='construction'&&(life('year')||life('demolished')))say(', field "status" is "construction", so "year" and "demolished" must wait')
+  if(life('demolished')&&Number.isInteger(life('year'))&&life('demolished')<life('year'))say(', field "demolished" is earlier than "year"')
   if(!Array.isArray(h.at)||h.at.length!==2||!h.at.every(Number.isFinite)){say(', field "at" must be [longitude, latitude]');continue}
   const hit=contoursAt(D,skip,local(h.at))
   if(hit.length!==1){say(', field "at" lies in '+(hit.length?hit.length+' overlapping contours':'no contour of the map')+'. Take the point from: node register/register.mjs find '+(h.address||'ADDRESS'));continue}
@@ -111,7 +115,7 @@ export function builtIn({year,yearText},height){
 // fields. `more` is docs/data/houses.bin: the fields only a card shows.
 export function compile(F){
  const {schema:{fields},meta,D}=F,pick=(k,...x)=>Object.fromEntries(x.map(n=>[n,fields[k][n]]).filter(([,v])=>v))
- const shown=Object.keys(fields).filter(k=>k==='year'||fields[k].card||fields[k].link)
+ const shown=Object.keys(fields).filter(k=>['year','status','demolished'].includes(k)||fields[k].card||fields[k].link)
  // Names that only say what kind of house it is, or repeat the address.
  const plain=(f,v)=>f.generic?.includes(v)||!!f.genericPattern&&RegExp(f.genericPattern).test(v)
  const table=Object.fromEntries(shown.filter(k=>fields[k].column).map(k=>[k,Array(D.b.length).fill('')]))
@@ -123,7 +127,7 @@ export function compile(F){
  if(wrong.length)throw Error(wrong.join('\n'))
  const corrected={}
  for(const [i,h] of found){
-  const own=Object.entries(h.set).filter(([k])=>shown.includes(k)).map(([k,{value,source}])=>[k,[value,source]])
+  const own=Object.entries(h.set).filter(([k])=>shown.includes(k)).map(([k,{value,source,checked}])=>[k,k==='status'?[value,source,checked]:[value,source]])
   if(own.length)corrected[i]=Object.fromEntries(own)
  }
  const cells=Object.fromEntries(Object.entries(table).map(([k,c])=>[k,c.join('\t').trimEnd()])),{year,...more}=cells

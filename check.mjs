@@ -963,6 +963,35 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({eras:9,gait:'planted'})
 }
 
+// What the corrections say about the last years, against the plain dataset.
+function recentChanges(found,{pin,buildingsAt:plain,inner}){
+ const osm=json('register/osm.json'),real=load('layers'),{stageAt}=load('register'),now=new Map(real.buildingsAt(2026,D).map(b=>[b.key,b]))
+ assert.equal(osm.geometry,pin,'run register/osm.py again')
+ const value=(h,k)=>h.set[k]?.value,sites=[...found].filter(([,h])=>value(h,'status')==='construction').map(([i])=>i)
+ // A site in OpenStreetMap is either a correction or known to be finished. 10553 has a
+ // year there as well, so it stays a house.
+ for(const [i,o] of Object.entries(osm.contours))if(o.construction&&+i!==10553)assert(found.get(+i)?.set.status,'corrections.json: contour '+i+' is a building site in '+o.id+', give it a "status"')
+ for(const i of sites){
+  assert(osm.contours[i]?.construction,'corrections.json: record ('+found.get(i).address+'), field "status": OpenStreetMap no longer calls it a building site')
+  assert.deepEqual([now.get(i).kind,now.get(i).h],['site',2.1])
+ }
+ assert.equal([...now.values()].filter(b=>b.kind==='site').length,sites.length)
+ // Every year: nothing before its time, nothing after its end, all else untouched.
+ for(const y of [1896,1925,1957,1975,1985,2007,2011,2023,2026]){
+  const lots=real.buildingsAt(y,D),before=new Map(plain(y,D).map(b=>[b.key,b])),keys=new Set(lots.map(b=>b.key))
+  for(const [i,h] of found){
+   const from=value(h,'year'),end=value(h,'demolished')
+   if(Number.isInteger(from)&&y<from||sites.includes(i)&&y<2026)assert(!keys.has(i)||lots.find(b=>b.key===i).kind==='context','too early '+h.address+' '+y)
+   if(end)assert.equal(keys.has(i),before.has(i)&&y<end,h.address+' '+y)
+   if(Number.isInteger(from)&&y>=from)assert(keys.has(i),'missing '+h.address+' '+y)
+  }
+  for(const b of lots)if(b.key>=0&&!found.has(b.key))assert.deepEqual(b,before.get(b.key),y+' '+b.key)
+  // An assumed mass may return where a later tower no longer stands.
+  for(const k of before.keys())assert(keys.has(k)||found.has(k),y+' lost '+k)
+ }
+ for(const [i,h] of found)if(value(h,'demolished'))assert.equal(stageAt(i,2026,D),'demolished')
+ console.log({corrections:found.size,sites:sites.length})
+}
 // From 1975 on houses follow the years of how-old-is-this.house, and the undated
 // ones in 1985-2010 the satellite class of their place.
 {
@@ -1093,7 +1122,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   G.schema.fields.material={type:'enum',values:{brick:{ru:'кирпич',en:'brick'}},card:{ru:'Стены',en:'Walls'}}
   assert.deepEqual([register.checkSchema(G.schema),register.readCorrections(G).wrong],[[],[]])
   const [good]=example.houses,change=(k,v)=>{const h=copy(good);h.set[k]=v;return [h]},source='x'
-  for(const [bad,text] of [[change('year',{value:1964}),/record 1 .*field "year" has no "source"/],[change('year',{value:'60s',source}),/field "year" must be a whole number or "<1917"/],[change('year',{value:3000,source}),/must be between 1550 and 2035, not 3000/],[change('material',{value:'straw',source}),/field "material" must be one of: brick/],[change('floors',{value:2,source,by:'me'}),/unknown key "by"/],[change('heritage',{value:'no',source}),/must be a link/],[change('yearText',{value:'1964',source}),/correct another field/],
+  for(const [bad,text] of [[change('year',{value:1964}),/record 1 .*field "year" has no "source"/],[change('year',{value:1964,source}),/field "year" needs "checked"/],[change('status',{value:'construction',source}),/so "year" and "demolished" must wait/],[change('demolished',{value:1950,source}),/"demolished" is earlier than "year"/],[change('year',{value:'60s',source}),/field "year" must be a whole number or "<1917"/],[change('year',{value:3000,source}),/must be between 1550 and 2035, not 3000/],[change('material',{value:'straw',source}),/field "material" must be one of: brick/],[change('floors',{value:2,source,by:'me'}),/unknown key "by"/],[change('heritage',{value:'no',source}),/must be a link/],[change('yearText',{value:'1964',source}),/correct another field/],
    [[{...good,at:[48.5,46.1]}],/record 1 .*field "at" lies in no contour/],[[{...good,at:[46.3,48]}],/no contour/],[[{...good,at:0}],/field "at" must be/],[[good,good],/record 2 .*same house as an earlier record/],[[{...good,set:{}}],/field "set" is empty/],[[{at:good.at,set:good.set}],/field "address" is missing/]])assert.match(wrong(bad),text)
   assert.match(register.checkBase({...F,tsv:F.tsv.replace('Епишина','Епишинa')})[0],/edited by hand/)
   assert.match(register.checkSchema({fields:{a:{type:'colour'}}})[0],/field "a" has the type "colour"/)
@@ -1110,6 +1139,11 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   // Our catalogue wins over a correction, a correction over OpenStreetMap, null over the dataset.
   const osm=D.b.findIndex((b,i)=>b[1]&&!own0(i)&&!A.skip.includes(i)),[old]=A.houses[0],other=load('register',{...houses,corrected:{[osm]:{year:['<1900','x']},[old]:{year:[2000,'x']},[id]:{year:[null,'x']}}}).yearOf
   assert.deepEqual([osm,old,id].map(i=>other(i,D)).map(r=>[r.state,r.value,r.by]),[['before',1900,'correction'],['known',A.houses[0][3],'project'],D.b[id][0]<TOWER&&classes[id]<Infinity?['place',classes[id],'satellite']:['unknown',undefined,undefined]])
+  // The life of a house: site, standing, gone. Nothing of it reaches the years before.
+  const life=load('layers',{...houses,corrected:{[id]:{status:['construction','x','2026-12-29']},[id+1]:{}}}),torn=load('layers',{...houses,corrected:{[id]:{demolished:[2007,'x']}}})
+  const show=(L,y)=>L.buildingsAt(y,D).find(b=>b.key===id)
+  assert.deepEqual([1957,1975,1985,2007,2011,2023,2026].map(y=>show(life,y)?.kind||''),['','','','','','','site'])
+  assert.deepEqual([1975,1985,2006,2007,2026].map(y=>show(torn,y)?.kind||''),['','dated','dated','',''])
   // Without the example everything comes from the base.
   const plain=load('register',bare);plain.addFields(ready.more)
   assert(!/жилой дом\t|\tбул\. Победы/i.test(ready.more.name))
@@ -1117,6 +1151,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   // What a correction cannot change here: these years and scenes have their own file.
   for(const [i,h] of register.readCorrections(F).found)assert(!h.set.year||!own0(i),'corrections.json: record ('+h.address+'), field "year" is already set in src/atlas.json, src/dated.js, src/register.js or src/nikolskayaLots.js, change it there')
  }
+ recentChanges(register.readCorrections(F).found,{pin,buildingsAt,inner})
  // HOITH=extract.json.gz,extra.json.gz npm test also repeats the import.
  if(process.env.HOITH){
   const dir=fs.mkdtempSync(require('node:os').tmpdir()+'/register-')

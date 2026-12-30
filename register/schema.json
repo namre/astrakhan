@@ -1,6 +1,8 @@
 {
  "fields": {
   "year": {"type": "year", "min": 1550, "max": 2035, "column": "r_year_int"},
+  "demolished": {"type": "integer", "min": 1917, "max": 2035},
+  "status": {"type": "enum", "values": {"built": {"ru": "построен", "en": "built"}, "construction": {"ru": "строится", "en": "under construction"}}},
   "yearText": {"type": "text", "column": "r_years_str", "baseOnly": true},
   "floors": {"type": "integer", "min": 1, "max": 60, "column": "r_floors"},
   "flats": {"type": "integer", "min": 1, "max": 1500, "column": "livingQuarters"},

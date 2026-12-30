@@ -25,12 +25,14 @@ const corrected=(i,k)=>H.corrected[i]?.[k]
 // 5. photo      houses seen on a dated photograph, no year either
 // 6. dataset    how-old-is-this.house, used from 1975 on
 // 7. satellite  the place was built up by then, used in 1985-2010
-// States: known, before (this year), scene, place (not the house), unknown.
+// States: known, before (this year), construction (since the source was checked),
+// scene, place (not the house), unknown.
 // In one view a photograph or an old plan may still outweigh 6, see layers.js.
 let along
 function findYear(i,D){
  const own=ownYear(i);if(own)return {state:'known',value:own,by:'project'}
- const [fix,source]=corrected(i,'year')||[]
+ const [fix,source]=corrected(i,'year')||[],[status,site,checked]=corrected(i,'status')||[]
+ if(status==='construction')return {state:'construction',value:+checked.slice(0,4),by:'correction',source:site}
  if(fix)return dated(fix,'correction',source)
  if(fix!==null&&D.b[i][1])return {state:'known',value:D.b[i][1],by:'osm',source:'https://www.openstreetmap.org/copyright'}
  if((along??=new Set(nikSites(2026,D).map(b=>b.key))).has(i))return {state:'scene',by:'scene'}
@@ -44,12 +46,27 @@ export function yearOf(i,D){
  if(yearsIn!==D){yearsIn=D;years=[]}
  return years[i]??=findYear(i,D)
 }
-export const correctedYears=Object.keys(H.corrected).filter(i=>H.corrected[i].year?.[0]).map(Number)
+// The life of a house, the only place that decides what a year shows.
+//   absent        the year is before it was built, or before a site was seen
+//   construction  a building site
+//   standing
+//   demolished    from the year in which it was gone
+//   undated       photographs, plans and the satellite class decide, see layers.js
+export function stageAt(i,year,D){
+ const {state,value}=yearOf(i,D),end=corrected(i,'demolished')?.[0]
+ if(end&&year>=end)return 'demolished'
+ if(!value||state==='place')return 'undated'
+ return year<value?'absent':state==='construction'?state:'standing'
+}
+// Contours whose life our corrections change.
+export const correctedLives=Object.keys(H.corrected).filter(i=>['year','status','demolished'].some(k=>H.corrected[i][k]?.[0])).map(Number)
 // Every field: {year:{state,value,by,source}, floors:{state,value,by,source}, …}
 export function house(i,D){
- const all={year:yearOf(i,D)}
+ const all={year:yearOf(i,D)},{state,value:from,by}=all.year
+ // The dataset knows the houses of early 2022, not a later one in their place.
+ const apart=by==='correction'&&(state==='construction'||from>2022)
  for(const k in H.fields)if(k!=='year'){
-  const type=H.fields[k].type,[value,source]=corrected(i,k)||[base[k]?.[i]||null,H.source]
+  const type=H.fields[k].type,[value,source]=corrected(i,k)||[!apart&&base[k]?.[i]||null,H.source]
   all[k]=value===null?{state:'unknown'}:{state:'known',value:type==='integer'?+value:value,by:corrected(i,k)?'correction':'dataset',source}
  }
  return all
