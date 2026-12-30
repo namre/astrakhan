@@ -720,7 +720,10 @@ if(part(4)){
 // Both renderers must follow the same dated openings, including the missing
 // bell tower and the interruption of the southern wall before the 1840s.
 if(part(4)){
- const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
+ const {kremlin,waterTower}=load('model'),F=load('fortifications'),T=require('three')
+ // The water tower stands inside the wall in the years of its photographs, 1926-1962.
+ assert(F.inside(waterTower.x,waterTower.z,F.core)&&F.lineDistance(waterTower.x,waterTower.z,F.core)>6)
+ assert.deepEqual([waterTower.from,waterTower.to],[1926,1962])
  const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
  const expected=new Map([[1744,[16,0,0]],[1793,[0,12,4]],[1810,[0,8,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
@@ -1829,14 +1832,14 @@ if(part(4)){
 }
 if(part(3)){
  // Each game has a story to open it from and a file of its own in both languages.
- const {games,gameOf}=load('games'),{bazaar,nogai}=load('bazaar')
+ const {games,gameOf}=load('games'),{bazaar,nogai,plain}=load('bazaar')
  const files=fs.readdirSync('src/games').filter(f=>!['shell.js','stage.js'].includes(f)).sort()
  assert.deepEqual(files,Object.keys(games).map(id=>id+'.js').sort())
  for(const [id,game] of Object.entries(games)){
   assert(stories.some(s=>s.id===game.story)&&still.has(game.story)&&game.button,id)
   assert.equal(gameOf(game.story),id)
  }
- for(const [id,place] of [['alchiki',bazaar],['falconry',nogai]]){const s=stories.find(s=>s.id===id);assert.deepEqual([s.x,s.z],place)}
+ for(const [id,place] of [['alchiki',bazaar],['falconry',nogai],['coins',plain]]){const s=stories.find(s=>s.id===id);assert.deepEqual([s.x,s.z],place)}
  for(const root of ['docs/','docs/en/']){
   assert.deepEqual(fs.readdirSync(root+'games').sort(),files)
   const stamp=createHash('sha256');for(const f of files)stamp.update(fs.readFileSync(root+'games/'+f))
@@ -1871,6 +1874,11 @@ if(part(3)){
  })
  assert(chase[1]===24&&chase[0]>=18,'the falcon catches '+chase[0])
  assert(run('falcon',()=>{})[0]<12)
+ // A tap at the ring takes everything, taps at random miss a lot, and nothing comes by itself.
+ const ahead=g=>{const {next,speed}=g.look();return next&&[next.side,-next.z/speed]}
+ const neat=run('ride',g=>{const n=ahead(g);if(n&&n[1]<.26)g.lean(n[0])});assert.deepEqual(neat.slice(0,2),[24,24])
+ let beats=0;const wild=run('ride',g=>{if(++beats%50===0)g.lean(beats%100?1:-1)});assert(wild[0]<18,'random taps take '+wild[0])
+ assert.equal(run('ride',()=>{})[0],0)
  globalThis.matchMedia=media
  // The window of a game: loading may fail or be left, and only one game is open.
  const {gameRoom}=load('games')
