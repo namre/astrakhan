@@ -7,6 +7,7 @@ import {traffic,transportLane} from './mobility'
 import {excavate} from './dig'
 import {service} from './railway'
 import {pose} from './sharpness'
+import {stand} from './bridges'
 import * as T from 'three'
 import {Kit,person,animal,walkDog,car,cart,bird,PI,hash,mod} from './figures'
 
@@ -30,6 +31,7 @@ export function hasCarts(year,street){return cartYears.some(c=>year>=c.from&&yea
 // The city is stationary between camera moves. Keep both its colour and its depth
 // so people, animals and vehicles can pass behind buildings without redrawing them.
 export function streets(rend,D,sky,water){
+ let decks=null
  let tile=null,lastKey='',posed='',year=0,dark=false,roads=[],seconds=0,previous=0
  const base=new T.Scene(),using=new T.Camera()
  const flat=new T.ShaderMaterial({
@@ -42,21 +44,35 @@ export function streets(rend,D,sky,water){
  sun.position.set(-2,6,5);moving.add(ambient,sun)
  const k=new Kit(moving),size=new T.Vector2()
  let lines=[],onTrack
- function set(y,land,radius,routes,network,exclude){
-  lastKey='';year=y;roads=[];seconds=previous=0;around.list=null
-  lines=network;onTrack=exclude
+ function set(y,land,radius,routes,network,exclude,bridges){
+  lastKey=posed='';year=y;roads=[];seconds=previous=0;around.list=null
+  lines=network;onTrack=exclude;decks=bridges
   for(let [w,b,a,surface,street] of routes){
    if(b||w<3||year<1817&&!land(a[0],a[1])||year<1975&&Math.hypot(a[0],a[1])>radius*1.05)continue
    for(let j=2;j<a.length;j+=2){
     let x=a[j-2],z=a[j-1],dx=a[j]-x,dz=a[j+1]-z,len=Math.hypot(dx,dz)
-    if(len<(w<6?28:40))continue
+    if(len<(w<6?28:40)||stand(decks,x+dx*.5,z+dz*.5)>.3)continue
     let az=Math.atan2(-dz,dx),central=x===225&&z===41&&dx===210
     let rail=((y===1985||y===1987)&&isQuayStreet(a,D))||(y>=1975&&!!street)||onTrack(x+dx*.5,z+dz*.5,1.5)
     const vehicle=y>=1975||hasCarts(y,street)
     roads.push({vehicle,x,z,len,dx:dx/len,dz:dz/len,az,w:w*(y<1817?.52:1),walk:w<6||surface==="wood",rail,central,seed:roads.length+1,street})
    }
   }
-
+  // The bridges themselves, end to end, so nobody vanishes at a bend.
+  for(const d of decks.decks){
+   if(d.drawn||!d.lanes.length)continue
+   const n=d.x.length>>1,x=d.x[n],z=d.z[n],len=d.length,w=Math.max(d.lanes.at(-1)[1],-d.lanes[0][0])*2,street=d.name
+   const drive=d.lanes.length>1||w<6.8?d.lanes.flatMap(([a,b])=>b-a>=6.5?[a+(b-a)*.27,a+(b-a)*.73]:[(a+b)/2]):[-w*.217,w*.217]
+   if(year<1975&&Math.hypot(x,z)>radius*1.05)continue
+   roads.push({vehicle:d.form!=='foot'&&!d.people&&(y>=1975||hasCarts(y,street)),x,z,len,dx:1,dz:0,az:0,w,walk:w<6||d.form==='timber'&&!d.walk,rail:onTrack(x,z,1.5),seed:roads.length+1,street,deck:d,drive})
+  }
+ }
+ // Place on a deck, s along it and o to the right.
+ function along(d,s,o){
+  let lo=0,hi=d.s.length-1
+  while(lo+1<hi){const m=(lo+hi)>>1;if(d.s[m]<=s)lo=m;else hi=m}
+  const t=(s-d.s[lo])/(d.s[hi]-d.s[lo]),x=d.x[hi]-d.x[lo],z=d.z[hi]-d.z[lo],l=Math.hypot(x,z)
+  return {x:d.x[lo]+x*t-(d.nx[lo]*(t-1)-d.nx[hi]*t)*o,z:d.z[lo]+z*t-(d.nz[lo]*(t-1)-d.nz[hi]*t)*o,a:Math.atan2(-z,x),y:d.h[lo]+(d.h[hi]-d.h[lo])*t+(o<d.lanes[0][0]||o>d.lanes.at(-1)[1]?.15:.02),slope:Math.atan((d.h[hi]-d.h[lo])/l)}
  }
  // The figures step at the rate of a resting city, see tick() in app.js, while the
  // camera may turn faster than that. What was placed stays on the screen as long as
@@ -79,12 +95,23 @@ export function streets(rend,D,sky,water){
   return relevant.sort((a,b)=>a.near-b.near)
  }
  function distance(a,cx,cz){
+  if(a.deck){
+   const {x,z}=a.deck
+   let near=Infinity
+   for(let i=1;i<x.length;i++){
+    const X=x[i]-x[i-1],Z=z[i]-z[i-1],t=Math.max(0,Math.min(1,((cx-x[i-1])*X+(cz-z[i-1])*Z)/(X*X+Z*Z)))
+    near=Math.min(near,(x[i-1]+X*t-cx)**2+(z[i-1]+Z*t-cz)**2)
+   }
+   return near
+  }
   const u=Math.max(0,Math.min(a.len,(cx-a.x)*a.dx+(cz-a.z)*a.dz))
   return (a.x+a.dx*u-cx)**2+(a.z+a.dz*u-cz)**2
  }
  // Whether any place on the road can be in the picture.
  function inView(a){
-  const r=reach+a.w/2+2,X=a.x+a.dx*a.len,Z=a.z+a.dz*a.len
+  // Bridges bend and rise, their figures are tested one by one.
+  if(a.deck)return true
+  const r=reach+a.w/2+5,X=a.x+a.dx*a.len,Z=a.z+a.dz*a.len
   for(const {normal:n,constant:c} of field.planes){
    const d=n.y*1.44+c
    if(n.x*a.x+n.z*a.z+d<-r&&n.x*X+n.z*Z+d<-r)return false
@@ -124,11 +151,15 @@ export function streets(rend,D,sky,water){
   let count=0
   const dogs=dogYears.find(d=>year>=d.from&&year<=d.to)
   for(let a of relevant){
-   let {vehicle,x,z,az,dx,dz,w,len,walk,rail,central,seed,street}=a
+   let {vehicle,x,z,az,dx,dz,w,len,walk,rail,central,seed,street,deck,drive}=a
    const on=(u,side,dir=1,scale=1,vehicle=false)=>{
     if(u<1||u>len-1)return false
-    const px=x+dx*u-dz*side,pz=z+dz*u+dx*side
-    if(!inside(field,px,1.44,pz,reach))return false
+    const p=deck&&along(deck,u,Math.max(deck.l+.45,Math.min(deck.r-.45,side)))
+    const px=p?p.x:x+dx*u-dz*side,pz=p?p.z:z+dz*u+dx*side
+    if(p&&(px-cx)**2+(pz-cz)**2>area*area*2)return false
+    // A street may run on the approach of a bridge.
+    const h=p?p.y:stand(decks,px,pz),y=1.44+(h||0)
+    if(!inside(field,px,y,pz,reach))return false
     if(year===1896||year===1912){
      const u=(px+3)*.807+(pz+324)*.590,v=(pz+324)*.807-(px+3)*.590
      // Preserve the pedestrians and carriages posed in the foreground.
@@ -137,11 +168,11 @@ export function streets(rend,D,sky,water){
     const anchor=atYear[year]
     if(anchor?.some(t=>Math.hypot(t.x-px,t.z-pz)<(vehicle?3.4:1.55)))return false
     if(year<1817&&(pz<-.67*px-110||year<1710&&pz>341))return false
-    if(Math.hypot(px-cx,pz-cz)<(cp.y<3?.74+move:0))return false
+    if(Math.hypot(px-cx,pz-cz)<(cp.y-(h||0)<3?.74+move:0))return false
     if(onTrack(px,pz,vehicle?1.31:.19))return false
-    k.push(px,.008,pz,az+(dir<0?PI:0),scale)
+    k.push(px,Math.max(.008,h??0),pz,(p?p.a:az)+(dir<0?PI:0),scale,p&&vehicle?p.slope*dir:0)
     // Those in the margin do not count.
-    if(inside(strict,px,1.44,pz,4.9))count++
+    if(inside(strict,px,y,pz,4.9))count++
     return true
    }
    if(!walk&&!rail&&vehicle&&!transportLane(year,x+dx*len*.5,z+dz*len*.5)){
@@ -152,7 +183,7 @@ export function streets(rend,D,sky,water){
      for(let j=0;j<Math.ceil(len/per);j++){
       const n=seed*39+j*3+dir,shift=central?dir>0?12:19:hash(seed*dir)*per
       let u=mod(j*per+shift+dir*speed*t,Math.ceil(len/per)*per)
-      if(!on(u,w<6.8?0:dir*w*.217,dir,1,true))continue
+      if(!on(u,deck?drive.filter(o=>o*dir>=0)[j%2]??drive.find(o=>o*dir>=0)??drive[0]:w<6.8?0:dir*w*.217,dir,1,true))continue
       if(modern)car(k,n,year,t*speed,year>=1970&&w>=9&&n%6===0)
       // The leg from x 1746 leads to the market at Большие Исады.
       else cart(k,n,year,t,t*speed,n%2===1,true,harnessed(year,n,n%2===1,x===1746&&dir>0&&j<2))

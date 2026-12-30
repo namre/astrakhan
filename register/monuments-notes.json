@@ -1,0 +1,36 @@
+{
+ "nameless": ["Жилой дом", "Городская усадьба", "Общественное здание", "Торговые ряды", "Торговые склады", "Доходный дом", "Особняк", "Мечеть", "Главный дом городской усадьбы", "Постройка духовного училища", "Архив", "Гостиный двор"],
+ "noCard": {
+  "1406": "part of 1405", "21550": "the house is 4491", "23025": "part of 1390", "3599": "part of 3600", "15998": "part of 15996",
+  "2941": "part of 2937", "15922": "part of 15920", "10424": "the house is 2480", "16275": "part of 2675", "23227": "the house is 20004",
+  "2678": "the house is 16331", "16768": "the house is 16829", "1409": "the house is 4682",
+  "3733": "the estate is 3389", "4252": "the estate stands on another street", "3624": "the estate stands on another street",
+  "16232": "the estate stands on another street", "12697": "the almshouse is 4486", "2301": "the cyclists had the garden, the house is unknown"
+ },
+ "undated": {
+  "1409": "the record describes contour 4682", "21550": "the record describes contour 4491", "2678": "the date belongs to contour 16331",
+  "3733": "the record describes another house", "4252": "the record describes another house", "3624": "the record describes another house",
+  "16232": "the record describes another house", "12697": "the record describes another house",
+  "2301": "1894 is the year of the garden",
+  "4280": "the outline is the block of today", "3058": "the outline is the department store of today", "2390": "the outline is the shopping centre of today",
+  "16287": "the street to the market runs through the outline", "1469": "the axis of Spasskaya street runs through the outline",
+  "827": "stands 1.5 m in the roadway", "15323": "stands 1 m in the roadway", "28815": "stands 2 m in the roadway", "3164": "overlaps the outline of 3166"
+ },
+ "from": {
+  "714": [1838, "Znamenskaya street of the plans before 1838"], "718": [1838, "Znamenskaya street of the plans before 1838"],
+  "1841": [1817, "the river bank of the plans before 1817"]
+ },
+ "set": {
+  "433": {"year": 1884, "yearSource": "https://love-astrakhan.ru/sgt/kompleks-bolnichnyy-rossiyskogo-obshestva-krasnyy-krest"},
+  "738": {"year": 1908, "yearSource": "https://shella-la.livejournal.com/24017.html"},
+  "16533": {"year": 1904, "yearSource": "https://shella-la.livejournal.com/18116.html", "fact": "Чаеторговец Семён Козлов купил усадьбу в 1904 году и перестроил; на фронтоне лежит лев. После революции здесь был угрозыск, потом детский приют."},
+  "1818": {"fact": "Кинотеатр открылся с зимним садом. Рассказывают, что в Гражданскую войну пальмы погибли и горожане принесли сюда свои домашние тропические деревья.", "factEn": "The cinema opened with a winter garden. The story goes that the palms died in the Civil War and townspeople brought in their own tropical trees to replace them."},
+  "3125": {"fact": "Дом выглядит дореволюционным, но второй этаж надстроили в 1938–1941 годах, взяв украшения с дома купцов Плотниковых. Мучными рядами его прозвали, видимо, из-за торговцев мукой."}
+ },
+ "earlier": {
+  "1812": "the foundation stone was laid in 1909, the house was finished in 1912",
+  "16541": "who owned the land before the market",
+  "17626": "the plague in the monastery, long before this building",
+  "1374": "the cholera after which the home was founded"
+ }
+}

@@ -1,0 +1,138 @@
+// One identity per site, independently of the year or the date of a photograph.
+// aliases is bilingual search metadata. Display strings come from the locale build.
+import aliases from './placeAliases.json'
+import {trail,nikRoute} from './volgaWalk'
+import {catalogue} from './layers'
+import {contains} from './addressBook'
+import {people,buildingsByPerson} from './cityLife'
+import {stories} from './stories'
+import chronicle from './chronicle.json'
+
+const byId=new Map(),byKey=new Map(),byPoint=new Map(),byRecord=new Map()
+export const historyPlaces=[]
+export const historyPlace=id=>byId.get(id)
+export const placeForKey=key=>byKey.get(key)
+export const archivePlace=ref=>byRecord.get(ref)
+
+const at=(x,z)=>x+','+z
+const unique=items=>[...new Set(items)]
+const named=(items,ids)=>ids.map(id=>items.find(row=>row.id===id))
+function add(id,{key,name,address,point,nik,walk,dates=[],events=[],tales=[],visitors=[],records=[]}={}){
+ const house=key!=null?catalogue.find(r=>r[0]===key):undefined
+ const [x,z]=point||house?.slice(7,9)||walk?.detail||nik.scenes[0].focus
+ const here=unique([...visitors,...(house?people.filter(p=>buildingsByPerson[p.id]===key).map(p=>p.id):[])])
+ const all=[...walk?.scenes||[],...nik?.scenes||[]]
+ const scenes=[...new Map(all.map(row=>[row.year,row])).values()].sort((a,b)=>a.year-b.year)
+ const spot={
+  id,key,x,z,house,nik,walk,scenes,
+  name:name||house?.[4]||walk?.name||nik.name,
+  address:address||house?.[6]||'',
+  aliases:unique([...(aliases[id]||[]),house?.[4],house?.[6],nik?.name,walk?.name].filter(Boolean)),
+  events:named(chronicle,events),stories:named(stories,tales),people:named(people,here)
+ }
+ // house[3] is the first display year, not necessarily a construction date.
+ spot.years=unique([2026,...dates,house?.[3],...scenes.map(s=>s.year),...spot.events.map(e=>e.year),
+  ...spot.stories.map(s=>s.y),...spot.people.map(p=>p.year)].filter(Number.isInteger)).sort((a,b)=>a-b)
+ // Only curated records link back to a specific place. General plans and books can
+ // support many different scenes and must not silently open the first of them.
+ spot.refs=unique([...records,...all.flatMap(s=>[s.pic,...s.refs]),
+  ...spot.stories.flatMap(s=>[s.pic,...s.refs]),...spot.people.map(p=>p.archive)].filter(Boolean))
+ for(const ref of records)byRecord.set(ref,spot)
+ byId.set(id,spot)
+ if(walk)byId.set('walk-'+walk.id,spot)
+ if(house)byId.set('house-'+house[1],spot)
+ if(key!=null)byKey.set(key,spot)
+ byPoint.set(at(x,z),spot)
+ historyPlaces.push(spot)
+ return spot
+}
+
+// For surviving buildings these keys are the original OSM rings used in
+// nikolskayaLots.js and atlas.json. The addresses are modern, even in old views.
+// See NIKOLSKAYA.md, NIK_DIRECTORY.md, NIK_PHOTOS.md and NIK_WEST.md.
+const street={
+ square:{records:['sh4','ad-pervov','ad-kitaev']},
+ seven:{key:29685,dates:[2015],point:[128,-248],address:'Никольская, 13 / Адмиралтейская, 25',records:['pv196701','nik-view0']},
+ row:{key:3247,records:['ad-dogadin']},
+ mochalov:{key:3151,point:[46,-324],address:'Никольская, 9 / Ульяновых, 12 / Фиолетова, 9',records:['sh18','ad-clock']},
+ // The name of the bank's landlord is disputed. Keep the modern corner as the label.
+ tea:{key:15265,point:[19,-264],address:'Никольская, 10'},
+ grigoriev:{key:3890,walk:trail.find(s=>s.id==='bank'),events:['merchant','bank','tram85','puppet','centerOff'],
+  tales:['bank','film','tram85'],records:['8fe1b9269b','source-bldg','nik-view5','electric-rose']},
+ tavrizov:{key:3248,point:[-49,-320],address:'Никольская, 6',records:['nik-view1']},
+ agam:{key:3891,address:'Никольская, 5 / Урицкого, 15',records:['nik-view4']},
+ azov:{key:1848,point:[-76,-398],address:'Никольская, 3 / Урицкого, 12–14'},
+ quay:{records:['ad-music','sh103']},
+ pier:{records:['ad-boat']}
+}
+for(const nik of nikRoute)add('nik-'+nik.id,{nik,...street[nik.id]})
+
+const route={
+ gate:{point:[200,36],address:'Пречистенские ворота',events:['bell1','lostBell','bell2','clock'],
+  tales:['clock','nansen'],visitors:['nansen'],records:['gate-east','04def568fd','9eea9b1c4c']},
+ garden:{point:[389,-16],tales:['square','photo'],visitors:['chernetsov'],
+  records:['300f6e8fb5','0bd505af28','f13b555114','be64828b92','2a19add912','garden-ast','garden-iri']},
+ wall:{point:[222,-136],address:'Артиллерийская башня',events:['town-walls'],records:['25f0ff86a7']},
+ street:{tales:['nik'],records:['71e2653094','pv196698','sh102','pv165136','pv196700','pv357729','nik']},
+ // The household in the 1925 advertisement has not been identified.
+ kosa:{tales:['advert'],records:['f12214258e']},
+ volga:{visitors:['kurakin'],records:['pv1100813','pv572499','pv681394','volga-cage','quay-today']}
+}
+for(const walk of trail)if(!byId.has('walk-'+walk.id))add('walk-'+walk.id,{walk,...route[walk.id]})
+
+// The same buildings are already used for the named stops in app.js and cityLife.js.
+const monuments={
+ 2685:{events:['school'],tales:['school'],records:['sh81','sh82']},
+ 3178:{tales:['india'],records:['indian','leafpallas-305']},
+ 3310:{events:['drama']}
+}
+for(const [key,code] of catalogue)if(!byKey.has(key))add('house-'+code,{key,...monuments[key]})
+
+// Documented coordinates from the existing cards. A view of a neighbourhood
+// does not identify a building. Do not assign the anonymous city-centre marker.
+add('site-cathedral',{name:'Успенский собор',point:[159,67],tales:['domes'],visitors:['myakishev','sampson','palmov'],records:['cat','sh61']})
+add('site-rail',{name:'Вокзал Астрахань I',address:'Вокзальная площадь, 20',point:[2144,-1186],key:3576,events:['rail'],tales:['rail'],records:['source-oldtrain']})
+add('site-opera',{name:'Театр оперы и балета',address:'Марии Максаковой, 2',point:[1010,-1138],key:3093,tales:['opera'],records:['new']})
+add('site-arsenal',{name:'Цейхгауз',address:'Кремль',point:[-255,182],key:1666,events:['arsenal','arsenalMuseum']})
+add('site-bishop',{name:'Архиерейская башня',address:'Кремль',point:[182,195],events:['bishop-wall']})
+function home(id,name,key,others=[]){
+ const p=people.find(row=>row.id===id)
+ add('site-'+id,{key,name,address:p.place,point:[p.x,p.z],visitors:[id,...others],records:p.archive?[p.archive]:[]})
+}
+home('velimir','Дом Полякова',3618,['vera','vladimir'])
+home('kirov','Квартира Кирова',3673)
+home('chernyshevsky','Дом на канале',16536)
+home('ulyanov','Дом Ульяновых')
+// Both address markers read Ульяновых, 9. Two overlapping footprints cover
+// the museum marker, so the address is known but a specific ring is not.
+for(const [x,z] of [[51,-235],[57,-230]])byPoint.set(at(x,z),historyPlace('site-ulyanov'))
+home('dogadin','Дом Павла Догадина',23221)
+home('kustodiev','Духовная семинария',1821)
+
+// No nearest-neighbour matching. Exact gazetteer locations (including courtyards)
+// take precedence. Only accept point containment when a single known site fits.
+export function addressPlace(D,x,z){
+ const exact=byPoint.get(at(x,z))
+ if(exact)return exact
+ let found
+ for(const [key,spot] of byKey){
+  if(!D.b[key]||!contains(key,D,x,z))continue
+  if(found)return
+  found=spot
+ }
+ return found
+}
+
+// Extra biographies and protected buildings arrive with the list or first search.
+// The bank on the corner covers two adjoining rings. The walk looks at 1848,
+// the register labels 1856. Both street numbers identify the same bank.
+export function addMonument(card){
+ const {id,key,x,z,name,street}=card,code='house-'+id
+ const place=byId.get(code)||(key===1856?byId.get('nik-azov'):byKey.get(key))||
+  add(code,{key,point:[x,z],name,address:street})
+ byId.set(code,place)
+ byKey.set(key,place)
+ place.aliases=unique([...place.aliases,name,street,id].filter(Boolean))
+ place.card=card
+ return place
+}

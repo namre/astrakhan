@@ -18,12 +18,16 @@ import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
+import {yearOf} from './register'
 import {sites} from './temples'
+import {bridgesAt,floorAt,passages} from './bridges'
+import {bridgeSites} from './bridgeForms'
 import {formOf} from './dated'
 import {buildingSite} from './buildingSite'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
 import {sharpness} from './sharpness'
+import {pickCity} from './pickLot'
 import * as T from "three"
 import earcut from 'earcut'
 const PI=Math.PI, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
@@ -110,7 +114,7 @@ class Batch{
  }
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
  // The sphere three.js would compute on the first frame, without its per-vertex calls.
- bounds(p){
+ bounds(p,g){
   let x=p[0],y=p[1],z=p[2],X=x,Y=y,Z=z
   for(let i=3;i<p.length;i+=3){
    const u=p[i],v=p[i+1],w=p[i+2]
@@ -118,6 +122,7 @@ class Batch{
    if(v<y)y=v;else if(v>Y)Y=v
    if(w<z)z=w;else if(w>Z)Z=w
   }
+  g.boundingBox=new T.Box3(new T.Vector3(x,y,z),new T.Vector3(X,Y,Z))
   x=(x+X)*.5;y=(y+Y)*.5;z=(z+Z)*.5
   let far=0
   for(let i=0;i<p.length;i+=3){const u=x-p[i],v=y-p[i+1],w=z-p[i+2],d=u*u+v*v+w*w;if(d>far)far=d}
@@ -128,12 +133,14 @@ class Batch{
  // shades by derivatives, only the shadow bias needs the normals: a byte each is enough.
  // Colours are linear, so a byte would spoil the dark ones, and four shorts keep the
  // stride a multiple of 4. Places reach 9 km with layers 1 mm apart and stay floats.
- build(runs,m){
+ // 'ends' are places in p, they become numbers of faces drawn before them.
+ build(runs,m,ends=[]){
   const {p,c,u}=this,{P,C,N,U,I}=room(runs)
-  let v=0,n=0
+  let v=0,n=0,e=0
   for(let r=0;r<runs.length;r+=2){
    let open=false,px=0,py=0,pz=0
    for(let i=runs[r];i<runs[r+1];i+=9){
+    while(i>=ends[e])ends[e++]=n/3
     const bx=p[i+3],by=p[i+4],bz=p[i+5]
     const x=p[i+6]-bx,y=p[i+7]-by,z=p[i+8]-bz,X=p[i]-bx,Y=p[i+1]-by,Z=p[i+2]-bz
     let nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X
@@ -158,6 +165,7 @@ class Batch{
     open=!half;px=nx;py=ny;pz=nz
    }
   }
+  while(e<ends.length)ends[e++]=n/3
   if(!n)return null
   const g=new T.BufferGeometry(),spot=P.slice(0,v*3)
   g.setAttribute('position',new T.BufferAttribute(spot,3))
@@ -165,10 +173,10 @@ class Batch{
   g.setAttribute('normal',new T.BufferAttribute(N.slice(0,v*4),4,true))
   if(u)g.setAttribute('uv',new T.BufferAttribute(U.slice(0,v*2),2))
   g.setIndex(new T.BufferAttribute(I.slice(0,n),1))
-  g.boundingSphere=this.bounds(spot)
+  g.boundingSphere=this.bounds(spot,g)
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=mesh.castShadow=true;return mesh
  }
- mesh(m=mat){return this.build([0,this.n],m)}
+ mesh(m=mat,ends){return this.build([0,this.n],m,ends)}
  // Another building or tree begins. It stays whole in meshes(), as planes of one building
  // may coincide, and the order of drawing then has to be the same from every side.
  next(){if(this.starts.at(-1)!==this.n)this.starts.push(this.n)}
@@ -767,7 +775,7 @@ function flat(batch,ar,y,k){
  for(let i=0;i<ix.length;i+=3)batch.tri(v(ix[i]),v(ix[i+1]),v(ix[i+2]),k)
 }
 const fac=[0xefd2a6,0xc38261,0xf2dfa8,0xe3aa7a,0xf2e5cb,0xeaac86,0xe9c291,0xf6e3bc,0xc6cead,0xe4c3a9],tops=[0x97513e,0x804940,0xa26046,0x657876,0x617575,0x873f32,0xc07d58,0x80544a,0x49736c]
-function house(b,outline,h,r,k,top,holes,type){
+function house(b,{a:outline},h,r,k,top,holes,type){
  for(const points of [outline,...holes]){
  const n=points.length
  for(let i=0;i<n;i+=2){
@@ -883,16 +891,17 @@ export function buildScene(canvas,D){
  `})
  const life=streets(rend,D,sky,waterMat)
  const oldTown=new Map()
- let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[]
+ let decks=null,wetAt=null,floor=0,stood=null
+ let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[],extras=[],fortress
  scene.add(city)
  let variant=''
  function setYear(year,route=null){
   if(year===era&&variant===(route?.id||''))return
   variant=route?.id||''
   era=year;seed=248134
-  city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[]
+  city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[];extras=[]
   const add=parts=>{for(const item of parts)city.add(item)}
-  const put=(batch,m)=>{const item=batch.mesh(m);if(item){item.castShadow=false;city.add(item)}}
+  const put=(batch,m,cast=false)=>{const item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
   const ground=new Batch(),gr=new Batch(),sea=new Batch(),st=new Batch(),stones=new Batch()
   for(let x=-9200;x<9200;x+=400)for(let z=-9200;z<9200;z+=400){
    ground.quad([x,-.14,z],[x,-.14,z+400],[x+400,-.14,z+400],[x+400,-.14,z],year<1710?0xadab71:0xc8b086)
@@ -915,10 +924,13 @@ export function buildScene(canvas,D){
   const roads=roadsAt(year,D)
   const lines=network(year,route),track=exclusion(lines)
   const buildings=buildingsAt(year,D,roads)
-  // Houses beyond the plans and photographs are new to the street scenes of 1975-2010.
-  const housed=year>=1975&&year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'))
+  // Houses beyond the plans and photographs and the added monuments are new to the street
+  // scenes up to 2010: no tree or passer-by stands inside them.
+  const housed=year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
-  life.set(year,land,radius,roads,lines,onTrack)
+  const wet=waterAt(year,D)
+  decks=bridgesAt(year,roads);wetAt=wet;stood=null
+  life.set(year,land,radius,roads,lines,onTrack,decks)
   if(year<1817){
    if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
    for(let [x,z] of [[300,520],[645,448],[778,483],[433,360],[567,598],[200,626]]){
@@ -934,25 +946,27 @@ export function buildScene(canvas,D){
   if(year>=1900&&year<=1925)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
-  for(const [w,bridge,a,surface,name] of roads){
+  for(const [w,bridge,a,surface,name,index] of roads){
    if(year<1975&&Math.hypot(a[0],a[1])>radius*1.05)continue
-   const wid=w*(year<1817?.62:1)
-   for(let i=2;i<a.length;i+=2){
-    let x=a[i-2],z=a[i-1],X=a[i],Z=a[i+1],y=bridge?.135:w<3?-.012:w>=8?-.024:-.03
-    let tone=surfaceColours[surface]
+   const wid=w*(year<1817?.62:1),y=passages.has(index)&&bridge&&year>=1975?.135:w<3?-.012:w>=8?-.024:-.03
+   const tone=surfaceColours[surface]
+   function piece(x,z,X,Z){
     if(w>5)strip(st,x,z,X,Z,wid+(year>=1975?4:2.25),y-.008,year>=1975?0xd3c4b1:0xd2b389)
     if(name==='Никольская'&&surface==='stone')strip(stones,x,z,X,Z,wid,-.008,tone)
     else strip(st,x,z,X,Z,wid,y,tone)
     if(w>=10&&year>=1975&&a!==D.r[1727][2])strip(st,x,z,X,Z,.22,y+.032,0xf7ecc9)
-    if((surface==='stone'||surface==='wood')&&bridge&&year<1975){
-     let L=Math.hypot(X-x,Z-z)
-     period.push(x,y,z,-Math.atan2(Z-z,X-x))
-     for(let k=0;k<L;k+=.45)period.box(k,.006,0,.028,.017,wid,0x5a4131)
-     for(let sign of [-1,1]){
-      for(let k=0;k<L;k+=3.21)period.box(k,0,sign*wid*.49,.22,2.4,.22,0x6b4831)
-      period.box(L/2,1.08,sign*wid*.49,L,.17,.22,0x946239)
-     }
-     period.pop()
+   }
+   for(let i=2;i<a.length;i+=2){
+    const x=a[i-2],z=a[i-1],X=a[i],Z=a[i+1]
+    if(!bridge&&!decks.at((x+X)/2,(z+Z)/2)){piece(x,z,X,Z);continue}
+    // The deck of a bridge has its own surface. Only what it leaves lies on the ground.
+    const n=Math.ceil(Math.hypot(X-x,Z-z)/3)||1,at=t=>[x+(X-x)*t/n,z+(Z-z)*t/n]
+    const hidden=t=>decks.at(...at(t))!==null&&(bridge||wet(...at(t)))
+    let from=null
+    for(let t=0;t<=n;t++){
+     const last=t===n,gone=last||hidden(t+.5)
+     if(!gone&&from===null)from=t
+     if(gone&&from!==null){piece(...at(from),...at(t));from=null}
     }
    }
   }
@@ -991,13 +1005,20 @@ export function buildScene(canvas,D){
   }
   put(st);put(stones,year===1896?squareFace:pavement)
   const tiles=new Map(),restored=(x,z)=>year>=1838&&x>249&&x<450&&z>-94&&z<46
-  for(const {key,a,h,kind,style} of buildings){
-   if(formOf(key,year))continue
+  const landmarks=sites(year,D,roads,decks.at)
+  for(const lot of buildings){
+   const {key,a,h,kind,style}=lot
+   if(formOf(key,year)){
+    const [x,z]=D.b[key][2],tile=landmarks.find(t=>t.x===x&&t.z===z)
+    if(tile)tile.lot=lot
+    continue
+   }
    if(key===2685&&year<=1925){
     period.push(696.5,0,82.08,-Math.atan2(2,31),2.22)
     realSchool(period);period.pop()
    }
    if(style==='station'){
+    extras.push(lot)
     period.push(2144,0,-1186,-1.332)
     period.push(0,0,4.31);station(period);period.pop()
     // Track and apron in the station frame. Keep the train side east of the concourse.
@@ -1009,7 +1030,7 @@ export function buildScene(canvas,D){
     period.pop();continue
    }
    if(kind==='church'||style==='mass')continue
-   if(kind==='site'){buildingSite(period,a);continue}
+   if(kind==='site'){extras.push(lot);buildingSite(period,a);continue}
    let dx=Math.floor(a[0]/500),dz=Math.floor(a[1]/500),k=dx+' '+dz
    if(!tiles.has(k))tiles.set(k,{arr:[],x:dx*500+250,z:dz*500+250})
    const seed=Math.abs(Math.imul(key+5327,2654435761)),v=seed%fac.length,u=(seed>>>4)%tops.length
@@ -1023,10 +1044,11 @@ export function buildScene(canvas,D){
    if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
    if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
-   tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
+   tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
   }
-  grid=[...tiles.values(),...sites(year,D,roads)]
-  add(kremlin(year))
+  grid=[...tiles.values(),...landmarks,...bridgeSites(decks,wet,year,roads)]
+  fortress=kremlin(year)
+  add(fortress)
   for(const build of [parade,nikolskaya,kosa])build(period,year,D)
   // The same volumes every time the year comes back, so keep them.
   if(!oldTown.has(year))oldTown.set(year,town(year,buildings))
@@ -1041,7 +1063,7 @@ export function buildScene(canvas,D){
    if((x>202&&x<317&&Math.abs(z-42)<11)||Math.hypot(x-180,z-56)<49||Math.hypot(x-80,z+18)<27)return
    // Draw it all the same, so the other trees keep their size and place.
    const kept=M
-   if(housed&&housed(x,z,.3+w*.4)){M=scrap;M.n=0;M.starts=[]}
+   if(housed&&housed(x,z,.3+w*.4)||decks.near(x,z,1.2+w*.6)){M=scrap;M.n=0;M.starts=[]}
    trunk(x,z,h,w,lo,hi)
    M=kept
   }
@@ -1069,7 +1091,7 @@ export function buildScene(canvas,D){
   settle(period)
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
   const seen=M,lost=new Batch()
-  scatter(waterAt(year,D),tree,(...a)=>{M=lost;tree(...a);M=seen})
+  scatter(wet,tree,(...a)=>{M=lost;tree(...a);M=seen})
   if(year>=1838&&year<=1864)for(let j=0;j<42;j++)for(let side of [-1,1])tree(-95+6*j,645-1.69*j+side*31,year===1838?2.75:6.4)
   if(year>=1900&&year<=1925){
    for(let j=0;j<3;j++)for(let i=0;i<32;i++)tree(-253+i*12.35,237+j*19-i*.43,5+rand()*4.5)
@@ -1094,6 +1116,14 @@ export function buildScene(canvas,D){
  }
  function putTile(b){let m=b.mesh(facade); if(m)city.add(m);return m}
  let lastX=0,lastZ=0,streetLight=false
+ // What the walker stands on, see floorAt(). Any other view, a new year or a move
+ // too long for a step means that the walker is put down afresh.
+ function ground(x,z,walk){
+  if(!walk){stood=null;return 0}
+  const jump=!stood||Math.hypot(stood[0]-x,stood[1]-z)>9
+  floor=floorAt(floor,decks.at(x,z),{solid:decks.solid(x,z),jump,wet:jump&&wetAt(x,z)})
+  stood=[x,z];return floor
+ }
  function render(view,now=0,run=true){
   const {x,z,yaw,angle,d,walk,map}=view
   const cut=view.ride?.cut
@@ -1106,16 +1136,22 @@ export function buildScene(canvas,D){
    const r=view.rect
    camera.setViewOffset(r.w,r.h,-r.x,-r.y,innerWidth,innerHeight)
   }else{camera.clearViewOffset();camera.aspect=innerWidth/innerHeight}
-  const arm=d*cos(angle)
+  const arm=d*cos(angle),eye=ground(x,z,walk)+1.72
   camera.near=walk?.21:view.ride?Math.max(.28,d*.16):Math.max(.52,d/210)
-  camera.position.set(x+sin(yaw)*arm,walk?1.72:sin(angle)*d+view.h,z+cos(yaw)*arm)
-  camera.lookAt(x-sin(yaw)*(walk?22:0),walk?1.72+22*Math.tan(-angle):view.h,z-cos(yaw)*(walk?22:0))
+  camera.position.set(x+sin(yaw)*arm,walk?eye:sin(angle)*d+view.h,z+cos(yaw)*arm)
+  camera.lookAt(x-sin(yaw)*(walk?22:0),walk?eye+22*Math.tan(-angle):view.h,z-cos(yaw)*(walk?22:0))
   camera.updateProjectionMatrix()
   sky.position.copy(camera.position)
   scene.fog.density=map?.000048:Math.min(.00091,(angle>.5?.34:.64)/d)
-  for(const t of grid){const ds=Math.hypot(t.x-x,t.z-z);const vis=ds<Math.max(1460,d*1.18+480);
+  for(const t of grid){const ds=Math.max(0,Math.hypot(t.x-x,t.z-z)-(t.reach||0));const vis=ds<Math.max(1460,d*1.18+480);
    if(vis&&t.make&&!t.m)city.add(t.m=t.make())
-   if(vis&&!t.m){let b=new Batch();for(const args of t.arr)house(b,...args);t.m=putTile(b)}
+   if(vis&&!t.m){
+    // One exclusive triangle end per house. No separate picking geometry.
+    const b=new Batch()
+    t.ends=new Uint32Array(t.arr.length)
+    for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n}
+    t.m=putTile(b)
+   }
    if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
   const close=!map&&(era===1912||era===1896)&&d<130&&Math.abs(z+324-(x+3)*.73)<114&&x>-150&&x<235
   if(close!==streetLight){
@@ -1145,9 +1181,13 @@ export function buildScene(canvas,D){
   if(v.z>1||v.z<-1)return null
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
+ function pickLot(clientX,clientY){
+  const solid=[...fortress,...oldTown.get(era)].map(m=>({m}))
+  return pickCity([...grid,...solid],extras,camera,clientX/innerWidth*2-1,1-clientY/innerHeight*2)
+ }
  // Phones take the graphics context from a hidden tab. three.js uploads the city again,
  // but the drawn copies, the shadow map and the kept view, are blank until redrawn.
  canvas.addEventListener('webglcontextlost',()=>{if(!document.hidden)sharp.bar()})
  canvas.addEventListener('webglcontextrestored',()=>{life.release();rend.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'))})
- return {setYear,light,render,resize,pos,rend,sharp,release:life.release,restart:life.restart,invalidate:life.invalidate}
+ return {setYear,light,render,resize,pos,pickLot,rend,sharp,release:life.release,restart:life.restart,invalidate:life.invalidate}
 }
