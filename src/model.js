@@ -4,6 +4,7 @@ import {historicFigure} from './portraits'
 import {depot} from './depot'
 import {avenue} from './raf'
 import {riverbank} from './river'
+import {landings} from './piers'
 import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
@@ -1101,6 +1102,7 @@ export function buildScene(canvas,D){
   works42(period,year)
   gardenBeds(period,year)
   riverbank(period,year,D)
+  landings(period,year)
   historicFigure(period,year)
   settle(period)
   for(let i=0;i<D.t.length;i+=2)if(year>=1975&&Math.hypot(D.t[i],D.t[i+1])<1130)tree(D.t[i],D.t[i+1])
