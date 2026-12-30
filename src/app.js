@@ -926,9 +926,16 @@ function account(r){
  const guide=guides[r.guide],content=guide?guide.text:r.monologue
  const label=guide?'Рассказ экскурсовода':'От первого лица · пересказ'
  const detail=r.monologue?'<p>'+escape(r.monologue)+'</p>':''
+ const v=r.voice,clip=v&&v[useEnglish?'en':'ru']
+ const original=v?'<section class="original-voice"><h3>Настоящий голос</h3><b>'+escape(v.title)+'</b><p>'+escape(v.about)+'</p>'+
+  '<audio controls preload="none" aria-label="'+escape(v.title)+'" src="'+(useEnglish?'../':'')+'voices/'+clip.file+'.mp3"></audio>'+linkOut(clip.source,'Откуда запись')+'</section>':''
+ const again=r.recreated
+ const recreated=again?'<section class="original-voice"><h3>Голос воссоздан</h3><b>'+escape(again.title)+'</b><p>'+escape(again.about)+'</p>'+
+  '<audio controls preload="none" aria-label="'+escape(again.title)+'" src="'+(useEnglish?'../':'')+'voices/'+again.file+'.mp3"></audio>'+
+  '<details class="transcript"><summary>Текст письма</summary><p>'+escape(again.text)+'</p></details>'+linkOut(again.source,'Письмо целиком')+'</section>':''
  const recording=r.phonogram?'<div class="phonogram">'+linkOut(r.phonogram,r.id==='tolstoy'?'Голос Толстого · письмо Давыдову, 1908':'Голос Горького · выступление, 1934')+'</div>':''
  const where=r.outside?'<div class="minor">За городом · на карте современная Астрахань</div>':r.panorama?'<div class="minor">Панорама города</div>':''
- return where+'<div class="narrative">'+label+' · ИИ-озвучка</div>'+detail+'<p>'+escape(r.text)+'</p>'+recording+
+ return where+'<div class="narrative">'+label+' · ИИ-озвучка</div>'+detail+'<p>'+escape(r.text)+'</p>'+original+recreated+recording+
   (guide?'<details class="transcript"><summary>Текст экскурсии</summary><p>'+escape(content)+'</p></details>':'')
 }
 function connections(r){
@@ -969,6 +976,10 @@ function stopReading(){
  if(a.src.startsWith('blob:'))URL.revokeObjectURL(a.src)
  a.removeAttribute('src');a.load()
 }
+// Only one recording plays at a time: the narration or an original voice.
+document.addEventListener('play',e=>{
+ for(const a of document.querySelectorAll('audio'))if(a!==e.target)a.pause()
+},true)
 function prepareReading(r){
  const a=reading=$('.soundtrack audio'),btn=$('#narrate'),pos=$('#speechPos')
  const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n)%60).padStart(2,'0')

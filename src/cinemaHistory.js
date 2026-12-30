@@ -16,7 +16,7 @@ export const cinemaDates=[
 export function cinemaHistory(y){
  const form=cinemaForm(y)
  const name=!form?'Место будущего «Модерна»':form==='modern'?'Кинотеатр «Модерн»':'Кинотеатр «Октябрь»'
- const photos=form==='garden'?[[1808665,1973],[1376960,1976],[1364708,1979],[542081,'1980–1985'],[1099874,'1989–1990']]:
+ const photos=form==='garden'?[[1808665,1973],[1376960,1976],[1364708,1979],[542081,'1980–1985'],[542083,'1980–1985'],[1099874,'1989–1990']]:
   form==='portico'?[[197397,'1955–1956'],[929992,1958],[612636,1963]]:[[197398,'1909–1917'],[216143,1946]]
  const sources=photos.map(([id,date])=>['https://pastvu.com/p/'+id,'PastVu · '+date])
  sources.push([arbuz,'«Арбуз» · История кинотеатра'],[kaspy,'«КаспийИнфо» · Воспоминания зрителей'])

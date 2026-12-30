@@ -173,20 +173,41 @@ export function cinemaModel(year){
  const form=cinemaForm(year)
  if(!form)return null
  const g=new Solid(728,-32,PI+Math.atan2(3.6,40))
- // Rear auditorium on the register outline. The photographs give no
- // measured elevations on the courtyard side.
- g.box(-43.26,-23.94,-.12,54.35,32.95,10.29,0xd1c4aa,steel)
- g.box(-43.26,-23.94,10.17,54.55,33.15,.42,plaster,steel)
- for(let i=0;i<12;i++){
-  const u=-67+i*4.28
-  panel(g,u,5.75,-7.42,1.56,2,glass)
-  panel(g,u,5.7,-7.37,1.72,.14,white)
-  panel(g,u,5.78,-7.38,.06,2,grey)
-  panel(g,u,7.23,-7.38,1.55,.08,grey)
+ // The east end in the view from the fountain (PastVu 542083).
+ if(form==='garden'){
+  const east=new Solid(-70.44,-24,PI/2)
+  east.box(0,-27,-.12,32.8,54.1,5,0xa59c8d)
+  east.box(0,-27.5,4.76,32.6,52.4,11.44,0xe5e2d9,grey)
+  east.box(0,-26.5,3.8,33.2,54.8,1.21,0x645954,grey)
+  east.box(0,-26.5,4.93,33.4,55,.16,white)
+  for(let i=0;i<13;i++){
+   const u=(i-6)*2.5
+   panel(east,u,.38,.1,2.29,3.21,i%2?0x55626a:0x636e70)
+   panel(east,u,2.89,.14,2.35,.105,white)
+   panel(east,u,.38,.15,.062,2.51,grey)
+   east.box(u-1.24,.12,.15,.15,.38,3.65,plaster)
+  }
+  for(let i=0;i<=26;i++)panel(east,-16.24+i*1.25,5.1,-1.26,.051,11.08,0xb7babe)
+  for(let i=1;i<=5;i++)panel(east,0,5.05+i*1.9,-1.24,32.49,.045,0xb7babe)
+  east.box(13.71,-1.16,11.54,5.19,.25,2.41,0x664c48)
+  for(let j=0;j<3;j++)east.pane(11.98+j*1.7,-1.02,12.05,PI/2,1.26,1.26,'o',.09,0x755750,0x865f4b)
+  append(g,east)
+  for(let i=0;i<6;i++)panel(g,-64+7.86*i,8.12,-7.65,1.61,1.73,glass)
+  garden(g,year)
+ }else{
+  // Hypothetical rear block on the register outline, no measured elevations.
+  g.box(-43.26,-23.94,-.12,54.35,32.95,10.29,0xd1c4aa,steel)
+  g.box(-43.26,-23.94,10.17,54.55,33.15,.42,plaster,steel)
+  for(let i=0;i<12;i++){
+   const u=-67+i*4.28
+   panel(g,u,5.75,-7.42,1.56,2,glass)
+   panel(g,u,5.7,-7.37,1.72,.14,white)
+   panel(g,u,5.78,-7.38,.06,2,grey)
+   panel(g,u,7.23,-7.38,1.55,.08,grey)
+  }
+  if(form==='modern')modern(g)
+  else portico(g)
  }
- if(form==='garden')garden(g,year)
- else if(form==='modern')modern(g)
- else portico(g)
  return g
 }
 // Fixed Russian lettering is part of the building in both language versions.
