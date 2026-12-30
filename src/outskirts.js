@@ -2,20 +2,20 @@
 // canal quarter, Selenie, the rows towards the Bolda, the quarter beyond the Kutum.
 // The base is Rudnev's survey plan of 1901, where the shading means a built-up block. The
 // sheet lies on today's map by 46 street corners: 11-15 m in the city, 27 m on the right
-// bank, not measured further out. suburbs.py picks the blocks and makes suburbs.json.
+// bank, not measured further out. outskirts.py picks the blocks and makes outskirts.json.
 // year:   1880 for a block on the plans of 1867-1885 or 1884, 1896 for one on the plan
 //         of 1896, else 1900. It dates the block, never the house.
 // axes:   today's streets in the gaps between the blocks. Widths and paving are guesses.
 // paths:  the middle of a gap where no street of today runs.
 // houses: today's small houses inside a block that the register dates by 1917.
 // lots:   the shading does not say where a house stood. These rows are assumed.
-import S from './suburbs.json'
+import S from './outskirts.json'
 import {yieldTo} from './satellite'
 const {PI,cos,sin,hypot}=Math
 export const OUTER=-500000,ROAD=-40000
-export const suburbYear=year=>year>=1880&&year<1926
+export const outskirtYear=year=>year>=1880&&year<1926
 export const outerRoad=index=>index<=ROAD
-export const suburbs=S
+export const outskirts=S
 // The part of a line between two distances from its start, in metres.
 function part(p,from,to){
  const out=[];let at=0
@@ -55,12 +55,12 @@ function build(D){
  return made={D,roads,houses,lots}
 }
 const data=D=>made?.D===D?made:build(D)
-export function suburbRoads(year,D){
- return suburbYear(year)?data(D).roads.filter(([from,to])=>from<=year&&year<=to).map(r=>r[2]):[]
+export function outskirtRoads(year,D){
+ return outskirtYear(year)?data(D).roads.filter(([from,to])=>from<=year&&year<=to).map(r=>r[2]):[]
 }
 // The assumed houses give way to everything that other plans and years put there.
-export function suburbHouses(known,year,D){
- if(!suburbYear(year))return known
+export function outskirtHouses(known,year,D){
+ if(!outskirtYear(year))return known
  const {houses,lots}=data(D),used=new Set(known.map(b=>b.key)),of=rows=>rows.filter(r=>r[0]<=year).map(r=>r[1])
  return [...known,...of(houses).filter(b=>!used.has(b.key)),...yieldTo(of(lots),known)]
 }
@@ -71,4 +71,4 @@ export function spaced(yards,known){
  return rows.length?yards.filter(b=>{const [x,z]=at(b);return !rows.some(r=>hypot(r[0]-x,r[1]-z)<15)}):yards
 }
 // Our guess stands on the outline of a house of today. For the card of that house.
-export const guessed=(key,year)=>suburbYear(year)&&S.houses.some(([from,...keys])=>from<=year&&keys.includes(key))
+export const guessed=(key,year)=>outskirtYear(year)&&S.houses.some(([from,...keys])=>from<=year&&keys.includes(key))

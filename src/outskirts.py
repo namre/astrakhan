@@ -1,6 +1,6 @@
-"""Regenerate suburbs.json, the outskirts of 1880-1925 for the pinned contours in docs/data/geo*.bin.
+"""Regenerate outskirts.json, the outskirts of 1880-1925 for the pinned contours in docs/data/geo*.bin.
 
-python3 src/suburbs.py FOLDER BLOCKS1896 [PREVIEW]     needs shapely, numpy and opencv, node for the model
+python3 src/outskirts.py FOLDER BLOCKS1896 [PREVIEW]     needs shapely, numpy and opencv, node for the model
 
 FOLDER       plans laid over the model, see README.md in each: rudnev-1901, rudnev-1901-center,
              rukopisny-1860. The scans are not in the repository, only what follows from them.
@@ -327,8 +327,8 @@ data={'sheets':['etomesto.ru/map-astrahan_1901','etomesto.ru/map-astrahan_1901-c
  'axes':[v for n,a,b,y,c in axes for v in (y,lasts(c),n,round(a),round(b),width(n))],
  'paths':[[y,lasts(c),*rel(flat(c))] for y,c in paths],
  'houses':[[y,*[i for v,i in houses if v==y]] for y in (1880,1896,1900)],'lots':groups}
-(src/'suburbs.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
-print({'blocks':{y:start.count(y) for y in (1880,1896,1900)},'axes':len(axes),'km':round(sum(q[4].length for q in axes)/1000,1),'paths':len(paths),'path km':round(sum(c.length for _,c in paths)/1000,1),'houses':len(houses),'lots':{y:sum(r[0]==y for r in lots) for y in (1880,1896,1900)},'kB':(src/'suburbs.json').stat().st_size//1024})
+(src/'outskirts.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+print({'blocks':{y:start.count(y) for y in (1880,1896,1900)},'axes':len(axes),'km':round(sum(q[4].length for q in axes)/1000,1),'paths':len(paths),'path km':round(sum(c.length for _,c in paths)/1000,1),'houses':len(houses),'lots':{y:sum(r[0]==y for r in lots) for y in (1880,1896,1900)},'kB':(src/'outskirts.json').stat().st_size//1024})
 if len(sys.argv)>3:
  k=2;im=np.full(((z1-z0)//k,(x1-x0)//k,3),255,np.uint8);P=lambda c:np.int32([[(x-x0)/k,(z-z0)/k] for x,z in c])
  for g in getattr(water,'geoms',[water]):cv2.fillPoly(im,[P(g.exterior.coords)]+[P(h.coords) for h in g.interiors],(240,210,170))

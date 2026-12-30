@@ -9,7 +9,7 @@ import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots,churchLots} from './whitetown'
 import {oldTownLots} from './oldTown'
 import {kriushaAt,paved,absent} from './kriusha'
-import {suburbRoads,suburbHouses,spaced} from './suburbs'
+import {outskirtRoads,outskirtHouses,spaced} from './outskirts'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {lostLots} from './leisure'
@@ -77,7 +77,7 @@ export function roadsAt(y,D){
  if(y>=1896&&y<=1900){
   routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
  }
- routes.push(...quarter,...roads42(y,D),...roads58(y,D),...suburbRoads(y,D))
+ routes.push(...quarter,...roads42(y,D),...roads58(y,D),...outskirtRoads(y,D))
  return planRoads(routes,y,false)
 }
 export function corridors(y){
@@ -206,7 +206,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
  const planned=planned42(year)||year<1975
- if(planned)out=planLots(suburbHouses(houses42(out,year,D),year,D),year)
+ if(planned)out=planLots(outskirtHouses(houses42(out,year,D),year,D),year)
  // The register has dated houses for the whole city from the 1950s on.
  if(year>=1975||postwar(year))out=withYears(out,year,D)
  // planLots has already put the lost churches in.

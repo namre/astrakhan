@@ -443,11 +443,11 @@ if(part(3)){
 
 // The outskirts of 1880-1925 off the plan of 1901.
 if(part(4)){
- const {suburbs:S,suburbYear,suburbRoads,suburbHouses,guessed,OUTER}=load('suburbs'),{waterAt,inside,lineDistance}=load('fortifications'),{meet}=load('satellite')
+ const {outskirts:S,outskirtYear,outskirtRoads,outskirtHouses,guessed,OUTER}=load('outskirts'),{waterAt,inside,lineDistance}=load('fortifications'),{meet}=load('satellite')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=b=>b.outer||b.key<=OUTER&&b.key>OUTER-20000
- assert(fs.statSync('src/suburbs.json').size<120*1024)
- assert.deepEqual([1879,1880,1925,1926].map(suburbYear),[false,true,true,false])
- for(const y of [1871,1926,1942,1975]){assert.equal(suburbRoads(y,D).length,0);const known=[];assert.equal(suburbHouses(known,y,D),known);assert(!buildingsAt(y,D).some(ours)&&!roadsAt(y,D).some(r=>r[5]<=-40000),y)}
+ assert(fs.statSync('src/outskirts.json').size<120*1024)
+ assert.deepEqual([1879,1880,1925,1926].map(outskirtYear),[false,true,true,false])
+ for(const y of [1871,1926,1942,1975]){assert.equal(outskirtRoads(y,D).length,0);const known=[];assert.equal(outskirtHouses(known,y,D),known);assert(!buildingsAt(y,D).some(ours)&&!roadsAt(y,D).some(r=>r[5]<=-40000),y)}
  for(let i=0;i<S.axes.length;i+=6){const [from,to,j,a,b,w]=S.axes.slice(i,i+6);assert(D.r[j]&&!D.r[j][1]&&a<b&&w>=5&&w<=8&&[1880,1896,1900].includes(from)&&to>=1924,'axis '+j)}
  // The waterworks of the Cossack village has stood on dry land since 1911.
  for(const y of [1911,1912,1925,2026]){const wet=waterAt(y,D);for(const [u,v] of pairs(footprint(D,24068)))assert(!wet(u,v),'the waterworks is in the water in '+y)}
@@ -467,10 +467,10 @@ if(part(4)){
    for(let t=0;t<=n;t++){const u=x+(X-x)*t/n,v=z+(Z-z)*t/n,b=cells.get(at(u,v))?.find(b=>ours(b)&&inside(u,v,pairs(b.a)));assert(!b,b?.key+' on a street in '+y)}
   }
   for(const line of tracksAt(y))for(const b of mine){const p=pairs(line);for(const [u,v] of pairs(b.a))assert(lineDistance(u,v,p)>2.5,b.key+' on the rails in '+y)}
-  for(const [w,,p] of suburbRoads(y,D))for(const [u,v] of pairs(p))assert(!wet(u,v),'street in the water in '+y)
+  for(const [w,,p] of outskirtRoads(y,D))for(const [u,v] of pairs(p))assert(!wet(u,v),'street in the water in '+y)
   shown.push(mine.length);report[y]=mine.length
  }
- console.log({suburbs:report})
+ console.log({outskirts:report})
  // A dated house built in between may take the place of a few assumed ones.
  assert(shown[0]>2500&&shown.every((n,i)=>!i||i===4||n>=shown[i-1]-20)&&shown[3]<=5000,String(shown))
  // Wharves by the Bolda, the brickworks and the racecourse of the plan have no rows of houses.
@@ -943,44 +943,69 @@ if(part(4)){
  }
  assert.equal(new Set(seen).size,4000);assert.equal(seen.length,4000)
 }
-// The White Town by the plans of 1777, 1810 and 1820, and its lost churches.
+// Quarters by the old plans: the White Town, the suburbs south of the canal, lost churches.
 if(part(2)){
- const {plan,planYear,covered,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside}=load('fortifications'),{town}=load('model')
+ const {plan,suburbs,states,planYear,covered,suburban,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside,waterAt}=load('fortifications'),{town}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const smaller=(a,k=.9)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0);return p.flatMap(v=>[x+(v[0]-x)*k,z+(v[1]-z)*k])}
  const along=(p,step=1.5)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step);return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n])})
- for(const [y,state] of [[1744,0],[1793,1793],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1838,0],[2026,0]])assert.equal(planYear(y),state)
+ for(const [y,state] of [[1744,0],[1793,1793],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1837,1817],[1838,1844],[1858,1844],[1870,1844],[1871,0],[2026,0]])assert.equal(planYear(y),state)
+ for(const table of Object.values(states))assert(table.every(([from,before],i)=>from<before&&(!i||table[i-1][1]===from)))
+ for(const [y,state] of [[1744,0],[1793,1793],[1810,1810],[1817,1817],[1837,1817],[1838,1844],[1870,1844],[1871,0]])assert.equal(planYear(y,'suburbs'),state)
  assert(plan.source.startsWith('https://')&&plan.early_source.startsWith('https://')&&plan.churches.every(c=>c.source.startsWith('https://')))
- const count={}
- for(const y of [1793,1805,1810,1813,1817,1825,1826,1831]){
-  const roads=roadsAt(y,D),all=buildingsAt(y,D,roads),lots=all.filter(b=>b.kind==='plan'),streets=roads.filter(([,,p])=>pairs(p).some(v=>covered(...v)))
-  count[y]=lots.length
+ for(const rows of [suburbs.blocks,suburbs.streets])for(const b of rows)assert(b.years.every(y=>suburbs.years[y]),b.id)
+ const whiteTown=covered,count={},south={}
+ for(const [covered,total] of [[whiteTown,count],[suburban,south]])for(const y of [1793,1805,1810,1813,1817,1825,1826,1831,1838,1844,1852,1858,1864,1866,1870]){
+  const roads=roadsAt(y,D),all=buildingsAt(y,D,roads),lots=all.filter(b=>b.kind==='plan'&&pairs(b.a).some(v=>covered(...v))),streets=roads.filter(([,,p])=>pairs(p).some(v=>covered(...v)))
+  total[y]=lots.length
   assert.equal(new Set(all.map(b=>b.key)).size,all.length)
+  const wet=waterAt(y,D)
+  for(const b of lots)for(const v of along([...pairs(b.a),pairs(b.a)[0]],3))assert(!wet(...v),[y,b.key,'in water',v.map(Math.round)].join('/'))
   // Only the traced plan, dated contours and churches stand in the traced area.
-  for(const b of all)if(pairs(b.a).some(v=>covered(...v)))assert(['plan','church','heritage','building','temple','home'].includes(b.kind),b.key+' '+b.kind)
+  for(const b of all)if(pairs(b.a).some(v=>covered(...v)))assert(['plan','church','heritage','building','temple','home',...covered===suburban?['old']:[]].includes(b.kind),b.key+' '+b.kind)
   // Party walls are shared, floor area is not.
-  for(let i=0;i<all.length;i++)if(covered(all[i].a[0],all[i].a[1])){
-   const a=smaller(all[i].a)
-   for(let j=0;j<all.length;j++)if(j!==i&&!(all[i].kind==='church'&&all[j].kind==='church')&&covered(all[j].a[0],all[j].a[1]))assert(!clash(a,smaller(all[j].a)),[y,all[i].key,all[j].key,all[i].a.map(Math.round)].join('/'))
-  }
+  const here=all.filter(b=>covered(b.a[0],b.a[1])).map(b=>({...b,small:smaller(b.a)}))
+  here.forEach((b,i)=>{for(const c of here.slice(i+1))if(!(b.kind==='church'&&c.kind==='church'))assert(!clash(b.small,c.small),[y,b.key,c.key,b.a.map(Math.round)].join('/'))})
   // Neither a carriageway with its pavements nor a wall ruin crosses a house or a fence.
-  const fences=fencesAt(y,all)
+  const fences=fencesAt(y,all),near=([x,z],[l,t,r,b])=>x>l&&x<r&&z>t&&z<b
   for(const [w,,p,,name] of streets){
-   const half=w*(y<1817?.31:.5),line=pairs(p)
-   for(const b of [...lots,...all.filter(b=>b.kind==='church')])for(const v of along([...pairs(b.a),pairs(b.a)[0]]))if(covered(...v))assert(lineDistance(...v,line)>half,[y,name,b.key,v.map(Math.round),lineDistance(...v,line).toFixed(1),half].join('/'))
-   for(const f of fences)for(const v of along([f.a,f.b]))assert(lineDistance(...v,line)>half,[y,name,'fence',v.map(Math.round)].join('/'))
+   const half=w*(y<1817?.31:.5),line=pairs(p),xs=line.map(v=>v[0]),zs=line.map(v=>v[1]),reach=[Math.min(...xs)-90,Math.min(...zs)-90,Math.max(...xs)+90,Math.max(...zs)+90]
+   for(const b of all)if((b.kind==='plan'||b.kind==='church')&&near(b.a,reach))for(const v of along([...pairs(b.a),pairs(b.a)[0]]))if(covered(...v))assert(lineDistance(...v,line)>half,[y,name,b.key,v.map(Math.round),lineDistance(...v,line).toFixed(1),half].join('/'))
+   for(const f of fences)if(near(f.a,reach)||near(f.b,reach))for(const v of along([f.a,f.b]))assert(lineDistance(...v,line)>half,[y,name,'fence',v.map(Math.round)].join('/'))
   }
   for(const {from,to,type} of defensesAt(y).enclosure)for(const b of lots)for(const v of pairs(b.a))assert(lineDistance(...v,[from,to])>(type==='pale'?.5:2.2),[y,type,b.key,v.map(Math.round)].join('/'))
  }
  assert(count[1793]<200&&count[1810]>450&&count[1817]>400&&count[1805]>=count[1810]&&count[1805]-count[1810]<9)
  // In 1805 the old plan still fills the place of the Indian court, finished in 1806.
-
+ for(const y of [1838,1844,1852,1858,1864,1866,1870])assert(count[y]>430&&count[y]<560,y+' '+count[y])
+ // The lots of oldTown.js come first: ours never stand on them, whatever it grows to.
+ for(const y of [1793,1810,1817,1858,1870]){
+  const all=buildingsAt(y,D),old=all.filter(b=>b.kind==='old').map(b=>smaller(b.a))
+  for(const b of all)if(b.kind==='plan')assert(!old.some(a=>clash(a,b.a)),[y,b.key,'on a lot of oldTown'].join('/'))
+ }
+ // South of the canal: at most about 350 houses in each quarter, see README.md.
+ const quarter=(y,[l,t,r,b])=>buildingsAt(y,D).filter(({kind,a:[x,z]})=>kind==='plan'&&x>l&&x<r&&z>t&&z<b).length
+ for(const [y,mahalla,kriusha] of [[1793,265,140],[1810,300,300],[1817,295,290],[1838,300,275],[1858,300,275],[1870,300,275]])for(const [n,want,box] of [['Mahalla',mahalla,[-470,480,860,1200]],['Kriusha',kriusha,[860,480,1700,1500]]]){
+  const got=quarter(y,box)
+  assert(got>want*.88&&got<want*1.12&&got<=350,[n,y,got].join('/'))
+ }
+ // Left nearly empty by decision, see STATUS.md: not a house may move.
+ assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1793,D).filter(b=>b.kind==='plan'&&b.key>-810000).map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'c950505a58e6')
+ // The rows, the library and the governor's house of parade.js have no contours of their own.
+ const wing=(x,z,turn,w,d)=>[[-w/2,0],[w/2,0],[w/2,-d],[-w/2,-d]].flatMap(([u,v])=>[x+u*Math.cos(turn)+v*Math.sin(turn),z-u*Math.sin(turn)+v*Math.cos(turn)])
+ const drawn=[wing(335,-18,Math.PI/2,55.25,12),wing(453.7,26,-Math.PI/2-.103,57.9,10),wing(292,18,0,61.03,9.62),wing(256,-37,-Math.PI/2-.117,82.57,9.62),wing(295,-83,Math.PI,46.67,9.62)]
+ for(const y of [1838,1858,1864,1870])for(const b of buildingsAt(y,D))if(b.kind==='plan')for(const a of drawn)assert(!clash(b.a,smaller(a,.98)),[y,b.key,'on a drawn building',b.a.map(Math.round)].join('/'))
+ // The town neither empties nor doubles between neighbouring years of the plans.
+ const houses=y=>buildingsAt(y,D).filter(b=>covered(b.a[0],b.a[1])).length,run=[1810,1817,1838,1858,1870,1871,1880].map(houses)
+ run.forEach((n,i)=>assert(!i||n>run[i-1]*.6&&n<run[i-1]*1.7,'White Town '+run))
+ const across=y=>buildingsAt(y,D).filter(b=>suburban(b.a[0],b.a[1])).length,row=[1810,1817,1838,1858,1870,1871,1880].map(across)
+ row.forEach((n,i)=>assert(!i||n>row[i-1]*.6&&n<row[i-1]*1.7,'Suburbs '+row))
  const hit=(y,x,z)=>buildingsAt(y,D).some(b=>inside(x,z,pairs(b.a)))
  // North-east range of the Russian court is on the plan of 1810 alone, the arc house not yet in 1777.
  for(const [y,range,arc,north] of [[1793,false,false,true],[1810,true,true,true],[1817,false,true,true]]){assert.equal(hit(y,370,-84),range);assert.equal(hit(y,499,-13),arc);assert.equal(hit(y,310,-82),north)}
  // In 1793 no street of the later grid is proven.
  assert(!roadsAt(1793,D).some(([,,p])=>pairs(p).some(v=>covered(...v))))
- for(const [y,n] of [[1810,19],[1817,18]]){const names=roadsAt(y,D).map(r=>r[4]);assert.equal(plan.streets.filter(s=>s.years.includes(y)).length,n);for(const s of ['Ахматовская','Спасская','Почтовая','Знаменская','Смоленская'])assert(names.includes(s),s+' '+y)}
+ for(const [y,n] of [[1810,19],[1817,18],[1858,18]]){const names=roadsAt(y,D).map(r=>r[4]);assert.equal(plan.streets.filter(s=>s.years.includes(planYear(y))).length,n);for(const s of ['Ахматовская','Спасская','Почтовая','Знаменская','Смоленская'])assert(names.includes(s),s+' '+y)}
  assert(read('src/model.js').includes('year>=1710&&year<1777'))
  const stand={nativity:[1722,1932],exaltation:[1734,1930],smolenskaya:[1737,1930],entry:[1703,1928],gate:[1756,1930],belfry:[1907,1930],nikola:[1721,1974],annunciation:[1699,1930],theologian:[1865,1929],ascension:[1897,1930],peterpaul:[1814,1935],baptist:[1697,1930],warrior:[1697,1930]}
  for(const [id,[from,to]] of Object.entries(stand))for(const [y,here] of [[from-1,false],[from,true],[1925,true],[to-1,true],[to,false],[1975,false],[2026,false]]){
@@ -1015,7 +1040,7 @@ if(part(2)){
   triangles[c.id]=tri
  }
  assert.deepEqual(town(2013,[]),[])
- console.log({whiteTown:count,churchTriangles:triangles})
+ console.log({whiteTown:count,suburbs:south,continuity:{whiteTown:run,suburbs:row},churchTriangles:triangles})
 }
 // Lost churches beyond the centre: place, years, clear of houses, streets, rails and water.
 if(part(2)){
@@ -1756,6 +1781,8 @@ if(part(1)){
  for(const s of stories)if(s.x!=null)add(s.y,s.id,s.x,s.z,s.h*.56,s.place==='Волга'?-2.13:s.id==='rail'?-1.84:.76,s.h>35?.25:.47,s.id==='wood'||s.id==='stone'?680:s.place==='Волга'?580:s.id==='rail'?131:311)
  const through=(lots,C,P)=>lots.filter(b=>{const p=pairs(b.a),n=Math.ceil(Math.hypot(C[0]-P[0],C[2]-P[2])*2)||1;for(let i=0;i<n*.93;i++){const [x,h,z]=C.map((c,k)=>c+(P[k]-c)*i/n);if(h<b.h+1.5&&inside(x,z,p))return true}})
  for(const [y,id,C,P] of views)for(const b of through(L.buildingsAt(y,D).filter(b=>own.has(b.key)),C,P))assert(through(bare.buildingsAt(y,D),C,P).some(c=>c.key<0),b.key+' hides '+id+' in '+y)
+ // Nor into a house assumed on a block of the old plans.
+ for(const [y,id,C,P] of views)if(y>=1777&&y<1871)assert.deepEqual(through(L.buildingsAt(y,D).filter(b=>b.kind==='plan'),C,P).map(b=>b.key),[],id+' in '+y)
  assert(views.length>200)
  console.log({monuments:houses.length,cards:compiled.cards.length,stories:houses.filter(h=>h.fact).length+ofCatalogue.length,withYear:own.size,views:views.length,counts:Object.fromEntries([1817,1858,1880,1896,1900,1912,1925].map(y=>[y,counts[y]]))})
 }
