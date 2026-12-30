@@ -1180,7 +1180,7 @@ function focusSpot(s){
   }
   fly(v,false);return
  }
- const map=view.map,sm=mobile(),d=map?limit(view.d,640,2460):s.x==null?2350:s.id==='wood'||s.id==='stone'?680:s.id==='smoke'?760:s.id==='enemyplan'?900:s.place==='Волга'?580:s.id==='rail'||s.id==='event-rail'?131:s.id?.startsWith('house-')?179:sm?340:311
+ const map=view.map,sm=mobile(),d=map?limit(view.d,640,2460):s.x==null?2350:s.id==='wood'||s.id==='stone'?680:s.id==='smoke'?460:s.id==='enemyplan'?900:s.place==='Волга'?580:s.id==='rail'||s.id==='event-rail'?131:s.id?.startsWith('house-')?179:sm?340:311
  let yaw=map?0:s.place==='Волга'?-2.13:s.id==='rail'||s.id==='event-rail'?-1.84:s.id==='house-3010032002'?.23:.76
  let angle=map?1.57077:s.h>35?.25:.47
  fly({...beside(s,{yaw,d,map}),yaw,angle,d,h:map?0:s.h*.56,map,walk:false},false)
