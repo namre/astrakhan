@@ -4,6 +4,7 @@
 // colours, the gates of the courts and the kind of fence are illustrative.
 import W from './whitetown.json'
 import {inside} from './fortifications'
+import {kriusha,shrines} from './kriusha'
 const {PI,sin,cos,hypot,atan2,max,min,round}=Math
 export const plan=W
 const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
@@ -36,7 +37,8 @@ const shrink=(a,k=.86)=>{
 
 // ---- Churches: footprints by year
 const place=(c,u,v)=>[c.at[0]+u*cos(c.turn)-v*sin(c.turn),c.at[1]+u*sin(c.turn)+v*cos(c.turn)]
-export const churchesAt=year=>W.churches.filter(c=>year>=c.from&&year<c.to)
+const churches=[...W.churches,...kriusha.churches]
+export const churchesAt=year=>churches.filter(c=>year>=c.from&&year<c.to)
 export const partsAt=(c,year)=>c.rects.filter(r=>!(year<r[5]))
 export const footprints=(c,year)=>partsAt(c,year).map(([,u,v,w,d])=>[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([s,t])=>place(c,u+s*w/2,v+t*d/2)))
 const church=memo(year=>churchesAt(year).flatMap((c,i)=>footprints(c,year).map((a,j)=>({key:-790000-i*20-j,a,h:9,kind:'church',style:c.id}))))
@@ -303,6 +305,7 @@ function frame(g,c){
 }
 // Shapes follow photographs of about 1890–1918, sizes were read by eye, ±15–25 %.
 const forms={
+ ...shrines,
  // Tall cube, low roof, octagonal drum, three apses, long refectory, two turrets.
  nativity(f,c,year,r){
   const H=c.height,[u,,w,d]=r.get('cube')
