@@ -5,6 +5,7 @@ import {riverbank} from './river'
 import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
+import {works42,planned42} from './city1942'
 import {frontViews,details,lineSide} from './stops'
 import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
@@ -859,7 +860,7 @@ export function buildScene(canvas,D){
   const lines=network(year,route),track=exclusion(lines)
   const buildings=buildingsAt(year,D,roads)
   // Houses beyond the plans and photographs are new to the street scenes of 1975-2010.
-  const housed=year>=1975&&year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'))
+  const housed=(year>=1975&&year<2011||planned42(year))&&occupied(buildings.filter(b=>planned42(year)?b.kind==='context':b.kind==='place'||b.kind==='dated'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   life.set(year,land,radius,roads,lines,onTrack)
   if(year<1817){
@@ -874,7 +875,7 @@ export function buildScene(canvas,D){
   if(year>=1975)for(const points of D.g)flat(gr,[points],-.07,choose([0x92a568,0x739547,0xabc16c,0xa7ab62]))
   flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
   for(const b of buildings)if(b.kind==='site')flat(gr,[b.a],-.05,0xa88a64)
-  if(year>=1900&&year<=1925)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
+  if(year>=1900&&year<1958)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
   put(gr)
   const period=new Kit(city,true)
   for(const [w,bridge,a,surface,name] of roads){
@@ -1018,6 +1019,7 @@ export function buildScene(canvas,D){
   avenue(period,D,year,tree)
   roadside(period,year,D,tree)
   canalWorks(period,year)
+  works42(period,year)
   riverbank(period,year,D)
   historicFigure(period,year)
   period.end()
@@ -1025,7 +1027,7 @@ export function buildScene(canvas,D){
   const seen=M,lost=new Batch()
   scatter(waterAt(year,D),tree,(...a)=>{M=lost;tree(...a);M=seen})
   if(year>=1838&&year<=1864)for(let j=0;j<42;j++)for(let side of [-1,1])tree(-95+6*j,645-1.69*j+side*31,year===1838?2.75:6.4)
-  if(year>=1900&&year<=1925){
+  if(year>=1900&&year<1958){
    for(let j=0;j<3;j++)for(let i=0;i<32;i++)tree(-253+i*12.35,237+j*19-i*.43,5+rand()*4.5)
   }
   if(year>=1975){

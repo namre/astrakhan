@@ -8,6 +8,7 @@ import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
 import {kriushaAt,paved,absent} from './kriusha'
+import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
@@ -69,7 +70,7 @@ export function roadsAt(y,D){
  if(y>=1896&&y<=1900){
   routes.push([2.4,0,[681,84,712,87],'asphalt','Реальное училище'])
  }
- routes.push(...quarter)
+ routes.push(...quarter,...roads42(y,D))
  return planRoads(routes,y,false)
 }
 export function corridors(y){
@@ -115,7 +116,9 @@ export function tracksAt(y){
   const link=[-3,-324,167,-587,238,-542,337,-520]
   return [toKosa,east,north,[...along,...toBridge],link]
  }
- if(y===1925)return A.tram25
+ // In 1932 the rails left today's Kirova street, the second line of the plan of 1925.
+ if(y===1925||planned42(y)&&y<1932)return A.tram25
+ if(planned42(y))return A.tram25.filter((_,i)=>i!==1)
  return []
 }
 export function canalAt(y){
@@ -125,7 +128,7 @@ export const heritageId=i=>'h'+i
 export function phase(i,year){
  if(i===3890)return year<1900?'':year<1912?'shops':'bank'
  if(i===3178)return year<1793?'':year<1864?'court':'rebuilt'
- if(i===3576)return year<1909?'':year<1942?'station':'terminal'
+ if(i===3576)return year<1909?'':year<1958?'station':'terminal'
  return ''
 }
 function lot(key,a,h,kind,style=''){
@@ -183,7 +186,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
- return year>=1975?withYears(out,year,D):planLots(out,year)
+ return year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
 }
 // The evidence that counts for every year on the scale, see register.js.
 const always=new Set(['project','correction','osm'])

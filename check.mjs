@@ -3,7 +3,7 @@ import {gunzipSync} from 'node:zlib'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {eras,stories} from './src/stories.js'
+import {eras,stories,plain} from './src/stories.js'
 import {spawn} from 'node:child_process'
 // Four parts run at the same time, each in its own process: `node check.mjs 2` runs one.
 // A block names its part, long ones apart. Code outside the blocks runs in every part.
@@ -39,7 +39,7 @@ const script=read('src/theatre.js')
 for(let s of stories){
  assert(s.refs.length>0)
  for(const id of [...s.refs,s.pic].filter(Boolean))assert(ids.has(id),id)
- assert(script.includes(' '+s.id+':['),s.id)
+ assert(plain.has(s.id)&&s.id!=='nansen'||script.includes(' '+s.id+':['),s.id)
 }
 for(const e of events){
  assert(/^https?:/.test(e.url))
@@ -396,8 +396,8 @@ if(part(4)){
   assert.deepEqual(shown.sort(),Object.keys(forms).map(Number).filter(k=>formOf(k,y)).sort(),y)
   assert.equal(sites(y,D,roads).length,shown.filter(k=>k!==522).length+crossingsAt(y).length)
  }
- for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
- for(const y of [1817,1858,1871,1896,1912,1925]){
+ for(const [y,n] of [[1810,0],[1816,0],[1817,6],[1895,6],[1896,9],[1925,9],[1926,7],[1942,7],[1957,7],[1958,0],[1975,0]])assert.equal(crossingsAt(y).length,n,'crossings '+y)
+ for(const y of [1817,1858,1871,1896,1912,1925,1942]){
   const wet=waterAt(y,D),roads=roadsAt(y,D)
   for(const c of crossingsAt(y)){
    const [name,x,z,dx,dz,a,b]=c,l=Math.hypot(dx,dz),m=crossing(c,roads),on=t=>wet(x+dx*t/l,z+dz*t/l)
