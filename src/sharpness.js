@@ -1,7 +1,7 @@
 // A resting camera gets a finer picture; a moving one keeps the former ratio.
 //
 //   moving -> settling -> still        still or settling -> moving on any change
-//                           \-> barred  the finer picture slows the streets down
+//                           \-> barred  the finer picture slows the streets down or runs out of memory
 //
 // Animation frames are the only honest clock: render() returns before the GPU is
 // done, but a busy GPU does delay the next frame of the repeating street life.
@@ -27,6 +27,8 @@ export function sharpness(apply){
   get able(){return state!=='barred'&&fine>base},
   get state(){return state},
   fit(dpr,w,h,touch){[base,fine]=ratios(dpr,w,h,touch);go(state==='barred'?state:'moving')},
+  // The phone ran out of memory in full view: never ask for the finer picture again.
+  bar(){go('barred')},
   // Scenes and rides move all the time.
   hold(){if(this.able&&state!=='moving')go('moving')},
   // Call before each city frame. Returns the delay until the next one is needed
