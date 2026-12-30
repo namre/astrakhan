@@ -1,7 +1,8 @@
 // World metres, +X towards the bow. River views locate a scene on its
-// documented waterway. Only the Samolyot landing is tied to a street axis.
+// documented waterway.
 import * as T from 'three'
 import {person,PI,sin,cos,hash,mod} from './figures'
+import {samolyot,samolyotAt,on} from './piers'
 
 const commons='https://commons.wikimedia.org/wiki/File:'
 const archive='https://archive.org/details/'
@@ -16,8 +17,8 @@ export const riverViews=[
   title:'Девять пристаней подряд',text:'Вдоль Пароходной улицы причаливали «Лебедь», «Масис», «По Волге», Орехов, Зевеке, «Восточное общество», «Дружина», Туманьянц и Сапожников. У каждого была своя пристань.',source:commons+'Astrakhan_plan_1896.jpg'},
  {id:'port17',year:1900,x:-1055,z:236,yaw:.95,d:44,angle:.2,h:5,
   title:'Арка у 17-й пристани',text:'С пристани «Кавказа и Меркурия» в город выходили через деревянную арку, всю в резьбе. За ней ждали извозчики.',source:commons+'Астрахань_Триумфальная_арка_в_порту.jpg',also:commons+'Astrakhan_plan_1896.jpg'},
- {id:'samolyot',year:1900,x:-432,z:-238,yaw:-1.86,d:68,angle:.55,h:4.2,
-  title:'Пристань «Самолёта»',text:'Здесь причаливали пароходы общества «Самолёт». Сейчас к этому месту выходит улица Пугачёва.',source:commons+'Астрахань_Пристань_Общества_Самолёт_на_Волге.jpg'},
+ {id:'samolyot',year:1900,x:-496,z:-189,yaw:-1.86,d:68,angle:.55,h:4.2,
+  title:'Пристань «Самолёта»',text:'Здесь причаливали пароходы общества «Самолёт». Сейчас рядом выходит к реке улица Пугачёва.',source:commons+'Астрахань_Пристань_Общества_Самолёт_на_Волге.jpg'},
  {id:'bathing',year:1925,x:260,z:548,yaw:.61,d:21,angle:.41,h:1.6,
   title:'Купание в канале',text:'Жара, июль 1925 года, астраханцы купаются прямо в канале. Нансен их сфотографировал.',source:commons+'No-nb_bldsa_6d228.jpg'},
  {id:'cages',year:1925,x:-200,z:-407,yaw:-2.88,d:22,angle:.48,h:1.6,
@@ -339,8 +340,8 @@ function cages(k){
 export function riverbank(k,year,D){
  if(year===1636){k.push(-365,.09,-139,.596);embassy(k);k.pop()}
  if(year>=1894&&year<=1925){k.push(837,.025,-400,-.575);kutum(k);k.pop()}
- if(year>=1896&&year<=1917){
-  k.push(-427,.02,-232,.652);landing(k)
+ if(on(samolyot,year)){
+  const [x,z]=samolyotAt(year);k.push(x,.02,z,samolyot.yaw);landing(k)
   k.push(0,0,-11.5);paddle(k);k.pop();k.pop()
  }
  if(year===1925){
@@ -501,8 +502,8 @@ export function flotilla(k,year,t,cameraPosition,visible,D){
   }
   k.pop()
  }
- if(year>=1896&&year<=1917&&view(-427,-232)){
-  k.push(-427,.024,-232,.652)
+ if(on(samolyot,year)&&view(...samolyotAt(year))){
+  const [x,z]=samolyotAt(year);k.push(x,.024,z,samolyot.yaw)
   for(let i=0;i<11;i++)figure(k,i+1,year,t,(i-5)*1.91,i%2?.73:4.15,i%2?-3.09:-14.26,PI/2,i===6?'wave':'')
   for(let i=0;i<11;i++){
    let u=mod(t*.158+i*.79,1),b=.87+1.74*sin(u*PI)
