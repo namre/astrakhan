@@ -191,7 +191,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
  out=year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
- if(special)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
+ if(year<1925)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
  const lost=lostLots(year)
  return lost.length?[...yieldTo(out,lost),...lost]:out
 }
