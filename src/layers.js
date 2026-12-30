@@ -14,6 +14,7 @@ import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {lostLots} from './leisure'
 import {goneLots} from './gone'
 import {groundOf} from './monuments20'
+import {stationLots} from './landmarks20'
 import {postwar,roads58,shellLots} from './city1958'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
@@ -211,7 +212,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  if(!planned){const shrines=churchLots(year);out=[...yieldTo(out,shrines),...shrines]}
  if(year<1925)out=[...out,...yieldTo(oldTownLots(year,D,roads),out)]
  out=yieldTo(out,groundOf(year))
- const lost=[...lostLots(year),...goneLots(year)],rising=shellLots(year,D)
+ const lost=[...lostLots(year),...goneLots(year),...stationLots(year)],rising=shellLots(year,D)
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.

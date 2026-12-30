@@ -16,7 +16,7 @@ export function files(){
 }
 // The local grid of the map in degrees, fitted on the outlines of the dataset to 0.3 m.
 const lonlat=(x,z)=>[48.031+x/76879.9,46.35-z/111160.1]
-const local=([lon,lat])=>[(lon-48.031)*76879.9,(46.35-lat)*111160.1]
+export const local=([lon,lat])=>[(lon-48.031)*76879.9,(46.35-lat)*111160.1]
 const holds=(a,x,z)=>{
  let inside=false
  for(let i=0,j=a.length-2;i<a.length;j=i,i+=2)if((a[i+1]>z)!==(a[j+1]>z)&&x<(a[j]-a[i])*(z-a[i+1])/(a[j+1]-a[i+1])+a[i])inside=!inside
