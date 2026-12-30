@@ -90,7 +90,7 @@ export const table=[
  // after the first support, so the chain starts there.
  {id:'old',name:'Старый мост',rows:[5,5090,5088,5089,119],
   axis:[-3479,1097,-3412,1155,-3384,1180,-3351,1208,-3200,1336,-3124,1398,-3081,1429,-3052.5,1450,-2543,1825.5,-2507,1852,-2358,1962,-2284,2009,-2239,2028],phases:[
-  {from:1952,form:'beam',width:15.4,walk:.5,lanes:[[-7.7,-3.7],[3.7,7.7]],bed:[-3.7,3.7],source:cruise+'astrakhanskiy-avto-zheleznodorozhnyy-most/',
+  {from:1952,stands:1952,form:'beam',width:15.4,walk:.5,lanes:[[-7.7,-3.7],[3.7,7.7]],bed:[-3.7,3.7],source:cruise+'astrakhanskiy-avto-zheleznodorozhnyy-most/',
    guess:'heights read off photos to 15 %; approaches: rows 313-120 in the west, 4964 and 5085 in the east; the railway ends with the bridge because its line is not on this map',
    ease:60,grade:.044,far:true,earth:[[0,115],[180,268],[1385,1549]],
    parts:[{from:492,to:547,form:'under',piers:[]},{from:547,to:1099,form:'through',piers:[708,938]},{from:1099,to:1165,form:'lift',piers:[]},{from:1165,to:1385,form:'under',piers:[1220,1275,1330]}],
