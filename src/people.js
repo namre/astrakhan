@@ -111,7 +111,13 @@ const faces=[0xe8a475,0xbc7751,0xeabc8c,0xcc8b63,0x9b6244,0xe6a376]
 const hairs=[0x34231e,0x533023,0xa86f38,0x2a2022,0x70462f,0x8d8378]
 const one=(list,r)=>list[Math.floor(r*list.length)]
 function pick(list,r){for(const [name,w] of list)if((r-=w)<0)return name;return list[0][0]}
-const chance=(id,n)=>hash(id*1.37+n*7.1)
+// The same few hundred people are drawn over and over: keep their throws of the dice.
+const dice=new Map()
+function chance(id,n){
+ let a=dice.get(id)
+ if(!a){if(dice.size>5000)dice.clear();dice.set(id,a=Float64Array.from({length:23},(_,n)=>hash(id*1.37+n*7.1)))}
+ return a[n]
+}
 const ankle=.092,toe=.17
 // Cadence and arm swing differ by person. The pace always matches the distance.
 function gait(id,steps,t){
@@ -206,7 +212,12 @@ function drape(k,legs,hip,l,cloth,trim,bent,stripes,bands,boot=.066){
  }
  if(trim!=null)k.part('c',c,hem+.012,0,2*R+.01,.028,depth+.01,trim,rz)
 }
+// Under this many pixels in a metre a person is shorter than a letter of the text:
+// no neck, belt or hands, and an arm or a leg is one straight piece.
+const FAR=14
 export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null,role=null){
+ const far=!!k.eye&&k.scale(0,1,0)<FAR*FAR
+ if(far)detail=false
  const r=n=>chance(id,n),era=role?outfit(role,r(20)):wardrobe[eraOf(year)]
  const woman=role?!!era.woman:id%3===1&&pose!=='guard'&&pose!=='climb'&&pose!=='work'
  const climbing=pose==='climb',sit=pose==='sit',load=pose==='load',ease=pose==='stand'||pose==='talk',g=gait(id,steps,t),{f,p}=g,walk=g.walk&&!climbing
@@ -232,8 +243,12 @@ export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null
   const knee=[x*.5+bend*drop/d,(hip+y)*.5+bend*x/d,s*(z+.004)],foot=[x,y,s*z]
   joints.push([knee,foot])
   // A long skirt hides the thighs.
-  if(!long)k.rod([0,hip,s*(tail?.065:.082)+sway*.5],knee,tail?.145:.172,legs,'t')
-  k.rod(knee,foot,high?.158:.14,high?shoe:bare?skin:legs,'t')
+  const top=long?null:[0,hip,s*(tail?.065:.082)+sway*.5]
+  if(far&&top&&!sit&&!high&&!bare)k.rod(top,foot,.155,legs,'t')
+  else{
+   if(top)k.rod(top,knee,tail?.145:.172,legs,'t')
+   k.rod(knee,foot,high?.158:.14,high?shoe:bare?skin:legs,'t')
+  }
   k.part('r',x+.05*cos(tilt)+.042*sin(tilt),y-.042*cos(tilt)+.05*sin(tilt),s*z,.244,.1,.118,shoe,tilt)
  }
  const lean=pose==='work'?-.32-.22*cos(4*t):pose==='bow'?-.23+.2*cos(2*t):climbing?-.055:load?-.62+.012*cos(TAU*2*p):g.lean
@@ -249,10 +264,10 @@ export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null
  const wide=woman?.9:1
  k.part('w',0,.308,0,.31,.476,.45*wide,fabric)
  k.part('t',0,.555,0,.29,.118,.426*wide,fabric)
- if(!tail||belt||skirt)k.part('c',0,.085,0,.305,skirt?.05:.066,.368*wide,skirt?lower:era.sash?one(era.skirts,r(9)):era.belt?one(era.belt,r(9)):leather)
+ if(!far&&(!tail||belt||skirt))k.part('c',0,.085,0,.305,skirt?.05:.066,.368*wide,skirt?lower:era.sash?one(era.skirts,r(9)):era.belt?one(era.belt,r(9)):leather)
  if(!tail||climbing||bent||sit&&tail<.3)k.part('w',0,-.005,0,.27,.13,.36*wide,tail?fabric:legs)
  if(detail&&stripe!=null)for(let a of [.45,2.4,3.88,5.83])k.rod([.108*cos(a),.09,.153*wide*sin(a)],[.158*cos(a),.53,.228*wide*sin(a)],.026,stripe,'b')
- k.part('c',.015,.626,0,.128,.118,.134,skin)
+ if(!far)k.part('c',.015,.626,0,.128,.118,.134,skin)
  if(era.pack&&!pose&&r(15)<era.pack)k.box(-.19,.36,0,.14,.38,.27,one(era.men,r(16)))
  k.push(load?.05:.02,load?.73:.74,0,(pose==='talk'?.1:.18)*sin(f*.67),1,(load?.5:0)+sin(f)*.038)
  k.egg(0,.01,0,.255,.313,.232,skin)
@@ -292,7 +307,10 @@ export function person(k,id,year,t,steps=null,pose='',detail=true,coatColor=null
    if(pose==='talk'&&s===free){hand=[.33+.05*sin(f*.9),.3+.07*sin(f*1.3),s*(.2+.05*sin(f*.7))];elbow=[.07,.215,s*.285]}
   }
   if(pose==='carry'){hand=[.405,.22,s*.196];elbow=[.103,.183,s*.29]}
-  k.rod([0,.508,.175*s*wide],elbow,.132,fabric,'t');k.rod(elbow,hand,sleeve===skin?.092:.106,sleeve,'t')
+  const shoulder=[0,.508,.175*s*wide]
+  if(far&&!pose&&sleeve!==skin){k.rod(shoulder,hand,.12,fabric,'t');continue}
+  k.rod(shoulder,elbow,.132,fabric,'t');k.rod(elbow,hand,sleeve===skin?.092:.106,sleeve,'t')
+  if(far)continue
   if(detail)k.egg(...hand,.103,.119,.09,skin);else k.part('l',...hand,.096,.11,.085,skin)
  }
  if(pose==='guard'){k.rod([.43,-.875,.145],[.43,1.48,.145],.037,leather);k.part('p',.43,1.586,.145,.089,.29,.09,0xbec9c2)}

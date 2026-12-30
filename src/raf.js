@@ -170,12 +170,12 @@ export function isQuayStreet(a,D){
 }
 export function rafTraffic(k,D,y,t,cp,visible){
  if(y!==1985&&y!==1987)return
- const route=riversideRoute(D),p=route.current(t)
+ const route=riversideRoute(D),p=route.current(t),stands=route.stands??=[]
  if(visible(p.x,p.z)&&Math.hypot(cp.x-p.x,cp.z-p.z)<350){
   k.push(p.x,.002,p.z,p.a);raf(k,t*7);k.pop()
  }
  for(let d=0;d<route.length;d+=32){
-  let a=route.at(d,6.42)
+  const a=stands[d/32]??=route.at(d,6.42)
   if(visible(a.x,a.z)&&Math.hypot(cp.x-a.x,cp.z-a.z)<103&&Math.hypot(cp.x-a.x,cp.z-a.z)>3.65){
    k.push(a.x,.019,a.z,a.a-PI/2);person(k,Math.round(d)+17,y,t,null,'',true);k.pop()
   }
