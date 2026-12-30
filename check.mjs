@@ -1449,6 +1449,7 @@ if(part(1)){
  for(const id of ['city','home'])assert(page.includes("'#"+id+"'")&&city.includes('id="'+id+'"'))
  assert(page.includes('[data-mode=walk]')&&city.includes('data-mode="walk"'))
  for(const part of ['openCity','data-city'])assert(page.includes(part)&&read('src/start.js').includes(part.replace('data-','')))
+ assert(read('docs/app.js').includes('__THREE_DEVTOOLS__'),'the diagnosis gets the scene through it')
  const eras=load('stories').eras.map(e=>e[0]);for(const y of JSON.parse(page.match(/YEARS=(\[[\d,]+\])/)[1]))assert(eras.includes(y))
 }
 if(part(1)){
