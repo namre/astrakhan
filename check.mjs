@@ -728,7 +728,10 @@ if(part(4)){
 // Both renderers must follow the same dated openings, including the missing
 // bell tower and the interruption of the southern wall before the 1840s.
 if(part(4)){
- const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
+ const {kremlin,waterTower}=load('model'),F=load('fortifications'),T=require('three')
+ // The water tower stands inside the wall in the years of its photographs, 1926-1962.
+ assert(F.inside(waterTower.x,waterTower.z,F.core)&&F.lineDistance(waterTower.x,waterTower.z,F.core)>6)
+ assert.deepEqual([waterTower.from,waterTower.to],[1926,1962])
  const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
  const expected=new Map([[1744,[16,0,0]],[1793,[0,12,4]],[1810,[0,8,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
