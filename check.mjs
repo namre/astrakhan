@@ -1764,6 +1764,20 @@ if(part(4)){
  const map=addressList(D,false)
  assert.equal(map.length,D.n.length+D.s.length+D.a.length)
  for(const name of ['Никольская, 13','Admiralteyskaya 25'])assert(findAddresses(map,queryOf(name)).some(([,x,z])=>x===128&&z===-248))
+ // Every former name leads to a real house on a street that exists today, in both languages.
+ const {formerStreets,findFormer}=load('search'),formerNames=json('src/formerNames.json').streets
+ for(const en of [false,true]){
+  const old=formerStreets(D,en),doors=new Set(addressList(D,en).map(r=>r.slice(0,3).join('|')))
+  assert.equal(old.length,Object.values(formerNames).flat().length)
+  for(const r of old){
+   assert(doors.has(r.door.join('|')),r.name)
+   assert(!r.from||!r.to||r.from<r.to,r.name)
+   assert(r.from||r.to,r.name)
+   assert(findFormer(old,queryOf(r.name)).includes(r),r.name)
+  }
+  assert.equal(findFormer(old,queryOf('ул. Халтурина')).length,1)
+  assert.equal(findFormer(old,queryOf('Братская, 10')).length,0)
+ }
  assert(!findAddresses(map,queryOf('Никольская, 25')).some(([,x,z])=>x===128&&z===-248))
 }
 if(part(4)){
