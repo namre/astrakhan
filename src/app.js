@@ -19,8 +19,8 @@ import {flatScene} from './plan'
 import {eras,stories} from './stories'
 const D=window.cityData
 import lib from './small.json'
-import {Maximize,Minimize,RotateCcw,Send,Footprints,Map as MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd} from 'lucide'
-const icons={Maximize,Minimize,RotateCcw,Send,Footprints,Map:MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd}
+import {Maximize,Minimize,RotateCcw,Send,Footprints,Map as MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2} from 'lucide'
+const icons={Maximize,Minimize,RotateCcw,Send,Footprints,Map:MapIcon,BookOpen,Library,Search,Plus,Minus,Moon,Sun,LocateFixed,CircleHelp,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Play,Pause,X,ChevronRight,ChevronLeft,Clock3,Layers2,Castle,Film,Camera,Feather,Church,Ship,TramFront,Landmark,MapPin,ScrollText,GalleryHorizontalEnd,Share2}
 function icon(n,w=18){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n].map(([tag,attr])=>'<'+tag+' '+Object.entries(attr).map(([k,v])=>k+'="'+v+'"').join(' ')+' />').join('')+'</svg>'}
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)], put=(q,t)=>$(q).innerHTML=t
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n)),find=id=>stories.find(t=>t.id===(id==='painting'?'kutum1894':id))
@@ -144,6 +144,7 @@ function playFrame(t){
  then=t
  if(at>=duration()&&playing){playing=false;playerUI()}
  const q=$('#screen').getBoundingClientRect()
+ scene.sharp?.hold()
  show.render(at,{x:q.left,y:q.top,w:q.width,h:q.height},orbit)
  const caption=show.caption||captions[selected.id][Math.min(2,Math.floor(at/6))]
  if($('#caption').textContent!==caption)$('#caption').textContent=caption
@@ -310,10 +311,13 @@ function tick(t){
  }
  view.x=limit(view.x,-4900,5500);view.z=limit(view.z,-5300,5900)
  const camera=state==='photos'&&view.map?walkCamera():state==='place'?placeCamera(t,dt):state==='walk'?walkCamera():state==='walls'?wallCamera():view
+ const loop=!matching&&running&&!flat&&!view.map&&view.d<=850&&!document.hidden&&$('#library').hidden
+ const settle=scene.sharp?.step(t,{view:camera,world:[year,selected?.car,night].join(),held:pt.size>0,loop})
  scene.setYear(year,selected?.car);scene.render(camera,t,running);positionPins();walkPlan()
  markBelt(overviewYear(year)&&!view.walk&&view.d>=990&&(panel.hidden||state==='walls'||atWallStop()||selected?.id==='white')&&Math.hypot(view.x-400,view.z-83)<1100)
  clearTimeout(refresh)
- if(!matching&&running&&!flat&&!view.map&&view.d<=850&&!document.hidden&&$('#library').hidden)refresh=setTimeout(draw,Math.max(1,38-(performance.now()-t)))
+ if(loop)refresh=setTimeout(draw,Math.max(1,38-(performance.now()-t)))
+ else if(settle)refresh=setTimeout(draw,settle)
 }
 function fly(target,animate=true){
  let to={...view,...target},from={...view}
@@ -459,7 +463,7 @@ function sheet(page,label,html){
  stopReading()
  if(show)toggleStage(false)
  stop();state=page;panel.hidden=false;panel.classList.toggle('tall',!['story','moment','house','ride','place','walk','walls','photos'].includes(page))
- document.body.classList.add('panel-open');put('#backList',label);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
+ document.body.classList.add('panel-open');put('#backList',label);$('#sharePanel').hidden=['help','search'].includes(page);$('#backList').title=page==='walk'?'Карта прогулки':'';body.innerHTML=html;body.scrollTop=0;draw()
 }
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(s)=>'<button class="item" data-story="'+s.id+'"><b>'+s.y+'</b><span>'+s.title+'<small>'+s.place+' · '+s.tag+'</small></span>'+icon('ChevronRight',16)+'</button>'
@@ -1072,9 +1076,12 @@ function nansenTour(){
  const path=useEnglish?'/en/nansen/':'/nansen/?lang=ru'
  return '<a class="life-link nansen-tour" href="'+path+'#6d224">'+icon('Camera',19)+'<span>Астрахань глазами Нансена<small>Аудиоэкскурсия · 15 фотографий</small></span>'+icon('ArrowRight',17)+'</a>'
 }
+function filmLink(){
+ return '<a class="life-link nansen-tour" href="'+(useEnglish?'/en/promo/':'/promo/?lang=ru')+'">'+icon('Film',19)+'<span>Астрахань за минуту<small>Фильм · 12 сцен</small></span>'+icon('ArrowRight',17)+'</a>'
+}
 function list(){
  syncHash('stories');selected=null;pinFilter=true
- sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2>'+nansenTour()+'<button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-nik="0">Никольская · 11 остановок '+icon('Map',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
+ sheet('list',icon('BookOpen')+' Город во времени',sections('list')+'<h2>Прогулка во времени</h2>'+nansenTour()+filmLink()+'<button class="life-link" data-walk-start>От кремля до Волги '+icon('Footprints',15)+'</button><button class="life-link" data-nik="0">Никольская · 11 остановок '+icon('Map',15)+'</button>'+(flat?'':'<button class="life-link" data-plate="0">Никольская на старых снимках '+icon('Camera',15)+'</button>')+'<button class="life-link" data-group="people">Люди Астрахани '+icon('ArrowRight',15)+'</button><div class="options">'+['Все','Свидетели','Фотографии','Город','События','Кино'].map(k=>'<button data-tag="'+k+'" class="'+(k===tab?'active':'')+'">'+k+'</button>').join('')+'</div><div style="margin-top:10px">'+filtered().map(btn).join('')+'</div><button class="cta" data-lib="">Весь архив '+icon('ArrowRight')+'</button>')
 }
 function focusSpot(s){
  if(s.id==='white'){
@@ -1169,7 +1176,9 @@ window.addEventListener('message',e=>{
  if(e.data?.goStory){$('#library').hidden=true;story(find(e.data.goStory))}
 })
 const norm=t=>t.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').replace(/\b(улица|ул)\b/g,'').trim()
-const address=[...D.n,...D.s,...D.a.map(([i,num,x,z])=>[D.q[i]+' '+num,x,z])].map(([n,x,z])=>[useEnglish?latin(n):n,x,z,norm(n+' '+latin(n))])
+// 34 thousand rows, only for the search field. Build them on the first query.
+let addressRows
+const addresses=()=>addressRows??=[...D.n,...D.s,...D.a.map(([i,num,x,z])=>[D.q[i]+' '+num,x,z])].map(([n,x,z])=>[useEnglish?latin(n):n,x,z,norm(n+' '+latin(n))])
 function search(){
  if(state==='search'){closePanel();return}
  sheet('search',icon('Search')+' Найти в городе','<input type="search" aria-label="Адрес, место или событие" id="term" placeholder="Например, Никольская, 7"><div id="results"></div>')
@@ -1182,13 +1191,27 @@ function search(){
   const matches=t.length>1?places.filter(r=>matchParts(parts,norm([r.title,r.role||portraits[r.id]?.role,r.place,r.text,r.monologue,r.year,r.date].join(' ')))).sort((a,b)=>Number(norm(b.title).includes(t))-Number(norm(a.title).includes(t))):[]
   if(matches.length)extra='<h3>Жизнь города</h3>'+matches.slice(0,6).map(placeButton).join('')+extra
   let hit=[],seen=new Set()
-  if(t.length>1)for(let [n,x,z,plain] of address)if(!seen.has(n)&&parts.every(p=>/^\d+$/.test(p)?plain.split(' ').includes(p):plain.includes(p))){hit.push([n,x,z]);seen.add(n)}
+  if(t.length>1)for(let [n,x,z,plain] of addresses())if(!seen.has(n)&&parts.every(p=>/^\d+$/.test(p)?plain.split(' ').includes(p):plain.includes(p))){hit.push([n,x,z]);seen.add(n)}
   hit.sort((a,b)=>a[0].length-b[0].length)
   put('#results',(events.length?'<h3>'+(t?'Истории':'Популярные истории')+'</h3>'+events.slice(0,6).map(btn).join(''):'')+extra+(hit.length?'<h3>На современной карте</h3>'+hit.slice(0,30).map(([n,x,z])=>'<button class="item" data-label="'+escape(n)+'" data-pos="'+x+','+z+'">'+icon('MapPin')+escape(n)+'</button>').join(''):'')+(!extra&&!hit.length&&!events.length?'<p>Совпадений нет. Можно проверить старое название в книгах.</p>':'')+'<button class="cta" data-lib="">Поиск в архиве '+icon('ArrowRight',16)+'</button>')
  }
  q.oninput();q.focus()
 }
 $('#search').onclick=search
+// The address already names the open story, place or year. Pin the language in
+// the shared copy, so that the recipient sees the page the sender was reading.
+async function share(){
+ const url=new URL(location.origin+(useEnglish?'/en/':'/?lang=ru'))
+ url.hash=location.hash
+ const heading=!panel.hidden&&body.querySelector('h2')?.textContent.trim()
+ if(navigator.share){
+  try{await navigator.share({title:(heading?heading+' · ':'')+document.title,url:url.href});return}
+  catch(e){if(e.name==='AbortError')return}
+ }
+ try{await navigator.clipboard.writeText(url.href);toast('Ссылка скопирована')}
+ catch{toast('Скопируйте ссылку из адресной строки')}
+}
+for(const b of all('[data-share]'))b.onclick=share
 $('#help').onclick=$('#accuracy').onclick=()=>{
  if(state==='help'){closePanel();return}
  sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
@@ -1220,7 +1243,7 @@ canvas.onpointermove=e=>{
  }
  draw()
 }
-canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>pt.delete(e.pointerId)
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(pt.delete(e.pointerId)&&scene.sharp?.able)draw()}
 canvas.oncontextmenu=e=>e.preventDefault()
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(limit(e.deltaY*.00125,-.48,.48)))},{passive:false})
 canvas.ondblclick=()=>zoom(.67)
@@ -1257,9 +1280,9 @@ window.addEventListener('keydown',e=>{
  }
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
-window.onblur=()=>{move=0;keys.clear();pt.clear()}
+window.onblur=()=>{move=0;keys.clear();if(pt.size&&scene.sharp?.able)draw();pt.clear()}
 window.addEventListener('resize',()=>{scene.resize();draw()})
-document.addEventListener('visibilitychange',draw)
+document.addEventListener('visibilitychange',()=>{scene.sharp?.skip();draw()})
 $('#live').hidden=flat
 $('#live').onclick=()=>{if(selected?.point==='raf'&&age>=riversideRoute(D).duration)age=0;running=!running;refreshLive();draw()}
 function refreshLive(){
@@ -1298,6 +1321,8 @@ function route(){
  }else if(state||year!==2026)pick(2026)
 }
 route()
+// changeYear() has already queued tick(), so this runs right after the first frame is drawn.
+requestAnimationFrame(()=>openCity.stage('ready'))
 const initialURL=new URL(location.href)
 if(initialURL.searchParams.get('archive')==='1'){
  initialURL.searchParams.delete('archive')

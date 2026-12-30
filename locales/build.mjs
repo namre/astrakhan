@@ -51,6 +51,27 @@ function localise(v){
 }
 const modules='app|stories|cityLife|wallHistory|volgaWalk|theatre|journey|mobility|dig|plateViews|platforms|portraits|raf|river'
 const lang=read('locales/language.js','utf8')
+const site='https://astrakhan.namre.app/'
+// Messengers and search engines read these tags without running any script.
+// Canonical Russian addresses keep ?lang=ru: the bare path redirects by browser language.
+const address=(english,file)=>site+(english?'en/'+file:file+'?lang=ru')
+const previews={
+  '':{image:'city',
+    ru:['Астрахань · Город во времени','Прогуляйтесь по Астрахани разных эпох в 3D. Кремль и Белый город, трамваи, рассказы горожан и старые фотографии.','Вид на Астраханский кремль с собором и колокольней'],
+    en:['Astrakhan · A City Through Time','Walk through Astrakhan across the centuries in 3D. The Kremlin and the White City, trams, residents’ stories and old photographs.','View of the Astrakhan Kremlin with its cathedral and bell tower']},
+  'archive.html':{image:'archive',
+    ru:['Исторический архив Астрахани','Фотографии, открытки, карты и книги об Астрахани с указанием источников. Поиск по каталогу и по текстам изданий.','Исторические изображения Астрахани из архива'],
+    en:['Historical Archive of Astrakhan','Photographs, postcards, maps and books about Astrakhan, with sources. Search the catalogue and the text of the books.','Historical images of Astrakhan from the archive']}
+}
+function preview(page,english,file){
+  const {image,...copy}=previews[file],[title,description,alt]=copy[english?'en':'ru']
+  const url=address(english,file),picture=site+'share/'+image+(english?'-en':'-ru')+'.jpg'
+  const attr=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;')
+  const meta=(kind,rows)=>rows.map(([k,v])=>'<meta '+kind+'="'+k+'" content="'+attr(v)+'">').join('\n')
+  return page.replace('</title>',()=>'</title>\n<link rel="canonical" href="'+url+'">\n'+meta('name',[['description',description],['twitter:card','summary_large_image']])+'\n'+
+    meta('property',[['og:type','website'],['og:site_name',previews[''][english?'en':'ru'][0]],['og:locale',english?'en_US':'ru_RU'],['og:url',url],['og:title',title],['og:description',description],
+      ['og:image',picture],['og:image:type','image/jpeg'],['og:image:width','1200'],['og:image:height','630'],['og:image:alt',alt]]))
+}
 function language(page,english,file){
   const ru='https://astrakhan.namre.app/'+file
   const alt='<link rel="alternate" hreflang="ru" href="'+ru+'?lang=ru"><link rel="alternate" hreflang="en" href="'+ru.replace('.app/','.app/en/')+'">'
@@ -88,7 +109,7 @@ await build({
 const index=read(join(root,'index.html'),'utf8')
 const arc=read(join(root,'archive.html'),'utf8')
 const photoPaths=s=>s.replaceAll('"img/','"../img/').replaceAll('"data/','"../data/')
-const english=s=>s.replace('lang="ru"','lang="en"')
+const english=s=>s.replace('lang="ru"','lang="en"').replaceAll('"/promo/?lang=ru"','"/en/promo/"').replaceAll('"/?lang=ru"','"/en/"')
 const revision=(await import('node:crypto')).createHash('sha256').update(read(join(en,'app.js'))).digest('hex').slice(0,12)
 let city=english(photoPaths(markup(index.replace('Не удалось открыть данные карты. Обновите страницу в современном браузере.',tr('Не удалось открыть данные карты. Обновите страницу в современном браузере.'))))).replace(/app\.js\?v=\w+/, 'app.js?v='+revision)
 const [before,code]=arc.split('<script>')
@@ -117,10 +138,14 @@ let archive=english(markup(before))+'<script>'+photoPaths(literals(code.slice(0,
   'let library='+JSON.stringify(library).replaceAll('</','<\\/')+
   scripts.replace('const originalLabels=[]',()=>'const originalLabels='+JSON.stringify(bilingual).replaceAll('</','<\\/'))+
   '</script></body></html>'
-write(join(en,'index.html'),language(city,true,''))
-write(join(en,'archive.html'),language(archive,true,'archive.html'))
-write(join(root,'index.html'),language(index,false,''))
-write(join(root,'archive.html'),language(arc,false,'archive.html'))
+for(const [page,isEnglish,file] of [[city,true,'index.html'],[archive,true,'archive.html'],[index,false,'index.html'],[arc,false,'archive.html']]){
+  const path=file==='index.html'?'':file
+  write(join(isEnglish?en:root,file),language(preview(page,isEnglish,path),isEnglish,path))
+}
+const pages=['','archive.html','nansen/','promo/']
+write(join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
+  pages.flatMap(file=>[false,true].map(isEnglish=>'<url><loc>'+address(isEnglish,file)+'</loc>'+[false,true].map(e=>'<xhtml:link rel="alternate" hreflang="'+(e?'en':'ru')+'" href="'+address(e,file)+'"/>').join('')+'</url>')).join('\n')+'\n</urlset>\n')
+write(join(root,'robots.txt'),'User-agent: *\nAllow: /\n\nSitemap: '+site+'sitemap.xml\n')
 for(const english of [false,true]){
  const name=english?'promo-en':'promo-ru',dir=join(english?en:root,'promo')
  mkdirSync(dir,{recursive:true})

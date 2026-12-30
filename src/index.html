@@ -4,7 +4,7 @@
 <style>@FONTS@
 @STYLE@</style></head>
 <body>
-<canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><div class="vignette"></div>
+<canvas id="city" aria-label="Интерактивная модель Астрахани" tabindex="0"></canvas><script>@START@</script><div class="vignette"></div>
 <div id="points"></div><div id="walkPath" hidden></div>
 <header>
 <button id="brand" title="Вернуться к кремлю"><svg width="35" height="51" viewBox="0 0 42 61" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 0v9m-3-6h6M10 26l11-18 11 18H10Zm9 0 2-17 3 17M11 26v14m20-14v14M8 40h26v3H8zM10 43v11m22-11v11M16 54v-5q5-7 10 0v5M7 54h28M1 59q5-4 10-1t10 0 10 0 10 0"/><circle cx="21" cy="33" r="4.3"/><path d="M21 30v3l2 1m-9-5v8m14-8v8"/></svg><span>Астрахань<small>ГОРОД ВО ВРЕМЕНИ</small></span></button>
@@ -15,7 +15,7 @@
 <section class="tools">
 <button id="compass" class="glass" title="Ориентировать на север" aria-label="Ориентировать на север"><svg width="29" height="29" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="#fff6"/><path d="M16 4 21 16H11Z" fill="#ffcf83"/><path d="M16 28 21 16H11Z" fill="#faf6ee"/></svg></button>
 <div class="glass pair"><button id="zoomIn" title="Приблизить" aria-label="Приблизить"><i data-i="Plus"></i></button><button id="zoomOut" title="Отдалить" aria-label="Отдалить"><i data-i="Minus"></i></button></div>
-<button id="live" class="glass"></button><button id="night" class="glass" aria-label="Сменить освещение" title="Сменить освещение"><i data-i="Moon"></i></button><button id="home" class="glass" title="К кремлю" aria-label="К кремлю"><i data-i="LocateFixed"></i></button><button id="help" class="glass" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="CircleHelp"></i></button>
+<button id="live" class="glass"></button><button id="night" class="glass" aria-label="Сменить освещение" title="Сменить освещение"><i data-i="Moon"></i></button><button id="shareCity" class="glass" data-share title="Поделиться" aria-label="Поделиться"><i data-i="Share2"></i></button><button id="home" class="glass" title="К кремлю" aria-label="К кремлю"><i data-i="LocateFixed"></i></button><button id="help" class="glass" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="CircleHelp"></i></button>
 </section>
 <div id="steps" class="glass" hidden><button data-dir="1" aria-label="Вперёд"><i data-i="ArrowUp"></i></button><button data-dir="-1" aria-label="Назад"><i data-i="ArrowDown"></i></button></div>
 <div id="hint" class="glass" hidden></div>
@@ -28,9 +28,9 @@
 <button id="play" title="Смотреть смену эпох" aria-label="Смотреть смену эпох"><i data-i="Play"></i></button>
 <button class="yearStep" id="earlier" aria-label="Предыдущая эпоха"><i data-i="ChevronLeft"></i></button><div id="scroller"><div id="scale" role="group" aria-label="Шкала времени"></div></div><button class="yearStep" id="later" aria-label="Следующая эпоха"><i data-i="ChevronRight"></i></button></div>
 <div id="walkYears" class="glass" role="group" aria-label="Выберите год прогулки"></div>
-<div id="credit"><button id="accuracy">О проекте</button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
+<div id="credit"><span><button id="accuracy">О проекте</button><a href="/promo/?lang=ru">Минутный фильм</a></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
 </footer>
-<aside id="panel" hidden><div class="panel-top"><button id="backList"></button><button id="close" aria-label="Закрыть"><i data-i="X"></i></button></div><div id="content"></div></aside>
+<aside id="panel" hidden><div class="panel-top"><button id="backList"></button><button id="sharePanel" data-share title="Поделиться" aria-label="Поделиться"><i data-i="Share2"></i></button><button id="close" aria-label="Закрыть"><i data-i="X"></i></button></div><div id="content"></div></aside>
 <div id="printLayer" hidden></div>
 <div id="watch" hidden>
  <div id="screen"></div>
