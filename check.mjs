@@ -339,6 +339,89 @@ if(part(1)){
  console.log({dated:temples.size,bridges:bridges.length,treesInWater:wetBy[1912]})
 }
 
+// Bridges: the table, the height of every deck, trams on it, the walker, triangles.
+if(part(2)){
+ const {table,tableAt,bridgesAt,floorAt,LEVEL,ROOM}=load('bridges'),{buildBridge}=load('bridgeForms'),{waterAt}=load('fortifications'),{fleet,lineFor,network}=load('railway')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
+ assert.equal(new Set(table.map(b=>b.id)).size,table.length)
+ for(const {id,phases,rows,axis} of table){
+  phases.forEach((p,i)=>{
+   assert(p.source||p.guess,id+' phase '+p.from)
+   assert(!p.source||p.source.length>8,id)
+   assert(i===phases.length-1?!p.to:p.to===phases[i+1].from-1,id+' phases '+p.from)
+   assert(p.from<=(p.to??9999),id)
+  })
+  // The written axis has to follow the rows of the map.
+  const off=(x,z)=>Math.min(...pairs(axis).slice(1).map(([X,Z],i)=>{const [a,b]=pairs(axis)[i],u=X-a,v=Z-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return Math.hypot(x-a-u*t,z-b-v*t)}))
+  // The far end of the city part of the Old Bridge is left at street level, see there.
+  if(id!=='old-east')for(const i of rows)for(const [x,z] of pairs(D.r[i][2]))assert(off(x,z)<14,id+' row '+i)
+ }
+ // No bridge before the first year a source knows it.
+ const has=(y,id)=>tableAt(y).decks.some(d=>d.id===id)
+ for(const [id,y] of [['sapozhnikov',1805],['commercial',1867],['yamgurcheev',1874],['lovers',1885],['victory',1912],['old',1952],['militia',1961],['kirikili',1965],['new',1988],['friendship',2012]])assert(!has(y-1,id)&&has(y,id),id+' '+y)
+ const report={}
+ for(const y of [1805,1817,1867,1896,1912,1925,1975,1985,1991,2003,2011,2020,2026]){
+  const roads=roadsAt(y,D),field=bridgesAt(y,roads),wet=waterAt(y,D)
+  let all=0
+  assert.equal(bridgesAt(y,roads),field)
+  for(const d of field.decks){
+   const name=d.id+' '+y,n=d.x.length
+   assert(d.h.every(Number.isFinite)&&d.nx.every(Number.isFinite),name)
+   // The ends lie on the street, a side ramp starts on its main deck.
+   if(!d.drawn){
+    if(!d.on)assert(Math.abs(d.h[0]-LEVEL)<.03,name+' first end '+d.h[0])
+    else assert(Math.abs(d.h[0]-field.at(d.x[0],d.z[0]))<.2,name+' leaves its bridge')
+    assert(Math.abs(d.h.at(-1)-LEVEL)<.03,name+' last end '+d.h.at(-1))
+    const limit=d.id==='new'?.0405:d.form==='foot'||d.people?.125:d.on?.095:.0901
+    for(let i=1;i<n;i++)assert(Math.abs(d.h[i]-d.h[i-1])/(d.s[i]-d.s[i-1])<=limit,name+' slope at '+d.s[i])
+    const count=buildBridge(d,{wet,field,roads,year:y}).p.length/9
+    all+=count
+    if(d.id==='new'){assert(count<20000);assert(Math.max(...d.h)>16)}
+   }
+   // Over the middle of the water there is air under the beams.
+   if(y>=1975){
+    const over=[]
+    for(let i=1;i<n;i++)for(let s=0;s<d.s[i]-d.s[i-1];s++){
+     const t=s/(d.s[i]-d.s[i-1]),x=d.x[i-1]+(d.x[i]-d.x[i-1])*t,z=d.z[i-1]+(d.z[i]-d.z[i-1])*t
+     if(wet(x,z))over.push(d.h[i-1]+(d.h[i]-d.h[i-1])*t)
+    }
+    // A path of twenty metres cannot climb that high.
+    if(over.length>8)assert(over[over.length>>1]>(d.length<45?.1:1.3),name+' is '+over[over.length>>1]+' above the water')
+   }
+  }
+  // Nothing marked as a bridge is left flat over the water.
+  if(y>=1975)for(const [,bridge,p,,,i] of roads)if(bridge){
+   const a=pairs(p)
+   for(let j=1;j<a.length;j++){const x=(a[j][0]+a[j-1][0])/2,z=(a[j][1]+a[j-1][1])/2;if(wet(x,z))assert(field.at(x,z)>(Math.hypot(a[j][0]-a[j-1][0],a[j][1]-a[j-1][1])<12?.1:.3),'row '+i+' '+y)}
+  }
+  assert(all<60000,y+': '+all+' triangles')
+  report[y]=Math.round(all)
+ }
+ // Rails lie on the deck in every year of the trams, and climb without a step.
+ let onDeck=0
+ for(const line of [...fleet.map(c=>lineFor(c)),...[1900,1903,1912,1925,1975,1985,2003].flatMap(y=>network(y))]){
+  const f=tableAt(line.row.year)
+  let last
+  for(let d=0;d<line.length;d++){
+   const p=line.along(d),h=f.at(p.x,p.z)
+   if(h>.3){assert(Math.abs(p.y-h-.09)<.05,line.row.id+' '+line.row.year+' '+d+': '+(p.y-h));onDeck++}
+   if(last!==undefined)assert(Math.abs(p.y-last)<.15,line.row.id+' step at '+d+': '+(p.y-last))
+   last=p.y
+  }
+ }
+ assert(onDeck>500)
+ // The walker: up the slope, under a high deck, set down on land, on water, on a low deck.
+ assert.equal(floorAt(0,.4),.4)
+ assert.equal(floorAt(0,9),0)
+ assert.equal(floorAt(9,9.3),9.3)
+ assert.equal(floorAt(9,null),0)
+ assert.equal(floorAt(0,9,{jump:true}),0)
+ assert.equal(floorAt(0,9,{jump:true,wet:true}),9)
+ assert.equal(floorAt(0,ROOM-.1,{jump:true}),ROOM-.1)
+ assert.equal(floorAt(0,6,{solid:true}),6)
+ console.log({bridges:table.length,triangles:report,railsOnDecks:onDeck})
+}
+
 // Shapes of the mosques and churches by year, crossings of the canal.
 if(part(4)){
  const {temples,formOf,crossings,crossingsAt}=load('dated'),{sizes,buildTemple,crossing,sites}=load('temples'),{inside,waterAt}=load('fortifications')
