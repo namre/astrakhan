@@ -4,6 +4,16 @@ import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {eras,stories} from './src/stories.js'
+import {spawn} from 'node:child_process'
+// Four parts run at the same time, each in its own process: `node check.mjs 2` runs one.
+// A block names its part, long ones apart. Code outside the blocks runs in every part.
+const parts=4,only=+process.argv[2]
+if(!process.argv[2]){
+ const codes=await Promise.all(Array.from({length:parts},(_,n)=>new Promise(done=>spawn(process.execPath,[process.argv[1],n+1],{stdio:'inherit'}).on('close',code=>{if(code!==0)console.error('Part '+(n+1)+' failed');done(code)}))))
+ process.exit(codes.every(c=>c===0)?0:1)
+}
+assert(only>=1&&only<=parts&&Number.isInteger(only),'parts are 1 to '+parts)
+const part=n=>{assert(n>=1&&n<=parts);return n===only}
 const require=createRequire(import.meta.url)
 const json=name=>JSON.parse(fs.readFileSync(name,'utf8'))
 const read=name=>fs.readFileSync(name,'utf8')
@@ -75,7 +85,7 @@ for(let y of [1900,1925,1975,1985,2007]){
  assert.equal(wheels.length,y<1952?4:8)
  assert.equal(gauge(y),y===1900||y===1925?1:1.524)
 }
-console.log({dates:dates.length,registered:A.houses.length,appearances,stories:stories.length,events:events.length,sources:ids.size})
+if(part(4))console.log({dates:dates.length,registered:A.houses.length,appearances,stories:stories.length,events:events.length,sources:ids.size})
 
 // Every gallery entry uses a real line in metres, not a local animation loop.
 const {fleet,byCar,network,lineFor,train,layTrack}=load('railway')
@@ -139,7 +149,7 @@ for(const car of fleet){
  assert.equal(stack,0)
 }
 assert.equal(placements.size,6)
-console.log({trams:fleet.length,poses:samples,suspensionTypes:placements.size})
+if(part(4))console.log({trams:fleet.length,poses:samples,suspensionTypes:placements.size})
 
 // Validate the same paths used by the on-screen stop buttons and camera.
 const {timetable}=load('journey')
@@ -196,7 +206,7 @@ for(const y of [1896,1900,1918,1958,1965,1967,1970,1975,1985,1991,2003,2026]){
 // From 1975 on most assumed houses have given way to houses with a year.
 assert(contexts[1970]>5000&&contexts[1975]>3500&&contexts[1985]>3500)
 assert.equal(contexts[2026],0)
-console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})
+if(part(4))console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})
 
 const {portraits,atYear,historicFigure,likenesses}=load('portraits')
 const {people,guides,walks,buildingsByPerson}=load('cityLife')
@@ -264,10 +274,10 @@ for(const [key,first] of [[3618,1909],[16536,1885],[3673,1919]]){
   assert.equal(home[0].a,footprint(D,key))
  }
 }
-console.log({people:people.length,figures:Object.keys(portraits).length,images:Object.keys(likenesses).length,audio:sounds.size})
+if(part(4))console.log({people:people.length,figures:Object.keys(portraits).length,images:Object.keys(likenesses).length,audio:sounds.size})
 
 // Dated churches, mosques and bridges appear in their first year, not before.
-{
+if(part(1)){
  const {temples,bridges}=load('dated'),{inside,waterAt,isWater,banks,lineDistance}=load('fortifications'),{scatter}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  // Shared area in square metres, sampled at half a metre.
@@ -330,7 +340,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // Shapes of the mosques and churches by year, crossings of the canal.
-{
+if(part(4)){
  const {temples,formOf,crossings,crossingsAt}=load('dated'),{sizes,buildTemple,crossing,sites}=load('temples'),{inside,waterAt}=load('fortifications')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const forms={
@@ -403,7 +413,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // The walk uses shared years, stable lots, non-degenerate framing and real archive keys.
-{
+if(part(4)){
  const {trail,years,angles,nikRoute}=load('volgaWalk')
  const {nikSites}=load('nikolskayaLots')
  const {landmark}=load('model')
@@ -504,7 +514,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 
 // Both renderers must follow the same dated openings, including the missing
 // bell tower and the interruption of the southern wall before the 1840s.
-{
+if(part(4)){
  const {kremlin}=load('model'),F=load('fortifications'),T=require('three')
  const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
@@ -563,7 +573,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({fortDates:years.length,gates:gates.length})
 }
 // The White Town by the plans of 1777, 1810 and 1820, and its lost churches.
-{
+if(part(2)){
  const {plan,planYear,covered,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside}=load('fortifications'),{town}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const smaller=(a,k=.9)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0);return p.flatMap(v=>[x+(v[0]-x)*k,z+(v[1]-z)*k])}
@@ -628,7 +638,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({whiteTown:count,churchTriangles:triangles})
 }
 // Streets of Mahalla and Kriusha 1871–1957, two churches and the houses beyond the plan of 1871.
-{
+if(part(2)){
  const {kriusha,kriushaAt}=load('kriusha'),{churchesAt,footprints}=load('whitetown'),{inside,lineDistance,waterAt}=load('fortifications'),{crossing}=load('temples'),{crossingsAt}=load('dated')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=r=>r[5]<=-20000,count={}
  const along=(p,step)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step)||1;return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n,Math.atan2(v[1]-u[1],v[0]-u[0])])})
@@ -667,7 +677,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({kriusha:count,returned:gone.length})
 }
 // People of 1896-1900: on land, clear of houses, walls, rails, streets and posed figures.
-{
+if(part(2)){
  const {groups,members,floor,folk,passer,harnessed}=load('folk'),{roles}=load('people'),{inside,lineDistance,waterAt,isWater,defensesAt}=load('fortifications')
  const {network,exclusion}=load('railway'),{Kit}=load('figures'),T=require('three')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),count={}
@@ -736,7 +746,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  assert(Math.abs(camels/6000-1/6)<.02&&Math.abs(cast/6000-1/4)<.02&&Math.abs(home/6000-1/2)<.03)
  console.log({folk:count,camels:camels/6000})
 }
-{
+if(part(4)){
  const {plates,pose,cameraFrame}=load('plateViews')
  const {trail}=load('volgaWalk'),{network}=load('railway')
  assert.equal(plates.length,3)
@@ -777,7 +787,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // Both static editions must work without third-party translation or speech services.
-{
+if(part(4)){
  const {runInNewContext}=await import('node:vm')
  const {latin}=await import('./locales/addresses.js')
  assert.equal(latin('Никольская улица 7/12'),'Nikolskaya Street 7/12')
@@ -854,7 +864,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // A tour stop must retain its photo, both languages, master ID and matching media.
-{
+if(part(4)){
  const guide=json('src/nansen/guide.json'), labels=json('src/nansen/labels.json')
  assert.deepEqual(guide.map(r=>r.n),[224,225,226,227,228,230,231,232,233,234,235,236,237,238,239])
  const motion=read('src/nansen/motion.js')
@@ -915,7 +925,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  }
  console.log({tour:'Nansen',frames:guide.length,languages:2,narrations:30,located:13,motionMasks:masks.length,animatedClips:clips.length})
 }
-{
+if(part(4)){
  const {sharpness,ratios}=load('sharpness')
  assert.deepEqual(ratios(1,1440,900),[1,1]);assert.deepEqual(ratios(1.6,1440,900),[1.6,1.6])
  assert.deepEqual(ratios(3,390,844),[1.6,2.5]);assert.deepEqual(ratios(2,1440,900),[1.6,2])
@@ -941,21 +951,21 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
 }
 
 // Every year from 1809 to 1925 has streets with carts, and none before.
-{
+if(part(4)){
  const {hasCarts}=load('streets'),on=y=>roadsAt(y,D).filter(r=>!r[1]&&r[0]*(y<1817?.52:1)>=6&&hasCarts(y,r[4])).length
  for(const y of [1810,1817,1838,1858,1862,1896,1925])assert(on(y)>0,'no carts in '+y)
  for(const y of [1722,1793,1808,1930,1950])assert.equal(on(y),0,'carts in '+y)
  assert(!hasCarts(1925,'Соборная')&&hasCarts(1912,'Соборная')&&!hasCarts(1858,''))
 }
 // Every cart can be drawn, with and without a passenger.
-{
+if(part(4)){
  const {Kit,cart}=load('figures'),T=require('three')
  for(const y of [1810,1858,1896])for(const load of ['sacks','bales','barrel','melons','carriage','droshky'])for(let id=1;id<9;id++){
   const k=new Kit(new T.Group());cart(k,id,y,3,2,true,true,{load});assert.equal(k.depth,0);assert(Object.values(k.parts).some(p=>p.count));k.dispose()
  }
 }
 // A planted foot stays where it is, whoever walks and whatever the year.
-{
+if(part(4)){
  const {Kit,person,animal,eraOf}=load('figures'),T=require('three')
  const slide=(draw,sole)=>{
   const k=new Kit(new T.Group());let feet=[],last=[],worst=0,planted=0
@@ -980,13 +990,71 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  console.log({eras:9,gait:'planted'})
 }
 
+// Heights by storeys against the same city with the heights of the map alone.
+function storeyHeights(F,storeys,bare,{temples,nik}){
+ const osm=json('register/osm.json').contours,floors=storeys(F),before=load('layers',{...bare,storeys:''}),after=load('layers',bare),{heightOf,tall}=load('register',bare),{frontViews}=load('stops')
+ assert.deepEqual([1,2,3,5,9,12].map(tall),[4,8,11,17,31,40])
+ // Where OpenStreetMap knows both, the rule gives the height the map already has.
+ const known=Object.entries(osm).filter(([,o])=>o.levels>=1&&!o.height&&!o.construction)
+ assert(known.filter(([i,o])=>Math.abs(D.b[i][0]-tall(o.levels))<=1).length>known.length*.97)
+ let changed=0
+ for(const [i,n] of floors.entries()){
+  if(heightOf(i,D)===D.b[i][0])continue
+  changed++
+  assert(n&&heightOf(i,D)===tall(n)&&D.b[i][0]<=12,'height of '+i)
+  assert(!temples.has(i)&&!nik.has(i)&&!frontViews.has(i)&&![2685,3178,3576,3890,15396].includes(i),'has its own height '+i)
+  const {height}=osm[i]||{};assert(!height||Math.abs(height-D.b[i][0])>1,'height in OpenStreetMap '+i)
+ }
+ // The same houses in the same years. Assumed and photographed ones keep their heights.
+ const moved={}
+ for(const y of [1744,1800,1817,1838,1864,1900,1925,1957,1975,1985,2007,2011,2026]){
+  const a=before.buildingsAt(y,D),b=after.buildingsAt(y,D);assert.deepEqual(b.map(b=>b.key),a.map(b=>b.key),String(y))
+  moved[y]=b.filter((b,i)=>{
+   assert.deepEqual([b.a,b.kind],[a[i].a,a[i].kind])
+   if(b.h===a[i].h)return false
+   assert(b.key>=0&&b.h===heightOf(b.key,D)&&['heritage','home','building','dated','place'].includes(b.kind),y+' '+b.key);return true
+  }).length
+ }
+ assert.deepEqual([moved[1744],moved[1800],moved[1817]],[0,0,0])
+ console.log({storeys:floors.filter(Boolean).length,changed,moved})
+}
+
+// What the corrections say about the last years, against the plain dataset.
+function recentChanges(found,{pin,buildingsAt:plain,inner}){
+ const osm=json('register/osm.json'),real=load('layers'),{stageAt}=load('register'),now=new Map(real.buildingsAt(2026,D).map(b=>[b.key,b]))
+ assert.equal(osm.geometry,pin,'run register/osm.py again')
+ const value=(h,k)=>h.set[k]?.value,sites=[...found].filter(([,h])=>value(h,'status')==='construction').map(([i])=>i)
+ // A site in OpenStreetMap is either a correction or known to be finished. 10553 has a
+ // year there as well, so it stays a house.
+ for(const [i,o] of Object.entries(osm.contours))if(o.construction&&+i!==10553)assert(found.get(+i)?.set.status,'corrections.json: contour '+i+' is a building site in '+o.id+', give it a "status"')
+ for(const i of sites){
+  assert(osm.contours[i]?.construction,'corrections.json: record ('+found.get(i).address+'), field "status": OpenStreetMap no longer calls it a building site')
+  assert.deepEqual([now.get(i).kind,now.get(i).h],['site',2.1])
+ }
+ assert.equal([...now.values()].filter(b=>b.kind==='site').length,sites.length)
+ // Every year: nothing before its time, nothing after its end, all else untouched.
+ for(const y of [1896,1925,1957,1975,1985,2007,2011,2023,2026]){
+  const lots=real.buildingsAt(y,D),before=new Map(plain(y,D).map(b=>[b.key,b])),keys=new Set(lots.map(b=>b.key))
+  for(const [i,h] of found){
+   const from=value(h,'year'),end=value(h,'demolished')
+   if(Number.isInteger(from)&&y<from||sites.includes(i)&&y<2026)assert(!keys.has(i)||lots.find(b=>b.key===i).kind==='context','too early '+h.address+' '+y)
+   if(end)assert.equal(keys.has(i),before.has(i)&&y<end,h.address+' '+y)
+   if(Number.isInteger(from)&&y>=from)assert(keys.has(i),'missing '+h.address+' '+y)
+  }
+  for(const b of lots)if(b.key>=0&&!found.has(b.key))assert.deepEqual(b,before.get(b.key),y+' '+b.key)
+  // An assumed mass may return where a later tower no longer stands.
+  for(const k of before.keys())assert(keys.has(k)||found.has(k),y+' lost '+k)
+ }
+ for(const [i,h] of found)if(value(h,'demolished'))assert.equal(stageAt(i,2026,D),'demolished')
+ console.log({corrections:found.size,sites:sites.length})
+}
 // From 1975 on houses follow the years of how-old-is-this.house, and the undated
 // ones in 1985-2010 the satellite class of their place.
-{
+if(part(3)){
  const {files,readBase,builtIn,...register}=await import('./register/register.mjs'),F=files()
  // The counts below hold without corrections, so a corrected house does not fail them.
- const ready=register.compile(F),bare={...ready.houses,corrected:{}}
- const {firstBuilt,satelliteYear,occupied,free,TOWER}=load('satellite'),{houseNote,buildingsAt}=load('layers',bare),{yearOf}=load('register',bare),BEFORE=1917,{onPhoto,planMass}=load('blocks')
+ const ready=register.compile(F),alone={...F,corrections:{houses:[]}},bare=register.compile(alone).houses
+ const {firstBuilt,satelliteYear,occupied,free,TOWER}=load('satellite'),{houseNote,buildingsAt}=load('layers',bare),{yearOf,heightOf}=load('register',bare),mapped=load('layers',{...bare,storeys:''}),BEFORE=1917,{onPhoto,planMass}=load('blocks')
  const wsf=json('src/wsf.json'),clash=json('src/clash.json'),blocks=json('src/blocks.json')
  const pin=createHash('sha256').update(JSON.stringify(D.b.map(b=>b[2]))).digest('hex').slice(0,16)
  assert.deepEqual([wsf.geometry,clash.geometry,wsf.contours],[pin,pin,D.b.length],'run src/satellite.py again')
@@ -1011,9 +1079,9 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
  assert.deepEqual([1984,1985,2010,2011].map(satelliteYear),[false,true,true,false])
  // 1957 and 2026 are what they were before the two datasets. 1975 and 2011 changed on
  // purpose: 1975 gained the houses dated by then and lost the assumed ones in their
- // place, 2011 lost the houses dated 2012-2023.
+ // place, 2011 lost the houses dated 2012-2023. Heights by storeys have their own check.
  for(const [y,hash] of [[1957,'c4627c0a6c95177d'],[1970,'b03018bcb4e3a63d'],[1975,'6412037ceadf3b14'],[2011,'cdef30bbbf4fe11e'],[2023,'139daf1f0ff51b01'],[2026,'cf88db041353deb0']])
-  assert.equal(createHash('sha256').update(JSON.stringify(buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
+  assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),houses={}
@@ -1031,8 +1099,8 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   return n
  }
  // The ground for hiding undated towers.
- const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[b[0],own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
- assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[63,53])
+ const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[heightOf(i,D),own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
+ assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[86,70])
  let last=new Set()
  for(const [y,n,m] of [[1975,0,10173],[1985,7437,10989],[1991,7988,11530],[2003,8694,13109],[2005,null],[2007,8852,14056],[2010,9076,14664]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
@@ -1041,7 +1109,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   assert(loose.every(b=>b.h<TOWER))
   houses[y]=all.length
   for(const b of loose)assert(classes[b.key]<=y&&!built[b.key]&&!sited.has(b.key),y+' '+b.key)
-  for(const b of dated)assert(built[b.key]&&built[b.key]<=y&&b.h===D.b[b.key][0],y+' '+b.key)
+  for(const b of dated)assert(built[b.key]&&built[b.key]<=y&&b.h===heightOf(b.key,D),y+' '+b.key)
   // A house built later is absent. An old plan or a photograph may keep its place.
   for(const b of all)if(b.key>=0&&!own(b.key)&&built[b.key]>y)assert(b.style==='photo'||b.kind==='context'&&(onPhoto(b.key)||planMass(b.key,D)),y+' too early '+b.key)
   for(let i=0;i<D.b.length;i++)if(built[i]&&built[i]<=y&&!own(i)&&!sited.has(i)&&!A.skip.includes(i)&&free(i,y))assert(keys.has(i),y+' missing '+i)
@@ -1110,7 +1178,7 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   G.schema.fields.material={type:'enum',values:{brick:{ru:'кирпич',en:'brick'}},card:{ru:'Стены',en:'Walls'}}
   assert.deepEqual([register.checkSchema(G.schema),register.readCorrections(G).wrong],[[],[]])
   const [good]=example.houses,change=(k,v)=>{const h=copy(good);h.set[k]=v;return [h]},source='x'
-  for(const [bad,text] of [[change('year',{value:1964}),/record 1 .*field "year" has no "source"/],[change('year',{value:'60s',source}),/field "year" must be a whole number or "<1917"/],[change('year',{value:3000,source}),/must be between 1550 and 2035, not 3000/],[change('material',{value:'straw',source}),/field "material" must be one of: brick/],[change('floors',{value:2,source,by:'me'}),/unknown key "by"/],[change('heritage',{value:'no',source}),/must be a link/],[change('yearText',{value:'1964',source}),/correct another field/],
+  for(const [bad,text] of [[change('year',{value:1964}),/record 1 .*field "year" has no "source"/],[change('year',{value:1964,source}),/field "year" needs "checked"/],[change('status',{value:'construction',source}),/so "year" and "demolished" must wait/],[change('demolished',{value:1950,source}),/"demolished" is earlier than "year"/],[change('year',{value:'60s',source}),/field "year" must be a whole number or "<1917"/],[change('year',{value:3000,source}),/must be between 1550 and 2035, not 3000/],[change('material',{value:'straw',source}),/field "material" must be one of: brick/],[change('floors',{value:2,source,by:'me'}),/unknown key "by"/],[change('heritage',{value:'no',source}),/must be a link/],[change('yearText',{value:'1964',source}),/correct another field/],
    [[{...good,at:[48.5,46.1]}],/record 1 .*field "at" lies in no contour/],[[{...good,at:[46.3,48]}],/no contour/],[[{...good,at:0}],/field "at" must be/],[[good,good],/record 2 .*same house as an earlier record/],[[{...good,set:{}}],/field "set" is empty/],[[{at:good.at,set:good.set}],/field "address" is missing/]])assert.match(wrong(bad),text)
   assert.match(register.checkBase({...F,tsv:F.tsv.replace('Епишина','Епишинa')})[0],/edited by hand/)
   assert.match(register.checkSchema({fields:{a:{type:'colour'}}})[0],/field "a" has the type "colour"/)
@@ -1126,7 +1194,12 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   const [x,z]=inner(D.b[id][2]),note=L.houseNote(1975,D,x,z);assert.deepEqual([note.key,note.note,note.year.by],[id,'dated','correction'])
   // Our catalogue wins over a correction, a correction over OpenStreetMap, null over the dataset.
   const osm=D.b.findIndex((b,i)=>b[1]&&!own0(i)&&!A.skip.includes(i)),[old]=A.houses[0],other=load('register',{...houses,corrected:{[osm]:{year:['<1900','x']},[old]:{year:[2000,'x']},[id]:{year:[null,'x']}}}).yearOf
-  assert.deepEqual([osm,old,id].map(i=>other(i,D)).map(r=>[r.state,r.value,r.by]),[['before',1900,'correction'],['known',A.houses[0][3],'project'],D.b[id][0]<TOWER&&classes[id]<Infinity?['place',classes[id],'satellite']:['unknown',undefined,undefined]])
+  assert.deepEqual([osm,old,id].map(i=>other(i,D)).map(r=>[r.state,r.value,r.by]),[['before',1900,'correction'],['known',A.houses[0][3],'project'],heightOf(id,D)<TOWER&&classes[id]<Infinity?['place',classes[id],'satellite']:['unknown',undefined,undefined]])
+  // The life of a house: site, standing, gone. Nothing of it reaches the years before.
+  const life=load('layers',{...houses,corrected:{[id]:{status:['construction','x','2026-12-29']},[id+1]:{}}}),torn=load('layers',{...houses,corrected:{[id]:{demolished:[2007,'x']}}})
+  const show=(L,y)=>L.buildingsAt(y,D).find(b=>b.key===id)
+  assert.deepEqual([1957,1975,1985,2007,2011,2023,2026].map(y=>show(life,y)?.kind||''),['','','','','','','site'])
+  assert.deepEqual([1975,1985,2006,2007,2026].map(y=>show(torn,y)?.kind||''),['','dated','dated','',''])
   // Without the example everything comes from the base.
   const plain=load('register',bare);plain.addFields(ready.more)
   assert(!/жилой дом\t|\tбул\. Победы/i.test(ready.more.name))
@@ -1134,6 +1207,8 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   // What a correction cannot change here: these years and scenes have their own file.
   for(const [i,h] of register.readCorrections(F).found)assert(!h.set.year||!own0(i),'corrections.json: record ('+h.address+'), field "year" is already set in src/atlas.json, src/dated.js, src/register.js or src/nikolskayaLots.js, change it there')
  }
+ storeyHeights(alone,register.storeys,bare,{temples,nik})
+ recentChanges(register.readCorrections(F).found,{pin,buildingsAt,inner})
  // HOITH=extract.json.gz,extra.json.gz npm test also repeats the import.
  if(process.env.HOITH){
   const dir=fs.mkdtempSync(require('node:os').tmpdir()+'/register-')

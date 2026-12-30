@@ -11,7 +11,7 @@ import {fleet,lineFor,byCar} from './railway'
 import {distance,dateOf,routeName,journey} from './journey'
 import chronicle from './chronicle.json'
 import {catalogue,modernSource,houseNote} from './layers'
-import {house as houseFacts,fields as houseFields,addFields} from './register'
+import {heightOf,house as houseFacts,fields as houseFields,addFields} from './register'
 import {theatre,captions} from './theatre'
 import {belt,fortified,defensesAt} from './fortifications'
 import {wallHistory} from './wallHistory'
@@ -1062,7 +1062,7 @@ function openHouse(code,date){
  sheet('house',icon('ChevronLeft',15)+' Здания','<div class="label">'+escape(dates)+'</div><h2>'+escape(title)+'</h2><div class="minor">'+icon('MapPin',14)+' '+escape(street)+'</div><h3>Сравнить годы</h3><div class="options">'+years.map(v=>'<button data-building="'+code+'" data-date="'+v+'" aria-pressed="'+(v===y)+'" class="'+(v===y?'active':'')+'">'+label(v)+'</button>').join('')+'</div>'+(period?'<p>'+period+'</p>':'')+storiesHere.map(id=>btn(find(id))).join('')+guests+'<h3>Источники</h3><div class="origins" id="houseLinks">'+linkOut(modernSource(group),'Памятники Астрахани · '+code)+(i===2685?'<button class="source" data-lib="sh81">Описание улицы · 1896</button><button class="source" data-lib="sh82">Вид училища · 1896</button>':'')+(i===3890?'<button class="source" data-lib="source-bldg">История здания '+icon('ArrowRight',15)+'</button>':'')+'</div>')
  const links=$('#houseLinks')
  loadFacts().then(()=>{if(links.isConnected)links.insertAdjacentHTML('beforeend',factLinks(i).join(''))})
- if(!same)pinPlace(uid,title,[x,z],D.b[i][0])
+ if(!same)pinPlace(uid,title,[x,z],heightOf(i,D))
  changeYear(y);syncHash(uid+'-'+y)
 }
 const builtNote=({state,value})=>(state==='before'?'Построен до ':'Год постройки: ')+value
