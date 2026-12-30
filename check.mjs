@@ -428,6 +428,45 @@ if(part(3)){
  assert(on<steps*.002)
 }
 
+// The outskirts of 1880-1925 off the plan of 1901.
+if(part(4)){
+ const {suburbs:S,suburbYear,suburbRoads,suburbHouses,guessed,OUTER}=load('suburbs'),{waterAt,inside,lineDistance}=load('fortifications'),{meet}=load('satellite')
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),ours=b=>b.outer||b.key<=OUTER&&b.key>OUTER-20000
+ assert(fs.statSync('src/suburbs.json').size<120*1024)
+ assert.deepEqual([1879,1880,1925,1926].map(suburbYear),[false,true,true,false])
+ for(const y of [1871,1926,1942,1975]){assert.equal(suburbRoads(y,D).length,0);const known=[];assert.equal(suburbHouses(known,y,D),known);assert(!buildingsAt(y,D).some(ours)&&!roadsAt(y,D).some(r=>r[5]<=-40000),y)}
+ // 1942 as it was before this layer. 1957 and the later years have their hashes below.
+ assert.equal(createHash('sha256').update(JSON.stringify([buildingsAt(1942,D),roadsAt(1942,D)])).digest('hex').slice(0,16),'ebc9acb51d5cfcaa','1942 has changed')
+ for(let i=0;i<S.axes.length;i+=6){const [from,to,j,a,b,w]=S.axes.slice(i,i+6);assert(D.r[j]&&!D.r[j][1]&&a<b&&w>=5&&w<=8&&[1880,1896,1900].includes(from)&&to>=1924,'axis '+j)}
+ const shown=[],report={}
+ for(const y of [1880,1896,1900,1912,1925]){
+  const all=buildingsAt(y,D),mine=all.filter(ours),wet=waterAt(y,D),box=a=>{const p=pairs(a);return [0,1].flatMap(k=>[Math.min(...p.map(v=>v[k])),Math.max(...p.map(v=>v[k]))])}
+  assert.equal(new Set(all.map(b=>b.key)).size,all.length)
+  for(const b of mine)for(const [u,v] of pairs(b.a))assert(!wet(u,v),b.key+' in the water in '+y)
+  const cells=new Map,at=(u,v)=>Math.floor(u/50)*1e4+Math.floor(v/50),of=([x,X,z,Z])=>{const r=[];for(let i=Math.floor(x/50);i<=Math.floor(X/50);i++)for(let j=Math.floor(z/50);j<=Math.floor(Z/50);j++)r.push(i*1e4+j);return r}
+  for(const b of all)for(const k of of(box(b.a)))cells.set(k,[...cells.get(k)||[],b])
+  let on=0
+  // The outline of today may touch its neighbour by a wall.
+  for(const b of mine)for(const c of new Set(of(box(b.a)).flatMap(k=>cells.get(k))))if(c!==b&&meet(b.a,c.a))on++
+  assert.equal(on,0,'houses in houses in '+y)
+  for(const [w,bridge,p] of roadsAt(y,D))if(!bridge)for(let i=2;i<p.length;i+=2){
+   const [x,z,X,Z]=p.slice(i-2,i+2),n=Math.ceil(Math.hypot(X-x,Z-z)/3)||1
+   for(let t=0;t<=n;t++){const u=x+(X-x)*t/n,v=z+(Z-z)*t/n,b=cells.get(at(u,v))?.find(b=>ours(b)&&inside(u,v,pairs(b.a)));assert(!b,b?.key+' on a street in '+y)}
+  }
+  for(const line of tracksAt(y))for(const b of mine){const p=pairs(line);for(const [u,v] of pairs(b.a))assert(lineDistance(u,v,p)>2.5,b.key+' on the rails in '+y)}
+  for(const [w,,p] of suburbRoads(y,D))for(const [u,v] of pairs(p))assert(!wet(u,v),'street in the water in '+y)
+  shown.push(mine.length);report[y]=mine.length
+ }
+ console.log({suburbs:report})
+ assert(shown[0]>2500&&shown.every((n,i)=>!i||i===4||n>=shown[i-1])&&shown[3]<=5000)
+ // Wharves by the Bolda, the brickworks and the racecourse of the plan have no rows of houses.
+ for(const [x,z,r] of [[1300,-3500,500],[1150,-2900,250],[-335,2049,150],[1807,-1207,120]])assert(!buildingsAt(1912,D).some(b=>ours(b)&&Math.hypot(b.a[0]-x,b.a[1]-z)<r),'houses at '+x+' '+z)
+ // The right bank before the plan of 1901: only the rows by the water.
+ const west=y=>buildingsAt(y,D).filter(b=>ours(b)&&b.a[0]<-1500&&b.a[1]<600).length
+ assert(west(1880)>50&&west(1896)===west(1880)&&west(1900)>5*west(1880))
+ const key=S.houses[0][1];assert(guessed(key,1912)&&!guessed(key,1926)&&!guessed(undefined,1912))
+}
+
 // Bridges: the table, the height of every deck, trams on it, the walker, triangles.
 if(part(2)){
  const {table,tableAt,bridgesAt,floorAt,LEVEL,ROOM}=load('bridges'),{buildBridge}=load('bridgeForms'),{waterAt}=load('fortifications'),{fleet,lineFor,network}=load('railway')
