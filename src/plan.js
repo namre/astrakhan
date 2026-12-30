@@ -7,6 +7,7 @@ export function flatScene(c,D){
  function resize(){c.width=innerWidth;c.height=innerHeight}
  resize()
  function pos(x,z){const r=v.rect;return [(r?r.x+r.w/2:innerWidth/2)+(x-v.x)*ratio,(r?r.y+r.h/2:innerHeight/2)+(z-v.z)*ratio]}
+ function ray(x,y){const r=v.rect;return {o:[v.x+(x-(r?r.x+r.w/2:innerWidth/2))/ratio,1e4,v.z+(y-(r?r.y+r.h/2:innerHeight/2))/ratio],d:[0,-1,0]}}
  function path(a,close=true){
   for(let i=0;i<a.length;i+=2){if(i)g.lineTo(a[i],a[i+1]);else g.moveTo(a[i],a[i+1])}
   if(close)g.closePath()
@@ -91,5 +92,5 @@ export function flatScene(c,D){
    g.beginPath();g.moveTo(-2/ratio,-4/ratio);g.lineTo(3/ratio,0);g.lineTo(-2/ratio,4/ratio);g.stroke()
   }
  }
- return {resize,render,pos,setYear(y,row){if(y!==current||row!==profile)lines=network(y,row);current=y;profile=row},invalidate(){},light:x=>night=x}
+ return {resize,render,pos,ray,setYear(y,row){if(y!==current||row!==profile)lines=network(y,row);current=y;profile=row},invalidate(){},light:x=>night=x}
 }

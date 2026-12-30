@@ -17,6 +17,7 @@ import {realSchool} from './streetViews'
 import {station} from './rail'
 import {network,layTrack,exclusion,near} from './railway'
 import {occupied} from './satellite'
+import {yearOf} from './register'
 import {sites} from './temples'
 import {formOf} from './dated'
 import {buildingSite} from './buildingSite'
@@ -858,8 +859,9 @@ export function buildScene(canvas,D){
   const roads=roadsAt(year,D)
   const lines=network(year,route),track=exclusion(lines)
   const buildings=buildingsAt(year,D,roads)
-  // Houses beyond the plans and photographs are new to the street scenes of 1975-2010.
-  const housed=year>=1975&&year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'))
+  // Houses beyond the plans and photographs and the added monuments are new to the street
+  // scenes up to 2010: no tree or passer-by stands inside them.
+  const housed=year<2011&&occupied(buildings.filter(b=>b.kind==='place'||b.kind==='dated'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const onTrack=housed?(x,z,r)=>track(x,z,r)||!!housed(x,z,r):track
   life.set(year,land,radius,roads,lines,onTrack)
   if(year<1817){
@@ -1098,5 +1100,15 @@ export function buildScene(canvas,D){
   if(v.z>1||v.z<-1)return null
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
- return {setYear,light,render,resize,pos,rend,sharp,restart:life.restart,invalidate:life.invalidate}
+ // The way from the eye through a point of the screen, and whether something stands on it.
+ const caster=new T.Raycaster()
+ function ray(x,y){
+  caster.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera)
+  return {o:caster.ray.origin.toArray(),d:caster.ray.direction.toArray()}
+ }
+ function blocked({o,d},far){
+  caster.set(new T.Vector3(...o),new T.Vector3(...d));caster.far=far-2
+  return caster.intersectObjects(scene.children.filter(m=>m!==sky)).length>0
+ }
+ return {setYear,light,render,resize,pos,ray,blocked,rend,sharp,restart:life.restart,invalidate:life.invalidate}
 }
