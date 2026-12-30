@@ -522,12 +522,14 @@ if(part(4)){
   524:{1825:'',1826:'shaft',1912:'shaft',1919:'bare',1922:'bare',1925:'shaft',1937:'shaft',1938:'bare',1975:'bare',1985:'bare',2001:'bare',2007:'tower',2026:'tower'},
   528:{1897:'',1898:'brick',2007:'brick',2026:'painted'},
   4251:{1859:'',1860:'domed',1925:'domed',1939:'plain',2026:'plain'},
-  525:{1816:'',1912:'',1985:'',2007:'',2008:'new',2026:'new'},
+  525:{1815:'',1816:'light',1912:'light',1929:'light',1930:'school',1975:'school',1985:'school',1987:'ruin',2007:'ruin',2008:'new',2026:'new'},
   526:{1908:'',1909:'whole',2026:'whole'},522:{1908:'',1909:'whole',2026:'whole'},
-  23931:{1884:'',1885:'domes',1945:'domes',1946:'caps',2010:'caps',2011:'domes'},22282:{1910:'',1911:'works',2026:'works'},4413:{1957:'',1958:'pavilion'},
+  23931:{1884:'',1885:'domes',1937:'domes',1938:'shorn',1942:'shorn',1945:'caps',2010:'caps',2011:'domes'},22282:{1910:'',1911:'works',2026:'works'},4413:{1957:'',1958:'pavilion'},
   3093:{2010:'',2011:'opera',2026:'opera'},
   4634:{1825:'',1826:'drum',2026:'drum'},
-  3559:{1900:'',2026:''},1460:{1912:''}
+  3559:{1899:'',1900:'river',1925:'river',1935:'house',1985:'house',2007:'twin',2026:'twin'},
+  1460:{1906:'',1907:'five',1925:'five',1930:'single',2007:'single',2011:'tower',2026:'gold'},
+  1775:{1844:'',1845:'low',1896:'low',1897:'tent',1912:'tall',1938:'bare',2007:'bare',2026:'tower'},1776:{1844:'',1845:'low',1912:'tall',2026:'tower'}
  }
  for(const [key,years] of Object.entries(forms))for(const [y,form] of Object.entries(years))assert.equal(formOf(+key,+y),form,key+' in '+y)
  // The highest solid point within r metres of a place, by form.
@@ -537,10 +539,11 @@ if(part(4)){
   assert(phases.every((p,i)=>/^https:/.test(p.source)&&(!i||p.from>phases[i-1].from))&&phases[0].from===temples.get(key).from,key)
   for(const {from,form} of phases)if(form&&!model[key+form]){
    const m=model[key+form]=buildTemple(key,from,D),outline=pairs(D.b[key][2]),n=m.p.length/9
-   // The opera house is 150 m long, four times the largest church.
-   assert(n>200&&n<=(form==='opera'?4400:4000)&&m.p.length===m.c.length&&m.p.every(Number.isFinite),key+form)
+   // The opera house is 150 m long, the Kazan cathedral had five domes and three towers.
+   assert(n>200&&n<=(form==='opera'||form==='five'?4400:4000)&&m.p.length===m.c.length&&m.p.every(Number.isFinite),key+form)
    triangles[key+form]=n
-   const reach=key===526?3.2:1.7
+   // The contours leave out an apse, or the porch with the bell tower.
+   const reach={526:3.2,3559:2.6,1775:7.5}[key]||1.7
    for(let i=0;i<m.p.length;i+=3){
     const [x,y,z]=m.p.slice(i,i+3)
     assert(y>-.3&&(inside(x,z,outline)||outline.some(([a,b],j)=>{
@@ -564,13 +567,28 @@ if(part(4)){
  for(const f of ['shaft','tower'])assert(top(model['524'+f],-519.3,958.7,2)>18)
  assert(top(model['524bare'],-519.3,958.7,2)<9&&top(model['524bare'])===24)
  assert(top(model['4251domed'])>15&&top(model['4251plain'])<12)
+ // The Kazan cathedral lost its tower and side domes, its main dome never went.
+ assert(top(model['1460five'],777.8,-752,3)>45&&top(model['1460single'],777.8,-752,3)<22&&top(model['1460gold'],777.8,-752,3)>45)
+ for(const f of ['five','single','tower','gold'])assert(Math.abs(top(model['1460'+f],798.4,-753.1,2)-34.5)<.02,f)
+ for(const [f,h] of [['five',27],['single',19],['tower',19],['gold',19]])assert(f==='five'?top(model['1460'+f],789.4,-743.9,2)>h:top(model['1460'+f],789.4,-743.9,2)<h,f)
+ for(const f of ['low','tent','tall','tower'])assert(top(model['1775'+f],1716.9,-774.1,2)>19)
+ assert(top(model['1775bare'],1716.9,-774.1,2)<9&&top(model['1775tent'],1732,-776,2)<21&&top(model['1775bare'],1732,-776,2)>28)
+ assert(top(model['525light'])>28&&top(model['525school'])<13&&top(model['525ruin'])<11&&top(model['3559river'])>30&&top(model['3559house'],1897.7,527.2,4)<14)
+ const rows=(m,z)=>m.p.reduce((a,v,i)=>i%3===2?Math.min(a,v):a,z)
+ assert(rows(model['3559house'],999)>524&&rows(model['3559twin'],999)<512)
+ assert(top(model['23931shorn'])<top(model['23931caps'])-2)
+ // Porch, tower and apses outside the contour keep off the neighbouring lots.
+ for(const y of dates)if(formOf(1775,y)){
+  const lots=buildingsAt(y,D).filter(b=>![1775,1776].includes(b.key)&&Math.hypot(b.a[0]-1732,b.a[1]+776)<60).map(b=>pairs(b.a)),m=model['1775'+formOf(1775,y)]
+  for(let i=0;i<m.p.length;i+=3)assert(!lots.some(a=>inside(m.p[i],m.p[i+2],a)),'1775 in '+y)
+ }
  // A modelled contour stays in the shared list for the flat map and the
  // search, and the city leaves out its generic house.
  assert.match(read('src/model.js'),/if\(formOf\(key,year\)\)\{[^}]*tile\.lot=lot\s*continue/)
  for(const y of dates){
   const lots=buildingsAt(y,D),roads=roadsAt(y,D),shown=lots.filter(b=>formOf(b.key,y)).map(b=>b.key)
   assert.deepEqual(shown.sort(),Object.keys(forms).map(Number).filter(k=>formOf(k,y)).sort(),y)
-  assert.equal(sites(y,D,roads).length,shown.filter(k=>k!==522).length+crossingsAt(y).length+lostAt(y).length)
+  assert.equal(sites(y,D,roads).length,shown.filter(k=>k!==522&&k!==1776).length+crossingsAt(y).length+lostAt(y).length)
  }
  // Squares, lake and embankment of the present city.
  {
@@ -599,6 +617,30 @@ if(part(4)){
  for(const [y,n] of [[1957,0],[1958,3],[1970,3],[1985,4],[2010,4],[2011,1],[2020,1],[2021,0],[2026,0]]){
   const l=goneLots(y),all=buildingsAt(y,D);assert.equal(l.length,n,'gone '+y)
   for(const g of l)assert(!all.some(b=>b.key!==g.key&&pairs(b.a).some(v=>inside(...v,pairs(g.a)))),'house in '+g.key+' '+y)
+ }
+ // Monuments by year and the settlement of the shipyard.
+ {
+  const {monuments,standing,build,monumentsAt,inTheWay}=load('monuments20'),{shipyard}=load('shipyard'),en=json('locales/en.json'),ids=y=>standing(y).map(m=>m.id).sort()
+  assert.equal(new Set(monuments.map(m=>m.id)).size,monuments.length)
+  for(const m of monuments){
+   assert([...m.source,...m.photo].length&&[...m.source,...m.photo,...(m.place?[m.place]:[])].every(s=>s.startsWith('https://')),m.id+' sources')
+   assert(m.from&&(!m.to||m.to>m.from)&&en[m.name]&&en[m.fact],m.id)
+   if(m.card)continue
+   const s=build(m),n=s.p.length/9
+   assert(n>50&&n<900&&s.p.length===s.c.length&&s.p.every(Number.isFinite),m.id+' '+n)
+   assert(inTheWay(m.from)(m.x,m.z)&&!inTheWay(m.from-1)(m.x,m.z))
+   for(const y of [m.from,...dates].filter(y=>y>=m.from&&(!m.to||y<m.to))){
+    assert(!waterAt(y,D)(m.x,m.z),m.id+' in the water '+y)
+    for(const b of buildingsAt(y,D))assert(!pairs(b.a).some(([x,z])=>Math.hypot(x-m.x,z-m.z)<Math.min(m.r,5)),m.id+' in a house '+y)
+   }
+  }
+  assert.deepEqual(ids(1912),[])
+  assert.deepEqual(ids(1942),['burov','kirov','kremlin-obelisk','sailors','trusov'])
+  assert(!ids(1958).includes('burov')&&!ids(1958).includes('stalin')&&ids(1949).includes('stalin')&&ids(1958).includes('gorky')&&!ids(1975).includes('gorky')&&!ids(2007).includes('kremlin-obelisk'))
+  assert(ids(1985).includes('tu124')&&!ids(2007).includes('tu124'))
+  assert.deepEqual([1933,1934,1937,1950].map(y=>shipyard(y).length),[0,3,6,7])
+  for(const m of shipyard(2026)){const s=m.make();assert(s.p.length/9<1100&&s.p.every(Number.isFinite),m.id)}
+  assert(dates.every(y=>monumentsAt(y).length<8))
  }
  // The wooden theatre of the Arkadia garden: 1899 to the fire of 13 November 1976.
  for(const [y,n] of [[1896,0],[1898,0],[1899,1],[1942,1],[1975,1],[1976,0],[1985,0]])assert.equal(lostAt(y).length,n,'arkadia '+y)
@@ -1422,7 +1464,8 @@ if(part(3)){
   // 1957 and 1970 changed on purpose with St Nicholas of the Merchant Court, which stood into the 1970s.
  // 1970, 1975 and 2011 changed once more with the vanished houses of gone.json: +3, +3 and +1.
  // 1957-2011 changed with parishes.js: the timber mosque, the only new rows.
- for(const [y,hash] of [[1957,'37143787521cf719'],[1970,'4c2c8009918eb6f0'],[1975,'3e31eb7e8f62cae9'],[2011,'dba8df507837c384'],[2023,'8329f3c7af0edaa4'],[2026,'83d43fba0c2a181a']])
+ // 1957, 1970 and 1975 lost the assumed houses on the ground of the monuments (monuments20.js).
+ for(const [y,hash] of [[1957,'93dfbec2f7330c06'],[1970,'de82d9ebf9fdb22e'],[1975,'5f75418ff2c26f12'],[2011,'dba8df507837c384'],[2023,'8329f3c7af0edaa4'],[2026,'83d43fba0c2a181a']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated')
@@ -1495,7 +1538,7 @@ if(part(3)){
    for(let j=0;j<=n;j++)assert(!at(p[i]+(p[i+2]-p[i])*j/n,p[i+1]+(p[i+3]-p[i+1])*j/n,3.6),y+' house on the rails')
   }
  }
- assert.deepEqual([1975,1985,2007].map(y=>houses[y]),[14614,22550,26666])
+ assert.deepEqual([1975,1985,2007].map(y=>houses[y]),[14610,22546,26665])
  const now=new Set(buildingsAt(2026,D).map(b=>b.key))
  assert(built.every((y,i)=>!y||now.has(i)||own(i)||i===3161||A.skip.includes(i)),'nothing dated is missing today')
  // What the house card says.

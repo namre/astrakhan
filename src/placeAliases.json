@@ -30,5 +30,21 @@
  "house-3000051000": ["Индийское подворье", "Indian Courtyard", "Indian Trading Court", "14 Volodarskogo"],
  "house-3010040000": ["Реальное училище", "Московская улица", "Советская 13", "Володарского 15", "Realschule", "Real School", "Moskovskaya", "13 Sovetskaya", "15 Volodarskogo"],
  "house-3000540001": ["Зимний театр", "театр Плотникова", "драмтеатр", "Астраханский драматический театр", "Советская 28", "Winter Theatre", "Plotnikov Theatre", "Drama Theatre", "28 Sovetskaya"],
- "house-3010012001": ["Дом губернатора", "Губернаторский дом", "Советская 5", "Governor's House", "5 Sovetskaya"]
+ "house-3010012001": ["Дом губернатора", "Губернаторский дом", "Советская 5", "Governor's House", "5 Sovetskaya"],
+ "mon-trusov": ["Трусов", "могила Трусова", "Trusov"],
+ "mon-sailors": ["Морской сад", "маяк", "Каспийская флотилия", "Fallen Sailors", "Lighthouse"],
+ "mon-burov": ["Буров", "Буровский сад", "Burov"],
+ "mon-kremlin-obelisk": ["Чугунов", "Трофимов", "Лемисов", "Chugunov"],
+ "mon-kirov": ["Киров", "памятник Кирову", "Kirov monument"],
+ "mon-stalin": ["Сталин", "Stalin"],
+ "mon-gorky": ["Горький", "памятник Горькому", "Gorky"],
+ "mon-soldiers": ["Вечный огонь", "обелиск", "Eternal Flame"],
+ "mon-pushkin": ["Пушкин", "памятник Пушкину", "Pushkin"],
+ "mon-shipyard-lenin": ["Ленин", "Сталин", "судоверфь", "Lenin", "Stalin", "shipyard"],
+ "mon-ulyanov": ["Ульянов", "Ulyanov"],
+ "mon-lost-ships": ["якоря", "anchors"],
+ "mon-tu124": ["самолёт", "Ту 124", "детский кинотеатр", "airplane", "Tu 124"],
+ "mon-bratsky": ["Александр II", "памятник Александру II", "рабочий с винтовкой", "братская могила", "Alexander II", "worker with a rifle"],
+ "mon-lenin-square": ["Ленин", "Lenin"],
+ "mon-shipyard-homes": ["Украинская 18", "Космонавта Комарова 65", "Космонавта Комарова 65а", "Космонавта Комарова 63а", "посёлок Энгельса", "Казачий бугор", "Миловидов", "Kazachy Bugor", "Milovidov"]
 }
