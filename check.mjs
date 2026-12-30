@@ -683,16 +683,17 @@ if(part(4)){
  }
  console.log({fortDates:years.length,gates:gates.length})
 }
-// The White Town by the plans of 1777, 1810 and 1820, and its lost churches.
+// The White Town by the plans of 1777, 1810, 1820 and 1844, and its lost churches.
 if(part(2)){
- const {plan,planYear,covered,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside}=load('fortifications'),{town}=load('model')
+ const {plan,states,planYear,covered,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside}=load('fortifications'),{town}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const smaller=(a,k=.9)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0);return p.flatMap(v=>[x+(v[0]-x)*k,z+(v[1]-z)*k])}
  const along=(p,step=1.5)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step);return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n])})
- for(const [y,state] of [[1744,0],[1793,1793],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1838,0],[2026,0]])assert.equal(planYear(y),state)
+ for(const [y,state] of [[1744,0],[1793,1793],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1837,1817],[1838,1844],[1858,1844],[1870,1844],[1871,0],[2026,0]])assert.equal(planYear(y),state)
+ assert(states.every(([from,before],i)=>from<before&&(!i||states[i-1][1]===from)))
  assert(plan.source.startsWith('https://')&&plan.early_source.startsWith('https://')&&plan.churches.every(c=>c.source.startsWith('https://')))
  const count={}
- for(const y of [1793,1805,1810,1813,1817,1825,1826,1831]){
+ for(const y of [1793,1805,1810,1813,1817,1825,1826,1831,1838,1844,1852,1858,1864,1866,1870]){
   const roads=roadsAt(y,D),all=buildingsAt(y,D,roads),lots=all.filter(b=>b.kind==='plan'),streets=roads.filter(([,,p])=>pairs(p).some(v=>covered(...v)))
   count[y]=lots.length
   assert.equal(new Set(all.map(b=>b.key)).size,all.length)
@@ -713,12 +714,22 @@ if(part(2)){
   for(const {from,to,type} of defensesAt(y).enclosure)for(const b of lots)for(const v of pairs(b.a))assert(lineDistance(...v,[from,to])>(type==='pale'?.5:2.2),[y,type,b.key,v.map(Math.round)].join('/'))
  }
  assert(count[1793]<200&&count[1810]>450&&count[1817]>400&&count[1810]===count[1805])
+ for(const y of [1838,1844,1852,1858,1864,1866,1870])assert(count[y]>430&&count[y]<560,y+' '+count[y])
+ // Left nearly empty by decision, see STATUS.md: not a house may move.
+ assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1793,D).filter(b=>b.kind==='plan').map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'27c4ab08857d')
+ // The rows, the library and the governor's house of parade.js have no contours of their own.
+ const wing=(x,z,turn,w,d)=>[[-w/2,0],[w/2,0],[w/2,-d],[-w/2,-d]].flatMap(([u,v])=>[x+u*Math.cos(turn)+v*Math.sin(turn),z-u*Math.sin(turn)+v*Math.cos(turn)])
+ const drawn=[wing(335,-18,Math.PI/2,55.25,12),wing(453.7,26,-Math.PI/2-.103,57.9,10),wing(292,18,0,61.03,9.62),wing(256,-37,-Math.PI/2-.117,82.57,9.62),wing(295,-83,Math.PI,46.67,9.62)]
+ for(const y of [1838,1858,1864,1870])for(const b of buildingsAt(y,D))if(b.kind==='plan')for(const a of drawn)assert(!clash(b.a,smaller(a,.98)),[y,b.key,'on a drawn building',b.a.map(Math.round)].join('/'))
+ // The town neither empties nor doubles between neighbouring years of the plans.
+ const houses=y=>buildingsAt(y,D).filter(b=>covered(b.a[0],b.a[1])).length,run=[1810,1817,1838,1858,1870,1871,1880].map(houses)
+ run.forEach((n,i)=>assert(!i||n>run[i-1]*.6&&n<run[i-1]*1.7,'White Town '+run))
  const hit=(y,x,z)=>buildingsAt(y,D).some(b=>inside(x,z,pairs(b.a)))
  // North-east range of the Russian court is on the plan of 1810 alone, the arc house not yet in 1777.
  for(const [y,range,arc,north] of [[1793,false,false,true],[1810,true,true,true],[1817,false,true,true]]){assert.equal(hit(y,370,-84),range);assert.equal(hit(y,499,-13),arc);assert.equal(hit(y,310,-82),north)}
  // In 1793 no street of the later grid is proven.
  assert(!roadsAt(1793,D).some(([,,p])=>pairs(p).some(v=>covered(...v))))
- for(const [y,n] of [[1810,19],[1817,18]]){const names=roadsAt(y,D).map(r=>r[4]);assert.equal(plan.streets.filter(s=>s.years.includes(y)).length,n);for(const s of ['Ахматовская','Спасская','Почтовая','Знаменская','Смоленская'])assert(names.includes(s),s+' '+y)}
+ for(const [y,n] of [[1810,19],[1817,18],[1858,18]]){const names=roadsAt(y,D).map(r=>r[4]);assert.equal(plan.streets.filter(s=>s.years.includes(planYear(y))).length,n);for(const s of ['Ахматовская','Спасская','Почтовая','Знаменская','Смоленская'])assert(names.includes(s),s+' '+y)}
  assert(read('src/model.js').includes('year>=1710&&year<1777'))
  const stand={nativity:[1722,1932],exaltation:[1734,1930],smolenskaya:[1737,1930],entry:[1703,1928],gate:[1756,1930],belfry:[1907,1930]}
  for(const [id,[from,to]] of Object.entries(stand))for(const [y,here] of [[from-1,false],[from,true],[1925,true],[to-1,true],[to,false],[1975,false],[2026,false]]){

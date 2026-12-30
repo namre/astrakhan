@@ -1,4 +1,4 @@
-// The White Town between the kremlin and the canal, 1777–1837, and its lost churches.
+// The White Town between the kremlin and the canal, 1777–1870, and its lost churches.
 // Blocks, streets and what stood in which year are traced from the plans listed in
 // whitetown.json. The division of a frontage into houses, all heights, roofs and
 // colours, the gates of the courts and the kind of fence are illustrative.
@@ -9,10 +9,15 @@ const {PI,sin,cos,hypot,atan2,max,min,round}=Math
 export const plan=W
 const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
 const noise=n=>{const s=sin(n*12.9898+4.1)*43758.5453;return s-Math.floor(s)}
-// Nearest supported state. The grid was approved in 1801 and is drawn as existing on
-// the plan published in 1809, so 1805 and 1813 take 1810. 1825 and 1826 take 1817,
-// which rests on the plan of 1820. Before 1777 and from 1838 the old rules stay.
-export const planYear=y=>y<1777||y>=1838?0:y<1801?1793:y<1814?1810:1817
+// Which plan rules a year: [from, before, state]. The grid was approved in 1801 and is
+// drawn as existing on the plan published in 1809. 1817 rests on the plan of 1820. By
+// 1838 the trading rows stood on the square, which the plan of 1844 shows. From 1871 the
+// frontages of atlas.json and blocks.json take over, before 1777 oldLots() does.
+export const states=[[1777,1801,1793],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844]]
+export const planYear=y=>states.find(([from,before])=>y>=from&&y<before)?.[2]||0
+// Rows of the table as they were in that state: `in1844` replaces what had changed.
+const rowsIn=(rows,state)=>rows.filter(b=>b.years.includes(state)).map(b=>({...b,...b['in'+state]}))
+const massesIn=(state,year)=>W.masses.filter(m=>m.years.includes(state)&&!(year>=m.to))
 const area=pairs(W.area)
 const beyond=['b27','b28'].map(id=>pairs(W.blocks.find(b=>b.id===id).a))
 export const covered=(x,z)=>x>240&&x<1343&&z>-223&&z<275&&(inside(x,z,area)||beyond.some(a=>inside(x,z,a)))
@@ -74,18 +79,21 @@ function ranges(a,edges,depth){
  })
 }
 // One quadrilateral cut into houses across its longer side.
-function row(a,size,seed){
+function row(a,size,seed,uneven=.36){
  let [p,q,r,s]=pairs(a)
  if(hypot(p[0]-q[0],p[1]-q[1])<hypot(q[0]-r[0],q[1]-r[1]))[p,q,r,s]=[q,r,s,p]
  const l=(hypot(p[0]-q[0],p[1]-q[1])+hypot(r[0]-s[0],r[1]-s[1]))/2,n=max(1,round(l/size)),cuts=[0]
- for(let i=1;i<n;i++)cuts.push((i+.36*(noise(seed+i)-.5))/n)
+ for(let i=1;i<n;i++)cuts.push((i+uneven*(noise(seed+i)-.5))/n)
  cuts.push(1)
  return cuts.slice(1).map((t,i)=>[...at(p,q,cuts[i]),...at(p,q,t),...at(s,r,t),...at(s,r,cuts[i])])
 }
 const side=a=>{const p=pairs(a);return p.map((v,i)=>{const w=p[(i+1)%p.length];return hypot(w[0]-v[0],w[1]-v[1])})}
+// Width of a house on the street, and how much neighbours differ. Illustrative.
+const lot=state=>state<1844?[14,.36]:[18,.8]
 const built=memo(state=>{
  const out=[],gates=[]
  let key=-800000
+ const [width,uneven]=lot(state)
  const add=(a,style,h,seed=key)=>out.push({key:key--,a,h:h??(noise(seed)<.45?7.1:4.1)+.5*noise(seed*3),kind:'plan',style})
  const line=(a,size,style,h)=>row(a,size,key).forEach(q=>add(q,style,h))
  const court=(a,edges,open,depth=8.5)=>{
@@ -110,11 +118,17 @@ const built=memo(state=>{
    else ranges(a,s.map((v,i)=>i),9).forEach(r=>line([...r.from,...r.to,...r.end,...r.start],13,style))
   }
  }
- for(const b of W.blocks)if(b.years.includes(state)){
-  if(b.front){
-   if(b.kind==='court')court(b.a,b.front,b.gates||[])
-   else ranges(b.a,b.front,10.5).forEach(r=>line([...r.from,...r.to,...r.end,...r.start],14,'town'))
-  }else whole(b)
+ for(const b of rowsIn(W.blocks,state)){
+  // Buildings drawn on a plan first, the rest of the frontage goes between them.
+  const first=out.length
+  whole(b)
+  if(!b.front)continue
+  if(b.kind==='court'){court(b.a,b.front,b.gates||[]);continue}
+  const drawn=out.slice(first)
+  for(const r of ranges(b.a,b.front,10.5))for(const q of row([...r.from,...r.to,...r.end,...r.start],width,key,uneven)){
+   const free=!drawn.some(d=>clash(shrink(q),d.a))
+   if(free)add(q,'town')
+  }
  }
  if(state===1793){
   court(W.court1777.a,[0,1,2,3,4],W.court1777.gates,7)
@@ -122,7 +136,6 @@ const built=memo(state=>{
   // for the two houses it calls stone.
   for(const e of W.early)for(const a of e.a)line(a,30,e.stone?'town':'timber')
  }
- for(const m of W.masses)if(m.years.includes(state))add(m.a,'mass',m.h)
  return {out,gates}
 })
 export const gatesAt=year=>planYear(year)?built(planYear(year)).gates:[]
@@ -137,7 +150,7 @@ export function planLots(known,year){
   const state=planYear(year),shrines=church(year)
   const gone=new Set(known.filter(b=>generic(b)&&(state&&pairs(b.a).some(v=>covered(...v))||shrines.some(s=>clash(b.a,s.a)))).map(b=>b.key))
   const solid=known.filter(b=>!gone.has(b.key))
-  const added=state?built(state).out.filter(b=>{const a=shrink(b.a);return !solid.some(s=>clash(a,s.a))&&!shrines.some(s=>clash(b.a,s.a))}):[]
+  const added=state?[...built(state).out,...massesIn(state,year).map((m,i)=>({key:-780000-i,a:m.a,h:m.h,kind:'plan',style:'mass'}))].filter(b=>{const a=shrink(b.a);return !solid.some(s=>clash(a,s.a))&&!shrines.some(s=>clash(b.a,s.a))}):[]
   fitted.set(year,{gone,added:[...added,...shrines]})
  }
  const {gone,added}=fitted.get(year)
@@ -180,7 +193,7 @@ export function planRoads(routes,year,lanes){
  // The first lanes of the list lie in the kremlin and along its eastern wall.
  if(lanes)routes=routes.filter(r=>!pairs(r[2]).some(v=>covered(...v)))
  else routes=[area,...beyond].reduce(cut,routes)
- const streets=W.streets.filter(s=>s.years.includes(state)),k=lanes?.97:.6
+ const streets=rowsIn(W.streets,state),k=lanes?.97:.6
  const out=streets.map(s=>[s.w*k,0,s.a,'unclassified',s.name])
  if(W.plaza.years.includes(state)){
   const {at:[x,z],r}=W.plaza
@@ -210,9 +223,9 @@ export function fencesAt(year,lots){
  if(!state)return []
  if(fences.has(year))return fences.get(year)
  const out=[],solid=lots.map(b=>pairs(b.a)).filter(p=>covered(...p[0])).map(p=>({p,b:box(p)}))
- for(const b of W.blocks)if(b.years.includes(state)&&(b.black||b.gate)&&!b.front){
+ for(const b of rowsIn(W.blocks,state))if((b.black||b.gate)&&(!b.front||b.in1844)){
   const p=pairs(b.a),type=b.kind==='monastery'?'wall':b.kind==='convent'?'wall':'fence'
-  for(const i of b.black){
+  for(const i of b.black)if(!b.front?.includes(i)){
    const u=p[i],v=p[(i+1)%p.length],L=hypot(v[0]-u[0],v[1]-u[1]),n=round(L/2),m=[-(v[1]-u[1])/L,(v[0]-u[0])/L]
    let from=null
    for(let j=0;j<=n;j++){
@@ -249,7 +262,7 @@ export function buildTown(g,year,lots){
   g.box(x,z,5.4,depth+.4,5.6,.4,iron,a)
  }
  // Churches on the plan whose form is unknown: blank walls, a low roof, a cross.
- for(const m of W.masses)if(m.years.includes(state)){
+ for(const m of massesIn(state,year)){
   const p=pairs(m.a),x=p.reduce((s,v)=>s+v[0]/4,0),z=p.reduce((s,v)=>s+v[1]/4,0),up=(v,y,k=1)=>[x+(v[0]-x)*k,y,z+(v[1]-z)*k]
   p.forEach((v,i)=>{
    const w=p[(i+1)%4]
