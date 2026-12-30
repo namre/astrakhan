@@ -11,6 +11,7 @@ import {kriushaAt,paved,absent} from './kriusha'
 import {roads42,houses42,planned42} from './city1942'
 import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
 import {lostLots} from './leisure'
+import {goneLots} from './gone'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
 export {recordByIndex}
@@ -190,7 +191,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
  out=year>=1975?withYears(out,year,D):planLots(houses42(out,year,D),year)
- const lost=lostLots(year)
+ const lost=[...lostLots(year),...goneLots(year)]
  return lost.length?[...yieldTo(out,lost),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.
