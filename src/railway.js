@@ -2,38 +2,34 @@ import {kinds,typeAt,contact} from './rolling'
 import {tram} from './transit'
 import {suspension} from './wire'
 import {tracksAt,corridors,doubleTrack,anchors} from './layers'
+import {tableAt,LEVEL} from './bridges'
 import routes from './fleet.json'
 
 export const fleet=routes.map(a=>({...a,...(a.shared?{path:routes.find(b=>b.id===a.shared).path,anchors:routes.find(b=>b.id===a.shared).anchors}:{})}))
 export const byCar=id=>fleet.find(a=>a.id===id)
 const {PI,atan2,cos,sin,hypot}=Math
 const TAU=2*PI,clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
-const spans=[[-617,593,28],[363,-574,51],[1698,721,27],[1900,258,33],[491,531,31],[1440,-186,31],[1788,32,31],[2238,-991,27]]
-function level(x,z){
- for(let [X,Z,radius] of spans){
-  const r=hypot(X-x,Z-z)-radius
-  if(r<17)return .058+.144*clamp(1-r/17,0,1)
- }
- return .058
+// The track lies .058 above the street, and a little more above the deck of a bridge,
+// so that the bed of the rails does not sink into it on the vertical curves.
+function level(deckAt,x,z){
+ const h=deckAt(x,z)
+ return h===null?.058:.058+h-LEVEL+.02*clamp((h-LEVEL)/.3,0,1)
 }
-function bridgeApproaches(coords){
+// Extra points where the line runs over a bridge. A leg elsewhere stays whole.
+function bridgeApproaches(coords,decks){
  const path=coords.slice(0,2)
  for(let j=2;j<coords.length;j+=2){
-  const [x,z,X,Z]=coords.slice(j-2,j+2),dx=X-x,dz=Z-z,len=hypot(dx,dz)
-  const knots=new Set()
-  if(len>3)for(const [u,v,r] of spans){
-   const f=clamp(((u-x)*dx+(v-z)*dz)/(len*len),0,1)
-   if(hypot(x+dx*f-u,z+dz*f-v)>r+18)continue
-   const at=f*len
-   for(let d=Math.max(2,at-r-19);d<Math.min(len-.2,at+r+20);d+=2)knots.add(d/len)
+  const [x,z,X,Z]=coords.slice(j-2,j+2),len=hypot(X-x,Z-z)
+  if(len>3)for(let d=2;d<len-.2;d+=2){
+   const u=x+(X-x)*d/len,v=z+(Z-z)*d/len
+   if(decks.near(u,v,2.1))path.push(u,v)
   }
-  for(const t of [...knots].sort((a,b)=>a-b))path.push(x+dx*t,z+dz*t)
   path.push(X,Z)
  }
  return path
 }
 export function lineFor(row){
- const path=bridgeApproaches(row.path)
+ const decks=tableAt(row.year),path=bridgeApproaches(row.path,decks)
  const loop=path[0]===path.at(-2)&&path[1]===path.at(-1)
  let parts=[],length=0
  for(let j=2;j<path.length;j+=2){
@@ -41,7 +37,7 @@ export function lineFor(row){
   if(len<.01)continue
   let a=atan2(z-Z,X-x),last=parts.at(-1)
   if(last)a+=Math.round((last.a-a)/TAU)*TAU
-  parts.push({x,z,X,Z,len,a,at:length,y:level(x,z),Y:level(X,Z)})
+  parts.push({x,z,X,Z,len,a,at:length,y:level(decks.at,x,z),Y:level(decks.at,X,Z)})
   length+=len
  }
  const wrap=d=>loop?((d%length)+length)%length:clamp(d,0,length)
@@ -88,7 +84,7 @@ export function lineFor(row){
   return {motor,trailer}
  }
  const rowKey=row.id
- return {row,parts,length,wrap,along,pose,loop,margin:kinds[rowKey][0]*.5+.72+(kinds[rowKey][4]||0)}
+ return {row,decks,parts,length,wrap,along,pose,loop,margin:kinds[rowKey][0]*.5+.72+(kinds[rowKey][4]||0)}
 }
 export function network(y,ride){
  const rows=fleet.filter(a=>a.year===y)
@@ -185,7 +181,9 @@ function addFrame(k,line,d,left,right,index,detail,buildings=[]){
  k.push(p.x,p.y,p.z,p.a)
  const useWall=type==='streetSpan'||type==='earlySpan'
  const wallLeft=useWall?facadeDistance(buildings,p,-1):0,wallRight=useWall?facadeDistance(buildings,p,1):0
- suspension(k,type,{left:wallLeft?0:left||4.1,right:wallRight?0:right||4.1,wallLeft,wallRight,lamps:lamps&&index%2===0,twin:row.double,detail})
+ // On a bridge the poles stand inside its railing.
+ const inside=(v,side)=>{while(v>1.9&&line.decks.deck(p.x,p.z)&&!line.decks.deck(p.x+side*v*sin(p.a),p.z+side*v*cos(p.a)))v-=.2;return v}
+ suspension(k,type,{left:wallLeft?0:inside(left||4.1,-1),right:wallRight?0:inside(right||4.1,1),wallLeft,wallRight,lamps:lamps&&index%2===0,twin:row.double,detail})
  k.pop()
 }
 export function layTrack(batch,line,road,buildings){
@@ -216,7 +214,7 @@ export function layTrack(batch,line,road,buildings){
  }else if(row.area){
   for(let [i,[x,z,l,r]] of anchors(row.area).entries()){
    const [X,Z]=l||r,side=l?-1:1
-   k.push(x,level(x,z),z,atan2(side*(X-x),side*(Z-z)))
+   k.push(x,level(line.decks.at,x,z),z,atan2(side*(X-x),side*(Z-z)))
    suspension(k,row.wire,{left:l?hypot(x-l[0],z-l[1]):0,right:r?hypot(x-r[0],z-r[1]):0,lamps:row.lights&&i%2===0,twin,detail:false})
    k.pop()
   }
