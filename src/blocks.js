@@ -11,6 +11,9 @@
 // have already been subtracted. Reuse OSM rings instead of serializing copies.
 import blocks from './blocks.json'
 
+// A site dated by a plan or a photograph waits for that slice.
+export const sitedFrom=new Map(blocks.sites.flatMap(([start,,keys])=>keys.map(k=>[k,start])))
+
 const levels={timber:3.66,town:6.92,brick:10.14,slab:15.6}
 function context(key,a,style,h){
  const seed=Math.imul(key^0x75a3,0x9e3779b1)>>>0

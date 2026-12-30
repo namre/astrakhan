@@ -296,7 +296,6 @@
  "Скачать производную базу": "Download derived data",
  ". Сведения о памятниках ©": ". Heritage information ©",
  "участники Викигида": "Wikivoyage contributors",
- ". Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.": ". Graphics by Three.js, Earcut and Lucide. Typefaces by Lora and Manrope.",
  "Оживить": "Animate",
  "Остановить движение на улицах": "Pause street life",
  "Оживить улицы": "Animate street life",
@@ -2029,5 +2028,13 @@
  "Минутный фильм": "One-minute film",
  "Астрахань за минуту": "Astrakhan in a minute",
  "Фильм · 12 сцен": "Film · 12 scenes",
- "Минутный фильм об Астрахани →": "One-minute film about Astrakhan →"
+ "Минутный фильм об Астрахани →": "One-minute film about Astrakhan →",
+ "Место застроено к": "Built up by",
+ "году по спутниковым данным. Год постройки дома неизвестен.": "according to satellite data. The year the house was built is unknown.",
+ "Год постройки дома неизвестен.": "The year the house was built is unknown.",
+ ". Год постройки дома неизвестен": ". The year the house was built is unknown",
+ "Годы домов": "Building dates",
+ "Точные годы известны только у части домов. В 1985–2010 годах дом без даты появляется, когда место под ним отмечено на спутниковой карте как застроенное. Карта не различает дома внутри старых кварталов. При проверке она отнесла к застройке 2007 года 172 из 198 домов, построенных позже.": "Exact years are known for only some of the houses. From 1985 to 2010 a house without a date appears once a satellite map marks its place as built up. The map cannot tell houses apart within older neighbourhoods. When checked, it counted 172 of 198 houses built after 2007 as already there in 2007.",
+ ". Застройка 1985–2010 годов:": ". Built-up areas in 1985–2010:",
+ ", изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.": ", modified. Graphics by Three.js, Earcut and Lucide. Typefaces by Lora and Manrope."
 }

@@ -193,7 +193,8 @@ for(const y of [1896,1900,1918,1958,1965,1967,1970,1975,1985,1991,2003,2026]){
  if(y>=1896)assert(seen.has(1821))
  contexts[y]=all.filter(b=>b.kind==='context').length
 }
-assert(contexts[1985]>9000)
+// Fewer assumed masses since the undated contours of 1985-2010 replaced them.
+assert(contexts[1975]>9000&&contexts[1985]>8000)
 assert.equal(contexts[2026],0)
 console.log({places:places.length,groups:groups.length,haltCount,requestCount,landmarks,raf:Math.round(route.length-36),contexts})
 
@@ -893,4 +894,95 @@ console.log({people:people.length,figures:Object.keys(portraits).length,images:O
   assert(slide((k,d)=>person(k,id,year,d,d),(shape,w,h,d)=>shape==='r'&&w===.244&&d===.118)<.001,'feet slide in '+year)
  assert.deepEqual([1558,1799,1859,1896,1925,1958,1985,2007,2026].map(eraOf),[0,1700,1800,1860,1918,1930,1960,1992,2010])
  console.log({eras:9,gait:'planted'})
+}
+
+// Undated contours in 1985-2010 follow the satellite class of their place.
+{
+ const {firstBuilt,satelliteYear,occupied}=load('satellite'),{houseNote}=load('layers')
+ const wsf=json('src/wsf.json'),clash=json('src/clash.json'),blocks=json('src/blocks.json')
+ const pin=createHash('sha256').update(JSON.stringify(D.b.map(b=>b[2]))).digest('hex').slice(0,16)
+ assert.deepEqual([wsf.geometry,clash.geometry,wsf.contours],[pin,pin,D.b.length],'run src/satellite.py again')
+ assert.deepEqual([wsf.license,wsf.attribution,clash.license],['CC BY 4.0','© DLR','ODbL 1.0'])
+ const classes=D.b.map((b,i)=>firstBuilt(i))
+ assert(classes.every(y=>y===Infinity||y>=1985&&y<=2010)&&firstBuilt(D.b.length)===undefined)
+ assert(classes.filter(y=>y===Infinity).length>500)
+ assert.deepEqual([1984,1985,2010,2011].map(satelliteYear),[false,true,true,false])
+ // The rest of the years stay as they were before the satellite classes.
+ for(const [y,hash] of [[1975,'4f1f3993124b07ec'],[2011,'195d5e7644c25d49'],[2026,'cf88db041353deb0']])
+  assert.equal(createHash('sha256').update(JSON.stringify(buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
+ const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),houses={}
+ const {inside}=load('fortifications'),area=a=>Math.abs(pairs(a).reduce((s,[x,z],i,p)=>{const [X,Z]=p[(i+1)%p.length];return s+x*Z-X*z},0))/2
+ // A point of the outline's own interior, to ask for the house at an address.
+ const inner=a=>{
+  const p=pairs(a),x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length
+  return inside(x,z,p)?[x,z]:[]
+ }
+ // Shared area by samples of 1 m, enough for the limits of satellite.py.
+ const common=(a,b)=>{
+  const A=pairs(a),B=pairs(b),lo=k=>Math.max(Math.min(...A.map(v=>v[k])),Math.min(...B.map(v=>v[k]))),hi=k=>Math.min(Math.max(...A.map(v=>v[k])),Math.max(...B.map(v=>v[k])))
+  let n=0
+  for(let x=lo(0)+.5;x<hi(0);x++)for(let z=lo(1)+.5;z<hi(1);z++)if(inside(x,z,A)&&inside(x,z,B))n++
+  return n
+ }
+ let last=new Set()
+ for(const [y,n] of [[1985,16560],[1991,17782],[2003,19261],[2005,null],[2007,19546],[2010,19911]]){
+  const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place')
+  assert.equal(keys.size,all.length)
+  if(n)assert.equal(places.length,n)
+  houses[y]=all.length
+  for(const b of places){
+   assert(classes[b.key]<=y&&!D.b[b.key][1]&&!listed.has(b.key)&&!sited.has(b.key),y+' '+b.key)
+   assert.equal(b.a,footprint(D,b.key))
+  }
+  // A known year wins over the class, in both directions.
+  for(const [i,from] of listed)assert.equal(keys.has(i),y>=from)
+  for(let i=0;i<D.b.length;i++)if(D.b[i][1]>y&&!listed.has(i)&&!sited.has(i))assert(!keys.has(i),y+' too early '+i)
+  const shown=new Set(places.map(b=>b.key))
+  for(const i of last)assert(shown.has(i),i+' is gone by '+y)
+  last=shown
+  // No assumed mass and no neighbour under a new house.
+  const at=occupied(places),grid=new Map()
+  for(const b of all){
+   const xs=b.a.filter((_,i)=>!(i%2)),zs=b.a.filter((_,i)=>i%2),e=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]
+   if(b.key<0&&b.key!==-200000&&b.key!==-200001){
+    const p=pairs(b.a),cx=p.reduce((s,v)=>s+v[0],0)/p.length,cz=p.reduce((s,v)=>s+v[1],0)/p.length
+    // Shared walls are fine, so step off the outline.
+    for(const [x,z] of [...p,[cx,cz]])assert(!at(x+(cx-x)*.01,z+(cz-z)*.01),y+' assumed '+b.key)
+   }
+   for(let i=Math.floor(e[0]/90);i<=e[2]/90;i++)for(let j=Math.floor(e[1]/90);j<=e[3]/90;j++){const k=i+' '+j;(grid.get(k)||grid.set(k,[]).get(k)).push([b,e])}
+  }
+  let pairsChecked=0
+  for(const list of grid.values())for(const [b,e] of list)if(b.kind==='place')for(const [c,f] of list){
+   if(b===c||c.kind==='place'&&c.key<b.key||f[0]>=e[2]||f[2]<=e[0]||f[1]>=e[3]||f[3]<=e[1])continue
+   const small=Math.min(area(b.a),area(c.a)),over=common(b.a,c.a)
+   assert(over<=26||over<=.3*small,[y,b.key,c.key,c.kind,over.toFixed(1),small.toFixed(1)].join('/'));pairsChecked++
+   if(c.key<0&&c.key!==-200000&&c.key!==-200001)assert(over<1,y+' '+b.key+' '+c.key)
+  }
+  assert(pairsChecked>100)
+  // Clear of the axis of every open road and of the tracks.
+  const roads=roadsAt(y,D).filter(r=>!r[1])
+  for(const [w,,p] of roads)for(let i=0;i<p.length-2;i+=2){
+   const n=Math.ceil(Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1])/3)
+   for(let j=0;j<=n;j++)assert(!at(p[i]+(p[i+2]-p[i])*j/n,p[i+1]+(p[i+3]-p[i+1])*j/n,w/4-.3),y+' house on a road')
+  }
+  for(const p of tracksAt(y))for(let i=0;i<p.length-2;i+=2){
+   const n=Math.ceil(Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1])/2)
+   for(let j=0;j<=n;j++)assert(!at(p[i]+(p[i+2]-p[i])*j/n,p[i+1]+(p[i+3]-p[i+1])*j/n,3.6),y+' house on the rails')
+  }
+ }
+ assert(houses[1985]>25000&&houses[2007]>28000)
+ // What the house card says.
+ let told=0
+ for(const b of buildingsAt(2007,D).filter(b=>b.kind==='place').slice(0,400)){
+  const [x,z]=inner(b.a);if(x===undefined)continue
+  const r=houseNote(2007,D,x,z);assert.deepEqual([r.key,r.note],[b.key,'place']);told++
+  assert.equal(houseNote(2011,D,x,z).note,'undated')
+ }
+ assert(told>300)
+ for(const [i] of listed){const [x,z]=inner(D.b[i][2]);if(x!==undefined)assert.equal(houseNote(2007,D,x,z),null)}
+ for(const [dir,line] of [['docs','по спутниковым данным. Год постройки дома неизвестен'],['docs/en','according to satellite data. The year the house was built is unknown']]){
+  const app=read(dir+'/app.js').replace(/\\u([\da-f]{4})|\\x([\da-f]{2})/gi,(_,a,b)=>String.fromCharCode(parseInt(a||b,16)));assert(app.includes(line)&&app.includes('© DLR'),dir)
+ }
+ console.log({satellite:houses,told})
 }

@@ -10,7 +10,8 @@ import {timetable} from './journey'
 import {fleet,lineFor,byCar} from './railway'
 import {distance,dateOf,routeName,journey} from './journey'
 import chronicle from './chronicle.json'
-import {catalogue,modernSource} from './layers'
+import {catalogue,modernSource,houseNote} from './layers'
+import {satelliteYear} from './satellite'
 import {theatre,captions} from './theatre'
 import {belt,fortified,defensesAt} from './fortifications'
 import {wallHistory} from './wallHistory'
@@ -1062,6 +1063,19 @@ function openHouse(code,date){
  if(!same)pinPlace(uid,title,[x,z],D.b[i][0])
  changeYear(y);syncHash(uid+'-'+y)
 }
+const satelliteNote=y=>'Место застроено к '+y+' году по спутниковым данным. Год постройки дома неизвестен.'
+// An undated house stays in the year on the scale, with a word on what is known.
+function openAddressHouse(title,x,z){
+ const house=houseNote(year,D,x,z)
+ if(!house)return false
+ returnList=null
+ const place=house.note==='place'
+ sheet('house',icon('ChevronLeft',15)+' Здания','<div class="label">'+year+' год</div><h2>'+escape(title)+'</h2><p>'+(place?satelliteNote(year):'Год постройки дома неизвестен.')+'</p>'+(place?'<h3>Источники</h3><div class="origins">'+linkOut(wsf,'World Settlement Footprint Evolution · © DLR')+'</div>':''))
+ pinPlace('house-at-'+house.key,title,[x,z],house.h)
+ changeYear(year);syncHash(String(year))
+ return true
+}
+const wsf='https://geoservice.dlr.de/web/datasets/wsf_evo'
 function backToList(){
  if(state==='photos'){location.assign(nansenPath(selected.number));return}
  if(state==='walk'){mode('map');return}
@@ -1155,7 +1169,12 @@ body.addEventListener('click',e=>{
  else if(item.story)story(find(item.story))
  else if(item.tag){tab=item.tag;list()}
  else if('lib' in item)library(item.lib)
- else if(item.pos){let [x,z]=item.pos.split(',').map(Number);pick(2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64});toast(item.label,4600)}
+ else if(item.pos){
+  const [x,z]=item.pos.split(',').map(Number)
+  if(satelliteYear(year)&&openAddressHouse(item.label,x,z))return
+  pick(2026);fly({x,z,d:view.map?980:275,walk:false,h:view.map?0:7,angle:view.map?1.57078:.64})
+  toast(item.label+(houseNote(2026,D,x,z)?'. Год постройки дома неизвестен':''),4600)
+ }
 })
 function library(id=''){
  reading?.pause()
@@ -1214,7 +1233,7 @@ async function share(){
 for(const b of all('[data-share]'))b.onclick=share
 $('#help').onclick=$('#accuracy').onclick=()=>{
  if(state==='help'){closePanel();return}
- sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
+ sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Кнопка сравнения переключает между прошлым и сегодняшним видом. Треугольник запускает смену эпох с паузой в несколько секунд. Расстояния между датами условны.</p><h3>Истории</h3><p>Откройте метку или выберите рассказ из списка. Остановите сцену и поверните её пальцем или мышью. Кнопка «К месту» возвращает на улицу. Под рассказом вы найдёте старые виды города и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Найдите человека по фамилии, занятию или улице. Выберите «На улице», чтобы увидеть фигуры в городе. На портрет можно нажать и рассмотреть его целиком.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>'+(satelliteYear(year)?satelliteNote(year)+' ':'')+'Точные годы известны только у части домов. В 1985–2010 годах дом без даты появляется, когда место под ним отмечено на спутниковой карте как застроенное. Карта не различает дома внутри старых кварталов. При проверке она отнесла к застройке 2007 года 172 из 198 домов, построенных позже.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Потяните мышью для поворота, зажмите Shift для перемещения. В режиме «Карта» просто тяните за план. Приближайте колёсиком или двумя пальцами. Для движения используйте стрелки или WASD. Кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
 canvas.onpointerdown=e=>{
  if(mobile()&&!panel.hidden&&state!=='story'&&state!=='ride'&&state!=='place'&&state!=='walk'&&state!=='walls'&&state!=='photos')closePanel()

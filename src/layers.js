@@ -1,5 +1,5 @@
 import {nikLots} from './nikolskayaLots'
-import {blocksAt,streetsAt} from './blocks'
+import {blocksAt,streetsAt,sitedFrom} from './blocks'
 import {frontViews} from './stops'
 import {temples,isOpen} from './dated'
 // Reuse one immutable outline per site in every time slice and on both maps.
@@ -8,6 +8,7 @@ import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
 import {planYear,planRoads,planLots} from './whitetown'
 import {kriushaAt,paved,absent} from './kriusha'
+import {satelliteYear,placeOpen,yieldTo,occupied} from './satellite'
 export const catalogue=A.houses
 export const recordByIndex=new Map(catalogue.map(a=>[a[0],a]))
 export const modernSource=i=>A.lists[i]
@@ -181,5 +182,25 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   out.push(site)
  }
  nikLots(out,year,D)
- return planLots(out,year)
+ return satelliteYear(year)?withPlaces(out,year,D):planLots(out,year)
+}
+const known=(i,D)=>temples.get(i)?.from||recordByIndex.get(i)?.[3]||homes.get(i)||D.b[i][1]
+// A known year, a period photo and a plan come first. The rest of the undated
+// contours stand where the place was already built up.
+let undated,undatedIn
+function withPlaces(out,year,D){
+ if(undatedIn!==D){
+  undatedIn=D;undated=[]
+  for(let i=0;i<D.b.length;i++)if(!known(i,D)&&!skip.has(i)&&!frontViews.has(i)&&!sitedFrom.has(i)&&placeOpen(i,2010))undated.push(lot(i,footprint(D,i),D.b[i][0],'place'))
+ }
+ const taken=new Set(out.map(b=>b.key)),added=[]
+ for(const b of undated)if(placeOpen(b.key,year)&&!taken.has(b.key))added.push(b)
+ return [...yieldTo(out,added),...added]
+}
+// What the interface may say about the house at an address: 'place' when only the
+// satellite class speaks for the year, 'undated', or nothing for a known year.
+export function houseNote(year,D,x,z){
+ const b=occupied(buildingsAt(year,D))(x,z)
+ if(!b||b.key<0||known(b.key,D)||frontViews.has(b.key))return null
+ return {key:b.key,h:b.h,note:satelliteYear(year)&&placeOpen(b.key,year)?'place':'undated'}
 }
