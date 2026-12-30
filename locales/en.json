@@ -296,7 +296,6 @@
  "Скачать производную базу": "Download derived data",
  ". Сведения о памятниках ©": ". Heritage information ©",
  "участники Викигида": "Wikivoyage contributors",
- ". Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.": ". Graphics by Three.js, Earcut and Lucide. Typefaces by Lora and Manrope.",
  "Оживить": "Animate",
  "Остановить движение на улицах": "Pause street life",
  "Оживить улицы": "Animate street life",
@@ -2029,5 +2028,13 @@
  "Минутный фильм": "One-minute film",
  "Астрахань за минуту": "Astrakhan in a minute",
  "Фильм · 12 сцен": "Film · 12 scenes",
- "Минутный фильм об Астрахани →": "One-minute film about Astrakhan →"
+ "Минутный фильм об Астрахани →": "One-minute film about Astrakhan →",
+ "Место застроено к": "Built up by",
+ "Годы домов": "Building dates",
+ ", изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.": ", modified. Graphics by Three.js, Earcut and Lucide. Typefaces by Lora and Manrope.",
+ "Построен до": "Built before",
+ "Год постройки:": "Built in",
+ "Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.": "Houses appear in the year they were built. The years come from the open dataset how-old-is-this.house and can be wrong for old houses. Where the year is unknown, we use satellite images to see whether the land was already built on. The dataset does not know about demolished houses.",
+ ". Годы постройки:": ". Building years:",
+ ", ODbL, изменено. Застройка 1985–2010 годов:": ", ODbL, modified. Built-up areas in 1985–2010:"
 }
