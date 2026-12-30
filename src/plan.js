@@ -3,6 +3,7 @@ import {network} from './railway'
 import {pickPlan} from './pickLot'
 import {yards,channelPath,canalAt,roadsAt,buildingsAt,surfaceColours} from './layers'
 import {fencesAt} from './whitetown'
+import {palisadeAt} from './oldTown'
 import {core,floodAt,defensesAt,nikAngle,stores,isWater} from './fortifications'
 export function flatScene(c,D){
  let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false,lots=[]
@@ -41,7 +42,7 @@ export function flatScene(c,D){
   }
   for(const [w,b,a,surf] of streets){g.beginPath();path(a,false);g.lineWidth=w;g.strokeStyle=night?'#5c6872':'#'+surfaceColours[surf].toString(16).padStart(6,'0');g.stroke()}
   lots=cinemaBlock(buildingsAt(current,D,streets),current)
-  for(const {type,a,b} of fencesAt(current,lots)){
+  for(const {type,a,b} of [...fencesAt(current,lots),...palisadeAt(current)]){
    g.beginPath();path([...a,...b],false);g.lineWidth=type==='wall'?2.6:1.1;g.strokeStyle=type==='wall'?'#8f4a30':'#94704c';g.stroke()
   }
   for(const {key,a,kind} of lots)if(visible(a))paint(a,night?'#ae9283':kind==='heritage'?'#99512f':kind==='church'?'#2a756b':kind==='front'?'#c79f74':kind==='site'?'#cdb48a':'#b8825c',key)
