@@ -989,8 +989,8 @@ if(part(2)){
   const got=quarter(y,box)
   assert(got>want*.88&&got<want*1.12&&got<=350,[n,y,got].join('/'))
  }
- // Left nearly empty by decision, see STATUS.md: not a house may move.
- assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1793,D).filter(b=>b.kind==='plan'&&b.key>-810000).map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'c950505a58e6')
+ // Left nearly empty by decision, see STATUS.md: not a house may move. Four shops of the Indian court returned with PR 70: the range of 1806 stood in their place.
+ assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1793,D).filter(b=>b.kind==='plan'&&b.key>-810000).map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'faa2c0bb12d9')
  // The rows, the library and the governor's house of parade.js have no contours of their own.
  const wing=(x,z,turn,w,d)=>[[-w/2,0],[w/2,0],[w/2,-d],[-w/2,-d]].flatMap(([u,v])=>[x+u*Math.cos(turn)+v*Math.sin(turn),z-u*Math.sin(turn)+v*Math.cos(turn)])
  const drawn=[wing(335,-18,Math.PI/2,55.25,12),wing(453.7,26,-Math.PI/2-.103,57.9,10),wing(292,18,0,61.03,9.62),wing(256,-37,-Math.PI/2-.117,82.57,9.62),wing(295,-83,Math.PI,46.67,9.62)]
@@ -1584,7 +1584,7 @@ if(part(3)){
  const nik=new Set(load('nikolskayaLots').nikSites(2026,D).map(b=>b.key)),own0=i=>temples.get(i)?.from||listed.get(i)||([3618,16536,3673,3576].includes(i)&&1885)||nik.has(i),own=i=>own0(i)||D.b[i][1],towers=D.b.map((b,i)=>[heightOf(i,D),own(i)||built[i]]).filter(([h,y])=>h>=TOWER&&y)
  assert.deepEqual([towers.length,towers.filter(([,y])=>y>2007).length],[86,70])
  let last=new Set()
- for(const [y,n,m] of [[1975,0,10166],[1985,7435,10982],[1991,7986,11523],[2003,8691,13102],[2005,null],[2007,8849,14049],[2010,9073,14657]]){
+ for(const [y,n,m] of [[1975,0,10166],[1985,7433,10982],[1991,7984,11523],[2003,8689,13102],[2005,null],[2007,8847,14049],[2010,9071,14657]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
   assert.equal(keys.size,all.length)
   if(m)assert.deepEqual([loose.length,dated.length],[n,m],String(y))
