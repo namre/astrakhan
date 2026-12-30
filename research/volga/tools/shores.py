@@ -51,13 +51,28 @@ creek=Polygon(pairs(v['skarzhinka'])).buffer(1)
 # The canal of today's outline starts 60 m short of the bank of 1820: its mouth is kept.
 mouth=Polygon([(-690,540),(-646,552),(-615,572),(-597,592),(-619,614),(-637,594),(-670,581),(-710,590)])
 out['1820']=unary_union([q.buffer(.5) for q in [town,creek,mouth,lead.difference(head),out['1786'].intersection(box(-9999,-9999,9999,far)),out['1786'].intersection(box(-9999,s0,9999,9999))]])
-# The west side of the sandy spit was farther east than today. Only the strip in between is added.
+# The west side of the sandy spit was farther east than today.
 deep=[(-2330,2620),(-2690,2250),(-2650,1900),(-2500,1400),(-2200,900)]
 cut=lambda line,z:[p for p in line if p[1]>z]
 w84=cut(maps['shore1884-west'],850);w01=cut(maps['shore1901-west'],850)
 spit=[p for p in maps['spit1836'][:9]]
-out['1836']=Polygon([(-1859,961)]+spit+[(-2095,2276),(-2153,2411),(-2201,2508),(-2201,2585),(-2153,2700)]+deep)
-out['1884']=Polygon([(-1446,562)]+w84+deep);out['1901']=Polygon([(-1446,562)]+w01+deep)
+east36=Polygon([(-1859,961)]+spit+[(-2095,2276),(-2153,2411),(-2201,2508),(-2201,2585),(-2153,2700)]+deep)
+east84=Polygon([(-1446,562)]+w84+deep);east01=Polygon([(-1446,562)]+w01+deep)
+# The islands of 1836 and of the 1870s, the right bank and the shoal of 1901, off the
+# georeferenced sheets. The sheet of 1836 cuts the island off at z -2152: its north end is today's.
+k={n:v['ring'] for n,v in json.load(open('research/volga/volga-1836-1901.json')).items() if n!='units'}
+east36,east84,east01=[make_valid(q).buffer(0) for q in (east36,east84,east01)]
+whole=lambda n:make_valid(Polygon(pairs(k[n])).buffer(0))
+c,d=span(whole('island1836'),-2090);e,f=span(island,-2600)
+town36=unary_union([whole('island1836'),Polygon([(c,-2090),(d,-2090),(f,-2600),(e,-2600)]),island.intersection(box(-9999,-9999,9999,-2595))])
+now=outer.difference(unary_union(others))
+middle=LineString([(-900,-3300),(-900,-900),(-2300,800),(-3300,2200)])
+right01=whole('volga1901').intersection(Polygon(list(middle.coords)+[(-9999,2200),(-9999,-3300)]))
+# Two old houses of the Cossack village stand 20 m inside the line of 1901, which is good to 42 m.
+right01=right01.difference(Polygon([(-2000,-790),(-1826,-690),(-1826,-615),(-2000,-520)]))
+out['1836']=unary_union([now.difference(town36),east36])
+out['1880']=unary_union([now.difference(whole('island1870s')),east84])
+out['1901']=unary_union([now,right01,east01]).difference(whole('shoal1901'))
 def rings(shape):
     shape=make_valid(shape).simplify(4);polys=[p for p in getattr(shape,'geoms',[shape]) if p.geom_type=='Polygon' and p.area>6000]
     flat=lambda r:[round(v) for p in list(r.coords)[:-1] for v in p]

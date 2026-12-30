@@ -1,14 +1,53 @@
 // Landing stages of the Volga, one table for the drawing, the views and check.mjs.
-// Places come from two plans that agree within 40 m: of 1896 (legend, nos. 2, 11-18 and
-// 84-92) and Moskvich's of 1912. Each is set on today's bank, the only bank the model has.
+// Places come from three plans: of 1896 (legend, nos. 2, 11-18 and 84-92), Rudnev's of 1901
+// and Moskvich's of 1912. Each is set on the bank of the model. Those below the port and on
+// the right bank are only named along the bank on the plan of 1901: rough:true, the order is
+// known, the spot is not.
 // x, z is a point of the bank, yaw turns local x upstream and local z inland.
 // Known: the owner, the place, the years of the plan. Assumed: size, colour, vessels.
 import {PI} from './figures'
 import {archway} from './archway'
 const commons='https://commons.wikimedia.org/wiki/File:'
 export const plan1896=commons+'Astrakhan_plan_1896.jpg',plan1912=commons+'Astrakhan_plan_1912.jpg'
-const old=[1890,1902],late=[1903,1917]
+export const plan1901='https://www.etomesto.ru/map-astrahan_1901-center/',suburbs1901='https://www.etomesto.ru/map-astrahan_1901/'
+const old=[1890,1898],mid=[1899,1906],late=[1907,1917]
 const red=0xb8402e,navy=0x1f465e,green=0x43736a,ochre=0xd5ad71,light=0xfaf3dd,brown=0x9a6a45
+const paints=[light,ochre,brown],flags=[navy,red,green]
+const row=(source,rough)=>([id,name,x,z,yaw,l,more],i)=>({id,name,x,z,yaw,years:mid,l,decks:1,paint:paints[i%3],flag:flags[(i>>1)%3],source,rough,...more})
+const centre=[
+ ['tumanyants-1901','Туманьянц',593.3,-1563.9,1.22,30,{barge:true}],
+ ['nadezhda-155','Надежда',536,-1410.5,1.16,22],
+ ['eastern-1901','Восточное общество',471,-1259.5,1.16,30,{barge:true}],
+ ['nadezhda-157','Надежда',420.3,-1141.7,1.16,26],
+ ['orekhov-1901','Орехов',375,-1048.6,1.09,26],
+ ['volga-1901','По Волге',324.3,-951.8,1.09,30,{decks:2,ship:true}],
+ ['nadezhda-160','Надежда',282,-871,1.09,26],
+ ['nadezhda-161','Надежда',238.6,-798.9,.94,22],
+ ['kazanov','Казанов',-111.6,-466,.74,18],
+ ['merchants-1901','Купеческие пароходы',-149.3,-433.2,.69,20],
+ ['fadeev','Фадеев',-183.2,-405.8,.68,16],
+ ['kuznetsov','Кузнецов',-234.7,-364.3,.68,14],
+ ['rodionov','Родионов',-270.7,-335.3,.68,14],
+ ['nobel-1901','Нобель',-562.2,-117.7,.57,22],
+ ['ways-1901','Пути сообщения',-654.1,-56.7,.58,26],
+ ['crossing-1901','Городской перевоз',-772.6,19.3,.51,20],
+ ['akhtuba-1901','Ахтубинское общество',-819.4,46.1,.57,18]
+].map(row(plan1901,false))
+const suburbs=[
+ ['customs','Таможня',-1259.1,358.9,.69],['bekunov','Бекунов',-1350.5,434,.69],
+ ['fishery-board','Рыбное управление',-1420.3,491.4,.69],['kuznetsov-spit','Кузнецов',-1469.9,532.2,.69],
+ ['chetvergov','Четвергов',-1519.6,579.8,.7],['chuchin','Наследники Чучина',-1559.3,677.1,.79],
+ ['delvig','Дельвиг',-1622.3,741,.79],['paremuzov','Паремузов',-1865.5,1089.3,1.15],
+ ['ways-spit','Пути сообщения',-1887,1138,1.15],['yaroslavl','Ярославская мануфактура',-1954.2,1263.6,.97],
+ ['oka','Ока',-2478.4,2172.1,1.15],
+ ['gubin','Лесная пристань Губиных',-1679.6,-1483.1,-1.8,{timber:true}],['minaev','Лесная пристань Минаева',-1718.5,-1267.5,-1.69,{timber:true}],
+ ['rygalovka','Рыгаловка',-1771.2,-988.8,-1.63],['khlebnikov','Хлебников',-1814.4,-752,-1.84],
+ ['shashkov','Лесная пристань Шашкова',-1845,-602.3,-2.46,{timber:true}],['common','Общая пристань',-1958.3,-344.3,-2.11],
+ ['crossing-right','Перевоз',-1999.8,-275.7,-2.11],['adamov','Лесная пристань Адамова',-2071,-135.4,-2.01,{timber:true}],
+ ['sennaya','Сенная',-2275.7,198.4,-2.21],['markova','Маркова',-2617,692.3,-2.18],
+ ['kuznetsov-right','Кузнецов',-2694.2,802.1,-2.18],['orekhov-right','Орехов',-2765.1,894,-2.25],
+ ['novenkaya','Кавказ и Меркурий, «Новенькая»',-2843.1,991,-2.25]
+].map(([id,name,x,z,yaw,more])=>[id,name,x,z,yaw,14,more]).map(row(suburbs1901,true))
 export const piers=[
  // The company left the port garden to the town as pier no. 17. Two decks on the postcards.
  {id:'caucasus',name:'Кавказ и Меркурий',x:-1075,z:209,yaw:0.65,years:[1871,1917],l:38,decks:2,paint:light,flag:navy,ship:true,source:plan1896,also:plan1912},
@@ -32,7 +71,8 @@ export const piers=[
  {id:'nadezhda-1',name:'Надежда',x:233,z:-792,yaw:1.15,years:late,l:18,decks:1,paint:ochre,flag:red,source:plan1912},
  {id:'nadezhda-2',name:'Надежда',x:281,z:-868,yaw:1.07,years:late,l:28,decks:1,paint:ochre,flag:red,barge:true,source:plan1912},
  {id:'volga-1912',name:'По Волге',x:324,z:-947,yaw:1.1,years:late,l:30,decks:2,paint:light,flag:red,ship:true,source:plan1912},
- {id:'nadezhda-3',name:'Надежда',x:407,z:-1112,yaw:1.14,years:late,l:26,decks:1,paint:ochre,flag:red,source:plan1912}
+ {id:'nadezhda-3',name:'Надежда',x:407,z:-1112,yaw:1.14,years:late,l:26,decks:1,paint:ochre,flag:red,source:plan1912},
+ ...centre,...suburbs
 ]
 // The floating river station of the slides of 1986 and 1997. Its first year and the exact
 // berth are unknown: the two camera points differ by 400 m, it stands between them.
@@ -40,11 +80,23 @@ export const floating={x:-990,z:144,yaw:0.65,years:[1980,1997],l:46,w:17,source:
 export const arch={years:[1872,1917],z:36}
 export const on=(o,year)=>year>=o.years[0]&&year<=o.years[1]
 export const piersAt=year=>piers.filter(p=>on(p,year))
+// The Samolyot stage of river.js: at no. 28 of the plan of 1901, 10 m from its place in 1912.
+// The plan of 1896 has it about 110 m farther down.
+export const samolyot={years:[1896,1917],yaw:.652}
+export const samolyotAt=year=>year<1899?[-578,-117]:[-491,-183]
 // Pontoon and vessel as rectangles [x, z, half length, half width] of the local frame.
-export const hulls=p=>[[0,-9,p.l/2,3.6],...(p.ship?[[4,-19.5,27,4.4]]:p.barge?[[2,-18,19,4]]:[])]
+export const hulls=p=>[[0,-9,p.l/2,3.6],...(p.ship?[[4,-19.5,27,4.4]]:p.barge?[[2,-18,19,4]]:p.timber?[[0,-16.8,10,3.4]]:[])]
 const wood=0x8a5a3a,deck=0xc99a68,tar=0x392e2c,glass=0x4a6a72,iron=0x4a4f52
 function posts(k,l,y,h,z,n,paint){for(let i=0;i<=n;i++)k.box((i/n-.5)*l,y+h/2,z,.2,h,.2,paint)}
+// A bare landing of the outskirts: a pontoon, a hut, a flag. Beside a timber wharf lies a raft of logs.
+function float(k,p){
+ k.box(0,.42,-9,p.l,1,6.4,tar);k.box(0,1,-9,p.l+.3,.18,6.7,deck);k.box(p.l*.18,.72,-2.4,2.2,.2,7.8,deck,0,0,.05)
+ k.box(-2,2.2,-9,p.l*.42,2.3,3.4,p.paint);k.box(-2,3.5,-9,p.l*.5,.24,4.4,wood)
+ k.rod([p.l*.4,1,-9],[p.l*.4,6,-9],.14,light);k.box(p.l*.4+.8,5.4,-9,1.5,.9,.06,p.flag)
+ if(p.timber)for(let i=0;i<6;i++)k.part('c',0,.25,-14.2-i*1.05,1,20,1,i%2?wood:brown,0,0,PI/2)
+}
 function stage(k,p){
+ if(p.rough)return float(k,p)
  const {l,decks,paint}=p
  k.box(0,.42,-9,l,1,7.2,tar);k.box(0,1,-9,l+.3,.18,7.5,deck)
  k.box(p.l*.18,.72,-2.4,2.6,.2,7.8,deck,0,0,.05)
