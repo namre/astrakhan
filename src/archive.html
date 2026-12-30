@@ -16,6 +16,7 @@ dialog{background:#f9f5ee;color:inherit;border:0;border-radius:11px;width:min(10
 <script>
 const local=@LOCAL@, embedded=window.parent!==window, $=s=>document.querySelector(s),esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),norm=x=>x.toLowerCase().replaceAll('ё','е').replaceAll('ѣ','е').replaceAll('і','и').replaceAll('ѳ','ф'),q=$('#query'),mode=$('#mode'),sort=$('#sort'),grid=$('#grid'),dlg=$('#detail')
 const linked=@LINKED@;let records,photos,books,page=0,kind='Все',hits=[],corpus=[],selected='',pending=decodeURIComponent(location.hash.slice(1)),timer
+let pendingQuery=new URLSearchParams(location.search).get('q')||''
 function fmt(y){
  const year=y.match(/\d{4}/)
  if(year)return Number(year[0])
@@ -93,9 +94,16 @@ function detail(r){
  const pair=pairs.find(a=>(a[0]===r.id||a[1]===r.id)&&photos[a[0]]&&photos[a[1]])
  if(pair){let b=document.createElement('button');b.textContent='Сравнить два вида';b.className='compare';b.onclick=()=>compare(pair);$('.inside .links').before(b)}
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;selected=r.id
+ if(embedded)parent.postMessage({placeRefs:r.id},location.origin)
 }
 $('#has').onchange=filter;function reset(){$('#has').checked=false;q.value='';kind='Все';mode.value='all';sort.value='best';showMode();filter()}
-function action(hash){if(!records){pending=hash;return}reset();if(kinds.includes(hash)){kind=hash;showMode();filter()}else if(hash)detail(idRec(hash))}
+function action(hash,query=''){
+ if(!records){pending=hash;pendingQuery=query;return}
+ clearTimeout(timer)
+ $('#has').checked=false;mode.value='all';sort.value='best';q.value=query
+ kind=kinds.includes(hash)?hash:'Все';showMode();filter()
+ if(hash)detail(idRec(hash))
+}
 function download(json){
  const columns=['id','kind','date','title','author','url','note','place','direct','rights','local','origin','page']
  let fields='Код|Раздел|Датировка|Название|Автор или издание|Карточка|Аннотация|Место|Оригинал|Права|Файл|Происхождение|Лист'.replaceAll('|','\t')
@@ -104,12 +112,28 @@ function download(json){
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset
  if(d.filter){kind=d.filter;showMode();filter()}if(d.page!=null){page=+d.page;render();$('.bar').scrollIntoView()}if(d.id)detail(idRec(d.id))
+ if(embedded&&d.goSpot)parent.postMessage({goSpot:d.goSpot},location.origin)
 })
 $('#tsv').onclick=()=>download(false);$('#json').onclick=()=>download(true)
 $('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
 $('#reset').onclick=reset;q.oninput=()=>{clearTimeout(timer);timer=setTimeout(filter,180)};mode.onchange=()=>{showMode();filter()};sort.onchange=filter
 if(embedded){$('#return').hidden=false;$('#return').onclick=()=>parent.postMessage('close-archive','*');$('#back').hidden=false;$('#back').onclick=()=>parent.postMessage('close-archive','*');$('.eyebrow').onclick=e=>{e.preventDefault();$('#back').click()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open)$('#back').click()})}
-window.addEventListener('message',e=>{if(embedded&&e.source===parent&&typeof e.data?.openRecord==='string'){dlg.close();action(e.data.openRecord);scrollTo(0,0)}})
+window.addEventListener('message',e=>{
+ if(!embedded||e.source!==parent||e.origin!==location.origin)return
+ const {openRecord,query,record,spots}=e.data||{}
+ if(typeof openRecord==='string'){
+  dlg.close();action(openRecord,typeof query==='string'?query:'');scrollTo(0,0)
+ }
+ if(!dlg.open||record!==selected||!Array.isArray(spots))return
+ const links=$('.inside > article .links')
+ if(!links)return
+ for(const spot of spots){
+  const button=document.createElement('button')
+  button.className='onmap';button.dataset.goSpot=spot.id
+  button.textContent='История места · '+spot.name
+  links.before(button)
+ }
+})
 window.addEventListener('hashchange',()=>{dlg.close();action(decodeURIComponent(location.hash.slice(1)))})
 ;(async()=>{
 let data=Uint8Array.from(atob('@DATA@'),c=>c.charCodeAt(0)),body=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
@@ -120,6 +144,6 @@ const originalLabels=[]
 for(const [i,r] of records.entries())r.search=catalogueText([originalLabels[i],r.id,r.kind,r.title,r.date,r.note,r.author,r.place,r.origin].join(' '))
 records.sort((a,b)=>rank(a)-rank(b)||fmt(a.date)-fmt(b.date))
 $('#lead').textContent=records.length+' записей о городе и крае. В поиске доступны тексты '+(books?Object.keys(books).length:53)+' изданий. Отдельные листы и версии одного сюжета собраны с указанием источника.'
-action(pending)
+action(pending,pendingQuery)
 })().catch(e=>{$('#lead').textContent='Для открытия этого файла нужен современный браузер с поддержкой распаковки gzip.';console.error(e)})
 </script></body></html>

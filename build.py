@@ -45,6 +45,7 @@ if __name__=='__main__':
  rows={r['id']:r for r in library['rows']}
  assert not set(links)-set(rows),set(links)-set(rows)
  walk_ids=set(json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {trail,nikRoute} from './src/volgaWalk.js';console.log(JSON.stringify([...trail,...nikRoute].flatMap(t=>t.scenes.flatMap(s=>[s.pic,...s.refs]))))"])))
+ walk_ids.add('8a7a16f467') # Kustodiev's seminary, from placeHistory.js
  assert not walk_ids-set(rows),walk_ids-set(rows)
  mini={k:[r['title'],r['author'],r['page'],library['photos'].get(k,''),r['date'],r['url']] for k,r in rows.items() if k in walk_ids or k in links or k in {t.get('pic') for t in stories}}
  (s/'small.json').write_text(json.dumps(mini,ensure_ascii=False))
@@ -79,7 +80,9 @@ if __name__=='__main__':
  (dst/'.nojekyll').write_text('')
  (dst/'licenses.txt').write_text('\n\n'.join(f.read_text() for f in sorted((s/'fonts').glob('*.txt'))))
  for f in (dst/'data').glob('*.bin'):
-  if f.name!='houses.bin' and 'data/'+f.name not in geo+books:f.unlink()
+  if f.name not in ('houses.bin','monuments.bin') and 'data/'+f.name not in geo+books:f.unlink()
  print(len(stories),'stories,',len(rows),'archive records,',len(library['photos']),'images')
  subprocess.run(['node','locales/build.mjs',str(dst)],check=True)
  subprocess.run(['python3','src/nansen/build.py',str(dst)],check=True)
+ (dst/'speed').mkdir(exist_ok=True)
+ shutil.copy(s/'speed.html',dst/'speed'/'index.html')
