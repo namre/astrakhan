@@ -1323,7 +1323,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.onblur=()=>{move=0;keys.clear();if(pt.size&&scene.sharp?.able)draw();pt.clear()}
 window.addEventListener('resize',()=>{scene.resize();draw()})
-document.addEventListener('visibilitychange',()=>{scene.sharp?.skip();draw()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)scene.release?.();scene.sharp?.skip();draw()})
 $('#live').hidden=flat
 $('#live').onclick=()=>{if(selected?.point==='raf'&&age>=riversideRoute(D).duration)age=0;running=!running;refreshLive();draw()}
 function refreshLive(){

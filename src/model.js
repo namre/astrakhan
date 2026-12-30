@@ -1145,5 +1145,9 @@ export function buildScene(canvas,D){
   if(v.z>1||v.z<-1)return null
   return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
  }
- return {setYear,light,render,resize,pos,rend,sharp,restart:life.restart,invalidate:life.invalidate}
+ // Phones take the graphics context from a hidden tab. three.js uploads the city again,
+ // but the drawn copies, the shadow map and the kept view, are blank until redrawn.
+ canvas.addEventListener('webglcontextlost',()=>{if(!document.hidden)sharp.bar()})
+ canvas.addEventListener('webglcontextrestored',()=>{life.release();rend.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'))})
+ return {setYear,light,render,resize,pos,rend,sharp,release:life.release,restart:life.restart,invalidate:life.invalidate}
 }
