@@ -8,8 +8,11 @@ nav{display:flex;padding:5px;position:absolute;left:50%;transform:translateX(-50
 nav button.active,#play,#read{background:var(--gold);color:var(--ink)}nav button.active svg{stroke-width:2}
 #actions,#go{display:flex;align-items:center;gap:8px}
 #actions button{height:45px;padding:0 16px}#actions svg,#swap svg{color:var(--gold)}#actions #search{width:45px;padding:0}#search svg{color:white}
-.tools{position:absolute;right:var(--pad);top:45%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;align-items:center}.tools button,#steps button{width:44px;height:44px;border-radius:100%}.pair{display:flex;flex-direction:column;position:relative}.pair:before{content:'';position:absolute;height:1px;background:#fff3;width:25px;top:50%;left:10px}
-#steps{position:absolute;left:var(--pad);top:42%;display:flex;flex-direction:column}#steps button{touch-action:none}
+.tools{position:absolute;right:var(--pad);top:45%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;align-items:center}.tools button{width:44px;height:44px;border-radius:100%}.pair{display:flex;flex-direction:column;position:relative}.pair:before{content:'';position:absolute;height:1px;background:#fff3;width:25px;top:50%;left:10px}
+#steps{position:absolute;left:var(--pad);bottom:285px;display:flex;flex-direction:column;gap:8px;align-items:center}#steps[hidden]{display:none}
+#steps [data-lever]{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;width:112px;height:112px;border-radius:50%}#steps [data-lever=turn]{height:40px;border-radius:20px}
+#steps b{position:absolute;z-index:1;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--gold);box-shadow:0 2px 8px #0008;transition:transform .16s}#steps [data-lever=turn] b{width:32px;height:32px;margin:-16px}#steps .held{cursor:grabbing}#steps .held b{transition:none}
+#steps svg{position:absolute;width:16px;height:16px;left:calc(50% - 8px);top:calc(50% - 8px);pointer-events:none}#steps [data-lever=move] svg:nth-of-type(1){top:8px}#steps [data-lever=move] svg:nth-of-type(2){left:auto;right:8px}#steps [data-lever=move] svg:nth-of-type(3){top:auto;bottom:8px}#steps [data-lever=move] svg:nth-of-type(4){left:8px}#steps [data-lever=turn] svg:nth-of-type(1){left:11px}#steps [data-lever=turn] svg:nth-of-type(2){left:auto;right:11px}
 #hint{position:absolute;top:112px;left:50%;transform:translateX(-50%);padding:10px 20px;max-width:70%;font-size:13px;text-align:center;pointer-events:none;z-index:3}
 footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-events:none}footer button,footer a,#timeline{pointer-events:auto}
 #era{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:0 7px 25px;color:#fff;text-shadow:0 1px 9px #0b162581}
@@ -37,7 +40,7 @@ footer{position:absolute;bottom:7px;left:var(--pad);right:var(--pad);pointer-eve
 .item span{flex:1}.item b{font-weight:750;color:#93601e;font-size:13px}.item small{font-weight:550;display:block;color:#546968;margin-top:3px}.item svg{color:#577275}#content .ref{font-size:13px;padding:10px 0}
 .options{display:flex;flex-wrap:wrap;gap:6px}.options button,.next button,#content .cta{font-size:12px;border:1px solid #163a4038;border-radius:25px;padding:7px 11px;font-weight:700}
 .options .active,#content .cta,.next button:last-child{color:#fff;background:#1a4146}#content .cta{padding:11px 15px;font-size:13px;margin:6px 0}.next{display:flex;gap:8px;justify-content:space-between;margin:17px 0 6px}.next button{padding:10px 14px}#content input{width:100%;border:1px solid #425c5a6b;border-radius:10px;padding:12px;margin:0 0 8px;background:#fff;font-size:16px}#content input:focus{border-color:#175d64}
-#library{background:#f7f4ed;z-index:10}.panel-open #era{visibility:hidden}.panel-open #steps{left:auto;right:calc(var(--pad) + 60px)}
+#library{background:#f7f4ed;z-index:10}.panel-open #era{visibility:hidden}.panel-open #steps{left:auto;right:calc(var(--pad) + 60px);bottom:110px}
 @media(hover:hover){.glass button:hover:not(.active):not(#play),button.glass:hover:not(#read){background:#335359}#play:hover,#read:hover{background:#ffe5b6}#content button.item:hover,.options button:hover:not(.active),#close:hover,#sharePanel:hover{background:#1b444711}#credit :is(a,button):hover{text-decoration:underline}}
 @media(max-width:1050px){#actions button{padding:0;width:45px}#actions span{display:none}nav button{padding:0 13px}#subtitle{font-size:13px}#brand{font-size:27px}#brand small{font-size:8px;letter-spacing:2.3px}#panel{width:365px}#era{padding-left:0;padding-right:0}#go button{padding:0 12px}#timeline{gap:2px}}
 @media(max-width:800px){:root{--pad:16px}header{top:16px}#brand{font-size:24px;gap:7px}#brand small{letter-spacing:1.6px;font-size:7.6px;margin-top:5px}#brand svg{width:25px;height:39px}nav{top:55px;gap:0;padding:4px}nav button{height:32px;font-size:12px;gap:6px}#actions button,#actions #search,.tools button{width:37px;height:37px}#actions{gap:6px}#actions #stories{width:auto;padding:0 12px;font-size:12px;gap:6px}#stories span{display:block}.tools{right:12px;gap:6px;top:43%}.pair:before{left:8px;width:21px}#hint{top:125px;font-size:11px;max-width:82%;width:max-content}.tools svg,header button:not(#brand) svg{width:17px}#compass svg{width:25px}
@@ -324,7 +327,7 @@ dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:ce
 #walkPath button{position:absolute;transform:translate(-50%,-50%);background:#17363a;color:white;width:30px;height:30px;border:2px solid #fff4d8;border-radius:50%;pointer-events:auto;font-weight:800;box-shadow:0 2px 6px #0005}
 #walkPath button[aria-current=true],#walkPath button:hover{background:#ffda92;color:#17363a}
 @media(max-width:800px){
- .walking.panel-open #steps:not([hidden]){display:flex;top:129px;right:13px}
+ .walking.panel-open #steps:not([hidden]){display:flex;top:129px;right:13px;bottom:auto}
  #walkPath button{width:26px;height:26px;font-size:12px}
 }
 
@@ -435,3 +438,9 @@ html[lang=en] #walkViews button{white-space:normal}
 #content .photo-thumb{width:50px;min-width:0;aspect-ratio:1;display:flex;align-items:end;justify-content:center;text-decoration:none;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 3px #001c23;background:url(/nansen/roll.webp);background-size:500% 300%;border-radius:4px;box-shadow:inset 0 -18px 10px -8px #08212699}
 .photo-thumb:hover,.photo-thumb[aria-current=true]{outline:2px solid #b37727;outline-offset:1px}
 html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){visibility:hidden}
+/* On a phone the round buttons are named below, there is no room inside them. */
+#search span{display:none}
+@media(min-width:390px) and (max-width:800px) and (min-height:551px){#actions{gap:8px}#actions button:not(#language){position:relative}#actions :is(#fleet,#stories,#archive,#search) span{display:block;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:9px;font-weight:700;letter-spacing:0;line-height:1;color:#fff;text-shadow:0 1px 3px #0b1625}nav{top:63px}}
+@media(max-width:800px){#steps{bottom:252px}#steps [data-lever]{width:104px}#steps [data-lever=move]{height:104px}.walking.panel-open #steps [data-lever]{width:88px}.walking.panel-open #steps [data-lever=move]{height:88px}.walking.panel-open #steps [data-lever=turn]{height:36px}.walking.panel-open #steps b{width:36px;height:36px;margin:-18px}.walking.panel-open #steps [data-lever=turn] b{width:28px;height:28px;margin:-14px}}
+@media(max-height:690px){#steps{bottom:205px}}
+@media(max-height:550px){#steps{bottom:140px;flex-direction:row}#steps [data-lever]{width:96px;height:96px}#steps [data-lever=turn]{height:40px;align-self:end}}
