@@ -4,6 +4,8 @@ import { readFileSync as read, writeFileSync as write, mkdirSync } from 'node:fs
 import { join } from 'node:path'
 import { tokenizer } from 'acorn'
 import { build } from 'esbuild'
+import { latinAddress } from './addresses.js'
+import { englishDate } from './dates.js'
 const root=process.argv[2]||'docs'
 const en=join(root,'en')
 mkdirSync(en,{recursive:true})
@@ -92,7 +94,7 @@ await build({
     })
     b.onLoad({filter:/\/src\/(atlas|encounters|small|chronicle|fleet)\.json$/},({path})=>{
       let v=JSON.parse(read(path,'utf8'))
-      if(path.endsWith('atlas.json'))v.houses=localise(v.houses)
+      if(path.endsWith('atlas.json'))v.houses=v.houses.map(([key,code,group,start,name,date,street,...at])=>[key,code,group,start,tr(name),englishDate(date),latinAddress(street),...at])
       else if(path.endsWith('small.json')){
         for(const [id,row] of Object.entries(v)){
           const copy=entry(id)
