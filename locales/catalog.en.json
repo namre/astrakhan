@@ -3556,5 +3556,21 @@
     "author": "Lenta.ru",
     "note": "A report from the Baky mosque at 141 Bakinskaya Street.",
     "rights": "Link to the rights holder’s publication."
+  },
+  "bogolyubov-1862": {
+    "title": "A road, a bridge and the city on the horizon",
+    "author": "After a drawing by A. P. Bogolyubov",
+    "note": "Horses on a meadow and a wooden bridge in front, then a sheet of low roofs with the cathedral above. Niva printed a similar view in 1874. The book does not name the viewpoint. The Volga from Tver to Astrakhan, 1862.",
+    "place": "Approach to the city",
+    "date": "1862",
+    "rights": "Early publication, public domain"
+  },
+  "bogolyubov-sobor": {
+    "title": "The Assumption Cathedral and the earlier bell tower",
+    "author": "After a drawing by A. P. Bogolyubov",
+    "note": "On the left is the bell tower that stood by the gate before the present one: lower than the cathedral, with a small cupola. The Volga from Tver to Astrakhan, 1862, p. 387.",
+    "place": "The Kremlin",
+    "date": "1862",
+    "rights": "Early publication, public domain"
   }
 }
