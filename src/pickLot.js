@@ -9,12 +9,19 @@ export function inside(a,x,z){
  return hit
 }
 
+// Porches, eaves and domes of a lost church reach a little over its outline.
+const beside=(a,x,z)=>inside(a,x,z)||a.some((u,i)=>{
+ if(i%2)return false
+ const v=a[i+1],j=(i+2)%a.length,U=a[j],V=a[j+1],t=Math.max(0,Math.min(1,((x-u)*(U-u)+(z-v)*(V-v))/((U-u)**2+(V-v)**2||1)))
+ return Math.hypot(u+(U-u)*t-x,v+(V-v)*t-z)<2.5
+})
+// A lost church has no contour of today, its `site` names the card instead.
 // Use the plan's paint order, including anonymous buildings that obscure a lot.
 export function pickPlan(lots,x,z,yards,visible){
  for(let i=lots.length-1;i>=0;i--){
   const lot=lots[i]
   if(visible(lot.a)&&inside(lot.a,x,z)&&!yards(lot.key).some(a=>inside(a,x,z)))
-   return lot.key>=0?lot:null
+   return lot.key>=0||lot.site?lot:null
  }
  return null
 }
@@ -37,7 +44,7 @@ export function pickCity(grid,extras,camera,nx,ny){
   const hit=caster.intersectObject(tile.m,false)[0]
   if(!hit||hit.distance>=caster.far)continue
   caster.far=hit.distance
-  selected=tile.ends?tile.arr[tile.ends.findIndex(end=>hit.faceIndex<end)][0]:tile.lot
+  selected=tile.ends?tile.arr[tile.ends.findIndex(end=>hit.faceIndex<end)][0]:tile.sites?.find(b=>beside(b.a,hit.point.x,hit.point.z))||tile.lot
  }
- return selected?.key>=0?selected:null
+ return selected?.key>=0||selected?.site?selected:null
 }
