@@ -8,6 +8,7 @@ import {canalWorks} from './dig'
 import {frontViews,details,lineSide} from './stops'
 import {core,belt,defensesAt,stores,nikAngle,banks,lineDistance,isWater,waterAt} from './fortifications'
 import {Kit} from './figures'
+import {buildTown} from './whitetown'
 import {quay} from './architecture'
 import {parade} from './parade'
 import {nikolskaya} from './nikolskaya'
@@ -305,6 +306,14 @@ export function landmark(which,year){
  M=prev
  return obj
 }
+// Lost churches, courts and enclosures of the White Town, see whitetown.js.
+export function town(year,lots){
+ const prev=M;M=new Batch()
+ buildTown({box,line,lathe,arch,vault,cross,tri:(...a)=>M.tri(...a),quad:(...a)=>M.quad(...a)},year,lots)
+ const mesh=M.mesh()
+ M=prev
+ return mesh
+}
 function outworks(d){
  // A low earthwork. Broken traces on the 1744 sheet are left unconnected.
  for(const path of d.outer)for(let i=1;i<path.length;i++){
@@ -544,7 +553,7 @@ export function kremlin(year){
  const d=defensesAt(year),wooden=d.wood
  outworks(d)
  easternShops(year)
- if(year>=1710&&year<1817){
+ if(year>=1710&&year<1777){
   // Trading courts and outskirts, separately from the military enclosure.
   for(let [x,z] of [[653,-35]]){
    for(let side of [-1,1]){
@@ -762,6 +771,7 @@ export function buildScene(canvas,D){
  gl_FragColor=vec4(mix(mix(w,vec3(.10,.19,.28)+.011*waves,night),mix(vec3(.98,.81,.67),vec3(.23,.25,.36),night),1.-exp(-.00000023*d*d*pow(max(0.,1.+v.y),3.))),1.);}
  `})
  const life=streets(rend,D,sky,waterMat)
+ const oldTown=new Map()
  let mapMode=false,moon=false,city=new T.Group(),era=0,grid=[]
  scene.add(city)
  let variant=''
@@ -887,6 +897,7 @@ export function buildScene(canvas,D){
     for(let a of [-1,1])period.box(58,.164,-11.592+a*.762,231,.131,.113,0x413a32)
     period.pop();continue
    }
+   if(kind==='church'||style==='mass')continue
    let dx=Math.floor(a[0]/500),dz=Math.floor(a[1]/500),k=dx+' '+dz
    if(!tiles.has(k))tiles.set(k,{arr:[],x:dx*500+250,z:dz*500+250})
    const seed=Math.abs(Math.imul(key+5327,2654435761)),v=seed%fac.length,u=(seed>>>4)%tops.length
@@ -895,11 +906,12 @@ export function buildScene(canvas,D){
    if(style==='photo'){hue=frontViews.get(key)[2];details(period,key,a,h,year)}
    if(key===-200001)details(period,key,a,h,year)
    if(style==='bank')hue=0xcc8269
+   if(style==='range')hue=0xeadbbb
    const type=style==='timber'||kind==='timber'?1:style==='brick'?2:style==='slab'||h>=15?3:0
    if(type===1)hue=[0x93664b,0xad7551,0x92745e,0x79796a,0x94613c,0x8a685b][v%6]
    if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
-   tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:tops[u],yards(key),type])
+   tiles.get(k).arr.push([a,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:tops[u],yards(key),type])
   }
   grid=[...tiles.values(),...sites(year,D,roads)]
   city.add(kremlin(year))
@@ -911,6 +923,9 @@ export function buildScene(canvas,D){
     obj.computeBoundingSphere();obj.frustumCulled=true
    }
   }
+  // The same volumes every time the year comes back, so keep them.
+  if(!oldTown.has(year))oldTown.set(year,town(year,buildings))
+  if(oldTown.get(year))city.add(oldTown.get(year))
   M=new Batch()
   const trees=[[0x294e39,0x4b783d],[0x587539,0x899f42],[0x526132,0x798c39],[0x3c613e,0x5d8052],[0x678442,0x91a446],[0x74863d,0xc0ad40]]
   function tree(x,z,size){
