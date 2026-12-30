@@ -7,7 +7,9 @@ import {overRoad,crossingRise} from './bridges'
 import {lostAt,summerTheatre} from './leisure'
 import {footprint} from './layers'
 import {shrines} from './shrines20'
+import {survivors} from './survivors'
 import {stationsAt,circus,hotel,fireHouse} from './landmarks20'
+import {communal,institute,club,cinemasAt} from './soviet20'
 const {PI,sin,cos,hypot,atan2}=Math
 // Levels by drawing or photo and how each is known. stated: printed in a source
 // or on a drawing. scaled: measured off a drawing with printed levels. estimate:
@@ -34,6 +36,7 @@ export const sizes={
  4413:{ground:0,estimate:{terrace:1.7,cornice:7.2,lantern:11.4}},
  3093:{ground:-3.6,estimate:{cornice:21,dome:29.6,tower:37}},
  3083:{ground:0,estimate:{wall:8.2,dome:18,lantern:20.2}},12:{ground:0,estimate:{base:4.4,storey:3.15,top:26.45}},23171:{ground:0,estimate:{eaves:6.4,base:10.1,gallery:16.2,cap:19.7}},
+ 1480:{ground:0,estimate:{shops:4.4,storey:3.35,edge:21.15,stairs:24.2}},156:{ground:0,estimate:{storey:3.5,eaves:15,lookout:20.2}},17167:{ground:0,estimate:{eaves:11.8,front:14.5}},
  4598:{ground:0,estimate:{eaves:9,ridge:11.5,belfry:21.5,spire:32,flats:13.5}}
 }
 const white=0xf1eee4,trim=0xfaf7ee,glass=0x2d3b45,gold=0xf0bb45,brick=0xb25a41,leaf=0x2f7d57,steel=0x9ea6a8,slate=0x3e4346,opal=0x2f5f78,wood=0x8a6241
@@ -408,10 +411,10 @@ function kriusha(){
  s.lathe(m,0,[[l.shaft+.3,1.5],[24.7,1.65],[25.7,1.7],[26.5,1.45],[27.2,.7],[27.7,.3]],pale,12);s.crescent(m,0,27.6,l.crescent,.45)
  return s
 }
-const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,24068:waterworks,4413:pavilion,4634:presentation,3083:form=>circus(form),12:(...a)=>hotel(...a),23171:form=>fireHouse(form)}
-// The Black mosque before its rebuilding and the shrines without a builder here are in shrines20.js.
+const builders={523:whiteMosque,4031:vladimir,4598:kirche,524:chrysostom,528:redMosque,525:blackMosque,4251:persianMosque,526:kriusha,3093:opera,23931:saviour,24068:waterworks,4413:pavilion,4634:presentation,3083:form=>circus(form),12:(...a)=>hotel(...a),23171:form=>fireHouse(form),1480:()=>communal(),156:(...a)=>institute(...a),17167:()=>club()}
+// The Black mosque before its rebuilding and the shrines without a builder here are in shrines20.js and survivors.js.
 export function buildTemple(key,year,D){
- const form=formOf(key,year),build=key===525&&form!=='new'?shrines[key]:builders[key]||shrines[key]
+ const form=formOf(key,year),build=key===525&&form!=='new'?shrines[key]:builders[key]||shrines[key]||survivors[key]
  return build(form,footprint(D,key))
 }
 // Timber crossing. Without a drawn road the deck rises in a low arch on raking
@@ -611,7 +614,7 @@ export function sites(year,D,roads,deckAt){
   const [x,z]=D.b[key][2];list.push({x,z,make:()=>buildTemple(key,year,D).mesh()})
  }
  for(const {x,z,key} of lostAt(year))list.push({x,z,key,make:()=>summerTheatre().mesh()})
- for(const {x,z,key,make} of stationsAt(year))list.push({x,z,key,make:()=>make().mesh()})
+ for(const {x,z,key,make} of [...stationsAt(year),...cinemasAt(year)])list.push({x,z,key,make:()=>make().mesh()})
  for(const c of crossingsAt(year))list.push({x:c[1],z:c[2],make:()=>crossing(c,roads,deckAt).mesh()})
  return list
 }

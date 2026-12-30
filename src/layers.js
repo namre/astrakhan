@@ -16,6 +16,7 @@ import {lostLots} from './leisure'
 import {goneLots} from './gone'
 import {groundOf} from './monuments20'
 import {stationLots} from './landmarks20'
+import {cinemaLots} from './soviet20'
 import {postwar,roads58,shellLots} from './city1958'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
@@ -199,8 +200,8 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   if(year>=1893&&(site.key===-200735||site.key===-200736))continue
   out.push(site)
  }
- // The assumed houses of the old plans know nothing of the protected ones.
- out=yieldTo(out,out.filter(b=>b.kind==='heritage'))
+ // The assumed houses of the old plans know nothing of the protected ones and of the churches.
+ out=yieldTo(out,out.filter(b=>b.kind==='heritage'||b.kind==='temple'))
  nikLots(out,year,D)
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
@@ -213,7 +214,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  if(!planned){const shrines=churchLots(year);out=[...yieldTo(out,shrines),...shrines]}
  if(year<1925)out=[...out,...spaced(yieldTo(oldTownLots(year,D,roads),out),out)]
  out=yieldTo(out,groundOf(year))
- const lost=[...lostLots(year),...goneLots(year),...stationLots(year)],rising=shellLots(year,D)
+ const lost=[...lostLots(year),...goneLots(year),...stationLots(year),...cinemaLots(year)],rising=shellLots(year,D)
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.
