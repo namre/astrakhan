@@ -46,3 +46,28 @@ export function kalmykBazaar(k,year){
  for(let i=0;i<5;i++)k.egg(-.5+i*.25,.05,0,.14,.1,.1,0xf0dfbd)
  k.pop()
 }
+
+// Nogai huts within a mile of the town, a falcon or an eagle beside each one, and cattle
+// treading out millet around a stake (Olearius, 1663, pp. 373, 383). The spot is ours.
+export const nogai=[1500,700]
+function perch(k,x,z,yaw,eagle){
+ const s=eagle?1.35:1,back=eagle?0x4d3626:0x5c6872
+ k.push(x,0,z,yaw)
+ k.box(0,.75,0,.09,1.5,.09,plank);k.box(0,1.5,0,.1,.09,.8,plank)
+ k.egg(0,1.5+.26*s,0,.24*s,.5*s,.24*s,back,-.18);k.egg(.07*s,1.5+.25*s,0,.17*s,.38*s,.19*s,0xe5d9bd,-.18)
+ k.egg(.06*s,1.5+.55*s,0,.19*s,.18*s,.17*s,back);k.box(.17*s,1.5+.54*s,0,.09,.05,.05,0xe0ac3c)
+ k.box(-.13*s,1.5+.01*s,0,.07,.3*s,.12*s,back,-.35)
+ k.pop()
+}
+export function nogaiCamp(k,year){
+ if(year!==1636)return
+ k.push(nogai[0],0,nogai[1])
+ for(let i=0;i<9;i++){
+  const a=i*.7-.4,r=15+(i%3)*8,x=r*cos(a),z=r*sin(a)
+  tent(k,x,z,PI-a,i);perch(k,x-3.4*cos(a-.25),z-3.4*sin(a-.25),PI-a,i%4===2)
+ }
+ k.box(0,.8,0,.14,1.6,.14,plank);k.part('c',0,.03,0,8.4,.06,8.4,0xcdb068)
+ for(let i=0;i<3;i++){k.push(3*cos(i*.55),0,3*sin(i*.55),-i*.55-PI/2);animal(k,i,'horse',i);k.pop()}
+ for(let i=0;i<4;i++){k.push(-5.5-.9*i,0,3.4+1.1*(i%2),.3*i-.6);person(k,40+i*4,1636,i,null,'stand');k.pop()}
+ k.pop()
+}
