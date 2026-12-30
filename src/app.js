@@ -16,6 +16,7 @@ import {makeBook} from './addressBook'
 import {readViewHash,viewHash} from './viewLink'
 import {heightOf,house as houseFacts,fields as houseFields,addFields,carded} from './register'
 import {walkStart} from './walkStart'
+import {guessed} from './outskirts'
 import {LAYER,step} from './steps'
 import {games,gameOf,gameRoom} from './games'
 import {theatre,captions} from './theatre'
@@ -1307,6 +1308,7 @@ function missingView(site,y){
  if(site.house&&y<site.house[3])return 'Для этого года у нас есть адрес участка. Нынешнее здание показано в более поздние годы.'
  if(site.nik&&y<1817)return 'Здесь ещё нет Никольской. Метка показывает место будущей улицы.'
  if(site.scenes?.length)return 'Вид этого места за выбранный год пока не найден. Можно посмотреть его в другие годы.'
+ if(guessed(site.key,y))return 'Дом в модели условный: план 1901 года показывает здесь застроенный квартал, но не отдельные дома.'
  return 'Как выглядело это место в выбранном году, пока неизвестно.'
 }
 function placeView(site){

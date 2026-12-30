@@ -9,6 +9,7 @@ import {addPlatforms,surfaceAt} from './platforms'
 import {roadside} from './mobility'
 import {canalWorks} from './dig'
 import {works42,planned42} from './city1942'
+import {outerRoad} from './outskirts'
 import {works58,postwar,square} from './city1958'
 import {frontViews,details,lineSide} from './stops'
 import {core,belt,defensesAt,stores,nikAngle,watersAt,lineDistance,waterAt} from './fortifications'
@@ -955,7 +956,7 @@ export function buildScene(canvas,D){
   const buildings=cinemaBlock(buildingsAt(year,D,roads),year)
   // Houses beyond the plans and photographs and the added monuments are new to the street
   // scenes up to 2010, so are the houses of 1942: no tree or passer-by stands inside them.
-  const housed=year<2011&&occupied(buildings.filter(b=>planned42(year)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='gone'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
+  const housed=year<2011&&occupied(buildings.filter(b=>(planned42(year)||b.outer)&&b.kind==='context'||b.kind==='place'||b.kind==='dated'||b.kind==='gone'||b.kind==='lost'||b.key>=0&&yearOf(b.key,D).by==='monument'))
   const carved=inTheWay(year)
   const onTrack=(x,z,r)=>track(x,z,r)||!!housed&&!!housed(x,z,r)||carved(x,z,r)
   const wet=waterAt(year,D)
@@ -980,7 +981,7 @@ export function buildScene(canvas,D){
   put(gr)
   const period=new Kit(city,true)
   for(const [w,bridge,a,surface,name,index] of roads){
-   if(year<1975&&Math.hypot(a[0],a[1])>radius*1.05)continue
+   if(year<1975&&!outerRoad(index)&&Math.hypot(a[0],a[1])>radius*1.05)continue
    const wid=w*(year<1817?.62:1),y=passages.has(index)&&bridge&&year>=1975?.135:w<3?-.012:w>=8?-.024:-.03
    const tone=surfaceColours[surface]
    function piece(x,z,X,Z){

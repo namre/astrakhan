@@ -70,6 +70,8 @@ middle=LineString([(-900,-3300),(-900,-900),(-2300,800),(-3300,2200)])
 right01=whole('volga1901').intersection(Polygon(list(middle.coords)+[(-9999,2200),(-9999,-3300)]))
 # Two old houses of the Cossack village stand 20 m inside the line of 1901, which is good to 42 m.
 right01=right01.difference(Polygon([(-2000,-790),(-1826,-690),(-1826,-615),(-2000,-520)]))
+# The waterworks of 1911, Olenegorskaya 16, is still there: the line passes 50 m farther out.
+right01=right01.difference(Polygon([(-1968, -334), (-1946, -269), (-1976, -219), (-2053, -194), (-2084, -213), (-2000, -353)]))
 out['1836']=unary_union([now.difference(town36),east36])
 out['1880']=unary_union([now.difference(whole('island1870s')),east84])
 out['1901']=unary_union([now,right01,east01]).difference(whole('shoal1901'))
