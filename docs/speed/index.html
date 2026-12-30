@@ -20,6 +20,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;background:#0f21
 <p>Лучше закрыть другие вкладки и отключить энергосбережение. Замер никуда не отправляется, результат вы пришлёте сами.</p>
 <p id="crash" hidden></p>
 <button id="go">Начать</button>
+<button id="why" class="second">Найти, что тормозит (полторы минуты)</button>
 </main>
 <main id="done" hidden>
 <h1 id="verdict">Готово</h1>
@@ -57,8 +58,9 @@ async function device(){
  const n=navigator.connection;if(n)d.net=[n.type,n.effectiveType,n.downlink+' Мбит/с',n.saveData?'экономия трафика':''].filter(Boolean).join(', ')
  return d
 }
-async function load(){
+async function load(probe){
  const stage={},box=document.createElement('iframe');box.title='Город';box.src='../?lang=ru';document.body.append(box)
+ if(probe)probe(await until(()=>box.contentWindow?.location.href!=='about:blank'&&box.contentWindow,60000,'страница города'))
  // The frame starts as an empty page. Wait for the city's own script.
  win=await until(()=>box.contentWindow?.openCity&&box.contentWindow,60000,'страница города')
  const root=win.document.documentElement,mark=()=>{stage[root.dataset.city]??=win.performance.now()}
@@ -111,6 +113,108 @@ async function run(){
  }catch(e){out.error=e.message}
  out.hidden=hidden;keep('');lock?.release();finish()
 }
+// Finds what holds the frames back: the same turn over and over, each time without one
+// part of the picture. three.js reports its scenes to __THREE_DEVTOOLS__, so the parts are
+// switched from here and the site knows nothing of it.
+let rend,world,cut=null,cpu=[],gpu=[],count=null,drawn=false,raw
+function probe(smooth){return w=>{
+ win=w;rend=world=null;cut=null
+ const tools=w.__THREE_DEVTOOLS__=new w.EventTarget()
+ tools.addEventListener('observe',e=>{const o=e.detail;if(o.isScene&&!world)world=o;else if(o.setPixelRatio&&!rend){rend=o;hook()}})
+ const get=w.HTMLCanvasElement.prototype.getContext
+ w.HTMLCanvasElement.prototype.getContext=function(type,o){return get.call(this,type,o&&!smooth?{...o,antialias:false}:o)}
+ // Only the city's own callbacks are timed.
+ raw=w.requestAnimationFrame.bind(w)
+ w.requestAnimationFrame=f=>raw(t=>{const at=w.performance.now(),end=clock();drawn=false;f(t);end();if(drawn)cpu.push(w.performance.now()-at)})
+}}
+// Time on the graphics chip, where the browser tells it.
+let timer,asked=[]
+function clock(){
+ const gl=rend?.getContext();if(!gl)return()=>{}
+ timer??=gl.getExtension('EXT_disjoint_timer_query_webgl2')||false;if(!timer)return()=>{}
+ const off=gl.getParameter(timer.GPU_DISJOINT_EXT)
+ asked=asked.filter(q=>{if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))return true;if(!off)gpu.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q)})
+ if(asked.length>6)return()=>{}
+ const q=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,q);return()=>{gl.endQuery(timer.TIME_ELAPSED_EXT);asked.push(q)}
+}
+const kind=o=>{
+ const m=o.material;if(!m)return null
+ if(m.isShaderMaterial)return m.depthWrite?'water':'sky'
+ return o.isInstancedMesh?'details':Object.hasOwn(m,'onBeforeCompile')?'houses':'trees'
+}
+function hook(){
+ const draw=rend.render,size=rend.setPixelRatio
+ rend.setPixelRatio=n=>size.call(rend,cut?.ratio||n)
+ rend.render=(scene,camera)=>{
+  drawn=true
+  if(cut?.empty){if(scene===world)rend.clear();return}
+  if(cut?.people&&scene!==world)return
+  const gone=[]
+  if(cut?.hide&&scene===world)scene.traverse(o=>{if(o.visible&&kind(o)===cut.hide){o.visible=false;gone.push(o)}})
+  if(cut?.plain&&scene===world)scene.overrideMaterial=plain()
+  draw.call(rend,scene,camera)
+  scene.overrideMaterial=null;for(const o of gone)o.visible=true
+  if(count){count.calls+=rend.info.render.calls;count.triangles+=rend.info.render.triangles}
+ }
+}
+let flat
+function plain(){
+ if(flat)return flat
+ let sky;world.traverse(o=>{if(kind(o)==='sky')sky=o.material})
+ return flat=new sky.constructor({side:2,vertexShader:'#include <common>\nvoid main(){\n#include <begin_vertex>\n#include <project_vertex>\n}',fragmentShader:'void main(){gl_FragColor=vec4(.6,.5,.4,1.);}'})
+}
+function style(css){const e=win.document.createElement('style');e.textContent=css;win.document.head.append(e);return()=>e.remove()}
+const light=on=>world.traverse(o=>{if(o.isDirectionalLight)o.castShadow=on})
+const ratio=n=>{const old=rend.getPixelRatio();cut={ratio:n};rend.setPixelRatio(n);return()=>{cut=null;rend.setPixelRatio(old)}}
+const without=c=>()=>{cut=c;return()=>cut=null}
+const PARTS=[
+ ['base','Как есть'],
+ ['blur','Без размытия под кнопками',()=>style('*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}')],
+ ['ui','Без кнопок и подписей',()=>style('body *{visibility:hidden!important}#city{visibility:visible!important}')],
+ ['shadows','Без теней',()=>{light(false);return()=>light(true)}],
+ ['people','Без людей и машин',without({people:true})],
+ ['houses','Без обычных домов',without({hide:'houses'})],
+ ['trees','Без деревьев и кремля',without({hide:'trees'})],
+ ['details','Без мелких деталей',without({hide:'details'})],
+ ['water','Без воды',without({hide:'water'})],
+ ['sky','Без неба',without({hide:'sky'})],
+ ['base2','Как есть, второй раз'],
+ ['half','Чёткость вдвое ниже',()=>ratio(.8)],
+ ['tiny','Чёткость в десять раз ниже',()=>ratio(.16)],
+ ['plain','Без света и фактур',without({plain:true})],
+ ['empty','Пустая сцена',without({empty:true})],
+ ['emptyui','Пустая сцена без кнопок',()=>{cut={empty:true};const back=style('body *{visibility:hidden!important}#city{visibility:visible!important}');return()=>{cut=null;back()}}]
+]
+const middle=a=>a.length?+rank([...a].sort((x,y)=>x-y),.5).toFixed(1):null
+async function part([id,name,off],still){
+ step(name);const back=off?.()
+ try{
+  await home()
+  const f=still?null:turn();let own=0,n=0
+  cpu=[];gpu=[];count={calls:0,triangles:0}
+  const p=await pace(still?2000:2500,t=>{if(f){const at=performance.now();f.move(t);own+=performance.now()-at;n++}})
+  f?.end();const frames=cpu.length||1
+  out.parts[id]={name,fps:p.fps,frames,mid:p.mid,p95:p.p95,cpu:middle(cpu),cpu95:cpu.length?+rank([...cpu].sort((a,b)=>a-b),.95).toFixed(1):null,gpu:middle(gpu),calls:round(count.calls/frames),tris:round(count.triangles/frames)}
+  if(n)out.parts[id].move=+(own/n).toFixed(1)
+ }finally{back?.();count=null}
+}
+async function diagnose(){
+ out={parts:{}};hidden=false;let lock;$('#go').disabled=$('#why').disabled=true;$('#step').hidden=false
+ try{
+  try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  step('Телефон и экран');out.device=await device();win=window;out.screen=await pace(1000)
+  step('Загрузка');await load(probe(true));await wait(1500)
+  if(!rend||!world)throw Error('Сцена не найдена')
+  const c=win.document.querySelector('#city');out.samples=rend.getContext().getParameter(rend.getContext().SAMPLES)
+  await part(['rest','Город стоит'],true);await part(['restblur','Стоит, без размытия',PARTS[1][2]],true)
+  for(const p of PARTS){await part(p);if(p[0]==='base')out.canvas=c.width+'x'+c.height}
+  out.timer=!!timer
+  step('Загрузка без сглаживания');document.querySelector('iframe').remove();flat=timer=null;asked=[]
+  await load(probe(false));await wait(1500);await part(['rough','Без сглаживания'])
+  document.querySelector('iframe').remove()
+ }catch(e){out.error=e.message}
+ out.hidden=hidden;keep('');lock?.release();finish()
+}
 const sec=n=>(n/1000).toFixed(1).replace('.',',')+' с'
 function text(o){
  const d=o.device||{},l=o.load,names={rest:'Город стоит',turn2026:'Поворот, 2026',turn1912:'Поворот, 1912',walk:'Пешком'}
@@ -121,6 +225,7 @@ function text(o){
   l&&'Загрузка: город через '+sec(l.city)+(l.cached?' (файлы уже были в телефоне)':'')+', файлы '+sec(l.files)+', сборка '+sec(l.city-l.building),
   ...(o.years||[]).map(y=>'Год '+y.year+': '+sec(y.ms)+(y.after>100?', потом рывок '+sec(y.after):'')),
   ...Object.entries(o.pace||{}).map(([k,p])=>names[k]+': '+round(p.fps)+' кадров/с, худшие '+p.p95+' мс'),
+  ...Object.values(o.parts||{}).map(p=>p.name+': '+round(p.fps)+' кадров/с, процессор '+p.cpu+' мс'+(p.gpu?', видео '+p.gpu+' мс':'')),
   '',JSON.stringify(o)
  ].filter((v,i,a)=>v||v===''&&i===a.length-2).join('\n')
 }
@@ -130,6 +235,8 @@ function finish(){
  $('#report').textContent=text(out);$('#send').hidden=!navigator.share
 }
 $('#go').onclick=run
+$('#why').onclick=diagnose
+if(location.search==='?why'){$('#go').hidden=true;$('#why').className=''}
 $('#again').onclick=()=>location.reload()
 $('#send').onclick=()=>navigator.share({text:$('#report').textContent}).catch(()=>{})
 $('#copy').onclick=async()=>{

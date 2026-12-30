@@ -1,3 +1,4 @@
+import {cinemaBlock} from './cinemaSite'
 import {network} from './railway'
 import {pickPlan} from './pickLot'
 import {yards,channelPath,canalAt,roadsAt,buildingsAt,surfaceColours} from './layers'
@@ -39,7 +40,7 @@ export function flatScene(c,D){
    g.lineWidth=6;g.strokeStyle='#c19f67';g.stroke()
   }
   for(const [w,b,a,surf] of streets){g.beginPath();path(a,false);g.lineWidth=w;g.strokeStyle=night?'#5c6872':'#'+surfaceColours[surf].toString(16).padStart(6,'0');g.stroke()}
-  lots=buildingsAt(current,D,streets)
+  lots=cinemaBlock(buildingsAt(current,D,streets),current)
   for(const {type,a,b} of fencesAt(current,lots)){
    g.beginPath();path([...a,...b],false);g.lineWidth=type==='wall'?2.6:1.1;g.strokeStyle=type==='wall'?'#8f4a30':'#94704c';g.stroke()
   }
