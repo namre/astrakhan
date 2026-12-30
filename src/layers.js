@@ -180,7 +180,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   out.push(site)
  }
  // The assumed houses of the old plans know nothing of the protected ones.
- out=yieldTo(out,out.filter(b=>b.key>=0&&yearOf(b.key,D).by==='monument'))
+ out=yieldTo(out,out.filter(b=>b.kind==='heritage'))
  nikLots(out,year,D)
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))

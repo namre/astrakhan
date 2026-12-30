@@ -14,6 +14,8 @@ export const recordByIndex=new Map(A.houses.map(a=>[a[0],a]))
 // contour → [the year, the first year in which nothing of the old city is in its way].
 // Without a year of its own a monument stands by the evidence below, like any house.
 export const monuments=H.monuments.map(m=>m[0])
+// Those of them that have a card.
+export const carded=H.cards
 const listed=new Map(H.monuments.filter(m=>m[1]).map(([i,year,from=year])=>[i,[year,from]]))
 const base=Object.fromEntries(Object.entries(H.base).map(([k,t])=>[k,t.split('\t')]))
 // The fields that only a card shows come later, from data/houses.bin.

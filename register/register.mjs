@@ -11,7 +11,7 @@ const at=name=>fileURLToPath(new URL(name,import.meta.url))
 const json=name=>JSON.parse(readFileSync(at(name),'utf8'))
 export function files(){
  const dir=at('../docs/data/'),parts=readdirSync(dir).filter(f=>/^geo\d+\.bin$/.test(f)).sort((a,b)=>a.slice(3,-4)-b.slice(3,-4))
- return {schema:json('schema.json'),monuments:json('monuments.json'),corrections:json('corrections.json'),meta:json('base.json'),tsv:readFileSync(at('base.tsv'),'utf8'),osm:json('osm.json'),atlas:json('../src/atlas.json'),skip:json('../src/atlas.json').skip,
+ return {schema:json('schema.json'),monuments:json('monuments.json'),facts:json('facts.json'),notes:json('monuments-notes.json'),corrections:json('corrections.json'),meta:json('base.json'),tsv:readFileSync(at('base.tsv'),'utf8'),osm:json('osm.json'),atlas:json('../src/atlas.json'),skip:json('../src/atlas.json').skip,
   D:JSON.parse(gunzipSync(Buffer.concat(parts.map(f=>readFileSync(dir+f)))))}
 }
 // The local grid of the map in degrees, fitted on the outlines of the dataset to 0.3 m.
@@ -160,18 +160,21 @@ export function compile(F){
  const cells=Object.fromEntries(Object.entries(table).map(([k,c])=>[k,c.join('\t').trimEnd()])),{year,...more}=cells
  return {more,houses:{source:meta.source,version:meta.version,license:meta.license,geometry:meta.geometry,
   fields:Object.fromEntries(shown.map(k=>[k,pick(k,'type','card','link','values')])),
-  base:{year},monuments:F.monuments.houses.map(({contour,year,from})=>from===null?[contour]:from?[contour,year,from]:[contour,year]),storeys:storeys(F).join('\t').trimEnd(),corrected}}
+  base:{year},monuments:F.monuments.houses.map(({contour,year,from})=>from===null?[contour]:from?[contour,year,from]:[contour,year]),cards:F.monuments.houses.filter(h=>h.name).map(h=>h.contour),storeys:storeys(F).join('\t').trimEnd(),corrected}}
 }
-// What the card of a monument says, in one language, for data/monuments.bin:
-// {number in the state register: [contour, x, z, name, date, address, fact, source, source of the year]}.
+// What the cards of the protected houses say, in one language, for data/monuments.bin.
+// Only a house with a name in monuments.json has a card of its own, the others just stand:
+// houses {number in the state register: [contour, x, z, name, date, address, fact, source,
+// source of the year, 1 where the register names another house here]}
+// facts {number in our catalogue: [fact, source]}
 export const number=url=>url.split('/').pop()
 export function cards(F,english){
- const byFid=new Map(readBase(F).map(r=>[+r.fid,r]))
- return Object.fromEntries(F.monuments.houses.map(h=>{
-  const row=[h.contour,...middle(F.D,h.contour).map(v=>+v.toFixed(1)),english?h.nameEn:h.name,english?englishDate(h.date):h.date,english?latinAddress(h.address||''):h.address||'',(english?h.factEn:h.fact)||'',h.source||'',h.yearSource||'']
+ const byFid=new Map(readBase(F).map(r=>[+r.fid,r])),fact=h=>[(english?h.factEn:h.fact)||'',h.source||'']
+ return {houses:Object.fromEntries(F.monuments.houses.filter(h=>h.name).map(h=>{
+  const row=[h.contour,...middle(F.D,h.contour).map(v=>+v.toFixed(1)),english?h.nameEn:h.name,h.date?english?englishDate(h.date):h.date:'',english?latinAddress(h.address):h.address,...fact(h),h.yearSource||'',h.misnamed||'']
   while(!row.at(-1))row.pop()
   return [number(byFid.get(h.fid).heritage),row]
- }))
+ })),facts:Object.fromEntries(F.facts.houses.map(h=>[h.id,fact(h)]))}
 }
 // A point well inside the contour and, for a correction, in no other one.
 function middle(D,i,skip){
