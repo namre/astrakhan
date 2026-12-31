@@ -75,28 +75,41 @@ function nature(b){
  return s
 }
 
-// ---- The fairy-tale town of 1983 between the five-storey houses: brick walls to a man's
-// shoulder, square towers with battlements, an arch to crawl through, steps and sand.
-export const town={x:1450,z:-2524,a:-.12,from:1983,to:1991}
-function fortress(){
- const s=new Solid(town.x,town.z,town.a),brick=0xb98a68,light=0xcfa583,shade=0x8d6249,sand=0xd9c396
- const merlons=(u,v,U,V,y,n,w=.42,h=.5)=>{for(let i=0;i<n;i++){const t=n>1?i/(n-1):0,[a,b]=[u+(U-u)*t,v+(V-v)*t];s.box(a,b,y,w,w,h+.1,brick,light)}}
- const tower=(u,v,h,w=2.2)=>{
-  s.box(u,v,0,w,w,h,brick,shade);s.box(u,v,h-.35,w+.14,w+.14,.14,light);const q=w/2-.21
-  for(const e of [-1,1]){merlons(u-q,v+e*q,u+q,v+e*q,h,3);merlons(u+e*q,v,u+e*q,v,h,1)}
-  for(let k=0;k<4;k++){const t=k*PI/2;for(const o of [-.45,.45])s.pane(u+w/2*cos(t)-sin(t)*o,v+w/2*sin(t)+cos(t)*o,h-1.75,t,.5,1.1,'k',.06,shade,light)}
+// ---- The fairy-tale town between the five-storey houses, photographed in 1983 and still
+// there: the broken line of its walls is drawn after the satellite picture of 22 October
+// 2025 (Esri World Imagery, Vantor, 0.31 m), within a metre or two. Forms after the
+// pictures of 1983. x to the east, z to the south, metres from `town`.
+export const town={x:1462,z:-2531,a:0,from:1983}
+function fortress(year){
+ const s=new Solid(town.x,town.z),brick=0xb98a68,light=0xcfa583,shade=0x8d6249,sand=0xd9c396
+ // A block turned by t, its length along t.
+ const block=(u,v,t,l,d,y,h,k,top=k)=>{
+  const f=(a,b,y)=>[u+a*cos(t)-b*sin(t),y,v+a*sin(t)+b*cos(t)],q=[[-l/2,-d/2],[l/2,-d/2],[l/2,d/2],[-l/2,d/2]]
+  q.forEach((p,i)=>{const n=q[(i+1)%4];s.quad(f(...p,y),f(...n,y),f(...n,y+h),f(...p,y+h),k)});s.quad(...q.map(p=>f(...p,y+h)),top)
  }
- const wall=(u,v,U,V,h=1.75)=>{const along=v===V,l=along?U-u:V-v;s.box((u+U)/2,(v+V)/2,0,along?l:.5,along?.5:l,h,brick);s.box((u+U)/2,(v+V)/2,h-.22,along?l:.62,along?.62:l,.12,light);const n=Math.round(l/.85);merlons(along?u+.4:u,along?v:v+.4,along?U-.4:U,along?V:V-.4,h,n)}
- const arch=(u,v)=>{for(const e of [-1,1]){s.pane(u,v+e*.24,.02,e*PI/2,1.5,1.35,'r',.22,dark,light)}}
- s.box(0,0,0,21,15,.05,sand)
- tower(-9,6.5,3.1);tower(9.5,6.5,2.9);tower(3,6.5,2.5,1.8);tower(-9,-6,2.9);tower(-1.5,-6.5,3.2)
- wall(-7.9,6.5,2.1,6.5);wall(3.9,6.5,8.4,6.5);wall(-9,-4.9,-9,5.4);wall(-7.9,-6.3,-2.6,-6.3)
- arch(-5,6.5);arch(6.2,6.5);arch(-5.2,-6.3)
- // The steps up to a platform, a small merry-go-round, a bench.
- for(let i=0;i<5;i++)s.box(3.4+i*.55,-5.6,0,.55,2,.3+i*.3,brick,light);s.box(7.6,-5.6,0,3,2.4,1.65,light,sand);merlons(6.3,-6.6,8.9,-6.6,1.65,4)
- s.lathe(2.5,.5,[[.3,0],[.3,1.5],[.38,1.5],[.4,0]],0x7a8f94,10);s.lathe(2.5,.5,[[0,.12],[1.1,.12]],iron,5)
- for(let i=0;i<8;i++){const f=t=>[2.5+1.4*cos(t),1,.5+1.4*sin(t)];beam(s,f(i*PI/4),f((i+1)*PI/4),.07,red);const [u,,v]=f(i*PI/4);s.box(u,v,.35,.06,.06,.65,red)}
- s.box(-3,-2,.4,2.2,.4,.08,0x8a7863);for(const e of [-.9,.9])s.box(-3+e,-2,0,.1,.4,.4,stone)
+ const merlons=(u,v,U,V,y,n)=>{const t=atan2(V-v,U-u);for(let i=0;i<n;i++){const q=(i+.5)/n;block(u+(U-u)*q,v+(V-v)*q,t,.42,.42,y,.55,brick,light)}}
+ const tower=(u,v,h,t,w=2)=>{
+  block(u,v,t,w,w,0,h,brick,shade);block(u,v,t,w+.14,w+.14,h-.3,.14,light);const q=w/2-.21,f=(a,b)=>[u+a*cos(t)-b*sin(t),v+a*sin(t)+b*cos(t)]
+  for(const [a,b] of [[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]]){const [x,z]=f(a*q,b*q);block(x,z,t,.44,.44,h,.55,brick,light)}
+  for(let k=0;k<4;k++){const n=t+k*PI/2;for(const o of [-.42,.42])s.pane(u+w/2*cos(n)-sin(n)*o,v+w/2*sin(n)+cos(n)*o,h-1.7,n,.48,1.1,'k',.06,shade,light)}
+ }
+ const wall=([u,v],[U,V],h=1.45,arch=false)=>{
+  const t=atan2(V-v,U-u),l=Math.hypot(U-u,V-v),m=(u+U)/2,n=(v+V)/2
+  block(m,n,t,l,.5,0,h,brick);block(m,n,t,l,.62,h-.22,.12,light);merlons(u,v,U,V,h,Math.round(l/.85))
+  if(arch)for(const e of [-1,1])s.pane(m-sin(t)*.26*e,n+cos(t)*.26*e,.02,t+e*PI/2,1.4,1.2,'r',.2,dark,light)
+ }
+ s.quad([-7,.03,-10],[9,.03,-10.6],[9,.03,9.5],[-5,.03,10.5],sand)
+ // The north wall, a gap, the west wall that ends with the steps.
+ const A=[-5.7,-5.5],B=[-2.8,-10.9],C=[.7,-12.7],D=[4.8,-10.9],E=[9.4,-10.8],G=[-7.7,2.5],H=[-6.8,5.8],I=[-6.1,9.1],J=[-4.6,11.4]
+ wall(A,B,1.3,true);wall(B,C);wall(C,D,1.45,true);wall(D,E);wall(G,H,1.45,true);wall(H,I);wall(I,J)
+ tower(...A,2.5,-1.08,1.8);tower(...D,2.6,.2);tower(-5.9,-1.2,2.5,.3,1.9);tower(...G,3.1,.25,2.2);tower(...J,2.3,.6,1.7);block(...H,.25,.7,.8,0,1.95,brick,light)
+ for(let i=0;i<5;i++)block(-2.2-i*.45,10-i*.1,.6,.5,1.8,0,1.5-i*.28,brick,light);block(-1.3,10.6,.6,1.6,1.8,0,1.55,light,sand)
+ // The small merry-go-round and the bench belong to the old pictures.
+ if(year<1992){
+  s.lathe(-1.5,-3,[[.3,0],[.3,1.5],[.38,1.5],[.4,0]],0x7a8f94,10);s.lathe(-1.5,-3,[[0,.12],[1.1,.12]],iron,5)
+  for(let i=0;i<8;i++){const f=t=>[-1.5+1.4*cos(t),1,-3+1.4*sin(t)];beam(s,f(i*PI/4),f((i+1)*PI/4),.07,red);const [u,,v]=f(i*PI/4);s.box(u,v,.35,.06,.06,.65,red)}
+  s.box(3,3,.4,2.2,.4,.08,0x8a7863);for(const e of [-.9,.9])s.box(3+e,3,0,.1,.4,.4,stone)
+ }
  return s
 }
 
@@ -126,7 +139,7 @@ export const savushkina=[
  {key:-410035,from:1975,to:2011,x:1291,z:-1661.5,a:atan2(41,-4),h:31,plan:[[-20.6,.4],[20.6,.4],[20.6,13.2],[15.4,13.2],[15.4,29.9],[-4.4,29.9],[-4.4,13.2],[-20.6,13.2]],name:'nature',later:[2919],make:nature,source:pastvu+'432503',look:[],guess:'the year is the register, neighbours remember 1968 and the 1970s; when the shop closed is unknown; the back'}
 ]
 export const savushkinaGrounds=[
- {id:'town83',from:town.from,to:town.to,x:town.x,z:town.z,make:fortress},
+ {id:'town83',from:town.from,x:town.x,z:town.z,make:fortress},
  {id:'boulevard75',from:boulevard.from,to:boulevard.to,x:boulevard.x,z:boulevard.z,make:memorial}
 ]
 // The poplars along the house north of the boulevard, on the photograph of 1975. [x, z, height]
