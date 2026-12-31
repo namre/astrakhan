@@ -1387,6 +1387,11 @@ function registerDetails(site,y){
   notes.push('Снесён в '+end)
   source.push(factSource(record.demolished));dates.push(end)
  }
+ const bare=record.roofless?.value,fire=record.fire?.value
+ if(bare&&y>=bare){
+  notes.push(fire?'Горел в '+fire+' · с тех пор без крыши':'Остался без крыши к '+bare)
+  source.push(factSource(record.roofless));dates.push(bare)
+ }
  // Do not backdate the name or architect of a later building on this plot.
  if(!card?.misnamed&&!(end&&y>=end)&&y>=(built.value||2026)&&built.state!=='place'&&built.state!=='construction'){
   for(const row of factRows(i)){

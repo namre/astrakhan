@@ -38,6 +38,7 @@ import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
 import {formOf} from './dated'
 import {buildingSite} from './buildingSite'
+import {ruin,ruinParts} from './ruins'
 import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} from './layers'
 import {streets} from './streets'
 import {soft,softly} from './haze'
@@ -1094,6 +1095,10 @@ export function buildScene(canvas,D){
    if(kind==='old'&&type===1)hue=[0xb98a5c,0xa87c55,0xc49a6a,0xa98a68][v%4]
    if(type===2)hue=[0xbf7052,0xd19376,0xd8b38f,0xae6d52][v%4]
    if(type===3)hue=[0xbbaea2,0xcebb9b,0xd1c7b9,0xc0ad9d][v%4]
+   if(style==='ruin'){
+    for(const [part,state] of ruinParts(lot))tiles.get(k).arr.push([{...lot,a:part},h,1.8,hue,tops[u],[],type,state==='whole'?'':state])
+    continue
+   }
    tiles.get(k).arr.push([lot,key===3890&&year>=1912?9:h,1.71+(seed%19)*.087,hue,type===3?0x797875:style==='range'?0x8a5239:style==='adobe'?0xa88d61:kind==='old'&&type===1?[0x8f6a49,0x7d5a40,0x9c7b56][u%3]:tops[u],yards(key),type])
   }
   grid=[...tiles.values(),...landmarks,...groundsAt(year),...monumentsAt(year),...bridgeSites(decks,wet,year,roads)]
@@ -1220,7 +1225,7 @@ export function buildScene(canvas,D){
     // One exclusive triangle end per house. No separate picking geometry.
     const b=new Batch()
     t.ends=new Uint32Array(t.arr.length)
-    for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n}
+    for(let i=0;i<t.arr.length;i++){const a=t.arr[i];a[7]?ruin(b,a[0].a,a[1],a[3],a[6],a[7],a[0].key):house(b,...a);t.ends[i]=b.n}
     t.m=putTile(b,t.ends)
    }
    if(t.m){t.m.visible=vis&&!(ice&&t.id==='swans58');t.m.castShadow=ds<890}}

@@ -20,7 +20,7 @@ import {cinemaLots} from './soviet20'
 import {childhoodLots,laterHouse} from './childhood'
 import {postwar,roads58,shellLots} from './city1958'
 import {squareHouse} from './oblupinskaya'
-import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
+import {yearOf,heightOf,stageAt,rooflessAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
 export {recordByIndex}
 export const modernSource=i=>A.lists[i]
@@ -173,7 +173,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
    continue
   }
   if(yr?stage==='absent':year<2011)continue
-  const style=phase(i,year)
+  const style=rooflessAt(i,year)?'ruin':phase(i,year)
   let height=i===3890?(year<1912?9:12.2):i===3576?10.4:i===3178?7.4:heightOf(i,D)
   if(i===2685&&year<=1925)height=16.1
   if(style==='court')height=4.3
