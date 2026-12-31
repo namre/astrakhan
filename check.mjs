@@ -1743,6 +1743,15 @@ function recentChanges(found,{pin,buildingsAt:plain,houses}){
   for(const [k,b] of before)assert(keys.has(k)||found.has(k)||filler(k)||k<0&&fixed.some(c=>meet(b.a,c.a)),y+' lost '+k)
  }
  for(const [i,h] of found)if(value(h,'demolished'))assert.equal(stageAt(i,2026,D),'demolished')
+ // A house without a roof keeps its place and its outline, only its look changes.
+ const bare=[...found].filter(([,h])=>value(h,'roofless')),{ruinParts}=load('ruins'),flat=a=>{let s=0;for(let i=0;i<a.length;i+=2){const j=(i+2)%a.length;s+=a[i]*a[j+1]-a[j]*a[i+1]}return Math.abs(s)/2}
+ assert.equal(bare.length,6)
+ for(const [i,h] of bare)for(const y of [2011,2023,2026]){
+  const b=real.buildingsAt(y,D).find(b=>b.key===i)
+  assert(b,'missing '+h.address+' '+y)
+  assert.equal(b.style==='ruin',y>=value(h,'roofless'),h.address+' '+y)
+  if(b.style==='ruin')assert(Math.abs(ruinParts(b).reduce((s,[a])=>s+flat(a),0)-flat(b.a))<flat(b.a)*.03,h.address+' parts')
+ }
  console.log({corrections:found.size,sites:sites.length})
 }
 // From 1975 on houses follow the years of how-old-is-this.house, and the undated

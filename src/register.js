@@ -78,6 +78,8 @@ export function stageAt(i,year,D){
  if(by==='monument'&&year<listed.get(i)[1])return 'absent'
  return year<value?'absent':state==='construction'?state:'standing'
 }
+// A house that stands without its roof from this year on. It keeps its place and its card.
+export const rooflessAt=(i,year)=>year>=corrected(i,'roofless')?.[0]
 // Contours whose life our corrections change.
 export const correctedLives=Object.keys(H.corrected).filter(i=>['year','status','demolished'].some(k=>H.corrected[i][k]?.[0])).map(Number)
 // Every field: {year:{state,value,by,source}, floors:{state,value,by,source}, …}

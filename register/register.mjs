@@ -97,6 +97,9 @@ export function readCorrections({schema:{fields},corrections,D,skip}){
   const life=k=>h.set?.[k]?.value
   if(life('status')==='construction'&&(life('year')||life('demolished')))say(', field "status" is "construction", so "year" and "demolished" must wait')
   if(life('demolished')&&Number.isInteger(life('year'))&&life('demolished')<life('year'))say(', field "demolished" is earlier than "year"')
+  for(const k of ['year','fire'])if(life('roofless')&&Number.isInteger(life(k))&&life('roofless')<life(k))say(', field "roofless" is earlier than "'+k+'"')
+  if(life('fire')&&!life('roofless'))say(', field "fire" needs "roofless"')
+  if(life('roofless')&&(life('status')==='construction'||life('demolished')&&life('demolished')<=life('roofless')))say(', field "roofless" needs a house that stands')
   if(!Array.isArray(h.at)||h.at.length!==2||!h.at.every(Number.isFinite)){say(', field "at" must be [longitude, latitude]');continue}
   const hit=contoursAt(D,skip,local(h.at))
   if(hit.length!==1){say(', field "at" lies in '+(hit.length?hit.length+' overlapping contours':'no contour of the map')+'. Take the point from: node register/register.mjs find '+(h.address||'ADDRESS'));continue}
@@ -142,7 +145,7 @@ export function storeys(F){
 // fields. `more` is docs/data/houses.bin: the fields only a card shows.
 export function compile(F){
  const {schema:{fields},meta,D}=F,pick=(k,...x)=>Object.fromEntries(x.map(n=>[n,fields[k][n]]).filter(([,v])=>v))
- const shown=Object.keys(fields).filter(k=>['year','status','demolished'].includes(k)||fields[k].card||fields[k].link)
+ const shown=Object.keys(fields).filter(k=>['year','status','demolished','roofless','fire'].includes(k)||fields[k].card||fields[k].link)
  // Names that only say what kind of house it is, or repeat the address.
  const plain=(f,v)=>f.generic?.includes(v)||!!f.genericPattern&&RegExp(f.genericPattern).test(v)
  const table=Object.fromEntries(shown.filter(k=>fields[k].column).map(k=>[k,Array(D.b.length).fill('')]))
