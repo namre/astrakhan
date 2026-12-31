@@ -20,6 +20,8 @@
     return target
   }
   if ((language === 'en') !== english) {
+    // The next page would only see this one as its referrer. src/visit.js reads the real one.
+    try { if (document.referrer) sessionStorage.setItem('astrakhan.from', document.referrer) } catch {}
     location.replace(urlFor(language))
     return
   }
