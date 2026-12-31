@@ -482,8 +482,15 @@ function remember(){
  queued=true;queueMicrotask(()=>{queued=false;settle()})
 }
 const snapshot=page=>({...cityNow,asking,top:tops[page]||0})
+// What is on the screen, for the visit counter in visit.js: the year, the way of moving, the open page.
+const report=(...e)=>(window.visits??=[]).push(e)
+function onScreen(){
+ const card=readViewHash(address).id
+ return {y:String(year),w:wayOf(view),o:room.on?'game-'+room.on:!$('#library').hidden?'archive':panel.hidden?'':card&&!/^\d+$/.test(card)?card:state}
+}
 function settle(fixed){
  if(travelling)return
+ report('see',onScreen())
  const now=history.state,want=layer(),url=location.pathname+location.search+(address?'#'+address:'')
  const next=now?.stack?step(now.stack,want):{stack:[want]}
  try{
@@ -1695,7 +1702,9 @@ $('#search').onclick=search
 // the shared copy, so that the recipient sees the page the sender was reading.
 async function share(){
  const url=new URL(location.origin+(useEnglish?'/en/':'/?lang=ru'))
+ url.searchParams.set('from','share')
  url.hash=currentHash()
+ report('did','d:share')
  const heading=!panel.hidden&&body.querySelector('h2')?.textContent.trim()
  if(navigator.share){
   try{await navigator.share({title:(heading?heading+' · ':'')+document.title,url:url.href});return}
@@ -1707,7 +1716,7 @@ async function share(){
 for(const b of all('[data-share]'))b.onclick=share
 $('#help').onclick=$('#accuracy').onclick=()=>{
  if(state==='help'){closePanel();return}
- sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Одной кнопкой можно вернуться в сегодняшний день и сравнить. Треугольник листает годы сам.</p><h3>Истории</h3><p>Нажмите на метку в городе или выберите историю из списка. Сцену можно остановить и повернуть. Под рассказом лежат старые снимки и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Ищите по фамилии, профессии или улице. Кнопка «На улице» покажет человека прямо в городе.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Мышью двигаете город, с Shift или правой кнопкой поворачиваете, колёсиком приближаете. На телефоне один палец двигает, два поворачивают и приближают. Рычаг справа ведёт, ползунок под ним поворачивает: чем дальше от середины, тем быстрее. На клавиатуре это стрелки или WASD, поворот Q и E. «Назад» возвращает туда, где вы были. Заблудились: кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки и часть памятников: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
+ sheet('help',icon('CircleHelp')+' О проекте','<h2>Как смотреть город</h2><h3>Один ракурс, разные годы</h3><p>Выберите год на шкале. Одной кнопкой можно вернуться в сегодняшний день и сравнить. Треугольник листает годы сам.</p><h3>Истории</h3><p>Нажмите на метку в городе или выберите историю из списка. Сцену можно остановить и повернуть. Под рассказом лежат старые снимки и записи очевидцев.</p><button class="cta" data-lib="Фотографии">Старые фотографии '+icon('ArrowRight',16)+'</button><h3>Люди Астрахани</h3><p>Ищите по фамилии, профессии или улице. Кнопка «На улице» покажет человека прямо в городе.</p><button class="cta" data-group="people">К рассказам '+icon('ArrowRight',16)+'</button><h3>Годы домов</h3><p>Дома появляются в том году, когда их построили. Годы взяты из открытого набора how-old-is-this.house, у старых домов они бывают неточными. Если год неизвестен, мы смотрим по спутниковым снимкам, было ли место уже застроено. О снесённых домах набор не знает.</p><h3>Навигация</h3><p>'+(flat?'Открыта плоская схема, так как WebGL 2 недоступен. ':'')+'Мышью двигаете город, с Shift или правой кнопкой поворачиваете, колёсиком приближаете. На телефоне один палец двигает, два поворачивают и приближают. Рычаг справа ведёт, ползунок под ним поворачивает: чем дальше от середины, тем быстрее. На клавиатуре это стрелки или WASD, поворот Q и E. «Назад» возвращает туда, где вы были. Заблудились: кнопка с прицелом вернёт к кремлю.</p><button class="cta" data-lib="Карты">Планы города '+icon('ArrowRight',16)+'</button><h3>Посещения</h3><p>Посещения мы считаем без cookie: откуда пришли, из какого города и с какого устройства, что открывали. IP-адреса не храним.</p><p class="minor">Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>, ODbL. Выгрузка <a href="https://download.geofabrik.de/russia/south-fed-district/" target="_blank" rel="noopener">Geofabrik</a>. <a href="#" id="geo-save">Скачать производную базу</a>. Сведения о памятниках © <a href="https://ru.wikivoyage.org/wiki/Культурное_наследие_России/Астраханская_область" target="_blank" rel="noopener">участники Викигида</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Годы постройки и часть памятников: <a href="'+hoith+'" target="_blank" rel="noopener">how-old-is-this.house</a>, ODbL, изменено. Застройка 1985–2010 годов: <a href="'+wsf+'" target="_blank" rel="noopener">World Settlement Footprint Evolution</a>, © DLR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, изменено. Графика Three.js, Earcut и Lucide. Шрифты Lora и Manrope.</p>')
 }
 // A second tap zooms. Cancel a delayed selection if another panel has opened.
 let tap=null,tapTimer,lastTap=-1000

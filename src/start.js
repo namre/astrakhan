@@ -23,7 +23,7 @@
  addEventListener('error',broken)
  window.openCity={seen,stage(name){
   if(!after[root.dataset.city]?.includes(name))return
-  root.dataset.city=name
+  root.dataset.city=name;performance.mark('city-'+name)
   if(name==='building')return
   removeEventListener('error',broken)
   if(name==='failed')document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.'

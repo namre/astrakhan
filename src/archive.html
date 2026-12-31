@@ -94,6 +94,7 @@ function detail(r){
  const pair=pairs.find(a=>(a[0]===r.id||a[1]===r.id)&&photos[a[0]]&&photos[a[1]])
  if(pair){let b=document.createElement('button');b.textContent='Сравнить два вида';b.className='compare';b.onclick=()=>compare(pair);$('.inside .links').before(b)}
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;selected=r.id
+ ;(window.visits??=[]).push(['did','r:'+r.id])
  if(embedded)parent.postMessage({placeRefs:r.id},location.origin)
 }
 $('#has').onchange=filter;function reset(){$('#has').checked=false;q.value='';kind='Все';mode.value='all';sort.value='best';showMode();filter()}

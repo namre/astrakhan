@@ -1,0 +1,159 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#172c32"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<title>Статистика · Астрахань</title>
+<style>
+:root{--ink:#fffcf4;--soft:#b9c7c8;--line:#35535b;--card:#1f3940;--gold:#ffda92;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#172c32;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 18px 60px}[hidden]{display:none!important}
+h1{font:400 30px/1.2 Georgia,serif;margin:0 0 18px}h2{font:600 16px/1.3 system-ui,sans-serif;margin:0 0 10px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#days button,.pill{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px}
+#days [aria-pressed=true]{background:var(--gold);color:#172c32;border-color:var(--gold);font-weight:600}
+#filter{margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 10px}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;min-width:0}
+.tiles b{display:block;font:600 25px/1.3 system-ui,sans-serif;white-space:nowrap}.tiles span,.note,small{color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin-top:10px;align-items:start}
+#chart{position:relative}#chart svg{display:block;width:100%;height:160px;overflow:visible}
+#chart text{fill:var(--soft);font-size:12px}#tip{position:absolute;top:36px;transform:translateX(-50%);background:#0f2126;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;pointer-events:none;white-space:nowrap;z-index:1}
+.axis{position:relative;height:24px;margin-top:4px}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis span:first-child{transform:none;left:0!important}
+.row{display:block;width:100%;text-align:left;padding:7px 0;min-height:40px}
+.row>span{display:flex;justify-content:space-between;gap:12px}.row>span>span:first-child{overflow-wrap:anywhere}.row em{font-style:normal;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.row i{display:block;height:4px;margin-top:4px;border-radius:0 4px 4px 0;background:var(--gold);min-width:2px}
+button.row:hover>span>span:first-child{text-decoration:underline}
+.more{color:var(--gold);min-height:40px}
+form{display:flex;gap:8px;flex-wrap:wrap}input[type=text],input[type=password]{flex:1;min-width:0;min-height:44px;background:#0f2126;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+#made{overflow-wrap:anywhere;user-select:all}label{display:flex;gap:10px;align-items:center;min-height:44px}
+</style></head><body><main>
+<h1>Статистика сайта</h1>
+<section id="enter" class="card" hidden><h2>Нужен ключ</h2><p id="why" class="note">Откройте личную ссылку на статистику или вставьте ключ.</p><form><input type="password" id="key" aria-label="Ключ" autocomplete="current-password"><button class="pill">Открыть</button></form></section>
+<section id="report" hidden>
+<div id="days" role="group" aria-label="Период"></div>
+<button id="filter" class="pill" hidden></button>
+<p id="status" class="note" role="status"></p>
+<div class="tiles" id="tiles"></div>
+<div class="card" id="chart"></div>
+<div class="grid" id="tables"></div>
+<div class="grid">
+<div class="card"><h2>Ссылка с меткой</h2><p class="note">Для поста, рассылки или QR-кода. Переходы по ней видны в источниках отдельной строкой.</p><form id="maker"><input type="text" id="label" maxlength="40" placeholder="vk-astrakhan" aria-label="Метка"><button class="pill">Скопировать</button></form><p id="made" class="note"></p></div>
+<div class="card"><h2>Как считаем</h2><p class="note">Без cookie. Посетитель узнаётся только в пределах суток, поэтому за неделю один человек может посчитаться несколько раз. Визит заканчивается после получаса тишины. Обычный визит: половина короче, половина длиннее. Время идёт, пока страница на экране и ею пользуются. Сутки астраханские. Кто запретил слежение в браузере или блокирует счётчики, сюда не попадает.</p><label><input type="checkbox" id="mine"> Не считать меня в этом браузере</label></div>
+</div></section></main>
+<script type="module">
+import {visitsOf,top,factsOf,summary} from './count.js'
+const $=q=>document.querySelector(q),api='https://count.namre.app/data',day=864e5,zone=4*36e5
+const box={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';')
+const number=n=>n.toLocaleString('ru'),share=x=>x==null?'—':Math.round(x*100)+'%'
+const time=s=>s==null?'—':s<60?Math.round(s)+' с':s<3600?Math.floor(s/60)+' мин '+(Math.round(s%60)?Math.round(s%60)+' с':''):Math.floor(s/3600)+' ч '+Math.round(s%3600/60)+' мин'
+const plural=(n,a,b,c)=>number(n)+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c)
+const country=new Intl.DisplayNames('ru',{type:'region'}),place=v=>(v.town?v.town+', ':'')+(v.country?(()=>{try{return country.of(v.country)}catch{return v.country}})():'неизвестно')
+const devices={phone:'Телефон',tablet:'Планшет',desktop:'Компьютер'},ways={fly:'Полёт',map:'Карта',walk:'Пешком'}
+const pages={'/':'Город','/en/':'Город, английский','/archive.html':'Архив','/en/archive.html':'Архив, английский','/nansen/':'Нансен','/en/nansen/':'Нансен, английский','/promo/':'Фильм','/en/promo/':'Фильм, английский'}
+const actions={'d:share':'Поделились','d:film':'Включили минутный фильм','d:error':'Ошибка в коде города','o:search':'Поиск','o:help':'О проекте','o:archive':'Архив поверх города','o:stories':'Список историй','o:chronicle':'Список хроники','o:buildings':'Список зданий','o:fleet':'Список трамваев','o:life':'Список людей','o:photos':'Карта снимков Нансена','o:walls':'Стены и укрепления'}
+let names={},rows=[],filter=null,span=+box.get('astrakhan.stats.days')||7,turn=0
+const nameOf=k=>actions[k]||names[k]||k.slice(2).replace(/^(address|parcel|house)-/,'Дом: ')
+// Each table: title, rows of one visit, how to name them, whether time matters more than visits.
+const tables=[
+ ['Откуда пришли',v=>[[v.source]]],
+ ['Города',v=>[[place(v)]]],
+ ['Устройства',v=>[[[devices[v.device],v.os,v.browser].filter(Boolean).join(' · ')]]],
+ ['Какие годы смотрят',v=>factsOf(v,'y:'),k=>k,true],
+ ['Что открывают',v=>factsOf(v,'o:').filter(([k])=>!k.startsWith('game-')&&!actions['o:'+k]),k=>nameOf('o:'+k)],
+ ['Игры',v=>factsOf(v,'o:game-'),k=>nameOf('o:game-'+k)],
+ ['Как двигаются',v=>factsOf(v,'w:'),k=>ways[k]||k,true],
+ ['Меню и действия',v=>Object.entries(v.facts).filter(([k])=>actions[k]).map(([k,[,s]])=>[k,s]),nameOf],
+ ['Архив',v=>factsOf(v,'r:'),k=>nameOf('r:'+k)],
+ ['Снимки Нансена',v=>factsOf(v,'n:'),k=>nameOf('n:'+k)],
+ ['Страницы',v=>[...v.paths].map(p=>[p]),k=>pages[k]||k],
+ ['Ушли по ссылке',v=>factsOf(v,'x:')]]
+const full=new Set()
+// Midnight in Astrakhan, n days back.
+const midnight=n=>Math.floor((Date.now()+zone)/day)*day-zone-n*day
+async function load(){
+ const mine=++turn,since=midnight(span*2-1);let got=[],cursor=''
+ $('#status').textContent='Загружаем…'
+ try{
+  for(;;){
+   const r=await fetch(api+'?since='+since+cursor,{headers:{authorization:'Bearer '+box.get('astrakhan.stats.key')}})
+   if(mine!==turn)return
+   if(r.status===401){box.set('astrakhan.stats.key','');return ask('Ключ не подошёл.')}
+   if(!r.ok)throw Error(r.status)
+   const part=await r.json();if(mine!==turn)return
+   got=got.concat(part.rows)
+   if(!part.more)break
+   const end=got.at(-1);cursor='&before='+end.start+'&id='+end.id
+  }
+  rows=visitsOf(got);show()
+ }catch{if(mine===turn)$('#status').textContent='Статистика не загрузилась. Проверьте связь и обновите страницу.'}
+}
+function show(){
+ const start=midnight(span-1),fits=v=>!filter||tables[filter.table][1](v).some(([k])=>k===filter.key)
+ // The past period lasts as long as the current one has lasted by now.
+ const now=rows.filter(v=>v.start>=start&&fits(v)),old=rows.filter(v=>v.start>=start-span*day&&v.start<Date.now()-span*day&&fits(v))
+ const a=summary(now),b=summary(old)
+ $('#status').textContent=now.length?'':'За это время визитов нет.'
+ const was=(x,text)=>old.length?'было '+(text||number)(x):''
+ $('#tiles').innerHTML=[
+  [number(a.visits),'Визиты',was(b.visits)],[number(a.people),'Посетители',was(b.people)],
+  [time(a.time),'Обычный визит',was(b.time,time)],[share(a.brief),'Ушли за 10 секунд',was(b.brief,share)],
+  [share(a.opened),'Дождались города',a.wait==null?'':'обычно за '+a.wait.toFixed(1).replace('.',',')+' с'+(a.failed?', не открылся: '+a.failed:'')]
+ ].map(([n,t,s])=>'<div class="card"><span>'+t+'</span><b>'+n+'</b><small>'+s+'</small></div>').join('')
+ chart(now,start)
+ $('#tables').innerHTML=tables.map(([title,keysOf,name=k=>k,byTime],i)=>{
+  const list=top(now,keysOf);if(byTime)list.sort((x,y)=>y.seconds-x.seconds)
+  if(!list.length)return ''
+  const size=r=>byTime?r.seconds:r.visits,most=size(list[0])||1,shown=full.has(i)?list:list.slice(0,7)
+  return '<div class="card"><h2>'+title+'</h2>'+shown.map(r=>'<button class="row" data-table="'+i+'" data-key="'+esc(r.key)+'"><span><span>'+esc(name(r.key))+'</span><em>'+(byTime?time(r.seconds):number(r.visits)+(r.seconds?' · '+time(r.seconds):''))+'</em></span><i style="width:'+Math.max(1,size(r)/most*100)+'%"></i></button>').join('')+
+   (list.length>7?'<button class="more" data-more="'+i+'">'+(full.has(i)?'Свернуть':'Все '+list.length)+'</button>':'')+'</div>'
+ }).join('')
+ $('#filter').hidden=!filter
+ if(filter)$('#filter').textContent=tables[filter.table][0]+': '+(tables[filter.table][2]||(k=>k))(filter.key)+' ✕'
+}
+function chart(visits,start){
+ const hourly=span===1,n=hourly?24:span,size=hourly?36e5:day,bars=Array(n).fill(0)
+ for(const v of visits)bars[Math.floor((v.start-start)/size)]++
+ const most=Math.max(4,...bars),W=1000,H=160,step=W/n,thick=Math.min(24,Math.max(2,step-2))
+ const label=i=>hourly?i+':00':new Date(start+i*day+zone).toLocaleDateString('ru',{day:'numeric',month:'short',timeZone:'UTC'})
+ const every=Math.ceil(n/5)
+ $('#chart').innerHTML='<h2>Визиты по '+(hourly?'часам':'дням')+(visits.length?' · <span class="note">больше всего '+Math.max(...bars)+'</span>':'')+'</h2><svg viewBox="0 0 '+W+' 160" preserveAspectRatio="none" role="img" aria-label="Визиты: '+esc(bars.map((c,i)=>label(i)+' '+c).join(', '))+'"><line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" stroke="#35535b"/>'+
+  bars.map((c,i)=>{const h=c/most*(H-20),x=i*step+(step-thick)/2;return (c?'<rect x="'+x+'" y="'+(H-h)+'" width="'+thick+'" height="'+h+'" fill="#ffda92"/>':'')+'<rect class="hit" data-i="'+i+'" x="'+i*step+'" y="0" width="'+step+'" height="'+H+'" fill="transparent"/>'}).join('')+'</svg>'+
+  '<div class="axis note">'+bars.map((_,i)=>i).filter(i=>i%every===0).map(i=>'<span style="left:'+(hourly?i:i+.5)/n*100+'%">'+label(i)+'</span>').join('')+'</div><div id="tip" hidden></div>'
+ $('#chart').onpointermove=$('#chart').onpointerdown=e=>{
+  const hit=e.target.closest('.hit'),tip=$('#tip');tip.hidden=!hit;if(!hit)return
+  const i=+hit.dataset.i;tip.textContent=label(i)+': '+plural(bars[i],'визит','визита','визитов')
+  tip.style.left=Math.max(12,Math.min(88,(i+.5)/n*100))+'%'
+ }
+ $('#chart').onpointerleave=()=>$('#tip').hidden=true
+}
+function ask(text){$('#report').hidden=true;$('#enter').hidden=false;if(text)$('#why').textContent=text}
+async function open(key){
+ if(key)box.set('astrakhan.stats.key',key)
+ if(!box.get('astrakhan.stats.key'))return ask()
+ $('#enter').hidden=true;$('#report').hidden=false
+ // The owner's own visits would drown the others.
+ if(box.get('astrakhan.nocount')==null&&!box.get('astrakhan.stats.seen'))box.set('astrakhan.nocount','1')
+ box.set('astrakhan.stats.seen','1');$('#mine').checked=!!box.get('astrakhan.nocount')
+ names=await fetch('names.json').then(r=>r.json()).catch(()=>({}))
+ load()
+}
+$('#days').innerHTML=[[1,'Сегодня'],[7,'7 дней'],[30,'30 дней'],[90,'3 месяца'],[365,'Год']].map(([n,t])=>'<button data-days="'+n+'" aria-pressed="'+(n===span)+'">'+t+'</button>').join('')
+document.addEventListener('click',e=>{
+ const d=e.target.closest('button')?.dataset;if(!d)return
+ if(d.days){span=+d.days;box.set('astrakhan.stats.days',span);for(const b of document.querySelectorAll('#days button'))b.setAttribute('aria-pressed',String(b.dataset.days===d.days));load()}
+ if(d.table){filter={table:+d.table,key:d.key};show();$('#days').scrollIntoView()}
+ if(d.more){const i=+d.more;full.has(i)?full.delete(i):full.add(i);show()}
+})
+$('#filter').onclick=()=>{filter=null;show()}
+$('#enter form').onsubmit=e=>{e.preventDefault();open($('#key').value.trim())}
+$('#mine').onchange=e=>box.set('astrakhan.nocount',e.target.checked?'1':'')
+$('#maker').onsubmit=async e=>{
+ e.preventDefault();const label=$('#label').value.trim().replace(/\s+/g,'-');if(!label)return
+ const url=location.origin+'/?from='+encodeURIComponent(label);$('#made').textContent=url
+ try{await navigator.clipboard.writeText(url);$('#made').textContent=url+' · скопирована'}catch{}
+}
+const given=location.hash.slice(1);if(given)history.replaceState(null,'',location.pathname)
+open(given)
+</script></body></html>

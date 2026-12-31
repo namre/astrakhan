@@ -91,3 +91,14 @@ if __name__=='__main__':
  subprocess.run(['python3','src/nansen/build.py',str(dst)],check=True)
  (dst/'speed').mkdir(exist_ok=True)
  shutil.copy(s/'speed.html',dst/'speed'/'index.html')
+ # The visit counter comes last and waits for nothing. /speed/ and /stats/ are not counted.
+ (dst/'stats').mkdir(exist_ok=True)
+ for f in ('index.html','count.js'):shutil.copy(s/'stats'/f,dst/'stats'/f)
+ subprocess.run(['node',str(s/'stats'/'names.mjs'),str(dst)],check=True)
+ subprocess.run([str((modules/'.bin'/'esbuild').resolve()),str(s/'visit.js'),'--minify','--outfile='+str(dst/'visit.js')],check=True)
+ stamp=hashlib.sha256((dst/'visit.js').read_bytes()).hexdigest()[:12]
+ for f in ('index.html','archive.html','nansen/index.html','promo/index.html'):
+  for page in (dst/f,dst/'en'/f):
+   head,end,tail=page.read_text().rpartition('</body>')
+   assert end,page
+   page.write_text(head+'<script async fetchpriority="low" src="/visit.js?v='+stamp+'"></script>'+end+tail)

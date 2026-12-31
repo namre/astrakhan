@@ -1445,6 +1445,31 @@ if(part(4)){
  console.log({plates:plates.length,controlPoints:n})
 }
 
+// The visit counter: what the receiver lets in, how pages become visits, and which pages count.
+if(part(4)){
+ const {clean,agent,default:receiver}=await import('./src/stats/worker.js')
+ const {visitsOf,sourceOf,summary,top,factsOf,plainKey}=await import('./src/stats/count.js')
+ const good={id:'a'.repeat(24),seq:2,path:'/en/',lang:'en',ref:'t.me',tag:'афиша <b>',active:12.4,ready:900,city:'ready',facts:{'y:1912':[1,12],'o:walk-1912-wall':[1,3],'<script>':[1,1],'y:1':'x'}}
+ const got=clean(JSON.stringify(good))
+ assert.deepEqual(got.facts,{'y:1912':[1,12],'o:walk-1912-wall':[1,3]});assert.equal(got.tag,'афиша b');assert.equal(got.active,12)
+ for(const bad of ['','{','null','[]',JSON.stringify({...good,id:'x'}),JSON.stringify({...good,path:'https://x'})])assert.equal(clean(bad),null)
+ assert.equal(clean(JSON.stringify({...good,active:-5,ref:'a b'})).active,0)
+ assert.deepEqual(agent('Mozilla/5.0 (Linux; Android 14; SM-G996B) AppleWebKit/537.36 SamsungBrowser/31.0 Chrome/130 Mobile Safari/537.36'),{device:'phone',os:'Android',browser:'Samsung Browser',app:''})
+ // The report needs the key, and a message from another site is not stored.
+ const env={KEY:'k',DB:{prepare(){throw Error('stored')}}},ask=(path,init)=>receiver.fetch(new Request('https://count.namre.app'+path,init),env)
+ assert.equal((await ask('/data')).status,401);assert.equal((await receiver.fetch(new Request('https://count.namre.app/data',{headers:{authorization:'Bearer '}}),{})).status,401)
+ assert.equal((await ask('/v',{method:'POST',body:JSON.stringify(good),headers:{origin:'https://example.com','user-agent':'Mozilla'}})).status,204)
+ const row=(visitor,start,more={})=>({visitor,start,last:start+6e4,ref:'',tag:'',path:'/',active:60,stage:'ready',ready:4000,facts:'{}',...more})
+ const visits=visitsOf([row('a',0,{ref:'m.vk.com',facts:'{"o:walk-1896-wall":[1,5]}'}),row('a',9e5,{path:'/nansen/',stage:'',facts:'{"o:walk-1912-wall":[1,7]}'}),row('a',9e6),row('b',5,{tag:'share',active:3,stage:'building',ready:0})])
+ assert.deepEqual(visits.map(v=>v.source),['ВКонтакте','Кнопка «Поделиться»','Напрямую или неизвестно'])
+ assert.deepEqual(top(visits,v=>factsOf(v,'o:')),[{key:'walk-wall',visits:1,seconds:12}])
+ const s=summary(visits);assert.deepEqual([s.visits,s.people,s.time,s.wait],[3,2,60,4]);assert.equal(s.opened,2/3)
+ assert.equal(sourceOf({ref:'org.telegram.messenger',tag:''}),'Telegram');assert.equal(sourceOf({ref:'www.example.ru',tag:''}),'example.ru');assert.equal(plainKey('o:event-bell1'),'o:event-bell1')
+ for(const lang of ['','en/'])for(const page of ['index','archive','nansen/index','promo/index'])assert.equal(read('docs/'+lang+page+'.html').split('src="/visit.js?v=').length,2,lang+page)
+ for(const page of ['speed','stats'])assert(!read('docs/'+page+'/index.html').includes('/visit.js'))
+ assert(fs.statSync('docs/visit.js').size<5000);const names=json('docs/stats/names.json')
+ for(const s of stories)assert(names['o:'+s.id]);assert(!Object.values(names).some(n=>typeof n!=='string'||n.includes('undefined')))
+}
 // Both static editions must work without third-party translation or speech services.
 if(part(4)){
  const {runInNewContext}=await import('node:vm')
