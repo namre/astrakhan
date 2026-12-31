@@ -11,6 +11,8 @@ import {savushkina,savushkinaGrounds,poplars} from './savushkina'
 export {boulevard,town} from './savushkina'
 import {embankmentGrounds,cyclists,post} from './embankment'
 export {bankLine,berth,post} from './embankment'
+import {schools,schoolGrounds} from './schools'
+export {pioneers} from './schools'
 const {PI,sin,cos,atan2,hypot,round,min}=Math,pastvu='https://pastvu.com/p/'
 const glass=0x2d3b45,white=0xf0ece0,cream=0xe6dcc6,iron=0x3c4347,tin=0x858b89,stone=0xb9b0a0,dark=0x34302c,red=0xa8362f
 const wood=0xc9964f,pale=0xead5a4,deep=0x8f6233,blue=0x74a99f,roofing=0x6b5348,plank=0x8a7863
@@ -211,15 +213,15 @@ const list=[
  {key:-410031,from:1954,to:1977,x:1606,z:-643,a:PI/10,h:15,box:[-8.4,.6,-4,4],name:'gate',make:gate,source:'https://pastvu.com/p/2575855',look:['1161137','2605504','212837','215405'].map(n=>pastvu+n),guess:'the first year is the first dated picture, 1977 comes from one source, see SOVIET.md'},
  {key:-410032,from:1959,to:1987,x:120.6,z:-352.8,a:atan2(-174,118),h:5,box:[-24,24,0,11],name:'luch',later:[3154],make:luch,source:pastvu+'985633',look:[pastvu+'985632'],guess:'years of opening and closing unknown: shown from the first picture to the last memories; the length and the back by eye'},
  {key:-410033,from:1973,to:2008,x:986,z:-1255,a:0,h:8,ring:12.2,name:'lotos',make:lotos,source:'https://astmuseum.ru/ru/project/park/teatralnyy-park/',look:[pastvu+'2649713'],guess:'the last year: taken down for the park of the opera house, the date was not found; where the door was'},
- ...savushkina
+ ...savushkina,...schools
 ]
-export const childhoodAt=year=>list.filter(b=>year>=b.from&&year<b.to).map(b=>({...b,make:()=>b.make(b)}))
+export const childhoodAt=year=>list.filter(b=>year>=b.from&&!(year>=b.to)).map(b=>({...b,make:()=>b.make(b)}))
 // Houses of today's map on the same ground: they came after the place was gone.
 export const laterHouse=(key,year)=>[...childhoodAt(year),...stationsAt(year)].some(b=>b.later?.includes(key))
 const spot=(b,u,v)=>[b.x+u*cos(b.a)-v*sin(b.a),b.z+u*sin(b.a)+v*cos(b.a)].map(n=>round(n*10)/10)
 export const childhoodLots=year=>childhoodAt(year).map(b=>{
  const [u,U,v,V]=b.box||[]
- return {key:b.key,a:(b.ring?Array.from({length:12},(_,i)=>[b.ring*cos(i*PI/6),b.ring*sin(i*PI/6)]):b.plan||[[u,v],[U,v],[U,V],[u,V]]).flatMap(p=>spot(b,...p)),h:b.h,kind:'lost',style:'childhood'}
+ return {key:b.key,a:b.ground||(b.ring?Array.from({length:12},(_,i)=>[b.ring*cos(i*PI/6),b.ring*sin(i*PI/6)]):b.plan||[[u,v],[U,v],[U,V],[u,V]]).flatMap(p=>spot(b,...p)),h:b.h,kind:'lost',style:'childhood'}
 })
 // Trees of the park round «Лотос»: their number and places are a guess, the photograph has
 // young acacias right by the wall. [x, z, height]
@@ -231,7 +233,7 @@ export const childhoodGrounds=[
  {id:'stadion',from:rybak.from,to:rybak.to,x:stadion.x,z:stadion.z,make:pier},
  {id:'yard62',from:yard.from,to:yard.to,x:yard.x,z:yard.z,make:sandpit},
  {id:'soda',from:soda.from,to:soda.to,x:soda.x,z:soda.z,make:machines},
- ...savushkinaGrounds,...embankmentGrounds
+ ...savushkinaGrounds,...embankmentGrounds,...schoolGrounds
 ]
 // Children of the photographs: three girls with a ball and a boy in the yard, a queue at
 // the machines. They stand still, [x, z, yaw, scale, id, pose].
