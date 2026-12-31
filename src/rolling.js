@@ -89,7 +89,7 @@ function pickup(k,bow,x,y,detail){
 // Rounded vestibules on Х and КТМ-1, the less rounded КТМ-2 has larger windows.
 function twinCar(k,key,c,detail){
  const [length,w]=kinds[key],xcar=key==='xm',first=key==='ktm1',end=length/2,sz=w/2
- const paint=xcar?0x884331:first?0xad352b:0xaf2823
+ const paint=c.paint||(xcar?0x884331:first?0xad352b:0xaf2823)
  const roof=xcar?0x817767:first?white:0xb9b4a1,h=first?2.734:2.857
  const cut=xcar?.499:first?.589:.263
  k.box(0,1.232,0,length-2*cut,1.161,w,paint)

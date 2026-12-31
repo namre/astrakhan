@@ -1,4 +1,5 @@
 import {atYear} from './portraits'
+import {inTheRoad} from './turn'
 import {rafTraffic,isQuayStreet} from './raf'
 import {flotilla} from './river'
 import {folk,passer,harnessed} from './folk'
@@ -170,6 +171,7 @@ export function streets(rend,D,sky,water){
     }
     const anchor=atYear[year]
     if(anchor?.some(t=>Math.hypot(t.x-px,t.z-pz)<(vehicle?3.4:1.55)))return false
+    if(inTheRoad(year,px,pz,vehicle))return false
     if(year<1817&&(pz<-.67*px-110||year<1710&&pz>341))return false
     if(Math.hypot(px-cx,pz-cz)<(cp.y-(h||0)<3?.74+move:0))return false
     if(onTrack(px,pz,vehicle?1.31:.19))return false
