@@ -793,7 +793,7 @@ function compareSeven(){
  dialog.setAttribute('aria-label','Дом Гурболиковых в двух ракурсах')
  const picture=(src,x,y,w,h,caption)=>'<figure><div style="aspect-ratio:'+w*(src==='nik-view0'?1.5:2030/1301)+'/'+h+'"><img alt="'+caption+'" style="width:'+100/w+'%;left:'+(-x*100/w)+'%;top:'+(-y*100/h)+'%" src="'+lib[src][3]+'"></div><figcaption>'+caption+'</figcaption></figure>'
  dialog.innerHTML='<header><strong>Дом Гурболиковых</strong><button autofocus aria-label="Закрыть сравнение">'+icon('X',19)+'</button></header>'+
- '<p>Посчитайте окна верхнего этажа. Под окнами второго видны те же круглые медальоны.</p><section>'+
+ '<p>Под окнами второго этажа на обоих снимках одни и те же круглые медальоны.</p><section>'+
  picture('71e2653094',.229,.305,.228,.255,'Л. Шарбер · начало XX века')+picture('nik-view0',.489,.256,.481,.507,'Alexxx1979 · 9 мая 2015')+
  '</section><footer>Никольская, 13 / Адмиралтейская, 25<br><a target="_blank" rel="noopener" href="'+lib['71e2653094'][5]+'">Открытка</a> · <a target="_blank" rel="noopener" href="'+lib['nik-view0'][5]+'">Фото Alexxx1979</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Фрагменты</footer>'
  dialog.onclick=e=>{if(e.target===dialog||e.target.closest('button'))dialog.close()}
@@ -1310,13 +1310,14 @@ const validYear=y=>Number.isInteger(y)&&y>=eras[0][0]&&y<=2026
 const closestScene=(site,y)=>site.scenes?.reduce((a,b)=>!a||Math.abs(b.year-y)<Math.abs(a.year-y)?b:a,null)
 const siteRoute=(site,y)=>site.id.startsWith('address-')||site.id.startsWith('parcel-')?
  site.id.replace('-', '-'+y+'-'):site.id.startsWith('house-')?site.id+'-'+y:'spot-'+y+'-'+site.id
+// Empty when there is nothing to tell: an address needs no excuse.
 function missingView(site,y){
- if(y===2026&&!site.scenes?.length)return site.key==null?'Здесь пока есть только отметка на карте.':'Когда построили нынешний дом, пока неизвестно.'
- if(site.house&&y<site.house[3])return 'Для этого года у нас есть адрес участка. Нынешнее здание показано в более поздние годы.'
- if(site.nik&&y<1817)return 'Здесь ещё нет Никольской. Метка показывает место будущей улицы.'
- if(site.scenes?.length)return 'Вид этого места за выбранный год пока не найден. Можно посмотреть его в другие годы.'
- if(guessed(site.key,y))return 'Дом в модели условный: план 1901 года показывает здесь застроенный квартал, но не отдельные дома.'
- return 'Как выглядело это место в выбранном году, пока неизвестно.'
+ if(y===2026&&!site.scenes?.length)return ''
+ if(site.house&&y<site.house[3])return 'Этого дома ещё нет.'
+ if(site.nik&&y<1817)return 'Никольской улицы ещё нет.'
+ if(site.scenes?.length)return 'Как здесь было в этом году, мы не знаем.'
+ if(guessed(site.key,y))return 'Какой дом здесь стоял, неизвестно: на плане 1901 года виден только застроенный квартал.'
+ return ''
 }
 function placeView(site){
  const {x,z,key}=site,map=view.map
@@ -1368,7 +1369,7 @@ function registerDetails(site,y){
  if(site.key==null)return {html:'',sources:[],dates:[]}
  const i=site.key,record=houseFacts(i,D),built=record.year,end=record.demolished?.value
  const source=site.house?[linkOut(modernSource(site.house[2]),'Памятники Астрахани · '+site.house[1])]:[]
- const dates=[],notes=[]
+ const dates=[],notes=[],inYear=' году'
  const card=site.card
  if(card?.fact)notes.push(escape(card.fact))
  for(const url of card?.sources||[])source.push(factSource({source:url}))
@@ -1379,24 +1380,23 @@ function registerDetails(site,y){
  else if(built.source&&['known','before','construction'].includes(built.state)){
   source.push(factSource(built))
   if(built.state==='construction'){
-   if(y>=built.value)notes.push('В этом году участок отмечен как стройка.')
+   if(y>=built.value)notes.push('Дом ещё строится.')
   }else if(built.state==='before')notes.push('Построен до '+built.value)
   else{
-   notes.push('Год постройки по реестру · '+built.value)
+   notes.push('Построен в '+built.value+inYear)
    if(validYear(built.value))dates.push(built.value)
   }
  }
- if(built.state==='place'&&built.source){
-  notes.push('Спутниковые снимки показывают застройку на участке к '+built.value+(useEnglish?'.':' году.')+' '+'Когда построили нынешний дом, пока неизвестно.')
-  source.push(linkOut(built.source,'World Settlement Footprint · © DLR'))
- }
+ // The satellite only shows that the site was built up. That is a source, not a fact for the card.
+ if(built.state==='place'&&built.source)source.push(linkOut(built.source,'World Settlement Footprint · © DLR'))
  if(end&&validYear(end)){
-  notes.push('Снесён в '+end)
+  notes.push('Снесён в '+end+inYear)
   source.push(factSource(record.demolished));dates.push(end)
  }
  const bare=record.roofless?.value,fire=record.fire?.value
  if(bare&&y>=bare){
-  notes.push(fire?'Горел в '+fire+' · с тех пор без крыши':'Остался без крыши к '+bare)
+  // The walls without a roof are in the model. Only the fire is news.
+  if(fire)notes.push('Пожар был в '+fire+inYear)
   source.push(factSource(record.roofless));dates.push(bare)
  }
  // Do not backdate the name or architect of a later building on this plot.
@@ -1447,7 +1447,7 @@ function showSite(site,y,hold=false,auto=false){
   '<button data-recenter="1" title="К месту" aria-label="К месту">'+icon('LocateFixed',17)+'</button></div><h2>'+escape(name)+'</h2>'+
   (site.address?'<div class="minor">'+escape(site.address)+'</div>':'')
  const skip=site.about||!site.scenes?.length&&(site.house&&y>=site.house[3]||facts.html&&y===2026)
- const message=described||(skip?'':'<p class="site-gap">'+missingView(site,y)+'</p>')
+ const gap=described||skip?'':missingView(site,y),message=described||(gap&&'<p class="site-gap">'+gap+'</p>')
  const comparison=site.id==='nik-seven'?'<button class="branch history-link" id="compareSeven">'+icon('Layers2',15)+' Сравнить два снимка</button>':''
  const extra=(moments||tales?'<h3>События и рассказы</h3>'+moments+tales:'')+(guests?'<h3>Люди и дом</h3>'+guests:'')
  const history=siteTimeline(site,y)
