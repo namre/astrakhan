@@ -14,6 +14,8 @@ export {bankLine,berth,post} from './embankment'
 import {schools,schoolGrounds} from './schools'
 export {pioneers} from './schools'
 import {turnGrounds} from './crossing'
+import {volga,volgaAt,volgaGrounds,volgaTrees,audience} from './volgacinema'
+export {volga,volgaAt,volgaTrees,audience} from './volgacinema'
 const {PI,sin,cos,atan2,hypot,round,min}=Math,pastvu='https://pastvu.com/p/'
 const glass=0x2d3b45,white=0xf0ece0,cream=0xe6dcc6,iron=0x3c4347,tin=0x858b89,stone=0xb9b0a0,dark=0x34302c,red=0xa8362f
 const wood=0xc9964f,pale=0xead5a4,deep=0x8f6233,blue=0x74a99f,roofing=0x6b5348,plank=0x8a7863
@@ -227,21 +229,21 @@ export const childhoodLots=year=>childhoodAt(year).map(b=>{
 // Trees of the park round «Лотос»: their number and places are a guess, the photograph has
 // young acacias right by the wall. [x, z, height]
 export const lotosTrees=Array.from({length:34},(_,i)=>{const t=i*2.399,r=17+i*1.05;return [round((986+r*cos(t))*10)/10,round((-1255+r*sin(t))*10)/10,5+i*7%5]})
-export const treesAt=year=>[...childhoodAt(year).some(b=>b.name==='lotos')?lotosTrees:[],...year>=1975&&year<2011?poplars:[]]
+export const treesAt=year=>[...childhoodAt(year).some(b=>b.name==='lotos')?lotosTrees:[],...year>=1975&&year<2011?poplars:[],...volgaAt(year)?volgaTrees:[]]
 // Entries for grounds.js: things without a contour of a house.
 export const childhoodGrounds=[
  {id:'rybak',from:rybak.from,to:rybak.to,x:rybak.x,z:rybak.z,make:floats},
  {id:'stadion',from:rybak.from,to:rybak.to,x:stadion.x,z:stadion.z,make:pier},
  {id:'yard62',from:yard.from,to:yard.to,x:yard.x,z:yard.z,make:sandpit},
  {id:'soda',from:soda.from,to:soda.to,x:soda.x,z:soda.z,make:machines},
- ...savushkinaGrounds,...embankmentGrounds,...schoolGrounds,...turnGrounds
+ ...savushkinaGrounds,...embankmentGrounds,...schoolGrounds,...turnGrounds,...volgaGrounds
 ]
 // Children of the photographs: three girls with a ball and a boy in the yard, a queue at
 // the machines. They stand still, [x, z, yaw, scale, id, pose].
 const yardKids=[[2.7,.6,2.4,.76,61],[3.4,.9,2.2,.74,64],[3.1,1.5,2,.7,67],[-1,2.6,-.6,.6,70],[8.4,1.8,3,.72,60]]
 const sodaKids=[[-1.6,1.3,-1.6,1,31],[-1.1,1.6,-1.8,.5,34],[.6,1.9,-1.2,.72,37],[1.4,1.2,-1.6,.96,40],[2.3,1.5,-2,.94,30]]
 export function children(k,year){
- for(const [p,kids,x,z,a] of [[yard,yardKids,yard.x,yard.z,.4],[soda,sodaKids,soda.x,soda.z,soda.a],[post,cyclists,post.x,post.z,post.a]]){
+ for(const [p,kids,x,z,a] of [[yard,yardKids,yard.x,yard.z,.4],[soda,sodaKids,soda.x,soda.z,soda.a],[post,cyclists,post.x,post.z,post.a],[volga,audience,volga.x,volga.z,volga.a]]){
   if(year<p.from||year>=p.to)continue
   k.push(x,0,z,-a)
   for(const [u,v,yaw,size,id] of kids){k.push(u,.02,v,-yaw,size);person(k,id,year,id*.7,null,'stand',true);k.pop()}

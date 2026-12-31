@@ -655,7 +655,7 @@ if(part(4)){
  // Squares, lake and embankment of the present city.
  {
   const {grounds,groundsAt,hillAt,quayLine,lakeShore}=load('grounds'),ids=y=>groundsAt(y).map(g=>g.id)
-  assert.deepEqual([ids(1957),ids(1958),ids(1985),ids(2006)],[['stadium55','soda','pioneers'],['lake58','swans58','stadium55','soda','pioneers','lenin'],['lake58','swans58','town83','bank80','post87','pioneers','lenin'],['lake58','swans58','town83','bank80','lenin']])
+  assert.deepEqual([ids(1957),ids(1958),ids(1985),ids(2006)],[['stadium55','soda','pioneers','volga55','volgayard'],['lake58','swans58','stadium55','soda','pioneers','volga55','volgayard','lenin'],['lake58','swans58','town83','bank80','post87','pioneers','lenin'],['lake58','swans58','town83','bank80','lenin']])
   assert(ids(2007).includes('peter')&&!ids(2008).includes('quay0')&&ids(2009).includes('quay0')&&!ids(2010).includes('opera')&&ids(2011).includes('opera'))
   for(const g of grounds)for(const y of [g.from,g.to?g.to-1:2026]){
    const m=g.make(y),n=m.p.length/9
@@ -754,11 +754,20 @@ if(part(4)){
  assert(!buildingsAt(1985,D).some(b=>b.key===3154)&&buildingsAt(2007,D).some(b=>b.key===3154))
  assert(childhoodGrounds.every(g=>!g.to||g.from<g.to)&&[rybak,stadion].every(p=>waterAt(1977,D)(p.x,p.z)))
  for(const [p,y] of [[yard,1962],[soda,1958],[boulevard,1975],[town,1983],[town,2026]])assert(!waterAt(y,D)(p.x,p.z)&&!buildingsAt(y,D).some(b=>inside(p.x,p.z,pairs(b.a))),'ground '+y)
+ // The summer cinema «Волга», 1955-1959: wall and yard on dry land, clear of houses and roads.
+ {const {volga,volgaTrees,volgaAt,audience}=load('childhood'),at=(u,v)=>[volga.x+u*Math.cos(volga.a)-v*Math.sin(volga.a),volga.z+u*Math.sin(volga.a)+v*Math.cos(volga.a)],yard=[[-18,-2],[18,-2],[18,36],[-18,36]].map(p=>at(...p))
+  assert(volgaAt(1955)&&volgaAt(1958)&&!volgaAt(1954)&&!volgaAt(1960)&&audience.length>10)
+  for(const y of [1955,1958]){
+   assert([...yard,...volgaTrees].every(([x,z])=>!waterAt(y,D)(x,z)),'Волга in the water '+y)
+   for(const b of buildingsAt(y,D))assert(!pairs(b.a).some(v=>inside(...v,yard))&&!volgaTrees.some(([x,z])=>inside(x,z,pairs(b.a))),'house '+b.key+' in «Волга» '+y)
+   for(const [w,,a] of roadsAt(y,D))for(let i=2;i<a.length;i+=2)for(const [x,z] of [...yard,...volgaTrees])assert(lineDistance(x,z,[[a[i-2],a[i-1]],[a[i],a[i+1]]])>w/2,'road in «Волга» '+y)
+  }
+ }
  // The concrete slope follows the water's edge, its foot is in the river; the stand is by
  // the road, the boats lie where the restaurant and then the anchors came.
  {const {bankLine,berth,post}=load('childhood'),wet=waterAt(1985,D);assert(bankLine.every(([x,z])=>wet(x-12,z)&&!wet(x+12,z))&&!wet(post.x,post.z)&&berth.to===rybak.from&&Math.hypot(berth.x-847.1,berth.z+2288.1)<10)
   assert(!buildingsAt(1985,D).some(b=>[...bankLine,[post.x,post.z]].some(p=>inside(...p,pairs(b.a)))))}
- assert(treesAt(1975).length>20&&!treesAt(1958).length&&treesAt(1975).every(([x,z])=>!buildingsAt(1975,D).some(b=>inside(x,z,pairs(b.a)))))
+ assert(treesAt(1975).length>20&&!treesAt(1962).length&&treesAt(1975).every(([x,z])=>!buildingsAt(1975,D).some(b=>inside(x,z,pairs(b.a)))))
  // The wooden theatre of the Arkadia garden: 1899 to the fire of 13 November 1976.
  for(const [y,n] of [[1896,0],[1898,0],[1899,1],[1942,1],[1975,1],[1976,0],[1985,0]])assert.equal(lostAt(y).length,n,'arkadia '+y)
  const terem=summerTheatre(),[plot]=lostLots(1900),ring42=pairs(plot.a)
