@@ -286,5 +286,87 @@
   ],
   "trust": "single",
   "site": "new"
+ },
+ {
+  "id": "games-chunki",
+  "title": "Чунки",
+  "place": {
+   "precision": "city"
+  },
+  "from": null,
+  "to": null,
+  "when": "XX век, гонки мальчишек в 1970–80-х",
+  "change": "Доска на двух коньках или полозьях. Дети стояли на коленях и толкались дротиками, прутьями с острым концом, в рукавицах. Катались по Кутуму и каналам, с разгона перелетали небольшую полынью. На больших чунках до двух метров возили рыбу и камыш.",
+  "sources": [
+   {
+    "title": "Астраханский музей-заповедник: Об астраханских чунках",
+    "url": "https://astmuseum.ru/ru/interest/ob-astrakhanskikh-chunkakh/",
+    "checked": "2026-12-31"
+   },
+   {
+    "title": "С. Синюков. Если б не было зимы в городах и селах",
+    "url": "https://punkt-a.info/news/glavnoe/astrakhan-ya-vspominayu-esli-b-ne-bylo-zimy-v-gorodakh-i-selakh",
+    "checked": "2026-12-31"
+   },
+   {
+    "title": "С. Синюков. О зимних забавах астраханской детворы",
+    "url": "https://ast-news.ru/node/sergey-sinyukov-o-zimnikh-zabavakh-astrakhanskoy-detvory-proshlogo/",
+    "checked": "2026-12-31"
+   }
+  ],
+  "trust": "proven",
+  "site": "present"
+ },
+ {
+  "id": "games-chuni-muni",
+  "title": "Состязания «Чуни-муни»",
+  "place": {
+   "precision": "city"
+  },
+  "from": null,
+  "to": null,
+  "when": "с 1996, 1997 или 1998 года",
+  "change": "Городские гонки на чунках по льду. Источники расходятся в годе первых состязаний.",
+  "sources": [
+   {
+    "title": "«Пункт-А» о 1997 годе",
+    "url": "https://punkt-a.info/news/glavnoe/tridtsat-let-spustya-astrakhanskie-ocherki-noveyshey-istorii-rossii-god-1997",
+    "checked": "2026-12-31"
+   },
+   {
+    "title": "Запись состязаний 1996 года",
+    "url": "https://tersky.livejournal.com/1105024.html",
+    "checked": "2026-12-31"
+   },
+   {
+    "title": "Состязания на Лебедином озере с 1998 года",
+    "url": "https://opeka-astrakhan.livejournal.com/544179.html",
+    "checked": "2026-12-31"
+   }
+  ],
+  "trust": "disputed",
+  "site": "new",
+  "note": "Источники называют началом 1996, 1997 и 1998 годы."
+ },
+ {
+  "id": "games-skates-lake",
+  "title": "Каток на Лебедином озере",
+  "place": {
+   "address": "Лебединое озеро",
+   "precision": "house"
+  },
+  "from": null,
+  "to": null,
+  "when": "1950–60-е годы и позже",
+  "change": "Зимой на озере катались толпы, по выходным приходили семьями. Коньки хоккейные и беговые, у малышей двухполозные «бегунки» на валенках. Годы и «снегурки», «дутики», «канадки» названы в комментарии читателя.",
+  "sources": [
+   {
+    "title": "Астраханцы катаются на Лебедином озере",
+    "url": "https://ast-news.ru/node/astrakhantsy-katayutsya-na-lebedinom-ozere-nevziraya-na-zapret/",
+    "checked": "2026-12-31"
+   }
+  ],
+  "trust": "single",
+  "site": "present"
  }
 ]

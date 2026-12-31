@@ -655,7 +655,7 @@ if(part(4)){
  // Squares, lake and embankment of the present city.
  {
   const {grounds,groundsAt,hillAt,quayLine,lakeShore}=load('grounds'),ids=y=>groundsAt(y).map(g=>g.id)
-  assert.deepEqual([ids(1957),ids(1958),ids(1985),ids(2006)],[['stadium55'],['lake58','stadium55','lenin'],['lake58','lenin'],['lake58','lenin']])
+  assert.deepEqual([ids(1957),ids(1958),ids(1985),ids(2006)],[['stadium55'],['lake58','swans58','stadium55','lenin'],['lake58','swans58','lenin'],['lake58','swans58','lenin']])
   assert(ids(2007).includes('peter')&&!ids(2008).includes('quay0')&&ids(2009).includes('quay0')&&!ids(2010).includes('opera')&&ids(2011).includes('opera'))
   for(const g of grounds)for(const y of [g.from,g.to?g.to-1:2026]){
    const m=g.make(y),n=m.p.length/9
@@ -2184,6 +2184,27 @@ if(part(3)){
  const neat=run('ride',g=>{const n=ahead(g);if(n&&n[1]<.26)g.lean(n[0])});assert.deepEqual(neat.slice(0,2),[24,24])
  let beats=0;const wild=run('ride',g=>{if(++beats%50===0)g.lean(beats%100?1:-1)});assert(wild[0]<18,'random taps take '+wild[0])
  assert.equal(run('ride',()=>{})[0],0)
+ // Chunki: steering around what is on the ice wins, a rider who does not push still sees the end.
+ const racer=every=>{let t=0,side=1;return g=>{
+  const {me,blocks,clock}=g.look();if(clock<t)return
+  const b=blocks.find(b=>b.s>me.s-.5&&b.s<me.s+9),to=b?b.x+(b.x>0?-1:1)*(b.r+.9):0,off=to-me.x-me.vx*.5
+  side=off>.4?-1:off<-.4?1:-side;g.push(side);t=clock+every
+ }}
+ const race=run('chunki',racer(.24));assert(race[2]==='Первое место'&&race[3]>150&&race[3]<400,'chunki '+race)
+ assert.deepEqual(run('chunki',()=>{}).slice(2),['Четвёртое место',0])
+ // Skates: twelve friends can be gathered in a minute, and nobody comes by himself.
+ const chain=run('skates',g=>{
+  const {me,loose,crowd}=g.look(),far=o=>Math.hypot(o.x-me.x,o.z-me.z),f=loose.filter(f=>!f.shy).sort((a,b)=>far(a)-far(b))[0],c=crowd.find(c=>far(c)<2.6)
+  if(c)g.go(me.x*4-c.x*3,me.z*4-c.z*3);else if(f)g.go(f.x,f.z)
+ });assert(chain[0]>=9&&chain[1]===12,'skates '+chain)
+ // The ice of a winter story lies on real water around the spot of the story.
+ {
+  const {winters}=load('winter'),{watersAt}=load('fortifications'),{inside}=load('pickLot')
+  for(const [id,{at}] of Object.entries(winters)){
+   const s=stories.find(s=>s.id===id);assert.deepEqual([s.x,s.z],at)
+   assert.equal(watersAt(s.y,D).filter(w=>inside(w.rings[0],...at)).length,1,id+' is not on the water')
+  }
+ }
  globalThis.matchMedia=media
  // The window of a game: loading may fail or be left, and only one game is open.
  const {gameRoom}=load('games')

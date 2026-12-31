@@ -4,6 +4,8 @@
 export const games={
  falcon:{story:'falconry',button:'Начать охоту'},
  ride:{story:'coins',button:'Начать скачку'},
+ chunki:{story:'chunki',button:'Начать гонку'},
+ skates:{story:'skates',button:'Выйти на лёд'},
  alchiki:{story:'alchiki',button:'Сыграть в альчики'},
  boy:{story:'arcade',button:'Сыграть в «Морской бой»'}
 }
