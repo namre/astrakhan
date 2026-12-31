@@ -6,12 +6,12 @@ import {isOpen,temples} from './dated'
 // An index is meaningful only against the pinned OSM dataset. check.mjs checks its fingerprint.
 import A from './atlas.json'
 import {lanes,oldLots} from './fortifications'
-import {planYear,planRoads,planLots,churchLots} from './whitetown'
+import {planYear,planRoads,planLots,churchLots,between,after1960,inTown,onSide,notOld} from './whitetown'
 import {oldTownLots} from './oldTown'
 import {kriushaAt,paved,absent} from './kriusha'
 import {outskirtRoads,outskirtHouses,spaced} from './outskirts'
 import {roads42,houses42,planned42} from './city1942'
-import {satelliteYear,free,placeOpen,yieldTo,occupied} from './satellite'
+import {satelliteYear,free,placeOpen,yieldTo,occupied,firstBuilt} from './satellite'
 import {lostLots} from './leisure'
 import {goneLots} from './gone'
 import {groundOf} from './monuments20'
@@ -201,8 +201,9 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   if(year>=1893&&(site.key===-200735||site.key===-200736))continue
   out.push(site)
  }
- // The assumed houses of the old plans know nothing of the protected ones and of the churches.
- out=yieldTo(out,out.filter(b=>b.kind==='heritage'||b.kind==='temple'))
+ // The assumed houses of the old plans know nothing of the protected ones and of the churches,
+ // nor of the houses of the White Town that a correction dates.
+ out=yieldTo(out,out.filter(b=>b.kind==='heritage'||b.kind==='temple'||b.kind==='building'&&fixedIn(b,year,D)))
  nikLots(out,year,D)
  // A corrected house is not there before its year. On the old plans an earlier one is.
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
@@ -214,16 +215,26 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  if(year>=1975||postwar(year))out=withYears(out,year,D)
  // planLots has already put the lost churches in.
  if(!planned){const shrines=churchLots(year);out=[...yieldTo(out,shrines),...shrines]}
+ if(between(year)){
+  const {real,sites}=townAfter1960(year,D,new Set(out.map(b=>b.key)))
+  out=[...yieldTo(out,real),...real]
+  // The rows of a year are laid once, the search takes most of the time.
+  if(!town.rows[year])town.rows[year]=after1960(out,year,sites,[...groundOf(year),...lost],roads)
+  out.push(...town.rows[year])
+ }
  if(year<1925)out=[...out,...spaced(yieldTo(oldTownLots(year,D,roads),out),out)]
  out=yieldTo(out,groundOf(year))
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
+// A correction with an exact year. The one dated 'before 1884', contour 740, still overlaps
+// two assumed houses outside 1961-1984, as it did before.
+const fixedIn=(b,year,D)=>{const y=yearOf(b.key,D);return y.by==='correction'&&(between(year)||y.state==='known')&&stageAt(b.key,year,D)==='standing'&&inTown(b.a)}
 // The evidence that counts for every year on the scale, see register.js.
 const always=new Set(['project','correction','monument','osm'])
 // From 1975 on. Our own years, period photographs and plans come first, then the
 // years of how-old-is-this.house, then in 1985-2010 the satellite class of the place.
 let later,laterIn
-function withYears(out,year,D){
+function laterList(D){
  if(laterIn!==D){
   laterIn=D;later=[]
   for(let i=0;i<D.b.length;i++){
@@ -233,6 +244,27 @@ function withYears(out,year,D){
    else if(by==='satellite'&&!sitedFrom.has(i)&&placeOpen(i,2010))later.push([0,b('place')])
   }
  }
+ return later
+}
+// The White Town in 1961-1984: the dated houses, before 1975 as well, and the outlines without
+// a year that are plausibly old: up to three storeys, from 100 m², on a side closed in 1925 and 1942,
+// built up when the satellite series starts. That they are old is an assumption, so is their
+// place in 1975. W.late.notOld lists the exceptions. `sites` are the buildings still to come.
+let town,townIn
+const areaOf=a=>{let s=0;for(let i=0;i<a.length;i+=2){const j=(i+2)%a.length;s+=a[i]*a[j+1]-a[j]*a[i+1]}return Math.abs(s)/2}
+function townAfter1960(year,D,there){
+ if(townIn!==D){
+  townIn=D;town={old:[],sites:[],rows:{}}
+  for(const [from,b] of laterList(D))if(inTown(b.a)&&(from||b.h<=11&&areaOf(b.a)>=100&&firstBuilt(b.key)===1985&&onSide(b.a)&&!notOld.has(b.key)))town.old.push([from,b])
+  D.b.forEach((_,i)=>{const {state,value}=yearOf(i,D);if(state==='known'&&value>1961&&!skip.has(i)&&inTown(footprint(D,i)))town.sites.push([value,footprint(D,i)])})
+ }
+ return {
+  real:town.old.filter(([from,b])=>!there.has(b.key)&&from<=year&&free(b.key,year)&&stageAt(b.key,year,D)!=='demolished').map(([,b])=>b),
+  sites:town.sites.filter(([from])=>from>year).map(([,a])=>a)
+ }
+}
+function withYears(out,year,D){
+ laterList(D)
  const kept=[],taken=new Set()
  for(const b of out){
   const y=b.key>=0&&!onPhoto(b.key)&&yearOf(b.key,D),from=y&&y.by==='dataset'&&y.value
