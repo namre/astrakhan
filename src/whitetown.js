@@ -32,13 +32,16 @@ const noise=n=>{const s=sin(n*12.9898+4.1)*43758.5453;return s-Math.floor(s)}
 // which has the same blocks. By 1896 only one block had changed, so 1884 serves up to 1899. 1914 is a conditional limit.
 // 1942: a side is filled when it was closed in 1925 and the German plan hatches its block.
 // It serves as long as city1942.js lays that plan under the city.
+// 1975: no sheet of the centre is known for 1961-1984. The sides are those of 1942, but only
+// evidence fills them, see after1960(). From 1985 the satellite class decides.
 const LATE=1871
 const pick=(states,y)=>states.find(([from,before])=>y>=from&&y<before)?.[2]||0
 export const states={
- white:[[1777,1793,1777],[1793,1801,1798],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844],[1871,1900,1884],[1900,1914,1901],[1914,1926,1925],[1926,1961,1942]],
+ white:[[1777,1793,1777],[1793,1801,1798],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844],[1871,1900,1884],[1900,1914,1901],[1914,1926,1925],[1926,1961,1942],[1961,1985,1975]],
  suburbs:[[1777,1801,1793],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844]]
 }
 export const planYear=(y,id='white')=>pick(states[id],y)
+export const between=y=>planYear(y)===1975
 // Rows of a table as they were in that state: `in1844` replaces what had changed.
 const rowsIn=(rows,state)=>rows.filter(b=>b.years.includes(state)).map(b=>({...b,...b['in'+state]}))
 const massesIn=(state,year)=>masses.filter(m=>m.years.includes(state)&&!(year>=m.to))
@@ -230,7 +233,8 @@ function enters(q,l,r,b,t){
  return inside((l+r)/2,(b+t)/2,q)
 }
 const grounds=state=>rowsIn(W.late.open,state).map(o=>o.a)
-function filling(state,known,shrines,kept){
+// With `only` a house needs one of those outlines on its stretch of the side.
+function filling(state,known,shrines,kept,only){
  const blocks=rowsIn(W.late.blocks,state),town=boxOf(blocks.flatMap(b=>b.a)),out=[]
  // An assumed house that will give way to a later one does not count as standing.
  const close=list=>list.filter(b=>!apart(boxOf(b.a),town)),here=new Set(known.map(b=>b.key)),later=close(kept).filter(b=>!here.has(b.key))
@@ -251,6 +255,10 @@ function filling(state,known,shrines,kept){
    const met=(s,deep)=>row.some(r=>r.from<=s+1&&r.to>=s&&r.near<=deep&&enters(r.q,s,s+1,.2,deep))
    // The depth that is free at each metre. A shallow house fits wherever a deeper one does.
    const room=Array.from({length:Math.floor(L)},(_,s)=>!met(s,11)?11:met(s,6.4)?0:met(s,8)?6.4:8)
+   if(only){
+    const there=only.map(reach).filter(r=>r.from<=L&&r.to>=0&&r.near<=14&&r.far>=-8)
+    room.forEach((_,s)=>{if(!there.some(r=>r.from<=s+1&&r.to>=s&&enters(r.q,s,s+1,-8,14)))room[s]=0})
+   }
    let key=FILL-(n*12+i)*20
    // Where a shed of the yard stands close behind, the house is shallower.
    for(const deep of [11,8,6.4]){
@@ -305,7 +313,7 @@ export function planLots(known,year,kept=()=>[]){
  if(!fitted.has(year)){
   const plans=ruled(year),shrines=churchLots(year),old=planYear(year)===1942?ruins(year):[]
   const gone=new Set(known.filter(b=>generic(b)&&(plans.some(r=>pairs(b.a).some(v=>r.area.zone.has(...v)))||shrines.some(s=>clash(b.a,s.a))||b.key<0&&old.some(s=>clash(b.a,s.a)))).map(b=>b.key))
-  const state=planYear(year),late=state>LATE
+  const state=planYear(year),late=state>LATE&&!between(year)
   if(late){
    // Assumed houses leave the squares and gardens of the sheet.
    const open=grounds(state).map(pairs)
@@ -320,6 +328,25 @@ export function planLots(known,year,kept=()=>[]){
  }
  const {gone,added}=fitted.get(year)
  return added.length?[...known.filter(b=>!gone.has(b.key)),...added]:known
+}
+
+// ---- 1961-1984
+// The register dates houses, photographs show some, and today's outlines without a year may
+// be old, layers.js picks both. `out` has them already. An assumed row
+// goes on only where evidence holds the ground: a later building with a year of its own still
+// to come (`sites`), or a photograph of the old houses (W.late.until). Ground that is open today stays empty.
+let sides
+const sidesOf=()=>sides??=rowsIn(W.late.blocks,1942).map(b=>({p:pairs(b.a),e:boxOf(b.a),front:b.front}))
+export const inTown=a=>{const m=middle(a);return sidesOf().some(({p})=>inside(...m,p))}
+// Does an outline stand on a side that was closed in 1925 and in 1942?
+export const onSide=a=>sidesOf().some(({p,e,front})=>!apart(boxOf(a),[e[0]-8,e[1]-8,e[2]+8,e[3]+8])&&front.some(i=>pairs(a).some(v=>lineDistance(...v,[p[i],p[(i+1)%p.length]])<8)))
+export const notOld=new Map(W.late.notOld)
+export function after1960(out,year,sites,kept,roads){
+ const held=[...sites,...W.late.until.filter(u=>year<u.to).map(u=>u.a)]
+ // The street net of 1975 is a newer one than that of the plan.
+ const lines=roads.map(r=>[r[0]*.5+.5,pairs(r[2]),boxOf(r[2])])
+ const clear=b=>{const q=pairs(b.a),e=boxOf(b.a);return !lines.some(([half,p,f])=>!apart(f,[e[0]-half,e[1]-half,e[2]+half,e[3]+half])&&q.some((v,i)=>[0,.25,.5,.75].some(t=>{const w=q[(i+1)%q.length];return lineDistance(v[0]+(w[0]-v[0])*t,v[1]+(w[1]-v[1])*t,p)<half})))}
+ return filling(1942,out,[...churchLots(year),...ruins(year)],kept,held).filter(clear)
 }
 
 // ---- Streets

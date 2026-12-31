@@ -82,7 +82,15 @@
    {"id":"o13","name":"Volodarskogo street west of Oblupinskaya square","a":[637,165,662,167,662,210,637,208],"years":[1942],"seen":"street and an open yard on the sheet of 1942"},
    {"id":"o28l","name":"lane through block l28","a":[1173,220.4,1199,221.4,1204,230.5,1216,233.6,1328,242.5,1328,249.5,1214.5,240.5,1200,237.4,1195,228.4,1173,227.6],"years":[1942],"seen":"not on the sheet of 1942: a street of city1942.json on a line of today that runs along the edge of the open square, the houses keep clear of it"},
    {"id":"o28","name":"square north-east of block l28","a":[1237,150,1300,161,1330,190,1322,226,1252,212.5,1251.5,187.5,1237,186.5],"years":[1942],"seen":"open on the sheet of 1942"}
-  ]},
+  ],
+  "aboutAfter1960":"1961-1984, on the sides of 1942. until: the old houses of this stretch are seen on a photograph, so the assumed row stands before the year to. notOld: outlines without a year that the rule for old houses must not take",
+  "until":[
+   {"id":"l06","a":[612,-102,680,-104,677,-62,664,-62,664,-85,612,-84],"to":1972,"source":"https://pastvu.com/p/1147073","seen":"Khalturina street in 1971, the caption says that the houses give way to a new building. The yard has a tower crane, the block behind is dated 1973. How far along the street they went is a guess"},
+   {"id":"l09","a":[234,51,384,67,382,82,232,66],"to":1967,"source":"https://pastvu.com/p/1100810","seen":"two-storey houses with gable roofs along Sovetskaya in 1965, the same as in 1949 on https://pastvu.com/p/467219. Next to them the present house is dated 1967, in May 1981 a taller one stands here, https://pastvu.com/p/204921. The year between is conditional"},
+   {"id":"l01","a":[260,-169,286,-179,291,-164,280,-146,261,-142],"to":1985,"source":"https://pastvu.com/p/2628281","seen":"a two-storey house on the corner of the square in 1970, 1972-1975 and 1979, https://pastvu.com/p/2415700. Gone today, the year is unknown"}
+  ],
+  "notOld":[[3246,"one solid shopping centre of 1700 m², not the shape of an old house"],[1811,"garages in the register"],[3663,"a car service in the register"],[15405,"a fence by its name in the register"]]
+ },
  "court1777":{"name":"Indian and Armenian court, walled enclosure (legend f)","a":[613.7,-105.6,680.3,-77.3,670.7,65.7,631.0,66.5,606.3,-10.2],"gates":[[1,0.3],[4,0.45]]},
  "early":[
   {"id":"b01","seen":"row north of the churchyard","a":[[279.3,-152.9,306.4,-153.1,306.3,-144.3,279.2,-143.1],[322.5,-153.2,345.6,-153.4,345.5,-143.6,322.4,-143.4],[349.6,-153.4,368.7,-153.4,368.6,-143.6,349.5,-143.6]]},
