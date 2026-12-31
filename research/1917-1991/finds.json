@@ -6935,7 +6935,7 @@
    }
   ],
   "trust": "single",
-  "site": "new"
+  "site": "present"
  },
  {
   "id": "1917-1991-naberezhnaya-beton",
@@ -7710,7 +7710,7 @@
    }
   ],
   "trust": "single",
-  "site": "new"
+  "site": "present"
  },
  {
   "id": "1917-1991-moskovskaya-pozhar-1918",
@@ -11253,7 +11253,7 @@
    }
   ],
   "trust": "single",
-  "site": "new",
+  "site": "present",
   "note": "Дома набережной по реестру с 1964 года."
  },
  {

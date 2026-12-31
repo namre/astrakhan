@@ -146,7 +146,14 @@ export const shapes={
    for(let i=0;i<8;i++){const a=i*PI/4,g=a=>f(5.75+.36*sin(a),.36*cos(a));limb(s,g(a),g(a+PI/4),.07,.07,black)}
    for(const e of [-1,1]){limb(s,f(.3,0),f(.75,e*1.1),.24,.2,black);limb(s,f(.75,e*1.1),f(1.7,e*1.6),.2,.08,black)}
   }
-  s.box(.75,0,2.7,.14,2.5,2.3,0xe6e0d0);s.pane(.83,0,3.3,0,1.1,1.1,'o',0,gold)
+  // A shield on both sides, with a star, two branches and four lines of text.
+  for(const e of [-1,1]){
+   const f=(v,y,o=0)=>[e*(.8+o),y,v],k=0xe6e0d0
+   s.quad(f(-1.25,3.2),f(1.25,3.2),f(1.25,5.2),f(-1.25,5.2),k);s.quad(f(-1.25,3.2),f(-.95,2.85),f(.95,2.85),f(1.25,3.2),k);s.tri(f(-.45,2.85),f(.45,2.85),f(0,2.5),k)
+   s.tri(f(-.2,4.88,.03),f(.2,4.88,.03),f(0,4.55,.03),gold);s.tri(f(-.2,4.65,.03),f(.2,4.65,.03),f(0,5,.03),gold)
+   for(const [y,w] of [[4.25,.5],[3.95,.6],[3.65,.6],[3.35,.35]])s.quad(f(-w,y,.03),f(w,y,.03),f(w,y+.13,.03),f(-w,y+.13,.03),gold)
+   for(const b of [-1,1])for(let i=0;i<6;i++){const t=-.9+i*.32,v=b*(1.05-.12*Math.abs(i-3)+.1*(i>3)),y=3.95+Math.sin(t)*.95;s.tri(f(v,y,.03),f(v-b*.22,y+.12,.03),f(v,y+.24,.03),gold)}
+  }
  },
  // Fuselage 30.6 m, span 25.5 m, as the type is. It rests on brick piers.
  tu124(s){
