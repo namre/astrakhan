@@ -14,6 +14,12 @@ export function loft(rings,color){
  faces.push({at:[...Array(n).keys()].reverse(),color},{at:[...Array(n).keys()].map(i=>(rings.length-1)*n+i),color})
  return {v,faces}
 }
+// A four-sided limb from a to b.
+export function limb(a,b,r,s,color){
+ const n=unit(sub(b,a)),u=unit(cross(Math.abs(n[1])>.9?[0,0,1]:[0,1,0],n)),w=cross(n,u)
+ const ring=(p,q)=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([i,j])=>p.map((v,k)=>v+(u[k]*i+w[k]*j)*q))
+ return loft([ring(a,r),ring(b,s)],color)
+}
 const ring=(n,r,y,flat=1)=>Array.from({length:n},(_,i)=>{const a=-i/n*Math.PI*2;return [Math.cos(a)*r,y,Math.sin(a)*r*flat]})
 // A turned body: pairs of [radius, height] from the bottom up.
 export const lathe=(profile,color,n=8,flat=1)=>loft(profile.map(([r,y])=>ring(n,Math.max(r,.001),y,flat)),color)

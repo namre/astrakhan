@@ -3,17 +3,11 @@
 // or right half of the screen bends the rider down to that side. The count, the pace and
 // the clothes are ours. The rider: up -> down (a tap) -> up (the bend is over).
 import {openGame} from './shell'
-import {add,box,cross,join,lathe,loft,sub,unit} from './stage'
+import {add,box,join,lathe,limb,loft,unit} from './stage'
 const THINGS=24,GAP=13.5,FIRST=30,BEND=.62,SIDE=1.2
 // How far down the hand is, 0…1, t seconds after the tap. It reaches the ground for a third of a second.
 export const depth=t=>t<0||t>BEND?0:t<.18?Math.sin(t/.18*Math.PI/2):t<.42?1:Math.cos((t-.42)/(BEND-.42)*Math.PI/2)
 const reach=t=>depth(t)>.72
-// A four-sided limb from a to b.
-function limb(a,b,r,s,color){
- const n=unit(sub(b,a)),u=unit(cross(Math.abs(n[1])>.9?[0,0,1]:[0,1,0],n)),w=cross(n,u)
- const ring=(p,q)=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([i,j])=>p.map((v,k)=>v+(u[k]*i+w[k]*j)*q))
- return loft([ring(a,r),ring(b,s)],color)
-}
 const coat=0x2f4a6b,trim=0xd9a83c,skin=0xc99368,fur=0x2b2522,bay=0x8a4f2c,dark=0x35231b
 const tent=(color,edge)=>join(loft([[[-2.1,0,1.7],[2.1,0,1.7],[2.1,0,-1.7],[-2.1,0,-1.7]],[[-.06,2.7,1.7],[.06,2.7,1.7],[.06,2.7,-1.7],[-.06,2.7,-1.7]]],color),box(.1,3,.1,edge,[0,0,1.75]),loft([[[-.55,0,1.74],[.55,0,1.74],[.55,0,1.71],[-.55,0,1.71]],[[-.03,1.9,1.74],[.03,1.9,1.74],[.03,1.9,1.71],[-.03,1.9,1.71]]],0x5b4636))
 const tents=[tent(0xf2ead8,0x7a5a3a),tent(0xe5d4b0,0x7a5a3a),tent(0xd9dfe0,0x7a5a3a)]

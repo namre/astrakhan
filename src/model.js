@@ -15,6 +15,7 @@ import {frontViews,details,lineSide} from './stops'
 import {core,belt,defensesAt,stores,nikAngle,watersAt,lineDistance,waterAt} from './fortifications'
 import {Kit} from './figures'
 import {neighbourhoods,settle} from './tiles'
+import {winters,ICE} from './winter'
 import {buildTown} from './whitetown'
 import {buildOldTown} from './oldTown'
 import {quay} from './architecture'
@@ -39,7 +40,7 @@ import {yards,channelPath,buildingsAt,roadsAt,canalAt,surfaceColours,CATHEDRAL} 
 import {streets} from './streets'
 import {soft,softly} from './haze'
 import {sharpness} from './sharpness'
-import {pickCity} from './pickLot'
+import {pickCity,inside as within} from './pickLot'
 import * as T from "three"
 import earcut from 'earcut'
 const PI=Math.PI, sin=Math.sin,cos=Math.cos,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rand()*a.length)]
@@ -929,7 +930,7 @@ export function buildScene(canvas,D){
  function setYear(year,route=null){
   if(year===era&&variant===(route?.id||''))return
   variant=route?.id||''
-  era=year;seed=248134
+  era=year;seed=248134;frost()
   city.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());city.clear();grid=[];extras=[]
   const add=parts=>{for(const item of parts)city.add(item)}
   const put=(batch,m,cast=false)=>{const item=batch.mesh(m);if(item){item.castShadow=cast;city.add(item)}return item}
@@ -1158,6 +1159,23 @@ export function buildScene(canvas,D){
   M=new Batch()
   rend.shadowMap.needsUpdate=true
  }
+ // Ice and people on it belong to a winter story and stay after its card is closed, until another
+ // story or year. The rest of the city keeps its summer.
+ let frozen,ice=null
+ function frost(id){
+  if(!winters[id])id=undefined
+  if(id===frozen)return
+  frozen=id
+  if(ice){ice.traverse(m=>m.isInstancedMesh?m.dispose():m.geometry?.dispose());ice.removeFromParent();ice=null}
+  if(id){
+   const {at:[x,z],people}=winters[id],sheet=new Batch()
+   ice=new T.Group();scene.add(ice)
+   for(const {rings} of watersAt(era,D))if(within(rings[0],x,z))flat(sheet,rings,ICE,0xbfdcea)
+   const m=sheet.mesh();if(m){m.castShadow=false;ice.add(m)}
+   const k=new Kit(ice,true);k.push(x,ICE,z);people(k);k.pop();k.end()
+  }
+  rend.shadowMap.needsUpdate=true;life.invalidate()
+ }
  function putTile(b,ends){let m=b.mesh(facade,ends); if(m)city.add(m);return m}
  let lastX=0,lastZ=0,streetLight=false,cinemaLight=false
  // What the walker stands on, see floorAt(). Any other view, a new year or a move
@@ -1198,7 +1216,7 @@ export function buildScene(canvas,D){
     for(let i=0;i<t.arr.length;i++){house(b,...t.arr[i]);t.ends[i]=b.n}
     t.m=putTile(b,t.ends)
    }
-   if(t.m){t.m.visible=vis;t.m.castShadow=ds<890}}
+   if(t.m){t.m.visible=vis&&!(ice&&t.id==='swans58');t.m.castShadow=ds<890}}
   // Raking light from the northwest for the folded glazing and cornices.
   const atCinema=!map&&era>=1909&&d<125&&Math.hypot(x-710,z+32)<85
   if(atCinema!==cinemaLight){cinemaLight=atCinema;mapMode=null}
@@ -1238,5 +1256,5 @@ export function buildScene(canvas,D){
  // but the drawn copies, the shadow map and the kept view, are blank until redrawn.
  canvas.addEventListener('webglcontextlost',()=>{if(!document.hidden)sharp.bar()})
  canvas.addEventListener('webglcontextrestored',()=>{life.release();rend.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'))})
- return {setYear,light,render,resize,pos,pickLot,rend,sharp,release:life.release,restart:life.restart,invalidate:life.invalidate}
+ return {setYear,frost,light,render,resize,pos,pickLot,rend,sharp,release:life.release,restart:life.restart,invalidate:life.invalidate}
 }

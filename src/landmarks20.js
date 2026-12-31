@@ -272,7 +272,13 @@ export function earlyStadium(){
 // on those of 1961 and 1966, and none on the views of 1975 and 1976.
 export const lakePictures=['362697','2027612','1543909','2322411','681402','542058'].map(n=>pastvu+n)
 // Shore and centre of the lake, a lamp and a swan come from grounds.js.
-export function oldLake(year,lakeShore,[ox,oz],lamp,swan){
+// Apart from the lake: there are no swans on the ice.
+export function lakeSwans([ox,oz],swan){
+ const s=new Solid(ox,oz)
+ for(const p of [[6,3,.4],[8.5,5.2,.9],[-9,8,2.6],[14,-9,4],[-22,17,1.2],[31,-26,5.4],[12,-4,3.7]])swan(s,...p)
+ return s
+}
+export function oldLake(year,lakeShore,[ox,oz],lamp){
  const s=new Solid(ox,oz),n=lakeShore.length,wall=year>=1975,turf=0x7f9a4a
  const out=lakeShore.map((_,i)=>{const [a,b]=lakeShore[(i+n-1)%n],[c,d]=lakeShore[(i+1)%n],l=hypot(c-a,d-b);return [(b-d)/l,(c-a)/l]})
  const P=(i,k,h)=>[lakeShore[i][0]-ox+out[i][0]*k,h,lakeShore[i][1]-oz+out[i][1]*k]
@@ -288,7 +294,6 @@ export function oldLake(year,lakeShore,[ox,oz],lamp,swan){
    s.quad(f(-1.6,.45,0),f(1.6,.45,0),f(1.6,.45,.5),f(-1.6,.45,.5),0xa9cbd2);s.quad(f(-1.6,.5,.5),f(1.6,.5,.5),f(1.6,1,.65),f(-1.6,1,.65),0xa9cbd2)
   }
  }
- for(const p of [[6,3,.4],[8.5,5.2,.9],[-9,8,2.6],[14,-9,4],[-22,17,1.2],[31,-26,5.4],[12,-4,3.7]])swan(s,...p)
  if(year>=1980){
   // Blue boards, white shutters, a pale green roof, on a raft with a ledge for the birds.
   s.box(-14,12,.02,6.4,3.6,.18,wood);s.box(-14.6,12,.2,2.6,1.9,1.5,0x3f6fb0);s.roof(-14.6,12,3.1,2.5,1.7,1,0xb9d3bd,0,0,0x3f6fb0)

@@ -40,11 +40,15 @@ export function openGame(play,{id,title,year,hint,about,icon,onclose}){
   count(text){if(q('.count').textContent!==text)q('.count').textContent=text},
   tip(text){tip.textContent=text||'';tip.hidden=!text},
   buzz(ms){if(!calm)try{navigator.vibrate?.(ms)}catch{}},
-  finish(points,of,line){
+  // A race is measured in tenths of a second, and there the smaller result is the better one.
+  finish(points,of,line,time=0){
    if(!go('over'))return
-   const was=best.get(id);if(points>was)best.set(id,points)
+   const was=best.get(id),now=time||points,top=time?Math.min(was||now,now):Math.max(was,now)
+   if((time||of)&&top!==was)best.set(id,top)
    q('h2').textContent=line
-   q('.score').textContent=points+' из '+of+(was?' · Лучший результат: '+Math.max(was,points):'')
+   const sec=t=>(t/10).toFixed(1)
+   q('.score').textContent=time?'Время: '+sec(time)+' с'+(was?' · Лучшее: '+sec(top)+' с':''):of?points+' из '+of+(was?' · Лучший результат: '+top:''):''
+   q('.score').hidden=!q('.score').textContent
    ui.tip('');end.hidden=false;q('[data-again]').focus({preventScroll:true})
   }
  }
@@ -53,7 +57,8 @@ export function openGame(play,{id,title,year,hint,about,icon,onclose}){
  game=play(ui)
  const watch=new ResizeObserver(fit),hidden=()=>go(document.hidden?'paused':'playing')
  const spot=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
- canvas.onpointerdown=e=>{if(finger!==null||state!=='playing')return;finger=e.pointerId;canvas.setPointerCapture(finger);game.down(...spot(e))}
+ // Two thumbs may tap in turn, the second before the first is up.
+ canvas.onpointerdown=e=>{if(game.taps&&state==='playing'){game.down(...spot(e));return}if(finger!==null||state!=='playing')return;finger=e.pointerId;canvas.setPointerCapture(finger);game.down(...spot(e))}
  canvas.onpointermove=e=>{if(e.pointerId===finger)game.move(...spot(e))}
  canvas.onpointerup=e=>{if(e.pointerId!==finger)return;finger=null;game.up(...spot(e))}
  canvas.onpointercancel=e=>{if(e.pointerId!==finger)return;finger=null;game.cancel()}

@@ -2,7 +2,7 @@
 // house. Plan from OpenStreetMap (ODbL): stairs, fountains and the paths that frame
 // the ponds. Heights, slopes, colours and every tree are by eye from photographs.
 import {Solid,operaFrame,sizes} from './temples'
-import {stadium,earlyStadium,oldLake} from './landmarks20'
+import {stadium,earlyStadium,oldLake,lakeSwans} from './landmarks20'
 const {PI,sin,cos,max,hypot}=Math
 const grass=0x8ea850,paving=0xcdbfa6,stone=0xb9a88c,water=0x4f9fae,foam=0xe9f3f2,rim=0xe3dccb,willow=0x9db455,iron=0x2c3235
 // The mound is a flat top with a slope to each side, in the frame of the house:
@@ -217,7 +217,8 @@ export const grounds=[
  {id:'petrovsky',from:2009,x:-273.5,z:-280,make:()=>fountain(-273.5,-280,11.4,true)},
  {id:'waltz',from:2009,x:164,z:-664,make:()=>fountain(164,-664,5)},
  {id:'lake',from:2007,x:lakeHouse[0],z:lakeHouse[1],make:lake},
- {id:'lake58',from:1958,to:2007,x:lakeHouse[0],z:lakeHouse[1],make:year=>oldLake(year,lakeShore,lakeHouse,lamp,swan)},
+ {id:'lake58',from:1958,to:2007,x:lakeHouse[0],z:lakeHouse[1],make:year=>oldLake(year,lakeShore,lakeHouse,lamp)},
+ {id:'swans58',from:1958,to:2007,x:lakeHouse[0],z:lakeHouse[1],make:()=>lakeSwans(lakeHouse,swan)},
  {id:'stadium55',from:stadium.from,to:stadium.to,x:stadium.x,z:stadium.z,reach:320,make:earlyStadium},
  {id:'lenin',from:1958,x:-64.2,z:250.5,make:lenin},
  {id:'corners',from:2008,x:-59.5,z:279,make:corners},
