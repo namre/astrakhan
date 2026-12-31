@@ -1,7 +1,8 @@
-:root{--ink:#172e35;--gold:#ffda92;--glass:rgba(18,39,45,.8);--pad:clamp(22px,3.35vw,78px)}
+:root{--ink:#172e35;--gold:#ffda92;--glass:rgba(18,39,45,.88);--pad:clamp(22px,3.35vw,78px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden}body{font:500 14px Manrope,sans-serif;background:#c9b698;color:white;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button{padding:0;border:none;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .16s,color .16s,opacity .16s}button:focus-visible,a:focus-visible{outline:3px solid #eead47;outline-offset:3px}input{outline:none}svg{flex-shrink:0;vertical-align:middle}#city,.vignette,#points,#library,iframe{position:absolute;inset:0;width:100%;height:100%;border:none;outline:0}#city{cursor:grab;touch-action:none}#city:active{cursor:grabbing}#poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .5s}[data-city=ready] #poster,[data-city=failed] #poster{opacity:0}.vignette,#points{pointer-events:none}.vignette{background:linear-gradient(to bottom,rgba(8,29,39,.63),transparent 19%),linear-gradient(to top,rgba(5,24,31,.96),rgba(8,26,34,.76) 12%,rgba(9,24,29,.46) 23%,transparent 42%)}
-.glass{background:var(--glass);border:1px solid #fffffe33;box-shadow:0 3px 14px #081e3026;backdrop-filter:blur(15px);border-radius:100px;color:#fffcf4}
+/* No backdrop-filter over the city: on a phone it holds the frames back, see STATUS.md. */
+.glass{background:var(--glass);border:1px solid #fffffe33;box-shadow:0 3px 14px #081e3026;border-radius:100px;color:#fffcf4}
 header{position:absolute;top:27px;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none}header>*{pointer-events:auto}
 #brand{gap:12px;font:400 33px/1 Lora,serif;text-shadow:0 2px 6px #0f292e40;letter-spacing:-.7px}#brand svg{color:var(--gold)}#brand small{display:block;font:800 9px/1 Manrope;letter-spacing:3.05px;text-align:center;margin:8px 0 0 2px}
 nav{display:flex;padding:5px;position:absolute;left:50%;transform:translateX(-50%);gap:2px;white-space:nowrap}nav button,#actions button,#go button{padding:0 17px;font-size:13px;font-weight:700;letter-spacing:.1px;border-radius:60px;height:37px}
@@ -204,7 +205,7 @@ blockquote small{font:500 12px/1.45 Manrope,sans-serif;display:block;margin-top:
 .narrative{font-size:11px;color:#536969;font-weight:680;letter-spacing:.3px;margin-top:13px}
 #content .narrative+p{margin-top:5px;font:400 16px/1.53 Lora,serif}
 dialog.portrait{border:0;border-radius:21px;padding:15px 15px 21px;text-align:center;background:#faf7ed;color:var(--ink);width:min(92vw,540px);max-height:92dvh}
-.portrait::backdrop{background:#0b1c22cc;backdrop-filter:blur(5px)}
+.portrait::backdrop{background:#0b1c22e0}
 .portrait .likeness{max-width:100%;max-height:65dvh;margin:auto;border-radius:9px}
 .portrait p{max-width:400px;margin:12px auto;font:400 16px/1.5 Lora,serif}
 .portrait a{font-size:12px;font-weight:750;color:#20585c}
@@ -481,7 +482,7 @@ html:not([data-city=ready]) :is(.tools,#go,#timeline,#actions>:not(#language)){v
 #menu svg{width:18px;height:18px;color:var(--gold)}#menu hr{width:calc(100% - 28px);border:0;border-top:1px solid #fff2;margin:6px 14px}
 #menu :is(#night,#live,#home,#shareCity,#help):after{content:attr(title)}
 /* The lever stands in the band of the title, off the city, and lets it show through. */
-#steps .glass{background:#102b3355;box-shadow:none;backdrop-filter:blur(3px)}
+#steps .glass{background:#102b3366;box-shadow:none}
 #steps [data-lever]{width:96px}#steps [data-lever=move]{height:96px}#steps [data-lever=turn]{height:34px}
 #steps b{width:36px;height:36px;margin:-18px}#steps [data-lever=turn] b{width:26px;height:26px;margin:-13px}
 body:not(.panel-open) #era{padding-right:122px}
