@@ -23,7 +23,8 @@ export function sign(s,text,u,v,du,dv,y,h,k){
 const post=(s,u,v,y,Y,r,k)=>s.lathe(u,v,[[y,r*1.2],[Y-.5,r],[Y,r*1.5]],k,4,PI/4)
 
 // ---- The river station. Built in the 1930s, closed for works in 1982, which stopped half
-// way: a brick shell stood here until the fire of 2005. The front looks at the pier.
+// way: a brick shell with an inner yard. The fire of 2005 took the timber part, the shell
+// stands on a satellite picture of 21 February 2011. The front looks at the pier.
 // Place and direction follow from the views of a dozen photographs, within some 30 m.
 const port='https://astrakult.ru/nostalgiya-po-staroj-astrahani-kak-eto-bylo/'
 export const station={x:-975,z:212,a:-.6575,source:port,
@@ -82,27 +83,31 @@ function waitingHall(){
  return s
 }
 // The shell as it stood in the 1980s: brick, open frames, the lookout over the river.
+// Read off the satellite picture of 2011: 44 m along the river, 54 m deep.
+const shell=[15.3,10.5,44,54]
 function brickShell(){
- const s=new Solid(station.x,station.z,station.a),dark=0x2b2d2f,grey=0x8f8b84,patch=0xc9c1b4,l=24,w=12
+ const s=new Solid(...spot(shell),station.a),dark=0x2b2d2f,grey=0x8f8b84,patch=0xc9c1b4,l=shell[2]/2,w=shell[3]/2
+ // Four ranges round the yard, 20 by 24 m.
+ const ring=(y,h,k,top,cut=0)=>{for(const e of [-1,1]){s.box(0,e*(w+12)/2-e*cut/2,y,2*l-2*cut,w-12-cut,h,k,top);s.box(e*(l+10)/2-e*cut/2,0,y,l-10-cut,24,h,k,top)}}
  const face=(e,u,U,y,Y,k,d=0)=>s.quad([u,y,e*(w+d)],[U,y,e*(w+d)],[U,Y,e*(w+d)],[u,Y,e*(w+d)],k)
- s.box(0,-1.5,0,2*l-6,2*w-6,6.4,dark);s.box(0,0,3.6,2*l-3,2*w-2,.3,grey)
+ ring(0,6.4,dark,undefined,3);ring(3.6,.3,grey,undefined,1)
  for(let i=0;i<8;i++)for(const e of [-1,1])s.box(-l+.8+i*(2*l-1.6)/7,e*(w-.6),0,1,1,6.4,i%3?brick:patch)
- s.box(0,0,6.4,2*l,2*w,5.9,brick,grey)
+ ring(6.4,5.9,brick,grey)
  for(const [u,v,L,D] of [[0,-w+.15,2*l,.3],[0,w-.15,2*l,.3],[-l+.15,0,.3,2*w],[l-.15,0,.3,2*w]])s.box(u,v,12.3,L,D,u<0||v<0?1.1:.7,brick)
  s.box(l-9,-3,12.3,7,5,2.4,brick,grey)
  // Town front: a wall of empty frames, balconies, a strip of brick with a white patch.
  face(1,-l+1,l-.6,6.9,11,dark,.05);face(1,-l*.1,l*.7,11.3,12.8,patch,.05)
- for(let i=0;i<=14;i++)face(1,-l+1+i*3.25,-l+1.18+i*3.25,6.9,11,i%2?pane:pale,.09)
+ for(let i=0;i<=13;i++)face(1,-l+1+i*3.2,-l+1.18+i*3.2,6.9,11,i%2?pane:pale,.09)
  for(const y of [8.9,10.1])face(1,-l+1,l-.6,y,y+.14,pale,.09)
  s.box(0,w+.3,6.3,2*l,.6,.65,brick);s.box(3,w+.2,3.2,2*l-9,1,1.2,brick)
  for(const u of [-l+7,l-6])s.box(u,w+.7,9,6.4,1.4,1,brick)
  for(const u of [-6,0,9])s.box(u,w+.75,3.55,2.2,.06,.5,patch)
  // River front: glass below, ribs above, the lookout near the blank end.
  face(-1,-l+6,l-1,.4,3.5,0x46545a,-2.4)
- for(let i=0;i<10;i++)s.box(-l+7+i*4.4,-w+2.3,0,.35,.3,3.6,pale)
+ for(let i=0;i<9;i++)s.box(-l+7+i*4.4,-w+2.3,0,.35,.3,3.6,pale)
  for(const y of [7.1,9.8]){face(-1,-l+7,l-1,y,y+1.7,dark,.05);for(const e of [-1,1])s.quad([e*(l+.05),y,-w+2],[e*(l+.05),y,w-4],[e*(l+.05),y+1.7,w-4],[e*(l+.05),y+1.7,-w+2],dark)}
- for(let i=0;i<22;i++)s.box(-l+7+i*1.85,-w-.2,6.8,.35,.45,5.2,brick)
- for(const e of [-1,1])for(let i=0;i<9;i++)s.box(e*(l+.2),-w+2+i*2.2,6.8,.45,.35,5.2,brick)
+ for(let i=0;i<20;i++)s.box(-l+7+i*1.85,-w-.2,6.8,.35,.45,5.2,brick)
+ for(const e of [-1,1])for(let i=0;i<23;i++)s.box(e*(l+.2),-w+2+i*2.2,6.8,.45,.35,5.2,brick)
  const t=-l+11
  for(const o of [-2.2,2.2])s.box(t+o,-w-.6,0,.6,2,16.2,brick)
  face(-1,t-1.9,t+1.9,.4,13,dark,.35)
@@ -121,7 +126,7 @@ function brickShell(){
 const lost=[
  {key:-410011,from:1936,to:1982,box:[0,0,56,15],h:9,make:woodenStation,source:port,guess:'the year: designed in the early 1930s. The front with porticoes is seen from 1959 on, for 1942 it is assumed'},
  {key:-410012,from:1958,to:1982,box:hall,h:8,make:waitingHall,source:'https://kaspy.asu-edu.ru/storage/archive/3(52)/207-216.pdf',guess:'the hall is older than the gate; that both went in 1982'},
- {key:-410013,from:1982,to:2005,box:[0,0,48,24],h:13,make:brickShell,source:port,guess:'the state of the works in a given year, the short sides'}
+ {key:-410013,from:1982,to:2012,later:[21512],box:shell,h:13,make:brickShell,source:port,guess:'the state of the works in a given year, the last year: it stands in February 2011 and is gone from the coarse picture of July 2012'}
 ]
 const spot=([u,v])=>[station.x+u*cos(station.a)-v*sin(station.a),station.z+u*sin(station.a)+v*cos(station.a)]
 export const stationsAt=year=>lost.filter(b=>year>=b.from&&year<b.to).map(b=>{const [x,z]=spot(b.box);return {...b,x,z}})

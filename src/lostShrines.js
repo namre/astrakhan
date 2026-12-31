@@ -11,7 +11,7 @@ const gold=0xffbd3f,slim=(f,u,v,y,top)=>{const h=top-y;for(const [e,w,t] of [[0,
 const ball=(f,u,v,y,r,top,k=0xd9ab45)=>{f.lathe(u,v,y,[[0,.08],[r*.6,r],[r*1.2,r],[r*1.9,.08]],k,6);slim(f,u,v,y+r*1.8,top)}
 const each=(n,fn)=>{for(let i=0;i<n;i++)fn(i*2*PI/n,i)}
 // Kokoshnik or blind lunette: a flat half-ellipse of six triangles.
-function lunette(f,u,v,y,w,h,q,k){
+export function lunette(f,u,v,y,w,h,q,k){
  const s=sin(q),c=cos(q),P=(g,up)=>{const [X,Z]=f.p(u-s*g,v+c*g);return [X,y+up,Z]}
  for(let i=0;i<6;i++)f.g.tri(P(0,0),P(cos(i*PI/6)*w/2,sin(i*PI/6)*h),P(cos((i+1)*PI/6)*w/2,sin((i+1)*PI/6)*h),k)
 }
