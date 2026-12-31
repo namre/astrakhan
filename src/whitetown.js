@@ -25,9 +25,14 @@ const noise=n=>{const s=sin(n*12.9898+4.1)*43758.5453;return s-Math.floor(s)}
 // Suburbs: 1793 is conditional, by the survey of May 1798. The grid is older than that.
 // From 1871 the frontages of atlas.json and blocks.json take over in both, before 1777
 // oldLots() fills the White Town and nothing is known here of the suburbs.
+// 1884, 1901, 1925: in the White Town the sheet of that year only says which block sides
+// are closed and which ground is open. filling() puts houses in the gaps between the rows
+// of atlas.json, the streets are not ours. 1871 rests on the manuscript plan of 1867-1885,
+// which has the same blocks. By 1896 only one block had changed, so 1884 serves up to 1899. 1914 is a conditional limit.
+const LATE=1871
 const pick=(states,y)=>states.find(([from,before])=>y>=from&&y<before)?.[2]||0
 export const states={
- white:[[1777,1793,1777],[1793,1801,1798],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844]],
+ white:[[1777,1793,1777],[1793,1801,1798],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844],[1871,1900,1884],[1900,1914,1901],[1914,1926,1925]],
  suburbs:[[1777,1801,1793],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844]]
 }
 export const planYear=(y,id='white')=>pick(states[id],y)
@@ -197,8 +202,59 @@ const built=memo((area,state)=>{
  if(area.id==='white'&&state===1798)add(V.weigh.a,'range',V.weigh.h)
  return {out,gates,fences}
 })
-const ruled=year=>areas.map(area=>({area,state:planYear(year,area.id)})).filter(r=>r.state)
+const ruled=year=>areas.map(area=>({area,state:planYear(year,area.id)})).filter(r=>r.state&&r.state<LATE)
 export const gatesAt=year=>ruled(year).flatMap(({area,state})=>built(area,state).gates)
+
+// ---- 1871-1925: houses in the gaps of the later rows
+// The sheets show whole blocks. That a closed side was built all along is an inference,
+// the houses themselves, 11 m deep, about 22 m wide and mostly of two floors like the rows
+// of atlas.json, are illustrative. `known` always wins, and so does open ground.
+const wider=(a,by)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0],0)/p.length,z=p.reduce((s,v)=>s+v[1],0)/p.length;return p.flatMap(([u,v])=>{const k=1+by/hypot(u-x,v-z);return [x+(u-x)*k,z+(v-z)*k]})}
+const middle=a=>{const p=pairs(a);return [p.reduce((s,v)=>s+v[0],0)/p.length,p.reduce((s,v)=>s+v[1],0)/p.length]}
+// Their keys, apart from all others. They depend on the neighbours of the year.
+const FILL=areas[0].key-1000
+export const filler=key=>key<=FILL&&key>areas[1].key
+const grounds=state=>rowsIn(W.late.open,state).map(o=>o.a)
+function filling(state,known,shrines){
+ const blocks=rowsIn(W.late.blocks,state),town=boxOf(blocks.flatMap(b=>b.a)),out=[]
+ const taken=[...known.map(b=>b.a),...grounds(state),...shrines.map(b=>wider(b.a,5))].filter(a=>!apart(boxOf(a),town))
+ blocks.forEach((b,n)=>{
+  const p=pairs(b.a),own=boxOf(b.a),near=taken.filter(a=>!apart(boxOf(a),own))
+  b.front.forEach(i=>{
+   const u=p[i],v=p[(i+1)%p.length],L=hypot(v[0]-u[0],v[1]-u[1]),d=[(v[0]-u[0])/L,(v[1]-u[1])/L]
+   // The outlines run clockwise as seen on the plan, the yard lies to the right.
+   const box=(s,t,deep)=>[[s,.2],[t,.2],[t,deep],[s,deep]].flatMap(([a,c])=>[u[0]+d[0]*a-d[1]*c,u[1]+d[1]*a+d[0]*c])
+   // How far along the side and into the yard each lot reaches: only there is the test needed.
+   const reach=a=>{
+    const q=pairs(a).map(([x,z])=>[x-u[0],z-u[1]]),t=q.map(([x,z])=>x*d[0]+z*d[1]),c=q.map(([x,z])=>z*d[0]-x*d[1])
+    return {a,from:min(...t),to:max(...t),near:min(...c),far:max(...c)}
+   }
+   const row=near.map(reach).filter(r=>r.from<=L&&r.to>=0&&r.near<=11&&r.far>=0)
+   const met=(s,deep)=>row.some(r=>r.from<=s+1&&r.to>=s&&clash(box(s,s+1,deep),r.a))
+   // A metre that is taken at the shallowest depth is taken at every depth.
+   const shut=Array.from({length:Math.floor(L)},(_,s)=>met(s,6.4))
+   let key=FILL-(n*12+i)*20
+   // Where a shed of the yard stands close behind, the house is shallower.
+   for(const deep of [11,8,6.4]){
+    const runs=[];let from=null
+    for(let s=0;s<=L;s++){
+     const free=s+1<=L&&!shut[s]&&!met(s,deep)
+     if(free&&from==null)from=s
+     if(!free&&from!=null){if(s-from>=10)runs.push([from,s]);from=null}
+    }
+    for(const [s,t] of runs){
+     const count=max(1,round((t-s)/22)),w=(t-s)/count
+     for(let j=0;j<count;j++){
+      const a=box(s+j*w+.8,s+(j+1)*w-.8,deep),seed=key
+      out.push({key:key--,a,h:(noise(seed)<.2?4.1:6.2)+.5*noise(seed*3),kind:'front',style:''})
+      near.push(a);taken.push(a);row.push(reach(a))
+     }
+    }
+   }
+  })
+ })
+ return out
+}
 
 // The shared list for both maps. Generic massing gives way to the traced plan and,
 // in every year, to a church. Dated contours stay, a traced house gives way to them.
@@ -209,10 +265,17 @@ export function planLots(known,year){
  if(!fitted.has(year)){
   const plans=ruled(year),shrines=churchLots(year)
   const gone=new Set(known.filter(b=>generic(b)&&(plans.some(r=>pairs(b.a).some(v=>r.area.zone.has(...v)))||shrines.some(s=>clash(b.a,s.a)))).map(b=>b.key))
+  const state=planYear(year),late=state>LATE
+  if(late){
+   // Assumed houses leave the squares and gardens of the sheet.
+   const open=grounds(state).map(pairs)
+   for(const b of known)if(b.key<0&&generic(b)){const m=middle(b.a);if(open.some(o=>inside(...m,o)))gone.add(b.key)}
+  }
   const solid=known.filter(b=>!gone.has(b.key))
   const masses=massesIn(planYear(year),year).map((m,i)=>({key:-780000-i,a:m.a,h:m.h,kind:'plan',style:'mass'}))
   // Rows share party walls with dated houses, the suburban yards keep clear of them.
   const added=[...plans.flatMap(r=>built(r.area,r.state).out),...masses].filter(b=>{const a=b.key>areas[1].key?shrink(b.a):b.a;return !solid.some(s=>clash(a,s.a))&&!shrines.some(s=>clash(b.a,s.a))})
+  if(late)added.push(...filling(state,solid,shrines))
   fitted.set(year,{gone,added:[...added,...shrines]})
  }
  const {gone,added}=fitted.get(year)
