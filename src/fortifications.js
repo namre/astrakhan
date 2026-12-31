@@ -115,20 +115,22 @@ export function lanes(y,D){
  if(y>=1636)roads.push([7,false,[1107,62,1210,72,1330,92,...y>=1701?[1430,96,1520,104]:[]]],[6,false,[267,304,212,322,60,356,-75,372]])
  return roads
 }
+// Both run hundreds of thousands of times for a year, hence no destructuring.
 export function lineDistance(x,z,points){
  let r=Infinity
  for(let j=1;j<points.length;j++){
-  const [u,v]=points[j-1],dx=points[j][0]-u,dz=points[j][1]-v
-  const p=Math.min(1,Math.max(0,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)))
-  r=Math.min(r,(x-u-p*dx)**2+(z-v-p*dz)**2)
+  const a=points[j-1],b=points[j],u=a[0],v=a[1],dx=b[0]-u,dz=b[1]-v
+  const p=Math.min(1,Math.max(0,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz))),X=x-u-p*dx,Z=z-v-p*dz
+  r=Math.min(r,X*X+Z*Z)
  }
  return Math.sqrt(r)
 }
 export function inside(x,z,path){
- let result=false
- for(let i=0,j=path.length-1;i<path.length;j=i++){
-  let [a,b]=path[i],[c,d]=path[j]
-  if((b>z)!=(d>z)&&x<a+(z-b)*(c-a)/(d-b))result=!result
+ let result=false,q=path[path.length-1]
+ for(let i=0;i<path.length;i++){
+  const p=path[i],b=p[1],d=q[1]
+  if((b>z)!==(d>z)&&x<p[0]+(z-b)*(q[0]-p[0])/(d-b))result=!result
+  q=p
  }
  return result
 }

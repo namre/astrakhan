@@ -13,7 +13,7 @@ export const levels={
 }
 const white=0xf1eee4,trim=0xfaf7ee,glass=0x2d3b45,gold=0xf0bb45,tin=0xa3abad,dark=0x3a3d3f,leaf=0x2f7d57,four=[0,PI/2,PI,-PI/2]
 // A roof of rectangular rings [height, half length, half width], hipped or curved.
-function rings(s,u,v,list,k){
+export function rings(s,u,v,list,k){
  let old
  for(const [y,a,b,color=k] of list){
   const r=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([x,z])=>[u+x,y,v+z])
@@ -22,9 +22,9 @@ function rings(s,u,v,list,k){
  }
  s.quad(...old,list.at(-1)[3]||k)
 }
-const onion=(s,u,v,y,r,k,n=10)=>s.lathe(u,v,[[y,r],[y+r*.45,r*1.3],[y+r*1.1,r*1.1],[y+r*1.7,r*.5],[y+r*2.4,.1]],k,n)
+export const onion=(s,u,v,y,r,k,n=10)=>s.lathe(u,v,[[y,r],[y+r*.45,r*1.3],[y+r*1.1,r*1.1],[y+r*1.7,r*.5],[y+r*2.4,.1]],k,n)
 // A cross for the small domes, without the short upper bar.
-const small=(s,u,v,y,h)=>{s.box(u,v,y,.16,.16,h,gold);s.box(u,v,y+h*.62,.16,h*.5,.16,gold)}
+export const small=(s,u,v,y,h)=>{s.box(u,v,y,.16,.16,h,gold);s.box(u,v,y+h*.62,.16,h*.5,.16,gold)}
 // White arch of a portal with a small point on top.
 const portal=(s,u,v,t,w,h)=>{const c=cos(t)*.04,d=sin(t)*.04;s.pane(u,v,h-.5,t,w*.3,h*.3,'k',0,trim);s.pane(u+c,v+d,.6,t,w,h,'r',0,trim);s.pane(u+c*3,v+d*3,.6,t,w*.55,h*.74,'r',0,0x4b3126)}
 // West front with the tower towards Chekhov street, three equal apses in the east.

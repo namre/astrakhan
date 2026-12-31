@@ -4,8 +4,8 @@
 // facades of Ukrainskaya, 18, Komarova, 65a and the kindergarten: S. Berezkin,
 // https://archvuz.ru/files/N71_8_Berezkin.pdf, heights scaled off his drawings.
 // Komarova, 65: three storeys and 1937 by the same article and the register, its look
-// is assumed. The office of the shipyard: https://pastvu.com/p/1155351 (1958), built in the
-// 1930s, by eye. The nursery at 61a: https://pastvu.com/p/2071510, "the 1930s" there and
+// is assumed. The office of the shipyard: https://pastvu.com/p/1155351, 1852715, 1950950
+// (1958) and 2071517 (1983), built in the 1930s, by eye. The nursery at 61a: https://pastvu.com/p/2071510, "the 1930s" there and
 // 1950 in how-old-is-this.house, so it is shown from 1950. The trees are assumed.
 import {Solid} from './temples'
 const {PI,sin,cos,hypot}=Math
@@ -64,11 +64,29 @@ function kindergarten(s){
  s.box(0,f+.1,H+.55,33,.06,.1,0x4b4f50);s.row(0,f+.01,4.7,PI/2,3,1.2,.8,1.8,'',.08,glass,edge);windows(s,0,-5.21,-PI/2,12,3,[1.3,4.7],1.2,1.7)
  s.box(0,f+1,0,4.6,2.2,3.7,cream);s.box(0,f+1,3.7,5,2.6,.3,white);s.row(0,f+2.11,0,PI/2,2,1.9,1.3,2.9,'r',.14,0x5e3f30,white)
 }
-function office(s){
- s.outline([6123,-945,6134,-945,6134,-931,6174,-931,6174,-916,6124,-914],0,8.2,white,tin);s.outline([6121.5,-931,6137,-931,6137,-912.5,6122,-912.5],0,12,white,tin)
- s.box(-13.5,8.5,12,16.2,19.4,.35,edge)
- const t=PI/2;for(const y of [1.4,5.1,8.7]){s.row(-13.5,18,y,t,3,4,1.4,2.1,'',.12,glass,edge);s.row(-21.5,8.5,y,PI,4,4,1.4,2.1,'',.12,glass,edge)}
- for(const y of [1.4,4.9])s.row(12.5,15.6,y,t,9,3.6,1.4,2,'',.12,glass,edge)
+// A tall block across the end of a long wing, the stairs behind one slit of glass, moulded
+// capitals. The wing had two storeys in 1958, on the photograph of 1983 it has three.
+function office(s,year){
+ const S=Math.PI/2,wall=0xe6e1d2,k=0xf3efe4,later=year>=1983,h=later?12.2:9.3,ys=[.9,4.6,8.3]
+ s.box(-18,5.2,0,12,28.6,13.9,wall,tin);s.box(-13.9,20,0,4.2,1.6,14.8,wall,tin);s.box(7.5,10.5,0,39,17,h,wall,tin);s.box(7.5,10.5,h-.5,39.6,17.6,.5,k,tin)
+ for(const [y,o,q] of [[11.7,.35,.3],[12,.6,.35]]){s.box(-18,5.2,y,12+o,28.6+o,q,k);s.box(-13.9,20,y+.5,4.2+o,1.6+o,q,k)}
+ const post=(u,v,t)=>{const c=Math.round(cos(t)),d=Math.round(sin(t));s.box(u+c*.1,v+d*.1,.5,c?.25:.75,d?.25:.75,9.4,k);s.lathe(u+c*.1,v+d*.1,[[9.7,.5],[10.3,.6],[11.2,.75],[11.2,0]],0xcfc6b2,4,PI/4)}
+ for(const u of [-23.6,-20.2,-16.8])post(u,19.5,S);for(const u of [-15.5,-12.3])post(u,20.8,S)
+ for(let i=0;i<9;i++)post(-24,19-i*3.45,PI)
+ for(const u of [-21.9,-18.5])for(const y of ys)if(y>1||u<-20)s.pane(u,19.52,y,S,1.7,2.3,'',.1,glass,k)
+ s.pane(-13.9,20.82,1,S,1,10.6,'',.1,glass,k);for(let i=1;i<7;i++)s.box(-13.9,20.93,1+i*1.5,1,.06,.1,k)
+ s.pane(-18.5,19.52,.4,S,1.6,2.4,'',.12,0x5e3f30,k);s.box(-18,20.3,3,3.6,1.6,.18,k);s.box(-18,20.3,0,4.2,1.8,.4,plinth)
+ for(let i=0;i<8;i++)for(const y of ys)s.pane(-24.02,17.3-i*3.45,y,PI,1.7,2.3,'',.1,glass,k)
+ // Pairs of windows between flat strips along the wing.
+ for(let i=0;i<8;i++){
+  const u=-9.4+i*4.8
+  for(const y of later?ys:ys.slice(0,2))for(const [v,t,b] of [[19.02,S,.08],[1.98,-S,0]])for(const e of [-.95,.95])s.pane(u+e,v,y,t,1.25,2.2,'',b,glass,k)
+  s.box(u+2.4,19.05,.5,.9,.25,h-1,k)
+ }
+ for(const y of later?ys:ys.slice(0,2))s.row(27.02,10.5,y,0,3,4.4,1.25,2.2,'',.08,glass,k)
+ for(const y of ys)s.row(-18,-9.12,y,-S,2,4.4,1.7,2.3,'',.08,glass,k)
+ // The gallery with the shop window beside the gate gave way to a new building about 1970.
+ if(year<1970){s.box(-31,16.6,0,14,5,3.2,wall);s.box(-31,16.6,3.2,14.8,5.8,.4,k,tin);for(let i=0;i<5;i++)s.box(-37.3+i*3.1,19.2,.3,.5,.3,2.9,k);for(let i=0;i<4;i++)s.pane(-35.7+i*3.1,19.12,.9,S,1.8,1.7,'',.1,i===2?glass:0x9aa59c,k)}
 }
 const streets=[[8,[6072,-629,6096,-631,6111,-643,6117,-656,6117,-673,6114,-720]],[8,[6114,-720,6306,-715,6405,-719,6585,-719,6727,-721]],[5,[6585,-719,6586,-764,6582,-787,6573,-848]],[4,[6582,-787,6427,-793,6338,-805,6267,-838,6200,-880,6117,-904]],[6,[6114,-720,6110,-800,6112,-904]]]
 function ground(s){
@@ -91,4 +109,4 @@ const all=[
  ['office',1937,6148,-930,0,office],
  ['shipyard-ground',1934,6360,-780,0,ground]
 ]
-export const shipyard=year=>all.filter(([,from])=>year>=from).map(([id,from,x,z,a,build])=>({id,from,x,z,make(){const s=new Solid(x,z,a);build(s);return s}}))
+export const shipyard=year=>all.filter(([,from])=>year>=from).map(([id,from,x,z,a,build])=>({id,from,x,z,make(){const s=new Solid(x,z,a);build(s,year);return s}}))

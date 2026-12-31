@@ -4,12 +4,12 @@
   "3832": "the monument was pulled down in 1999", "4312": "the monument was pulled down in 1997",
   "1406": "part of 1405", "21550": "the house is 4491", "23025": "part of 1390", "3599": "part of 3600", "15998": "part of 15996",
   "2941": "part of 2937", "15922": "part of 15920", "10424": "the house is 2480", "16275": "part of 2675", "23227": "the house is 20004",
-  "2678": "the house is 16331", "16768": "the house is 16829", "1409": "the house is 4682",
+  "2678": "the house is 16331", "16768": "the house is 16829", "1409": "the house is 4682", "22282": "the waterworks is 24068",
   "3733": "the estate is 3389", "4252": "the estate stands on another street", "3624": "the estate stands on another street",
   "16232": "the estate stands on another street", "12697": "the almshouse is 4486", "2301": "the cyclists had the garden, the house is unknown"
  },
  "undated": {
-  "1409": "the record describes contour 4682", "21550": "the record describes contour 4491", "2678": "the date belongs to contour 16331",
+  "1409": "the record describes contour 4682", "22282": "the record describes contour 24068", "21550": "the record describes contour 4491", "2678": "the date belongs to contour 16331",
   "3733": "the record describes another house", "4252": "the record describes another house", "3624": "the record describes another house",
   "16232": "the record describes another house", "12697": "the record describes another house",
   "2301": "1894 is the year of the garden",
@@ -22,6 +22,8 @@
   "1841": [1817, "the river bank of the plans before 1817"]
  },
  "set": {
+  "727": {"year": 1903, "dateText": "1899–1903 гг.", "name": "Знаменская церковь", "nameEn": "Church of the Sign"},
+  "1615": {"year": 1907, "dateText": "1907 г.", "name": "Кладбищенская церковь Иоанна Предтечи", "nameEn": "Cemetery Church of St John the Baptist"},
   "3832": {"year": 2005, "yearSource": "https://punkt-a.info/news/glavnoe/neskolko-starinnykh-domov-v-tsentre-astrakhani-utratili-status-pamyatnika"},
   "4312": {"year": 2001, "yearSource": "https://punkt-a.info/news/glavnoe/neskolko-starinnykh-domov-v-tsentre-astrakhani-utratili-status-pamyatnika"},
   "433": {"year": 1884, "yearSource": "https://love-astrakhan.ru/sgt/kompleks-bolnichnyy-rossiyskogo-obshestva-krasnyy-krest"},

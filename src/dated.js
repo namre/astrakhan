@@ -7,7 +7,8 @@ const vatravel='https://vatravel.ru/%EF%BB%BFkrasnaya-mechet-astraxani/',pastvu=
 const arena='https://circus-astrahan.ru/istorija-tsirka.html',lotos='https://alexsolovyev.livejournal.com/431861.html'
 const arkanon='https://jarkanon.ru/',kirche='https://astrakult.ru/astrahan-perekryostok-religij-evangelichesko-lyuteranskaya-tserkov/',persian='https://islam30.ru/mosques/49-persian'
 // Contour index in D.b → current building. `at` is the label or address that
-// lies inside the contour: neighbours are easily confused, check.mjs tests it.
+// lies inside the contour: neighbours are easily confused, check.mjs tests it. The
+// waterworks has no label on the map: its place is in check.mjs.
 // St Vladimir and the Kazan cathedral were consecrated in 1902 and 1907.
 // 1776 is the drum of the Nativity church at 1775, 522 the dome of 526. That church
 // was Orthodox until 1938 and went to the Old Believers in 1946. A stone church of
@@ -45,8 +46,8 @@ export const temples=new Map([
   {from:1945,form:'caps',source:churches+'105',guess:'given back on 13 January 1945, the look from a photograph of 1984'},
   {from:2011,form:'domes',source:saviour,guess:'the year: the domes came back between 1992 and 2011'}]}],
  // The waterworks of Atamanskaya on the right bank and the pavilion by Swan lake.
- [22282,{from:1911,at:'улица Аристова 14А/34',source:tower,phases:[
-  {from:1911,form:'works',source:tower,guess:'the scale of the measured drawing, whose figures cannot be read, and the walls hidden by later sheds'}]}],
+ [24068,{from:1911,source:tower,phases:[
+  {from:1911,form:'works',source:tower,guess:'the walls hidden by later sheds, and the plan: the map only has the south wing, the rest is laid out from the drawing and a satellite picture'}]}],
  [4413,{from:1958,at:'Планетарий',source:planet,phases:[
   {from:1958,form:'pavilion',source:planet,guess:'all sizes, the back of the house, whether the colours are the first ones'}]}],
  [523,{from:1810,at:'Белая мечеть',source:'https://putidorogi-nn.ru/evropa/1287-belaya-mechet-v-astrakhani',phases:[
@@ -74,6 +75,23 @@ export const temples=new Map([
  // The bell tower at its west end is a row of parishes.js.
  [4634,{from:1826,at:'улица Белинского 14/25',source:'https://uspenskiysobor.narod.ru/html/1_41.html',phases:[
   {from:1826,form:'drum',source:'https://uspenskiysobor.narod.ru/html/1_41.html',guess:'the consecration was in 1822, 1826 is the end of the works in the list of monuments; the walls before 1902, when the refectory was widened; all sizes'}]}],
+ // Churches that survived the closures, forms of survivors.js.
+ [3525,{from:1900,at:'Магнитогорская улица 9',source:sobory+'01043',phases:[
+  {from:1900,form:'brick',source:pastvu+'197943',guess:'consecrated in 1899, the catalogue has 1900; all sizes, the colours before the photograph of 1987. The domes were never taken down: they are on photographs of 1984 and 1987'},
+  {from:2009,form:'gold',source:sobory+'01043',guess:'the year: grey domes in 2005, gilded on a photograph of September 2009'}]}],
+ [727,{from:1903,at:'улица Ленина 7',source:sobory+'37983',phases:[
+  {from:1903,form:'domes',source:pastvu+'1787623',guess:'all sizes, the north side, the lower part of the bell tower, the colours'},
+  {from:1930,form:'shorn',source:'https://ast-news.ru/node/vozrozhdyennaya-svyatynya-astrakhani-istoriya-tserkvi-ikony-bozhiey-materi-znamenie/',guess:'the gable roof, the plaster and the two rows of windows are known from photographs of 2016-2023, when they appeared is not'}]}],
+ [1615,{from:1907,at:'улица Софьи Перовской 98/1',source:churches+'104',phases:[
+  {from:1907,form:'chapel',source:churches+'104',guess:'no photograph before the timber nave: the stone part as it was later, its colour, its west door'},
+  {from:1947,form:'blue',source:pastvu+'716637',guess:'colours of 1984; the north aisle of 1958-1959 is not told apart'},
+  {from:2012,form:'brown',source:sobory+'21502',guess:'the year: brown with green domes on photographs of 2012, brick red with green on an undated one'}]}],
+ [27927,{from:1778,at:'улица Бабушкина 81',source:pastvu+'1361437',phases:[
+  {from:1778,form:'church',source:pastvu+'1361437',guess:'no picture before 1976, the colours are those of today'},
+  {from:1975,form:'shop',source:pastvu+'1361440',guess:'the year: photographed as a joiner\'s shop in 1976, when it was closed is unknown'},
+  {from:1992,form:'church',source:'https://ru.wikipedia.org/wiki/Храм_Успения_Богородицы_(Астрахань)',guess:'given back in 1992, scaffolding and one white tower in 1987'}]}],
+ [1813,{from:1725,at:'Советская улица / Коммунистическая улица 15/5',source:'https://love-astrakhan.ru/sgt/bashnya-spaso-preobrazhenskogo-monastyrya',phases:[
+  {from:1725,form:'tent',source:sobory+'07254',guess:'the year: "early 18th century", 1707 by some, a new wall with four towers was begun in 1731; all sizes'}]}],
  // Forms of landmarks20.js: circus, hotel and fire house.
  [3083,{from:1960,h:20,at:'Астраханский государственный цирк',source:arena,phases:[
   {from:1960,form:'dome',source:arena,guess:'the canvas roof of the first two seasons is left out, colours after a photograph of 2000'},
@@ -81,9 +99,17 @@ export const temples=new Map([
  [12,{from:1971,h:28,at:'Кремлёвская улица 4',source:lotos,phases:[
   {from:1971,form:'lotos',source:'https://pastvu.com/p/681401',guess:'the side towards the kremlin'},
   {from:2006,form:'azimut',source:'https://pastvu.com/p/826715',guess:'that the walls kept their look'}]}],
- [23171,{from:1917,h:11,at:'улица Красная набережная 67',source:'https://pastvu.com/p/1364960',phases:[
-  {from:1917,form:'lookout',source:'https://pastvu.com/p/1364960',guess:'year of building, the register only says before 1917'},
+ [23171,{from:1850,h:11,at:'улица Красная набережная 67',source:'https://pastvu.com/p/1364960',phases:[
+  {from:1850,form:'lookout',source:'https://pastvu.com/p/1364960',guess:'the year: the Svod of 1990 says first half of the 19th century (research/1800-1917). Whether the lookout is as old as the house is not known'},
   {from:1976,form:'stump',source:'https://pastvu.com/p/1364960',guess:'the month of the fire of 1975, so 1975 still shows the lookout; the roof over the brick base'}]}],
+ // Forms of soviet20.js. The house of 1937 has its year from the catalogue.
+ [1480,{from:1937,h:22,at:'Советская улица 25/10',source:'https://ast-news.ru/node/sovetskie-simvoly-astrakhanskoy-mentalnosti/',phases:[
+  {from:1937,form:'communal',source:pastvu+'2610931',guess:'colours of 1984 for all years, the yard, how many balconies on Sovetskaya'}]}],
+ [156,{from:1963,h:15,at:'улица Татищева 20А',source:'https://prozhektor.info/culture/moi-universitety-kak-v-astrahani-chut-ne-poyavilsya-institut-imeni-maksima-gorkogo/',phases:[
+  {from:1963,form:'institute',source:pastvu+'1790559',guess:'1963 is the year of the move, the house may be a little older; PastVu says 1946-1950, but the house of 1961 next door is on the same picture; colours, the yard'}]}],
+ [17167,{from:1969,h:12,at:'улица Космонавта Комарова 57',source:'https://how-old-is-this.house',phases:[
+  {from:1969,form:'club',source:pastvu+'2236033',guess:'the look after 1991, the sides and the yard'},
+  {from:2024,form:'',source:pastvu+'2236033'}]}],
  // Not a temple, but the same kind of row: a building with a form of its own.
  [3093,{from:2011,at:'улица Марии Максаковой 2',source:'https://www.astoperahouse.ru/page/istoriya',phases:[
   {from:2011,form:'opera',source:'https://www.astoperahouse.ru/page/istoriya',guess:'all heights and the colours, taken from photographs'}]}],
