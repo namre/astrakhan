@@ -151,24 +151,6 @@ export function avenue(k,D,y,tree){
    k.pop()
   }
  }
- // The board, bicycles and apartment blocks appear in the 1987–88 pair.
- if(y>1991)return
- k.push(1002,0,-2548,1.09)
- for(let s of [-1,1])k.box(s*1.68,1.19,0,.137,2.38,.13,wireBlue)
- k.box(0,1.867,0,3.81,1.588,.149,wireBlue)
- for(let i=0;i<6;i++)k.box(-1.465+i*.579,1.79,-.092,.513,1.054,.031,i%3?ivory:0xd19c7d)
- for(let j=0;j<3;j++){
-  k.push(1.76*j-1.77,0,-.644,.1*j)
-  for(let s of [-1,1]){
-   k.part('ring',s*.543,.352,0,.694,.694,.56,tyre)
-   k.rod([s*.543,.351,0],[0,.338,0],.033,wireBlue)
-   k.rod([s*.543,.351,0],[s*.27,.923,0],.044,wireBlue)
-   k.rod([0,.338,0],[s*.27,.923,0],.038,wireBlue)
-  }
-  k.box(-.27,.937,0,.214,.062,.141,tyre);k.box(.27,.967,0,.062,.045,.597,dark)
-  k.pop()
- }
- k.pop()
 }
 export function isQuayStreet(a,D){
  return a===D.r[1727][2]||a===D.r[1008][2]||a===D.r[1740][2]
