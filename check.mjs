@@ -852,7 +852,9 @@ if(part(4)){
  // The water tower stands inside the wall in the years of its photographs, 1926-1962.
  assert(F.inside(waterTower.x,waterTower.z,F.core)&&F.lineDistance(waterTower.x,waterTower.z,F.core)>6)
  assert.deepEqual([waterTower.from,waterTower.to],[1926,1962])
- const years=[1558,1582,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
+ // The order for the stone town is of February 1588, the work of 1589/90, see FORTIFICATIONS.md.
+ assert(F.defensesAt(1588).wood&&!F.defensesAt(1589).wood)
+ const years=[1558,1588,1589,1636,1670,1710,1722,1744,1793,1810,1817,1825,1826,1838,1896,1912,1925,1958,1965,1975,2026]
  const {wallHistory}=load('wallHistory')
  const expected=new Map([[1744,[16,0,0]],[1793,[0,12,4]],[1810,[0,8,0]],[1817,[0,2,0]],[1825,[0,1,0]],[1826,[0,0,0]]])
  const mini=json('src/small.json')
