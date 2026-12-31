@@ -149,7 +149,7 @@ const shots=[
 ]
 const $ = selector => document.querySelector(selector)
 const movie = $('#movie'), watch = $('#watch'), go = $('#go')
-const link = new URL('?lang=ru', $('link[rel=canonical]').href).href
+const link = new URL('?lang=ru&from=share', $('link[rel=canonical]').href).href
 let previous = -1, timer
 function notice(text) {
   clearTimeout(timer)

@@ -20,6 +20,8 @@
     return target
   }
   if ((language === 'en') !== english) {
+    // The next page would only see this one as its referrer. src/visit.js reads the real one.
+    try { if (document.referrer) sessionStorage.setItem('astrakhan.from', document.referrer) } catch {}
     location.replace(urlFor(language))
     return
   }
@@ -158,6 +160,7 @@ function detail(r){
  const pair=pairs.find(a=>(a[0]===r.id||a[1]===r.id)&&photos[a[0]]&&photos[a[1]])
  if(pair){let b=document.createElement('button');b.textContent='Сравнить два вида';b.className='compare';b.onclick=()=>compare(pair);$('.inside .links').before(b)}
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;selected=r.id
+ ;(window.visits??=[]).push(['did','r:'+r.id])
  if(embedded)parent.postMessage({placeRefs:r.id},location.origin)
 }
 $('#has').onchange=filter;function reset(){$('#has').checked=false;q.value='';kind='Все';mode.value='all';sort.value='best';showMode();filter()}
@@ -209,4 +212,4 @@ records.sort((a,b)=>rank(a)-rank(b)||fmt(a.date)-fmt(b.date))
 $('#lead').textContent=records.length+' записей о городе и крае. В поиске доступны тексты '+(books?Object.keys(books).length:53)+' изданий. Отдельные листы и версии одного сюжета собраны с указанием источника.'
 action(pending,pendingQuery)
 })().catch(e=>{$('#lead').textContent='Для открытия этого файла нужен современный браузер с поддержкой распаковки gzip.';console.error(e)})
-</script></body></html>
+</script><script async fetchpriority="low" src="/visit.js?v=c05f738a7c0f"></script></body></html>

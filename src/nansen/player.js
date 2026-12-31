@@ -311,6 +311,7 @@ function openShot(i,go=false){
  if(film.hasAttribute('src')){film.removeAttribute('src');film.load()}
  if(scrollY>0)window.scrollTo(0,0)
  history.replaceState(null,'','#6d'+n)
+ ;(window.visits??=[]).push(['see',{n:String(n)}])
  $('counter').textContent=num(i)+' / '+shots.length
  $('serial').textContent='6d'+n
  $('title').textContent=row.copy[0];$('text').textContent=row.copy[1]
@@ -499,6 +500,7 @@ $('moviePlay').onclick=preview
 $('share').onclick=async()=>{
  const url=new URL(location.href)
  if(!en)url.searchParams.set('lang','ru')
+ url.searchParams.set('from','share')
  try{
   if(navigator.share)await navigator.share({title:document.title,url:url.href})
   else{await navigator.clipboard.writeText(url.href);notice(copied)}

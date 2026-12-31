@@ -22,6 +22,8 @@
     return target
   }
   if ((language === 'en') !== english) {
+    // The next page would only see this one as its referrer. src/visit.js reads the real one.
+    try { if (document.referrer) sessionStorage.setItem('astrakhan.from', document.referrer) } catch {}
     location.replace(urlFor(language))
     return
   }
@@ -190,7 +192,7 @@ const shots=[
 ]
 const $ = selector => document.querySelector(selector)
 const movie = $('#movie'), watch = $('#watch'), go = $('#go')
-const link = new URL('?lang=ru', $('link[rel=canonical]').href).href
+const link = new URL('?lang=ru&from=share', $('link[rel=canonical]').href).href
 let previous = -1, timer
 function notice(text) {
   clearTimeout(timer)
@@ -279,5 +281,5 @@ movie.addEventListener('error', () => { $('#posterFail').hidden = false })
 for (const a of document.links) a.addEventListener('click', () => movie.pause())
 
 </script>
-</body>
+<script async fetchpriority="low" src="/visit.js?v=c05f738a7c0f"></script></body>
 </html>
