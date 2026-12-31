@@ -36,7 +36,7 @@ export const parkTrees=(()=>{
   if(inLawn(u,v)&&hypot(u-HUB[0],v-HUB[1])>13&&alleys.every(a=>off(a,u,v)>3.8))out.push([u,v,6+noise(i+.25)*5])
  }
  // A few by the theatre itself, clear of the porch.
- for(const [u,v] of [[13,22],[4,25],[-8,20],[-22,20],[-36,21],[2,-24],[-14,-20],[-30,-20],[22,-24]])out.push([...place(arkadia,u,v),7.5+noise(u)*2])
+ for(const [u,v] of [[21,25],[2,26],[-8,20],[-22,20],[-36,21],[2,-24],[-14,-20],[-30,-20],[22,-24]])out.push([...place(arkadia,u,v),7.5+noise(u)*2])
  return out
 })()
 export const parkOpen=year=>year>=1886&&year<1977

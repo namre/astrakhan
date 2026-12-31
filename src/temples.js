@@ -10,6 +10,7 @@ import {shrines} from './shrines20'
 import {survivors} from './survivors'
 import {stationsAt,circus,hotel,fireHouse} from './landmarks20'
 import {communal,institute,club,cinemasAt} from './soviet20'
+import {childhoodAt} from './childhood'
 const {PI,sin,cos,hypot,atan2}=Math
 // Levels by drawing or photo and how each is known. stated: printed in a source
 // or on a drawing. scaled: measured off a drawing with printed levels. estimate:
@@ -615,7 +616,7 @@ export function sites(year,D,roads,deckAt){
   const [x,z]=D.b[key][2];list.push({x,z,make:()=>buildTemple(key,year,D).mesh()})
  }
  for(const {x,z,key} of lostAt(year))list.push({x,z,key,make:()=>summerTheatre().mesh()})
- for(const {x,z,key,make} of [...stationsAt(year),...cinemasAt(year)])list.push({x,z,key,make:()=>make().mesh()})
+ for(const {x,z,key,make} of [...stationsAt(year),...cinemasAt(year),...childhoodAt(year)])list.push({x,z,key,make:()=>make().mesh()})
  for(const c of crossingsAt(year))list.push({x:c[1],z:c[2],make:()=>crossing(c,roads,deckAt).mesh()})
  return list
 }
