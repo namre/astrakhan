@@ -19,7 +19,8 @@ import {winters,ICE} from './winter'
 import {buildTown} from './whitetown'
 import {buildOldTown} from './oldTown'
 import {quay} from './architecture'
-import {parade} from './parade'
+import {parade,wholeGarden} from './parade'
+import {squareAt} from './oblupinskaya'
 import {nikolskaya} from './nikolskaya'
 import {kosa} from './kosa'
 import {cossackFair,kalmykBazaar,nogaiCamp} from './bazaar'
@@ -976,6 +977,9 @@ export function buildScene(canvas,D){
   if(year>=1975)for(const points of D.g)flat(gr,[points],-.07,choose([0x92a568,0x739547,0xabc16c,0xa7ab62]))
   flat(gr,[core.slice(0,-1).flat()],-.04,year<1858?0xcbab79:0xa1ad64)
   if(parkOpen(year))flat(gr,[lawn],-.066,0x8f9d5c)
+  if(wholeGarden(year))flat(gr,[wholeGarden(year)],-.066,0x859555)
+  const place=squareAt(year)
+  if(place){flat(gr,[place.ground],-.068,surfaceColours.unclassified);for(const a of place.beds)flat(gr,[a],-.05,0x8f9d5c)}
   for(const b of buildings)if(b.kind==='site')flat(gr,[b.a],-.05,0xa88a64)
   if(postwar(year))flat(gr,[square],-.083,0x9d978d)
   if(year>=1900&&year<1958)flat(gr,[[-274,224,149,212,139,275,-257,291]],-.083,0x7d924e)
@@ -1155,6 +1159,7 @@ export function buildScene(canvas,D){
    }
   }
   if(parkOpen(year))for(const p of parkTrees)if(!wet(p[0],p[1]))tree(...p)
+  if(place)for(const p of place.trees)tree(...p)
   add(M.meshes())
   M=new Batch()
   rend.shadowMap.needsUpdate=true

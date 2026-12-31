@@ -513,7 +513,31 @@ function gardenRail(k,x,z,X,Z,modern){
  }
  k.pop()
 }
+// The garden took in the ground of the trading rows in 1925 and was planted anew, the
+// saplings are on https://pastvu.com/p/196683 (1926-1929). Until 1943 the alleys follow
+// the German plan of 1942: eight of them from a round bed, and a walk along the edge.
+// In February 1943 the soldiers were buried in the west, the paths of today go round them.
+export const wholeGarden=year=>year<1926||year>=1975?null:year<1943?[252,28,270,-83,436,-88,431,34]:[250,29,269,-84,439,-90,434,36]
+const HUB=[349,-33],BED=23,RING=28
+export const alleys42=[[350,-86],[343,33],[262,-37],[436,-22],[272,-78],[430,-79],[256,16],[423,28]].map(([x,z])=>{const d=Math.hypot(x-HUB[0],z-HUB[1]),r=(BED+RING)/2/d;return [HUB[0]+(x-HUB[0])*r,HUB[1]+(z-HUB[1])*r,x,z]})
+const EDGE=[[252,28,270,-83],[270,-83,436,-88],[436,-88,431,34],[431,34,252,28]]
+const paths42=[...alleys42,...EDGE]
+const offPath=([x,z,X,Z],u,v)=>{const t=Math.max(0,Math.min(1,((u-x)*(X-x)+(v-z)*(Z-z))/((X-x)**2+(Z-z)**2)));return Math.hypot(u-x-t*(X-x),v-z-t*(Z-z))}
+// [x, z, size] of the trees of 1926-1942. East of 357 they are those of the old garden.
+export function gardenTrees42(D,year){
+ const out=[],young=Math.min(1,.4+.6*(year-1926)/16)
+ for(const old of [true,false])for(let i=0;i<D.t.length;i+=2){
+  const x=D.t[i],z=D.t[i+1]
+  if(old!==x>=357||z< -80||z>26||x<258-(z-26)*.17||x>429)continue
+  if(Math.hypot(x-411,z+24)<15||paths42.some(p=>offPath(p,x,z)<3))continue
+  const r=Math.hypot(x-HUB[0],z-HUB[1])
+  if(r<RING+2&&r>BED-2||r<6||out.some(([a,b])=>(x-a)**2+(z-b)**2<51))continue
+  out.push([x,z,old?1:young])
+ }
+ return out
+}
 function trees(k,D,year){
+ if(year>=1926&&year<1943){for(const [x,z,s] of gardenTrees42(D,year))gardenTree(k,x,z,year,s,(x*7|0)%6);return}
  const modern=year>=1943,points=[]
  // Thin the existing georeferenced points, retaining the square's open lines of sight.
  for(let i=0;i<D.t.length;i+=2){
@@ -530,15 +554,30 @@ function trees(k,D,year){
   ))continue
   if(points.some(([a,b])=>(x-a)**2+(z-b)**2<(modern?33:51)))continue
   points.push([x,z])
-  const h=(year<1900?4.7:6.43)+hash(x+z)*3.161,w=h*(.512+hash(x)*.25)
-  k.part('t',x,h*.241,z,.326,h*.526,.326,umber)
-  k.part('l',x,h*.601,z,w,h*.602,w,i%6===0?0x4a703e:0x688845)
-  k.part('l',x+w*.163,h*.782,z+w*.131,w*.761,h*.53,w*.784,i%4?0x769149:0x91a152)
+  gardenTree(k,x,z,year,1,i)
  }
+}
+function gardenTree(k,x,z,year,size,i){
+ const h=((year<1900?4.7:6.43)+hash(x+z)*3.161)*size,w=h*(.512+hash(x)*.25)
+ k.part('t',x,h*.241,z,.326*size,h*.526,.326*size,umber)
+ k.part('l',x,h*.601,z,w,h*.602,w,i%6===0?0x4a703e:0x688845)
+ k.part('l',x+w*.163,h*.782,z+w*.131,w*.761,h*.53,w*.784,i%4?0x769149:0x91a152)
+}
+// The garden of 1926-1942: the round bed, the alleys, the old monument place.
+function garden42(k,year){
+ const path=0xd2b686
+ for(const [x,z,X,Z] of alleys42)line(k,x,z,X,Z,5,-.013,.018,path)
+ for(const [x,z,X,Z] of EDGE)line(k,x,z,X,Z,4,-.019,.016,path)
+ k.part('c',HUB[0],-.011,HUB[1],2*RING,.02,2*RING,path)
+ k.part('c',HUB[0],-.004,HUB[1],2*BED,.026,2*BED,0x859555)
+ k.part('c',411,-.008,-24,24,.03,24,path)
+ // Benches stand on photographs of 1930-1932, how many and where is not known.
+ for(const [x,z,s] of [[290,-39,-1],[306,-31,1],[384,-30.5,-1],[392,-21,1]])bench(k,x,z,s,0,year)
 }
 function garden(k,year,D){
  const west=year>=1943,now=year>=2005
- if(!west){
+ if(year>=1926&&!west)garden42(k,year)
+ else if(!west){
   k.box(396,-.042,-23,84,.036,115,0x859555)
   line(k,351,-30,446,-21,5.24,-.009,.024,0xd2b686)
   line(k,416,-83,407,36,4,-.019,.026,0xd3b789)

@@ -4,6 +4,8 @@ import {pickPlan} from './pickLot'
 import {yards,channelPath,canalAt,roadsAt,buildingsAt,surfaceColours} from './layers'
 import {fencesAt} from './whitetown'
 import {palisadeAt} from './oldTown'
+import {wholeGarden} from './parade'
+import {squareAt} from './oblupinskaya'
 import {core,watersAt,defensesAt,nikAngle,stores} from './fortifications'
 export function flatScene(c,D){
  let g=c.getContext('2d'),v,ratio=1,current,profile,lines=[],night=false,lots=[]
@@ -52,7 +54,9 @@ export function flatScene(c,D){
    paint([276,-49,330,-49,330,-41,284,-41,284,1,330,1,330,8,276,8],'#985a3a')
   }
   if(current>=1838&&current<=1925)paint([252,-86,318,-86,318,-78,262,-78,262,9,322,9,322,18,252,18],current===1925?'#b49d81':'#aa805a')
-  if(current>=1875&&current<1943)paint([354,-81,439,-81,439,33,354,33],'#91a36c')
+  if(current>=1875&&current<1926)paint([354,-81,439,-81,439,33,354,33],'#91a36c')
+  const green=[wholeGarden(current),squareAt(current)?.lawn].filter(Boolean)
+  for(const a of green)paint(a,night?'#437663':'#91a36c')
   if(current>=1884)paint([407,-28,415,-28,415,-20,407,-20],'#634f35')
   if(current>=1975)paint([300,-37,308,-37,308,-29,300,-29],'#765442')
   for(const {a:[x,z,gate],from,to,type} of fort.enclosure){
