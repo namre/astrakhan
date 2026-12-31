@@ -6,6 +6,8 @@
 import {Solid} from './temples'
 import {sign} from './landmarks20'
 import {person} from './figures'
+import {savushkina,savushkinaGrounds,poplars} from './savushkina'
+export {boulevard,town} from './savushkina'
 const {PI,sin,cos,atan2,hypot,round,min}=Math,pastvu='https://pastvu.com/p/'
 const glass=0x2d3b45,white=0xf0ece0,cream=0xe6dcc6,iron=0x3c4347,tin=0x858b89,stone=0xb9b0a0,dark=0x34302c,red=0xa8362f
 const wood=0xc9964f,pale=0xead5a4,deep=0x8f6233,blue=0x74a99f,roofing=0x6b5348,plank=0x8a7863
@@ -16,7 +18,7 @@ function lace(s,a,b,h=.4,k=pale){
  const n=round(hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.7)||1,f=t=>a.map((p,i)=>p+(b[i]-p)*t/n)
  for(let i=0;i<n;i++){const m=f(i+.5);s.tri(f(i),f(i+1),[m[0],m[1]-h,m[2]],k)}
 }
-const beam=(s,a,b,w,k)=>{s.quad([a[0],a[1],a[2]-w/2],[b[0],b[1],b[2]-w/2],[b[0],b[1],b[2]+w/2],[a[0],a[1],a[2]+w/2],k);s.quad([a[0],a[1]-w/2,a[2]],[b[0],b[1]-w/2,b[2]],[b[0],b[1]+w/2,b[2]],[a[0],a[1]+w/2,a[2]],k)}
+export const beam=(s,a,b,w,k)=>{s.quad([a[0],a[1],a[2]-w/2],[b[0],b[1],b[2]-w/2],[b[0],b[1],b[2]+w/2],[a[0],a[1],a[2]+w/2],k);s.quad([a[0],a[1]-w/2,a[2]],[b[0],b[1]-w/2,b[2]],[b[0],b[1]+w/2,b[2]],[a[0],a[1]+w/2,a[2]],k)}
 
 // ---- The gate. u looks out to the street, v runs to the left of the visitor.
 function gate(b){
@@ -205,7 +207,8 @@ function machines(){
 const list=[
  {key:-410031,from:1954,to:1977,x:1606,z:-643,a:PI/10,h:15,box:[-8.4,.6,-4,4],name:'gate',make:gate,source:'https://pastvu.com/p/2575855',look:['1161137','2605504','212837','215405'].map(n=>pastvu+n),guess:'the first year is the first dated picture, 1977 comes from one source, see SOVIET.md'},
  {key:-410032,from:1959,to:1987,x:120.6,z:-352.8,a:atan2(-174,118),h:5,box:[-24,24,0,11],name:'luch',later:[3154],make:luch,source:pastvu+'985633',look:[pastvu+'985632'],guess:'years of opening and closing unknown: shown from the first picture to the last memories; the length and the back by eye'},
- {key:-410033,from:1973,to:2008,x:986,z:-1255,a:0,h:8,ring:12.2,name:'lotos',make:lotos,source:'https://astmuseum.ru/ru/project/park/teatralnyy-park/',look:[pastvu+'2649713'],guess:'the last year: taken down for the park of the opera house, the date was not found; where the door was'}
+ {key:-410033,from:1973,to:2008,x:986,z:-1255,a:0,h:8,ring:12.2,name:'lotos',make:lotos,source:'https://astmuseum.ru/ru/project/park/teatralnyy-park/',look:[pastvu+'2649713'],guess:'the last year: taken down for the park of the opera house, the date was not found; where the door was'},
+ ...savushkina
 ]
 export const childhoodAt=year=>list.filter(b=>year>=b.from&&year<b.to).map(b=>({...b,make:()=>b.make(b)}))
 // Houses of today's map on the same ground: they came after the place was gone.
@@ -213,18 +216,19 @@ export const laterHouse=(key,year)=>childhoodAt(year).some(b=>b.later?.includes(
 const spot=(b,u,v)=>[b.x+u*cos(b.a)-v*sin(b.a),b.z+u*sin(b.a)+v*cos(b.a)].map(n=>round(n*10)/10)
 export const childhoodLots=year=>childhoodAt(year).map(b=>{
  const [u,U,v,V]=b.box||[]
- return {key:b.key,a:(b.ring?Array.from({length:12},(_,i)=>[b.ring*cos(i*PI/6),b.ring*sin(i*PI/6)]):[[u,v],[U,v],[U,V],[u,V]]).flatMap(p=>spot(b,...p)),h:b.h,kind:'lost',style:'childhood'}
+ return {key:b.key,a:(b.ring?Array.from({length:12},(_,i)=>[b.ring*cos(i*PI/6),b.ring*sin(i*PI/6)]):b.plan||[[u,v],[U,v],[U,V],[u,V]]).flatMap(p=>spot(b,...p)),h:b.h,kind:'lost',style:'childhood'}
 })
 // Trees of the park round «Лотос»: their number and places are a guess, the photograph has
 // young acacias right by the wall. [x, z, height]
 export const lotosTrees=Array.from({length:34},(_,i)=>{const t=i*2.399,r=17+i*1.05;return [round((986+r*cos(t))*10)/10,round((-1255+r*sin(t))*10)/10,5+i*7%5]})
-export const treesAt=year=>childhoodAt(year).some(b=>b.name==='lotos')?lotosTrees:[]
+export const treesAt=year=>[...childhoodAt(year).some(b=>b.name==='lotos')?lotosTrees:[],...year>=1975&&year<2011?poplars:[]]
 // Entries for grounds.js: things without a contour of a house.
 export const childhoodGrounds=[
  {id:'rybak',from:rybak.from,to:rybak.to,x:rybak.x,z:rybak.z,make:floats},
  {id:'stadion',from:rybak.from,to:rybak.to,x:stadion.x,z:stadion.z,make:pier},
  {id:'yard62',from:yard.from,to:yard.to,x:yard.x,z:yard.z,make:sandpit},
- {id:'soda',from:soda.from,to:soda.to,x:soda.x,z:soda.z,make:machines}
+ {id:'soda',from:soda.from,to:soda.to,x:soda.x,z:soda.z,make:machines},
+ ...savushkinaGrounds
 ]
 // Children of the photographs: three girls with a ball and a boy in the yard, a queue at
 // the machines. They stand still, [x, z, yaw, scale, id, pose].
