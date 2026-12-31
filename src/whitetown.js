@@ -5,12 +5,13 @@
 // colours, the gates of the courts and the kind of fence are illustrative.
 import W from './whitetown.json'
 import S from './suburbs.json'
+import V from './survey1798.json'
 import {inside} from './fortifications'
 import {kriusha,shrines} from './kriusha'
 import {lost,lostShrines} from './lostShrines'
 import {parishes,forms as parishForms} from './parishes'
 const {PI,sin,cos,hypot,atan2,max,min,round}=Math
-export const plan=W,suburbs=S
+export const plan=W,suburbs=S,survey=V
 // Two masses of the plan have since got their real shape.
 const masses=W.masses.filter(m=>!lost.instead.includes(m.id))
 const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
@@ -19,12 +20,14 @@ const noise=n=>{const s=sin(n*12.9898+4.1)*43758.5453;return s-Math.floor(s)}
 // White Town: the grid was approved in 1801 and is drawn as existing on the plan published
 // in 1809. 1817 rests on the plan of 1820. By 1838 the trading rows stood on the square,
 // which the plan of 1844 shows.
+// 1793 takes the survey of May 1798, so it is an upper limit. The years before it keep to
+// the engraving of about 1770 (state 1777).
 // Suburbs: 1793 is conditional, by the survey of May 1798. The grid is older than that.
 // From 1871 the frontages of atlas.json and blocks.json take over in both, before 1777
 // oldLots() fills the White Town and nothing is known here of the suburbs.
 const pick=(states,y)=>states.find(([from,before])=>y>=from&&y<before)?.[2]||0
 export const states={
- white:[[1777,1801,1793],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844]],
+ white:[[1777,1793,1777],[1793,1801,1798],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844]],
  suburbs:[[1777,1801,1793],[1801,1814,1810],[1814,1838,1817],[1838,1871,1844]]
 }
 export const planYear=(y,id='white')=>pick(states[id],y)
@@ -38,7 +41,7 @@ const zone=(...paths)=>{
 const box=p=>[min(...p.map(v=>v[0])),min(...p.map(v=>v[1])),max(...p.map(v=>v[0])),max(...p.map(v=>v[1]))]
 // `key` is the first number of its houses, they count down from there.
 const areas=[
- {id:'white',data:W,key:-800000,zone:zone(W.area,...['b27','b28'].map(id=>W.blocks.find(b=>b.id===id).a))},
+ {id:'white',data:{blocks:[...W.blocks,...V.blocks],streets:[...W.streets,...V.streets]},key:-800000,zone:zone(W.area,...['b27','b28'].map(id=>W.blocks.find(b=>b.id===id).a))},
  {id:'suburbs',data:S,key:-810000,zone:zone(...S.area)}
 ]
 export const covered=areas[0].zone.has,suburban=areas[1].zone.has
@@ -132,7 +135,7 @@ const built=memo((area,state)=>{
  const [width,uneven]=lot(state)
  const add=(a,style,h,seed=key)=>out.push({key:key--,a,h:h??(noise(seed)<.45?7.1:4.1)+.5*noise(seed*3),kind:'plan',style})
  const line=(a,size,style,h)=>row(a,size,key).forEach(q=>add(q,style,h))
- const court=(a,edges,open,depth=8.5)=>{
+ const court=(a,edges,open=[],depth=8.5)=>{
   for(const {i,from,to,start,end} of ranges(a,edges,depth)){
    const gate=open.find(g=>g[0]===i),L=hypot(to[0]-from[0],to[1]-from[1])
    const cut=(s,t)=>[...at(from,to,s),...at(from,to,t),...at(start,end,t),...at(start,end,s)]
@@ -146,10 +149,10 @@ const built=memo((area,state)=>{
   }
  }
  const whole=(b,parts=b.parts,size=13)=>{
-  for(const {a,wood} of parts||[]){
+  for(const {a,wood,range} of parts||[]){
    const s=side(a),style=wood?'timber':'town',narrow=min(...s)
-   if(b.kind==='court'||b.kind==='convent'||b.kind==='monastery')line(a,16,'range',5)
-   else if(s.length===4&&(narrow<=23||s.filter(v=>v<=23).length===2))line(a,size,style)
+   if(range||b.kind==='court'||b.kind==='convent'||b.kind==='monastery')line(a,16,'range',5)
+   else if(s.length===4&&(narrow<=23||s.filter(v=>v<=23).length===2))line(a,size,style,b.h)
    else if(s.length===3)add(a,style,4)
    else ranges(a,s.map((v,i)=>i),9).forEach(r=>line([...r.from,...r.to,...r.end,...r.start],size,style))
   }
@@ -178,19 +181,20 @@ const built=memo((area,state)=>{
   const first=out.length
   whole(b)
   if(!b.front)continue
-  if(b.kind==='court'){court(b.a,b.front,b.gates||[]);continue}
+  if(b.kind==='court'){court(b.a,b.front,b.gates,b.depth);continue}
   const drawn=out.slice(first)
   for(const r of ranges(b.a,b.front,10.5))for(const q of row([...r.from,...r.to,...r.end,...r.start],width,key,uneven)){
    const a=shrink(q),free=!drawn.some(d=>clash(a,d.a))
    if(free)add(q,'town')
   }
  }
- if(area.data===W&&state===1793){
+ if(area.id==='white'&&state===1777){
   court(W.court1777.a,[0,1,2,3,4],W.court1777.gates,7)
   // The legend of 1777 does not give the material. Timber is the assumption, except
   // for the two houses it calls stone.
   for(const e of W.early)for(const a of e.a)line(a,30,e.stone?'town':'timber')
  }
+ if(area.id==='white'&&state===1798)add(V.weigh.a,'range',V.weigh.h)
  return {out,gates,fences}
 })
 const ruled=year=>areas.map(area=>({area,state:planYear(year,area.id)})).filter(r=>r.state)
@@ -255,8 +259,8 @@ export function planRoads(routes,year,lanes){
  const plans=ruled(year)
  // A carriageway passes a standing church, not through it.
  if(!plans.length)return year<1975?spare(routes,churchesAt(year).filter(c=>c.id!=='belfry'),w=>w*(year<1817?.31:.5)+1.5):routes
- // 1793: the streets of the White Town are only a projected outline on the engraving of
- // about 1770, and none is certain yet. The first lanes of the list lie in the kremlin and
+ // Before 1793 the streets of the White Town are only a projected outline on the engraving
+ // of about 1770, and none is certain yet. 1793 has those of the survey of 1798. The first lanes of the list lie in the kremlin and
  // along its eastern wall. South of the canal the same grid was already built.
  const zones=plans.map(r=>r.area.zone)
  if(lanes)routes=routes.filter(r=>!pairs(r[2]).some(v=>zones.some(z=>z.has(...v))))
@@ -293,7 +297,8 @@ export function fencesAt(year,lots){
  if(!plans.length)return []
  if(fences.has(year))return fences.get(year)
  const out=[]
- for(const {area,state} of plans)if(area.data===W)closing(state,lots,out);else{
+ for(const {area,state} of plans){
+  if(area.id==='white')closing(state,lots,out)
   // Yards that lost their place to a dated house or a church lose the fence as well.
   const own=new Set(built(area,state).out.map(b=>b.key)),solid=lots.filter(b=>!own.has(b.key)).map(b=>pairs(b.a)).filter(p=>area.zone.has(...p[0]))
   for(const [a,b] of built(area,state).fences){
