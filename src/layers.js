@@ -154,6 +154,10 @@ export function phase(i,year){
 function lot(key,a,h,kind,style=''){
  return {key,a,h,kind,style}
 }
+// Assumed rows that a photograph of 1950 from the windows of school № 46 shows empty: the
+// slope under the kremlin wall and the garden before the school, which stands since 1938.
+// https://pastvu.com/p/357371. When the slope was cleared is not known.
+export const clearedFront=(i,year)=>i>=595&&i<=601&&year>=1950||i>=602&&i<=605&&year>=1938
 function overlaps(x,z,r){
  return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]
 }
@@ -193,6 +197,7 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
   const active=new Set(roads.map(a=>a[5]))
   for(let [i,[corridor,a]] of A.fronts.entries()){
    if((i===197||i===198)&&year>=1893)continue
+   if(clearedFront(i,year))continue
    if(!active.has(corridor)||year<1852&&a[1]<-155)continue
    out.push(lot(-i-1,a,year<=1858?4.07:6.45,'front'))
   }

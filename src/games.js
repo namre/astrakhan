@@ -12,9 +12,10 @@ export const games={
 export const gameOf=story=>Object.keys(games).find(id=>games[id].story===story)
 const build=typeof GAMES_BUILD==='undefined'?'':GAMES_BUILD
 export function gameRoom({icon,changed,failed}){
- let state='idle',visit=0,shown=null
+ let state='idle',visit=0,shown=null,playing=''
  return {
-  get on(){return state==='open'},
+  // The id of the open game.
+  get on(){return state==='open'&&playing},
   async start(id){
    if(state!=='idle'||!Object.hasOwn(games,id))return
    state='loading';const mine=++visit
@@ -22,7 +23,7 @@ export function gameRoom({icon,changed,failed}){
    try{code=await import(new URL('games/'+id+'.js?v='+build,document.baseURI).href)}
    catch{if(mine===visit){state='idle';failed()}return}
    if(mine!==visit)return
-   state='open';shown=code.open({icon,onclose(){state='idle';shown=null;changed()}});changed()
+   state='open';playing=id;shown=code.open({icon,onclose(){state='idle';shown=null;changed()}});changed()
   },
   // The page moved on: drop a game that is still loading, close one that is open.
   leave(){if(state==='loading'){visit++;state='idle'}else shown?.close()}

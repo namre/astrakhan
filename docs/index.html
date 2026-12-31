@@ -21,6 +21,8 @@
     return target
   }
   if ((language === 'en') !== english) {
+    // The next page would only see this one as its referrer. src/visit.js reads the real one.
+    try { if (document.referrer) sessionStorage.setItem('astrakhan.from', document.referrer) } catch {}
     location.replace(urlFor(language))
     return
   }
@@ -616,7 +618,7 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
  addEventListener('error',broken)
  window.openCity={seen,stage(name){
   if(!after[root.dataset.city]?.includes(name))return
-  root.dataset.city=name
+  root.dataset.city=name;performance.mark('city-'+name)
   if(name==='building')return
   removeEventListener('error',broken)
   if(name==='failed')document.querySelector('h1').textContent='Не удалось открыть данные карты. Обновите страницу в современном браузере.'
@@ -669,11 +671,11 @@ header,.tools,#era,#timeline,#credit,#walkYears{transition:opacity .3s}
  return new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
  // Fetch the code next to the map data. One address for both, or it downloads twice.
- const app='app.js?v=5890b63de67c',early=document.createElement('link')
+ const app='app.js?v=6d170203319d',early=document.createElement('link')
  early.rel='preload';early.as='script';early.href=app;document.head.append(early)
  unpack(["data/geo0.bin", "data/geo1.bin"]).then(async d=>{
   window.cityData=d;await openCity.seen;openCity.stage('building')
   let s=document.createElement('script');s.src=app;s.onerror=()=>openCity.stage('failed');document.body.appendChild(s)
  }).catch(()=>openCity.stage('failed'))
  </script>
-</body></html>
+<script async fetchpriority="low" src="/visit.js?v=c05f738a7c0f"></script></body></html>
