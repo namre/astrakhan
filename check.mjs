@@ -300,6 +300,8 @@ for(const [year,sitters] of Object.entries(atYear)){
 }
 assert.equal(sounds.size,34)
 assert(!read('src/app.js').includes('speechSynthesis'))
+// Blur behind the buttons is redone for every frame of the city and holds a phone back.
+assert(!/backdrop-filter\s*:/.test(read('src/style.css')))
 for(const [key,first] of [[3618,1909],[16536,1885],[3673,1919]]){
  for(const y of [first,1924,1985,2026]){
   const home=buildingsAt(y,D).filter(b=>b.key===key)
