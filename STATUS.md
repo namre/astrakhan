@@ -60,6 +60,7 @@
 | 43 пристани 1901 года, «Самолёт» на своём месте, остров посреди Волги меняется по планам 1836–1901 годов | 31.12.2026 | [64](https://github.com/namre/astrakhan/pull/64), [подробно](PIERS.md) |
 | В архиве ещё 30 старых видов с 1703 года, среди них альбом Хагелина, и 14 цветных слайдов 1980-х | 31.12.2026 | [61](https://github.com/namre/astrakhan/pull/61), [62](https://github.com/namre/astrakhan/pull/62), [66](https://github.com/namre/astrakhan/pull/66) |
 | Каменный кремль с 1589 года вместо 1582-го. [Источники](FORTIFICATIONS.md#что-показывают-источники) | 31.12.2026 | [77](https://github.com/namre/astrakhan/pull/77) |
+| Альчики по калмыцким правилам, описания четырёх игр короче | 31.12.2026 | [76](https://github.com/namre/astrakhan/pull/76) |
 
 ## В работе
 
