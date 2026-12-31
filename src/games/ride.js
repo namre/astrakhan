@@ -75,7 +75,7 @@ export function play(ui){
   things=things.filter(t=>t.state!=='taken'&&t.z<7)
   if(!ui.calm&&dust.length<26&&Math.floor(beat/1.6)!==Math.floor((beat-dt*(9+speed*.45))/1.6))dust.push({x:(Math.random()-.5)*.7,z:.9,t:0,r:.2+Math.random()*.2})
   dust=dust.filter(p=>(p.z+=speed*dt*.55,p.t+=dt)<.7)
-  if(phase==='ride'&&done===THINGS&&bend<0&&!prize){phase='done';ui.finish(taken,THINGS,taken===THINGS?'Ни одной не оставил':taken>17?'Атаман доволен':taken>8?'Ловкий казак':'Монеты остались в пыли')}
+  if(phase==='ride'&&done===THINGS&&bend<0&&!prize){phase='done';ui.finish(taken,THINGS,taken===THINGS?'Подняты все':'Игра окончена')}
  }
  function resize(){tall=stage.h>stage.w}
  function sight(){stage.aim([0,tall?4.3:3.6,tall?6.6:5.9],[0,tall?.75:1.15,-4.6],tall?Math.min(stage.w*1.5,stage.h*.8):stage.h*1.02)}
@@ -135,5 +135,5 @@ export function play(ui){
   key(k){const s={ArrowLeft:-1,ArrowRight:1}[k];if(!s)return false;lean(s);return true}}
 }
 export const open=options=>openGame(play,{...options,id:'ride',title:'Монета на скаку',year:'Казачий бугор · середина XIX века',
- hint:'Коснитесь слева или справа, когда кольцо сойдётся на монете. Казак свесится и подхватит её.',
- about:'Михаил Рыбушкин в книге 1841 года пишет, что 19 августа под Астраханью казаки на полном скаку поднимали с земли монеты и брошенные вещи. Их число, темп и одежда казака придуманы для этой игры.'})
+ hint:'Когда кольцо сожмётся вокруг монеты, коснитесь экрана с её стороны.',
+ about:'Казаки показывали это 19 августа, на празднике у Казачьего бугра. Его описал Михаил Рыбушкин в книге 1841 года.'})

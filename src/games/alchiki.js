@@ -1,9 +1,9 @@
-// Knucklebones. Knock the bones out of the ring with a heavier one filled with lead.
-// The bones, the lead and the place come from the sources of the story; the ring,
-// the number of throws and the score are ours.
+// Knucklebones by the Kalmyk rules (A. Lidzhieva, National Museum of Kalmykia): painted bones
+// in rows inside a ring, two bats filled with lead. Whoever knocks out two or three at once
+// goes on from where the bat fell. Three rounds, the rows and the distance are ours.
 import {openGame} from './shell'
 import {box,join,lathe,loft,move,turn} from './stage'
-const RING=3.15,THROWS=3,START=[0,7.4]
+const RING=3.15,BATS=2,AGAIN=2,START=[0,7.4]
 // Bones of each round as [x,z] in the ring.
 const rounds=[
  [[-2,0],[-1,0],[0,0],[1,0],[2,0]],
@@ -16,7 +16,7 @@ function bone(color){
  const slice=(x,w,h,groove)=>[[-.5,.12],[-.42,.8],[-.24,1],[0,1-groove],[.24,1],[.42,.8],[.5,.12],[.3,-.02],[0,groove*.35],[-.3,-.02]].map(([z,y])=>[x,y*h-h/2,z*w])
  return loft([slice(-.52,.5,.36,.22),slice(-.42,.7,.56,.34),slice(-.17,.58,.48,.12),slice(.17,.56,.46,.1),slice(.42,.72,.56,.32),slice(.52,.52,.38,.2)],color)
 }
-const plain=[bone(0xf0dfbd),bone(0xe6cfa4),bone(0xf4e8cf)],striker=join(bone(0xa3532f),lathe([[.16,.17],[.15,.27],[.03,.29]],0x77838a,7))
+const plain=[bone(0xc4432f),bone(0xe0ab35),bone(0x8a5a37)],striker=join(bone(0xf0dfbd),lathe([[.16,.17],[.15,.27],[.03,.29]],0x77838a,7))
 
 const child=(robe,cap,tall)=>join(
  lathe([[.5,0],[.42,.5],[.3,1.15*tall],[.17,1.32*tall]],robe,7,.75),lathe([[.34,.52*tall],[.35,.62*tall]],0x6b3a25,7,.8),
@@ -28,18 +28,29 @@ const tent=join(lathe([[2.5,0],[2.5,1.75]],0xa88a68,14),lathe([[2.62,1.7],[1.5,2
 
 export function play(ui){
  const {stage}=ui,back=document.createElement('canvas')
- let phase='aim',round=0,left=THROWS,score=0,bones=[],bat,pull=null,wait=0,puffs=[],flying=[],bump=0
+ let phase='aim',round=0,left=BATS,score=0,bones=[],bat,pull=null,wait=0,before=0,again=false,puffs=[],flying=[],bump=0
  const world=()=>[...bones.filter(b=>!b.out),...(bat.live?[bat]:[])]
  function lay(){
   bones=rounds[round].map(([x,z],i)=>({x,z,vx:0,vz:0,y:0,vy:0,yaw:.25*Math.sin(i*7.3+round),roll:0,spin:0,r:.42,m:1,mesh:plain[i%3]}))
-  left=THROWS;rest()
+  left=BATS;rest()
  }
- function rest(){bat={x:START[0],z:START[1],vx:0,vz:0,y:0,vy:0,yaw:.5,roll:0,spin:0,r:.47,m:2.7,mesh:striker,live:true};phase='aim';pull=null;tell()}
- const tell=()=>ui.count('Кон '+(round+1)+' из '+rounds.length+' · Выбито '+score+' · Бросков '+left)
+ function rest(){bat={x:START[0],z:START[1],vx:0,vz:0,y:0,vy:0,yaw:.5,roll:0,spin:0,r:.47,m:2.7,mesh:striker,live:true};again=false;phase='aim';pull=null;tell()}
+ // The same bat once more, from where it fell. It is brought back if it left the screen.
+ function goOn(){
+  bat.x=Math.max(-3.8,Math.min(3.8,bat.x));bat.z=Math.max(-5,Math.min(START[1],bat.z));bat.vx=bat.vz=bat.spin=0
+  again=true;byKey=false;keyed.turn=0;phase='aim';pull=null;ui.tip('Выбито '+(score-before)+'. Бейте с того места, где упала бита');tell()
+ }
+ // Where the bones are, seen from the bat. From the line it is straight ahead.
+ function front(){
+  if(!again)return 0
+  const on=bones.filter(b=>!b.out),x=on.reduce((s,b)=>s+b.x,0)/on.length,z=on.reduce((s,b)=>s+b.z,0)/on.length
+  return Math.atan2(x-bat.x,bat.z-z)
+ }
+ const tell=()=>ui.count('Кон '+(round+1)+' из '+rounds.length+' · Выбито '+score+' · Осталось бит '+left)
  function start(){round=0;score=0;puffs=[];flying=[];lay()}
  function hurl(dx,dz,power){
   const l=Math.hypot(dx,dz)||1,v=5+power*13.5
-  bat.vx=dx/l*v;bat.vz=dz/l*v;bat.spin=(dx>=0?1:-1)*(3+power*7);bat.vy=1.2;left--;phase='roll';pull=null;ui.tip('');tell()
+  bat.vx=dx/l*v;bat.vz=dz/l*v;bat.spin=(dx>=0?1:-1)*(3+power*7);bat.vy=1.2;before=score;if(!again)left--;phase='roll';pull=null;ui.tip('');tell()
  }
  function step(dt){
   for(let n=Math.max(1,Math.ceil(dt*180)),h=dt/n;n--;)if(h)move1(h)
@@ -47,9 +58,11 @@ export function play(ui){
   puffs=puffs.filter(p=>(p.t+=dt)<.55);flying=flying.filter(f=>(f.t+=dt)<.75)
   if(phase==='roll'&&!world().some(b=>Math.hypot(b.vx,b.vz)>.05||b.y>.01)){phase='settle';wait=.35}
   else if(phase==='settle'&&(wait-=dt)<=0){
-   if(left&&bones.some(b=>!b.out))rest()
-   else if(round+1<rounds.length){phase='next';wait=.85;bat.live=false;ui.tip(bones.every(b=>b.out)?'Чисто! Следующий кон':'Следующий кон')}
-   else{phase='done';ui.finish(score,total,score===total?'Все альчики ваши':score>total*.6?'Меткая рука':'В круге ещё остались альчики')}
+   const on=bones.some(b=>!b.out)
+   if(on&&score-before>=AGAIN)goOn()
+   else if(on&&left)rest()
+   else if(round+1<rounds.length){phase='next';wait=.85;bat.live=false;ui.tip(bones.every(b=>b.out)?'Выбиты все. Следующий кон':'Следующий кон')}
+   else{phase='done';ui.finish(score,total,score===total?'Все альчики ваши':'Игра окончена')}
   }else if(phase==='next'&&(wait-=dt)<=0){round++;ui.tip('');lay()}
  }
  function move1(h){
@@ -80,18 +93,19 @@ export function play(ui){
  // Pull the striker back like a sling, or flick it forward. Both throw it the same way.
  function reach(){
   if(!pull)return null
-  let dx=pull.x-pull.x0,dy=pull.y-pull.y0;const l=Math.hypot(dx,dy),sling=dy>=0
+  let dx=pull.x-pull.x0,dy=pull.y-pull.y0;const l=Math.hypot(dx,dy),sling=again||dy>=0
   if(l<14)return null
   if(sling){dx=-dx;dy=-dy}
-  const turnTo=Math.max(-.9,Math.min(.9,Math.atan2(dx,-dy)))
+  const turnTo=again?Math.atan2(dx,-dy):Math.max(-.9,Math.min(.9,Math.atan2(dx,-dy)))
   return {dx:Math.sin(turnTo),dz:-Math.cos(turnTo),power:Math.min(1,(l-14)/Math.min(190,stage.h*.24))}
  }
  let keyed={turn:0,power:.55},byKey=false
- const aimNow=()=>byKey?{dx:Math.sin(keyed.turn),dz:-Math.cos(keyed.turn),power:keyed.power}:reach()
+ const byKeys=(turn,power)=>{const a=front()+turn;return {dx:Math.sin(a),dz:-Math.cos(a),power}}
+ const aimNow=()=>byKey?byKeys(keyed.turn,keyed.power):reach()
  function up(x,y){if(pull){pull.x=x;pull.y=y};const a=reach();pull=null;if(a&&phase==='aim')hurl(a.dx,a.dz,a.power)}
  function key(k){
   if(phase!=='aim')return k===' '||k==='Enter'
-  if(k===' '||k==='Enter'){const a=byKey?aimNow():{dx:0,dz:-1,power:.55};byKey=false;hurl(a.dx,a.dz,a.power);return true}
+  if(k===' '||k==='Enter'){const a=byKeys(byKey?keyed.turn:0,byKey?keyed.power:.55);byKey=false;hurl(a.dx,a.dz,a.power);return true}
   const by={ArrowLeft:[-.035,0],ArrowRight:[.035,0],ArrowUp:[0,.06],ArrowDown:[0,-.06]}[k];if(!by)return false
   byKey=true;keyed.turn=Math.max(-.9,Math.min(.9,keyed.turn+by[0]));keyed.power=Math.max(.05,Math.min(1,keyed.power+by[1]));return true
  }
@@ -149,11 +163,11 @@ export function play(ui){
   stage.flush()
   for(const p of puffs){const [x,y,z]=stage.project([p.x,.15,p.z]),k=p.t/.55;c.fillStyle='rgba(243,220,172,'+(1-k)*.55+')';for(let i=0;i<6;i++){c.beginPath();c.arc(x+Math.cos(i*1.05)*stage.f/z*p.s*k*1.2,y+Math.sin(i*1.05)*stage.f/z*p.s*k*.5-k*6,stage.f/z*.17*p.s*(1.1-k*.6),0,7);c.fill()}}
  }
- return {start,step,draw,resize,key,up,
+ return {start,step,draw,resize,key,up,look:()=>({again,left,score,phase}),
   down(x,y){if(phase==='aim'){byKey=false;pull={x0:x,y0:y,x,y}}},
   move(x,y){if(pull){pull.x=x;pull.y=y}},
   cancel(){pull=null}}
 }
 export const open=options=>openGame(play,{...options,id:'alchiki',title:'Альчики',year:'Калмыцкий базар · 1904',
- hint:'Потяните красную биту назад и отпустите. Выбейте альчики из круга.',
- about:'В альчики на Калмыцком базаре играли дети, об этом написано в книге 1904 года. Как именно, там не сказано: круг, число бросков и счёт придуманы для этой игры.'})
+ hint:'Потяните биту назад и отпустите. Выбейте альчики из круга.',
+ about:'Так играли калмыки: у каждого две биты со свинцом. Кто выбил за бросок два альчика и больше, бьёт ещё раз с того места, где упала бита.'})

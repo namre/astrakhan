@@ -2098,6 +2098,8 @@ if(part(3)){
   assert(end,id+' never ends');return end
  }
  const lost=run('alchiki',g=>g.key('Enter'));assert(lost[0]>0&&lost[0]<=lost[1]&&lost[1]===21)
+ // Two knocked out at once give another throw from where the bat fell, and it costs no bat.
+ let kept=0,was=null;run('alchiki',g=>{const now=g.look();if(now.again&&now.phase==='aim'&&!was?.again){assert(now.left===was.left&&now.score>=2);kept++}was=now;g.key('Enter')});assert(kept>0)
  const blind=run('boy',g=>g.key(' '));assert(blind[0]<=10&&blind[1]===10)
  const sharp=run('boy',g=>{
   const {phase,pan,fleet,run}=g.look();if(phase!=='aim')return

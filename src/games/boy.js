@@ -38,7 +38,7 @@ export function play(ui){
   }else if(phase==='rest'&&(shot.wait-=dt)<=0){
    if(left){phase='aim';shot=null}
    else if(!bonus&&hits===SHOTS){bonus=true;left=BONUS;phase='aim';shot=null;ui.tip('Десять из десяти! Три призовые торпеды');tell()}
-   else{phase='done';ui.finish(hits,bonus?SHOTS+BONUS:SHOTS,hits>=SHOTS?'Весь флот на дне':hits>6?'Меткий торпедист':hits>2?'Море ещё волнуется':'Корабли ушли')}
+   else{phase='done';ui.finish(hits,bonus?SHOTS+BONUS:SHOTS,hits>=SHOTS?'Ни одного промаха':'Игра окончена')}
   }
  }
  // The eyepiece, the lamps and the button fit the window in any shape.
@@ -149,5 +149,5 @@ export function play(ui){
   }}
 }
 export const open=options=>openGame(play,{...options,id:'boy',title:'Морской бой',year:'Кинотеатр «Октябрь» · 1985',
- hint:'Ведите пальцем, чтобы повернуть перископ. Стреляйте с упреждением: торпеда идёт не сразу.',
- about:'Игровые автоматы стояли на втором этаже «Октября». Был ли там «Морской бой», точно не известно. Десять торпед и три призовые были у настоящего автомата, корабли нарисованы заново.'})
+ hint:'Поворачивайте перископ пальцем. Цельтесь чуть впереди корабля: торпеде нужно время.',
+ about:'На настоящем автомате тоже давали десять торпед. За десять попаданий полагалось ещё три.'})
