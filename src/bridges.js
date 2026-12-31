@@ -56,10 +56,10 @@ export const table=[
   {from:1908,to:1957,form:'timber',width:7,span:11,struts:true,source:'https://astrakult.ru/volzhskaya-venetsiya/',guess:'spans off a photograph of 1930, pastvu 198299; rise; last year'},
   {from:1958,form:'beam',width:12,source:'https://astrakhan.aif.ru/city/na_krasnom_mostu_v_astrahani_ustanovili_obratno_upavshee_ograzhdenie',guess:rebuilt}]},
  // No street of the 1896 and 1925 plans and no row of D.r runs over it. The course is
- // that of the map today, between the ends of rows 2881 and 3571.
- {id:'yamgurcheev',name:'Ямгурчеевский мост',axis:[1839,716,1898,749],rows:[],phases:[
+ // that of the bridge on satellite pictures, between the ends of rows 2881 and 3571.
+ {id:'yamgurcheev',name:'Ямгурчеевский мост',axis:[1842.4,718.7,1892,754.3],rows:[],phases:[
   {from:1874,to:1945,form:'timber',width:3,stands:1874,source:oldNew,guess:'1874 is the year the duma approved it; the whole look'},
-  {from:1946,form:'foot',width:3,stands:1946,source:pastvu+'215778',guess:'a concrete slab in 1946, its look today is not known; rise and spans'}]},
+  {from:1946,form:'foot',width:10,walk:.8,traffic:false,stands:1946,source:pastvu+'215778',guess:'a concrete slab in 1946; course and width off satellite pictures of 2016 and 2025; rise and spans'}]},
  {id:'ivanov',name:'Ивановский мост',axis:[1719.3,694.3,1710,706,1685,739,1675.4,750.6],rows:[1602],phases:[
   {from:1925,to:1945,form:'timber',width:7,source:plan,guess:'rise, spans, width'},
   {from:1946,form:'arch',width:12,span:14,haunch:1.2,source:pastvu+'215779',guess:'the photograph gives the latest possible year; rise and spans'}]},

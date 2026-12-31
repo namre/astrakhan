@@ -9,6 +9,7 @@ import V from './survey1798.json'
 import {inside,lineDistance} from './fortifications'
 import {kriusha,shrines} from './kriusha'
 import {lost,lostShrines} from './lostShrines'
+import {rebuilt,rebuiltForms} from './rebuilt'
 import {parishes,forms as parishForms} from './parishes'
 import {meet as touching} from './satellite'
 const {PI,sin,cos,hypot,atan2,max,min,round}=Math
@@ -88,11 +89,11 @@ const shrink=(a,k=.86)=>{
 
 // ---- Churches: footprints by year
 const place=(c,u,v)=>[c.at[0]+u*cos(c.turn)-v*sin(c.turn),c.at[1]+u*sin(c.turn)+v*cos(c.turn)]
-const churches=[...W.churches,...kriusha.churches,...parishes,...lost.churches]
+const churches=[...W.churches,...kriusha.churches,...parishes,...lost.churches,...rebuilt]
 export const churchesAt=year=>churches.filter(c=>year>=c.from&&year<c.to)
 export const partsAt=(c,year)=>c.rects.filter(r=>!(year<r[5]))
 export const footprints=(c,year)=>partsAt(c,year).map(([,u,v,w,d])=>[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([s,t])=>place(c,u+s*w/2,v+t*d/2)))
-export const churchLots=memo(year=>churchesAt(year).flatMap((c,i)=>footprints(c,year).map((a,j)=>({key:-790000-i*20-j,a,h:9,kind:'church',style:c.id,...(c.place?{site:'site-'+c.id,top:c.rects[j][0]==='tower'||c.rects[j][0]==='minaret'?c.height*.85:c.height*.45}:{})}))))
+export const churchLots=memo(year=>churchesAt(year).flatMap((c,i)=>footprints(c,year).map((a,j)=>({key:-790000-i*20-j,a,h:9,kind:'church',style:c.id,...(c.place?{site:c.site||'site-'+c.id,top:c.rects[j][0]==='tower'||c.rects[j][0]==='minaret'?c.height*.85:c.height*.45}:{})}))))
 function memo(f){const kept=new Map();return (...a)=>{const k=a.map(v=>v.id||v).join();if(!kept.has(k))kept.set(k,f(...a));return kept.get(k)}}
 
 // ---- Houses along a traced line
@@ -538,7 +539,7 @@ function frame(g,c){
 }
 // Shapes follow photographs of about 1890–1918, sizes were read by eye, ±15–25 %.
 const forms={
- ...shrines,...parishForms,...lostShrines,
+ ...shrines,...parishForms,...lostShrines,...rebuiltForms,
  // Tall cube, low roof, octagonal drum, three apses, long refectory, two turrets.
  nativity(f,c,year,r){
   const H=c.height,[u,,w,d]=r.get('cube')

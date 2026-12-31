@@ -3,6 +3,7 @@
 // pier «Стадион» and a yard of the new blocks on Tatishcheva in 1962. Forms after the
 // photographs named below, sizes by eye from the people in them, about ±20 %. All the
 // photographs are black and white, so every colour here is a guess.
+import {stationsAt} from './landmarks20'
 import {Solid} from './temples'
 import {sign} from './landmarks20'
 import {person} from './figures'
@@ -214,7 +215,7 @@ const list=[
 ]
 export const childhoodAt=year=>list.filter(b=>year>=b.from&&year<b.to).map(b=>({...b,make:()=>b.make(b)}))
 // Houses of today's map on the same ground: they came after the place was gone.
-export const laterHouse=(key,year)=>childhoodAt(year).some(b=>b.later?.includes(key))
+export const laterHouse=(key,year)=>[...childhoodAt(year),...stationsAt(year)].some(b=>b.later?.includes(key))
 const spot=(b,u,v)=>[b.x+u*cos(b.a)-v*sin(b.a),b.z+u*sin(b.a)+v*cos(b.a)].map(n=>round(n*10)/10)
 export const childhoodLots=year=>childhoodAt(year).map(b=>{
  const [u,U,v,V]=b.box||[]

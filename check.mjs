@@ -705,7 +705,7 @@ if(part(4)){
   assert(dates.every(y=>monumentsAt(y).length<8))
  }
  // The river station on the pier: timber, then a brick shell. Nothing else stands there.
- for(const [y,n] of [[1925,0],[1942,1],[1958,2],[1975,2],[1981,2],[1982,1],[1985,1],[2005,0],[2007,0]])assert.equal(stationsAt(y).length,n,'river station '+y)
+ for(const [y,n] of [[1925,0],[1942,1],[1958,2],[1975,2],[1981,2],[1982,1],[1985,1],[2005,1],[2007,1],[2011,1],[2012,0]])assert.equal(stationsAt(y).length,n,'river station '+y)
  for(const y of dates)for(const l of stationLots(y)){
   const ring=pairs(l.a),wet=waterAt(y,D)
   assert(ring.every(([x,z])=>!wet(x,z)),'station in the river '+y)
@@ -1245,6 +1245,23 @@ if(part(2)){
   }
  }
  assert.equal(historyPlace('site-presentation'),placeForKey(4634))
+ // The two built anew: one mesh each, on the card of the church before them, clear of houses.
+ const {rebuilt}=load('rebuilt')
+ for(const [id,from,site,h] of [['annunciation-new',2026,'site-annunciation',50],['green-new',2022,'site-green',20]]){
+  const c=rebuilt.find(r=>r.id===id),page=historyPlace(site)
+  assert(c&&c.from===from&&c.height===h&&c.site===site&&c.guess&&c.place&&page.church.sources.includes(c.source),id)
+  assert(!churchesAt(from-1).some(b=>b.id===id)&&churchesAt(2026).some(b=>b.id===id),id)
+  const all=buildingsAt(2026,D),own=all.filter(b=>b.style===id)
+  assert.equal(own.length,c.rects.length);assert(own.every(b=>b.site===site))
+  for(const {a} of own){
+   for(const b of all)if(b.kind!=='church')assert(!clash(a,b.a),id+' '+b.key)
+   for(const [w,,p] of roadsAt(2026,D))for(const v of pairs(a))assert(lineDistance(...v,pairs(p))>w/2,id+' road')
+  }
+ }
+ // Houses that satellite pictures show gone by October 2025.
+ for(const i of [12754,12755,4685,12540])assert(buildingsAt(2007,D).some(b=>b.key===i)&&!buildingsAt(2026,D).some(b=>b.key===i),'gone '+i)
+ // The ice palace took the ground of the unfinished river station.
+ assert(!buildingsAt(2007,D).some(b=>b.key===21512)&&buildingsAt(2026,D).some(b=>b.key===21512))
  // The houses of today come back after the church.
  const near=(y,[x,z])=>buildingsAt(y,D).filter(b=>b.kind!=='church'&&Math.hypot(middle(b.a)[0]-x,middle(b.a)[1]-z)<30).length
  assert(near(1942,parishes[1].at)>near(1925,parishes[1].at))
@@ -1749,7 +1766,9 @@ if(part(3)){
  // 1957, 1970 and 1975 changed with childhood.js: the gate of the park, «Луч» in the place of two
  // assumed houses, «Лотос», and two blocks on Tatishcheva dated by photographs of 1962.
  // 1970 and 1975 once more with savushkina.js: «Призыв» and «Дом природы» in the place of their contours.
- for(const [y,hash] of [[1957,'91b4d86f686c9b83'],[1970,'fa92965805947bb1'],[1975,'1effb28c5ff44ea7'],[2011,'b0b4e8c23f9b717f'],[2023,'58c44439c373c38f'],[2026,'5d146050ddb7b422']])
+ // 2011, 2023 and 2026 changed after research/satellite: the shell of the river station in the place of
+ // the ice palace, the new Green mosque from 2022, the new cathedral of the convent in 2026.
+ for(const [y,hash] of [[1957,'91b4d86f686c9b83'],[1970,'fa92965805947bb1'],[1975,'1effb28c5ff44ea7'],[2011,'ca487f54f5cb6c57'],[2023,'187812fafb08b51a'],[2026,'5cfd0ce44e2533c2']])
   assert.equal(createHash('sha256').update(JSON.stringify(mapped.buildingsAt(y,D))).digest('hex').slice(0,16),hash,y+' has changed')
  const sited=new Set(blocks.sites.flatMap(s=>s[2])),listed=new Map(A.houses.map(a=>[a[0],a[3]]))
  const {temples}=load('dated'),{laterHouse}=load('childhood')
@@ -1773,8 +1792,9 @@ if(part(3)){
  // 1985 lost one: the house on the ground of «Луч» comes after the cinema (childhood.js).
  // Two dated houses less in 1975-1991 and one in 2003-2010: «Призыв» and «Дом природы» have models (savushkina.js).
  let last=new Set()
+ // One undated less in 2003-2011: the ice palace came after the shell of the river station (landmarks20.js).
  // 24 in 1975: the plausibly old outlines of the White Town, see part 2 (21, and 3 that a correction dates).
- for(const [y,n,m] of [[1975,24,10160],[1985,7432,10976],[1991,7984,11517],[2003,8689,13097],[2005,null],[2007,8847,14044],[2010,9071,14652]]){
+ for(const [y,n,m] of [[1975,24,10160],[1985,7432,10976],[1991,7984,11517],[2003,8688,13097],[2005,null],[2007,8846,14044],[2010,9070,14652]]){
   const all=buildingsAt(y,D),keys=new Set(all.map(b=>b.key)),places=all.filter(b=>b.kind==='place'||b.kind==='dated'),loose=places.filter(b=>b.kind==='place'),dated=places.filter(b=>b.kind==='dated')
   assert.equal(keys.size,all.length)
   if(m)assert.deepEqual([loose.length,dated.length],[n,m],String(y))
@@ -1941,7 +1961,7 @@ if(part(1)){
   const now=L.buildingsAt(y,D),was=bare.buildingsAt(y,D),keys=new Map(now.map(b=>[b.key,b])),old=new Set(was.map(b=>b.key)),mine=now.filter(b=>own.has(b.key)&&b.kind==='heritage')
   assert.equal(keys.size,now.length)
   // Before its year the plot may hold the assumed house of an old plan, as it did.
-  for(const i of own)assert.equal(keys.get(i)?.kind==='heritage',y>=year.get(i),i+' in '+y)
+  for(const i of own)assert.equal(keys.get(i)?.kind==='heritage',y>=year.get(i)&&R.stageAt(i,y,D)!=='demolished',i+' in '+y)
   for(const b of now)assert(old.has(b.key)||b.kind==='heritage'&&own.has(b.key)||filler(b.key),y+' gained '+b.key)
   const gone=was.filter(b=>!keys.has(b.key))
   for(const b of gone)assert(own.has(b.key)||filler(b.key)||b.key<0&&mine.some(m=>(b.kind==='plan'?clash:meet)(b.a,m.a)),y+' lost '+b.key)
