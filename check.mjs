@@ -966,7 +966,7 @@ if(part(2)){
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const smaller=(a,k=.9)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0);return p.flatMap(v=>[x+(v[0]-x)*k,z+(v[1]-z)*k])}
  const along=(p,step=1.5)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step);return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n])})
- for(const [y,state] of [[1744,0],[1777,1777],[1792,1777],[1793,1798],[1800,1798],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1837,1817],[1838,1844],[1858,1844],[1870,1844],[1871,0],[2026,0]])assert.equal(planYear(y),state)
+ for(const [y,state] of [[1744,0],[1777,1777],[1792,1777],[1793,1798],[1800,1798],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1837,1817],[1838,1844],[1858,1844],[1870,1844],[1871,1884],[1880,1884],[1896,1884],[1899,1884],[1900,1901],[1912,1901],[1913,1901],[1914,1925],[1925,1925],[1926,0],[2026,0]])assert.equal(planYear(y),state)
  for(const table of Object.values(states))assert(table.every(([from,before],i)=>from<before&&(!i||table[i-1][1]===from)))
  for(const [y,state] of [[1744,0],[1777,1793],[1793,1793],[1810,1810],[1817,1817],[1837,1817],[1838,1844],[1870,1844],[1871,0]])assert.equal(planYear(y,'suburbs'),state)
  assert(plan.source.startsWith('https://')&&plan.early_source.startsWith('https://')&&plan.churches.every(c=>c.source.startsWith('https://')))
@@ -1021,8 +1021,8 @@ if(part(2)){
  const drawn=[wing(335,-18,Math.PI/2,55.25,12),wing(453.7,26,-Math.PI/2-.103,57.9,10),wing(292,18,0,61.03,9.62),wing(256,-37,-Math.PI/2-.117,82.57,9.62),wing(295,-83,Math.PI,46.67,9.62)]
  for(const y of [1838,1858,1864,1870])for(const b of buildingsAt(y,D))if(b.kind==='plan')for(const a of drawn)assert(!clash(b.a,smaller(a,.98)),[y,b.key,'on a drawn building',b.a.map(Math.round)].join('/'))
  // The town neither empties nor doubles between neighbouring years of the plans.
- const houses=y=>buildingsAt(y,D).filter(b=>covered(b.a[0],b.a[1])).length,run=[1810,1817,1838,1858,1870,1871,1880].map(houses)
- run.forEach((n,i)=>assert(!i||n>run[i-1]*.6&&n<run[i-1]*1.7,'White Town '+run))
+ const houses=y=>buildingsAt(y,D).filter(b=>covered(b.a[0],b.a[1])).length,run=[1810,1817,1838,1858,1870,1871,1880,1896,1900,1909,1912,1925].map(houses)
+ run.forEach((n,i)=>assert(!i||n>run[i-1]*(i<4?.6:.85)&&n<run[i-1]*(i<4?1.7:1.15),'White Town '+run))
  const across=y=>buildingsAt(y,D).filter(b=>suburban(b.a[0],b.a[1])).length,row=[1810,1817,1838,1858,1870,1871,1880].map(across)
  row.forEach((n,i)=>assert(!i||n>row[i-1]*.6&&n<row[i-1]*1.7,'Suburbs '+row))
  const hit=(y,x,z)=>buildingsAt(y,D).some(b=>inside(x,z,pairs(b.a)))
@@ -1067,6 +1067,64 @@ if(part(2)){
  }
  assert.deepEqual(town(2013,[]),[])
  console.log({whiteTown:count,suburbs:south,continuity:{whiteTown:run,suburbs:row},churchTriangles:triangles})
+}
+// The White Town of 1871-1925: gaps of the block sides filled by the sheets of 1884, 1901, 1925.
+if(part(2)){
+ const {plan,planYear,clash,filler,churchesAt,footprints}=load('whitetown'),{lineDistance,inside,waterAt}=load('fortifications'),{late,blocks}=plan
+ const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]]),state=(b,y)=>({...b,...b['in'+planYear(y)]}),rows=(list,y)=>list.filter(b=>b.years.includes(planYear(y))).map(b=>state(b,y))
+ const along=(p,step=1.5)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step);return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n])})
+ const cross=(a,b,c,d)=>{const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return s(a,b,c)*s(a,b,d)<0&&s(c,d,a)*s(c,d,b)<0}
+ for(const b of [...late.blocks,...late.open]){
+  assert(b.seen&&b.years.every(y=>late.sources[y]),b.id)
+  // Clockwise as seen on the plan, or the houses would stand in the street.
+  if(b.front)assert(pairs(b.a).reduce((s,v,i,p)=>{const w=p[(i+1)%p.length];return s+v[0]*w[1]-w[0]*v[1]},0)>0,b.id)
+ }
+ // Metres of the closed block sides with a house behind them, each year on its own sheet.
+ const built=(y,all)=>{
+  const list=y<1871?blocks.filter(b=>b.kind!=='monastery'&&b.kind!=='convent'):late.blocks,out=[0,0]
+  for(const b of rows(list,y)){
+   const p=pairs(b.a),turn=Math.sign(p.reduce((s,v,i)=>{const w=p[(i+1)%p.length];return s+v[0]*w[1]-w[0]*v[1]},0)),near=all.map(h=>h.a).filter(a=>Math.abs(a[0]-p[0][0])<300&&Math.abs(a[1]-p[0][1])<300).map(pairs)
+   for(const i of b.front||[]){
+    const u=p[i],v=p[(i+1)%p.length],L=Math.hypot(v[0]-u[0],v[1]-u[1]),d=[(v[0]-u[0])/L,(v[1]-u[1])/L],m=[-d[1]*turn,d[0]*turn]
+    for(let t=.5;t<L;t++){
+     const o=[u[0]+d[0]*t,u[1]+d[1]*t],A=[o[0]-m[0]*8,o[1]-m[1]*8],B=[o[0]+m[0]*12,o[1]+m[1]*12]
+     out[1]++;if(near.some(q=>q.some((e,j)=>cross(A,B,e,q[(j+1)%q.length]))))out[0]++
+    }
+   }
+  }
+  return out
+ }
+ const front={},added={},wing=(x,z,turn,w,d)=>[[-w/2,0],[w/2,0],[w/2,-d],[-w/2,-d]].flatMap(([u,v])=>[x+u*Math.cos(turn)+v*Math.sin(turn),z-u*Math.sin(turn)+v*Math.cos(turn)])
+ // Drawn by hand and not in the list: the trading rows, the library, the governor's house.
+ const drawn=[wing(335,-18,Math.PI/2,55.25,12),wing(453.7,26,-Math.PI/2-.103,57.9,10),wing(292,18,0,61.03,9.62),wing(256,-37,-Math.PI/2-.117,82.57,9.62),wing(295,-83,Math.PI,46.67,9.62)]
+ for(const y of [1858,1870,1871,1880,1896,1899,1900,1903,1909,1912,1918,1925]){
+  const roads=roadsAt(y,D),all=buildingsAt(y,D,roads),ours=all.filter(b=>filler(b.key)),wet=waterAt(y,D),open=rows(late.open,y)
+  added[y]=ours.length;front[y]=built(y,all)
+  assert.equal(new Set(all.map(b=>b.key)).size,all.length)
+  if(y<1871){assert.equal(ours.length,0);continue}
+  assert(ours.length>100&&ours.length<=150,y+' '+ours.length)
+  const shrines=churchesAt(y).flatMap(c=>footprints(c,y)),lines=roads.map(r=>[r[0]*.5,pairs(r[2]),r[4]]),rails=tracksAt(y).map(pairs)
+  for(const b of ours){
+   const at=[y,b.key,b.a.map(Math.round)].join('/')
+   assert(b.h>4&&b.h<7,at)
+   for(const c of all)if(c!==b)assert(!clash(b.a,c.a),at+' on '+c.key)
+   for(const a of [...shrines,...drawn,...open.map(o=>o.a)])assert(!clash(b.a,a),at+' on a church, a drawn building or a square')
+   for(const v of along([...pairs(b.a),pairs(b.a)[0]])){
+    assert(!wet(...v),at+' in water')
+    for(const [half,p,name] of lines)assert(lineDistance(...v,p)>half+1,at+' in the street '+name)
+    for(const p of rails)assert(lineDistance(...v,p)>3,at+' on the rails')
+   }
+  }
+  // Only dated houses stand in the squares and gardens of the sheet.
+  for(const o of open)for(const b of all)if(b.key<0&&['front','context','timber'].includes(b.kind)){
+   const p=pairs(b.a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0)
+   assert(!inside(x,z,pairs(o.a)),[y,b.key,o.id].join('/'))
+  }
+  assert(front[y][0]>front[y][1]*.85,y+' built '+front[y])
+ }
+ // The built frontage neither drops nor jumps with the change of the plan.
+ for(const [y,[m]] of Object.entries(front))assert(m>front[1858][0]*.95&&m<front[1858][0]*1.1,'frontage '+y+' '+m)
+ console.log({whiteTownFrontage:front,filled:added})
 }
 // Lost churches beyond the centre: place, years, clear of houses, streets, rails and water.
 if(part(2)){
@@ -1519,7 +1577,7 @@ function storeyHeights(F,storeys,bare,{temples,nik}){
 
 // What the corrections say about the last years, against the plain dataset.
 function recentChanges(found,{pin,buildingsAt:plain,houses}){
- const osm=json('register/osm.json'),real=load('layers',houses),{stageAt}=load('register',houses),now=new Map(real.buildingsAt(2026,D).map(b=>[b.key,b]))
+ const {filler}=load('whitetown'),osm=json('register/osm.json'),real=load('layers',houses),{stageAt}=load('register',houses),now=new Map(real.buildingsAt(2026,D).map(b=>[b.key,b]))
  assert.equal(osm.geometry,pin,'run register/osm.py again')
  const value=(h,k)=>h.set[k]?.value,sites=[...found].filter(([,h])=>value(h,'status')==='construction').map(([i])=>i)
  // A site in OpenStreetMap is either a correction or known to be finished. 10553 has a
@@ -1530,7 +1588,8 @@ function recentChanges(found,{pin,buildingsAt:plain,houses}){
   assert.deepEqual([now.get(i).kind,now.get(i).h],['site',2.1])
  }
  assert.equal([...now.values()].filter(b=>b.kind==='site').length,sites.length)
- // Every year: nothing before its time, nothing after its end, all else untouched.
+ // Every year: nothing before its time, nothing after its end, all else untouched. Only the
+ // houses that fill the gaps of the White Town follow their neighbours.
  for(const y of [1896,1925,1957,1975,1985,2007,2011,2023,2026]){
   const lots=real.buildingsAt(y,D),before=new Map(plain(y,D).map(b=>[b.key,b])),keys=new Set(lots.map(b=>b.key))
   for(const [i,h] of found){
@@ -1541,7 +1600,7 @@ function recentChanges(found,{pin,buildingsAt:plain,houses}){
   }
   for(const b of lots)if(b.key>=0&&!found.has(b.key))assert.deepEqual(b,before.get(b.key),y+' '+b.key)
   // An assumed mass may return where a later tower no longer stands.
-  for(const k of before.keys())assert(keys.has(k)||found.has(k),y+' lost '+k)
+  for(const k of before.keys())assert(keys.has(k)||found.has(k)||filler(k),y+' lost '+k)
  }
  for(const [i,h] of found)if(value(h,'demolished'))assert.equal(stageAt(i,2026,D),'demolished')
  console.log({corrections:found.size,sites:sites.length})
@@ -1772,7 +1831,7 @@ if(part(1)){
   assert(inside(row[1],row[2],pairs(D.b[row[0]][2])),id)
  }
  // Without them the city is what it was. With them only assumed houses in their way are gone.
- const compiled=compile(F).houses,L=load('layers',compiled),R=load('register',compiled),bare=load('layers',{...compiled,monuments:[]}),{occupied,meet}=load('satellite'),{clash}=load('whitetown')
+ const compiled=compile(F).houses,L=load('layers',compiled),R=load('register',compiled),bare=load('layers',{...compiled,monuments:[]}),{occupied,meet}=load('satellite'),{clash,filler}=load('whitetown')
  const year=new Map(houses.filter(h=>h.from!==null).map(h=>[h.contour,Math.max(h.year,h.from||0)]))
  for(const [i] of year)assert.equal(R.yearOf(i,D).by==='monument',!['project','correction','scene','photo'].includes(R.yearOf(i,D).by))
  const own=new Set([...year.keys()].filter(i=>R.yearOf(i,D).by==='monument')),counts={}
@@ -1781,9 +1840,9 @@ if(part(1)){
   assert.equal(keys.size,now.length)
   // Before its year the plot may hold the assumed house of an old plan, as it did.
   for(const i of own)assert.equal(keys.get(i)?.kind==='heritage',y>=year.get(i),i+' in '+y)
-  for(const b of now)assert(old.has(b.key)||b.kind==='heritage'&&own.has(b.key),y+' gained '+b.key)
+  for(const b of now)assert(old.has(b.key)||b.kind==='heritage'&&own.has(b.key)||filler(b.key),y+' gained '+b.key)
   const gone=was.filter(b=>!keys.has(b.key))
-  for(const b of gone)assert(own.has(b.key)||b.key<0&&mine.some(m=>(b.kind==='plan'?clash:meet)(b.a,m.a)),y+' lost '+b.key)
+  for(const b of gone)assert(own.has(b.key)||filler(b.key)||b.key<0&&mine.some(m=>(b.kind==='plan'?clash:meet)(b.a,m.a)),y+' lost '+b.key)
   counts[y]=[mine.filter(b=>!old.has(b.key)).length,gone.filter(b=>b.key<0).length]
   if(y>=1975)continue
   // Not in water, on the rails or in the roadway: 1 m of its edge may be covered.
@@ -1811,7 +1870,7 @@ if(part(1)){
  const through=(lots,C,P)=>lots.filter(b=>{const p=pairs(b.a),n=Math.ceil(Math.hypot(C[0]-P[0],C[2]-P[2])*2)||1;for(let i=0;i<n*.93;i++){const [x,h,z]=C.map((c,k)=>c+(P[k]-c)*i/n);if(h<b.h+1.5&&inside(x,z,p))return true}})
  for(const [y,id,C,P] of views)for(const b of through(L.buildingsAt(y,D).filter(b=>own.has(b.key)),C,P))assert(through(bare.buildingsAt(y,D),C,P).some(c=>c.key<0),b.key+' hides '+id+' in '+y)
  // Nor into a house assumed on a block of the old plans.
- for(const [y,id,C,P] of views)if(y>=1777&&y<1871)assert.deepEqual(through(L.buildingsAt(y,D).filter(b=>b.kind==='plan'),C,P).map(b=>b.key),[],id+' in '+y)
+ for(const [y,id,C,P] of views)if(y>=1777&&y<1926)assert.deepEqual(through(L.buildingsAt(y,D).filter(b=>b.kind==='plan'||filler(b.key)),C,P).map(b=>b.key),[],id+' in '+y)
  assert(views.length>200)
  console.log({monuments:houses.length,cards:compiled.cards.length,stories:houses.filter(h=>h.fact).length+ofCatalogue.length,withYear:own.size,views:views.length,counts:Object.fromEntries([1817,1858,1880,1896,1900,1912,1925].map(y=>[y,counts[y]]))})
 }
