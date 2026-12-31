@@ -960,17 +960,17 @@ if(part(4)){
 }
 // Quarters by the old plans: the White Town, the suburbs south of the canal, lost churches.
 if(part(2)){
- const {plan,suburbs,states,planYear,covered,suburban,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside,waterAt}=load('fortifications'),{town}=load('model')
+ const {plan,suburbs,survey,states,planYear,covered,suburban,clash,churchesAt,footprints,fencesAt}=load('whitetown'),{defensesAt,lineDistance,inside,waterAt}=load('fortifications'),{town}=load('model')
  const pairs=a=>a.flatMap((x,i)=>i%2?[]:[[x,a[i+1]]])
  const smaller=(a,k=.9)=>{const p=pairs(a),x=p.reduce((s,v)=>s+v[0]/p.length,0),z=p.reduce((s,v)=>s+v[1]/p.length,0);return p.flatMap(v=>[x+(v[0]-x)*k,z+(v[1]-z)*k])}
  const along=(p,step=1.5)=>p.slice(1).flatMap((v,i)=>{const u=p[i],n=Math.ceil(Math.hypot(v[0]-u[0],v[1]-u[1])/step);return Array.from({length:n+1},(_,j)=>[u[0]+(v[0]-u[0])*j/n,u[1]+(v[1]-u[1])*j/n])})
- for(const [y,state] of [[1744,0],[1793,1793],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1837,1817],[1838,1844],[1858,1844],[1870,1844],[1871,0],[2026,0]])assert.equal(planYear(y),state)
+ for(const [y,state] of [[1744,0],[1777,1777],[1792,1777],[1793,1798],[1800,1798],[1805,1810],[1810,1810],[1813,1810],[1817,1817],[1825,1817],[1826,1817],[1831,1817],[1837,1817],[1838,1844],[1858,1844],[1870,1844],[1871,0],[2026,0]])assert.equal(planYear(y),state)
  for(const table of Object.values(states))assert(table.every(([from,before],i)=>from<before&&(!i||table[i-1][1]===from)))
- for(const [y,state] of [[1744,0],[1793,1793],[1810,1810],[1817,1817],[1837,1817],[1838,1844],[1870,1844],[1871,0]])assert.equal(planYear(y,'suburbs'),state)
+ for(const [y,state] of [[1744,0],[1777,1793],[1793,1793],[1810,1810],[1817,1817],[1837,1817],[1838,1844],[1870,1844],[1871,0]])assert.equal(planYear(y,'suburbs'),state)
  assert(plan.source.startsWith('https://')&&plan.early_source.startsWith('https://')&&plan.churches.every(c=>c.source.startsWith('https://')))
  for(const rows of [suburbs.blocks,suburbs.streets])for(const b of rows)assert(b.years.every(y=>suburbs.years[y]),b.id)
  const whiteTown=covered,count={},south={}
- for(const [covered,total] of [[whiteTown,count],[suburban,south]])for(const y of [1793,1805,1810,1813,1817,1825,1826,1831,1838,1844,1852,1858,1864,1866,1870]){
+ for(const [covered,total] of [[whiteTown,count],[suburban,south]])for(const y of [1780,1793,1805,1810,1813,1817,1825,1826,1831,1838,1844,1852,1858,1864,1866,1870]){
   const roads=roadsAt(y,D),all=buildingsAt(y,D,roads),lots=all.filter(b=>b.kind==='plan'&&pairs(b.a).some(v=>covered(...v))),streets=roads.filter(([,,p])=>pairs(p).some(v=>covered(...v)))
   total[y]=lots.length
   assert.equal(new Set(all.map(b=>b.key)).size,all.length)
@@ -990,7 +990,7 @@ if(part(2)){
   }
   for(const {from,to,type} of defensesAt(y).enclosure)for(const b of lots)for(const v of pairs(b.a))assert(lineDistance(...v,[from,to])>(type==='pale'?.5:2.2),[y,type,b.key,v.map(Math.round)].join('/'))
  }
- assert(count[1793]<200&&count[1810]>450&&count[1817]>400&&count[1805]>=count[1810]&&count[1805]-count[1810]<9)
+ assert(count[1780]<200&&count[1793]>300&&count[1793]<380&&count[1810]>450&&count[1817]>400&&count[1805]>=count[1810]&&count[1805]-count[1810]<9)
  // In 1805 the old plan still fills the place of the Indian court, finished in 1806.
  for(const y of [1838,1844,1852,1858,1864,1866,1870])assert(count[y]>430&&count[y]<560,y+' '+count[y])
  // The lots of oldTown.js come first: ours never stand on them, whatever it grows to.
@@ -1004,8 +1004,16 @@ if(part(2)){
   const got=quarter(y,box)
   assert(got>want*.88&&got<want*1.12&&got<=350,[n,y,got].join('/'))
  }
- // Left nearly empty by decision, see STATUS.md: not a house may move. Four shops of the Indian court returned with PR 70: the range of 1806 stood in their place.
- assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1793,D).filter(b=>b.kind==='plan'&&b.key>-810000).map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'faa2c0bb12d9')
+ // Before 1793 the engraving of about 1770 rules, 1793 is the survey of May 1798.
+ assert.equal(createHash('sha1').update(JSON.stringify(buildingsAt(1780,D).filter(b=>b.kind==='plan'&&b.key>-810000).map(b=>b.a.map(v=>Math.round(v*10))))).digest('hex').slice(0,12),'faa2c0bb12d9')
+ assert(survey.source.startsWith('https://')&&[...survey.blocks,...survey.streets].every(b=>b.years.join()==='1798')&&survey.blocks.every(b=>b.seen))
+ // What it shows in masonry stands on the outline: three courts, the half-round square, Bolshaya.
+ for(const [x,z,what] of [[255,-20,'Russian court'],[505,-121,'north court'],[640,-100,'Indian and Armenian court'],[676,40,'Persian court'],[480,-20,'half-round square'],[540,88,'Bolshaya'],[760,107,'Bolshaya, east'],[400,-26,'scales']]){
+  const at=y=>buildingsAt(y,D).some(b=>b.kind==='plan'&&inside(x,z,pairs(b.a)))
+  assert(at(1793),what)
+ }
+ // The yards of the courts and the square itself are open.
+ for(const [x,z] of [[290,-20],[515,-140],[710,45],[430,-90],[430,20]])assert(!buildingsAt(1793,D).some(b=>inside(x,z,pairs(b.a))),x+' '+z)
  // The rows, the library and the governor's house of parade.js have no contours of their own.
  const wing=(x,z,turn,w,d)=>[[-w/2,0],[w/2,0],[w/2,-d],[-w/2,-d]].flatMap(([u,v])=>[x+u*Math.cos(turn)+v*Math.sin(turn),z-u*Math.sin(turn)+v*Math.cos(turn)])
  const drawn=[wing(335,-18,Math.PI/2,55.25,12),wing(453.7,26,-Math.PI/2-.103,57.9,10),wing(292,18,0,61.03,9.62),wing(256,-37,-Math.PI/2-.117,82.57,9.62),wing(295,-83,Math.PI,46.67,9.62)]
@@ -1017,9 +1025,10 @@ if(part(2)){
  row.forEach((n,i)=>assert(!i||n>row[i-1]*.6&&n<row[i-1]*1.7,'Suburbs '+row))
  const hit=(y,x,z)=>buildingsAt(y,D).some(b=>inside(x,z,pairs(b.a)))
  // North-east range of the Russian court is on the plan of 1810 alone, the arc house not yet in 1777.
- for(const [y,range,arc,north] of [[1793,false,false,true],[1810,true,true,true],[1817,false,true,true]]){assert.equal(hit(y,370,-84),range);assert.equal(hit(y,499,-13),arc);assert.equal(hit(y,310,-82),north)}
- // In 1793 no street of the later grid is proven.
- assert(!roadsAt(1793,D).some(([,,p])=>pairs(p).some(v=>covered(...v))))
+ for(const [y,range,arc,north] of [[1780,false,false,true],[1793,false,false,true],[1810,true,true,true],[1817,false,true,true]]){assert.equal(hit(y,370,-84),range);assert.equal(hit(y,499,-13),arc);assert.equal(hit(y,310,-82),north)}
+ // On the engraving the grid is a project, in 1793 the streets are those of the survey.
+ assert(!roadsAt(1780,D).some(([,,p])=>pairs(p).some(v=>covered(...v))))
+ for(const s of ['Екатерининская','Ахматовская','Почтовая','Знаменская','Индийская'])assert(roadsAt(1793,D).some(r=>r[4]===s),s+' 1793')
  for(const [y,n] of [[1810,19],[1817,18],[1858,18]]){const names=roadsAt(y,D).map(r=>r[4]);assert.equal(plan.streets.filter(s=>s.years.includes(planYear(y))).length,n);for(const s of ['Ахматовская','Спасская','Почтовая','Знаменская','Смоленская'])assert(names.includes(s),s+' '+y)}
  assert(read('src/model.js').includes('year>=1710&&year<1777'))
  const stand={nativity:[1722,1932],exaltation:[1734,1930],smolenskaya:[1737,1930],entry:[1703,1928],gate:[1756,1930],belfry:[1907,1930],nikola:[1721,1974],annunciation:[1699,1930],theologian:[1865,1929],ascension:[1897,1930],peterpaul:[1814,1935],baptist:[1697,1930],warrior:[1697,1930]}
@@ -2091,6 +2100,8 @@ if(part(3)){
   assert(end,id+' never ends');return end
  }
  const lost=run('alchiki',g=>g.key('Enter'));assert(lost[0]>0&&lost[0]<=lost[1]&&lost[1]===21)
+ // Two knocked out at once give another throw from where the bat fell, and it costs no bat.
+ let kept=0,was=null;run('alchiki',g=>{const now=g.look();if(now.again&&now.phase==='aim'&&!was?.again){assert(now.left===was.left&&now.score>=2);kept++}was=now;g.key('Enter')});assert(kept>0)
  const blind=run('boy',g=>g.key(' '));assert(blind[0]<=10&&blind[1]===10)
  const sharp=run('boy',g=>{
   const {phase,pan,fleet,run}=g.look();if(phase!=='aim')return

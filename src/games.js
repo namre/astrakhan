@@ -2,8 +2,8 @@
 // it is fetched on the first press. At most one game is on, and the window has one state:
 //   idle -> loading -> open -> idle      loading -> idle when the visitor left or the network failed
 export const games={
- falcon:{story:'falconry',button:'Выпустить сокола'},
- ride:{story:'coins',button:'Проскакать за монетами'},
+ falcon:{story:'falconry',button:'Начать охоту'},
+ ride:{story:'coins',button:'Начать скачку'},
  alchiki:{story:'alchiki',button:'Сыграть в альчики'},
  boy:{story:'arcade',button:'Сыграть в «Морской бой»'}
 }

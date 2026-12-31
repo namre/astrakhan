@@ -57,7 +57,7 @@ export function play(ui){
    }
   }
   birds=birds.filter(b=>b.z<7&&b.y>-1)
-  if(phase==='fly'&&done===BIRDS&&!birds.length){phase='done';ui.finish(caught,BIRDS,caught===BIRDS?'Ни одна не ушла':caught>16?'Сокол доволен':caught>7?'Неплохая охота':'Стая ушла')}
+  if(phase==='fly'&&done===BIRDS&&!birds.length){phase='done';ui.finish(caught,BIRDS,caught===BIRDS?'Пойманы все':'Игра окончена')}
  }
  function resize(){tall=stage.h>stage.w}
  function sight(){
@@ -120,5 +120,5 @@ export function play(ui){
   key(k){const d={ArrowLeft:[-.7,0],ArrowRight:[.7,0],ArrowUp:[0,.6],ArrowDown:[0,-.6]}[k];if(!d)return false;to=inside(to.x+d[0],to.y+d[1]);return true}}
 }
 export const open=options=>openGame(play,{...options,id:'falcon',title:'Соколиная охота',year:'Под Астраханью · 1636',
- hint:'Ведите пальцем: сокол летит за ним. Догоняйте гусей и красных уток.',
- about:'Адам Олеарий видел соколов и орлов у ногайских юрт под Астраханью и записал, что с ними берут гусей и красных уток. Погоня, число птиц и счёт придуманы для этой игры.'})
+ hint:'Сокол летит за пальцем. Ловите гусей и красных уток.',
+ about:'С соколами под Астраханью охотились ногайцы. В 1636 году мурза позвал на охоту голштинских послов, но воевода её запретил.'})
