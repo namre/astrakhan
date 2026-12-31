@@ -964,7 +964,7 @@ export function buildScene(canvas,D){
   // Nobody walks inside the mound: the streets of the passers-by lie on level ground.
   life.set(year,land,radius,roads.filter(([,,a])=>!hillAt(year,(a[0]+a.at(-2))/2,(a[1]+a.at(-1))/2)),lines,onTrack,decks)
   if(year<1817){
-   if(year>=1582)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
+   if(year>=1589)flat(gr,[belt.flatMap(([x,z])=>[x,z])],-.071,0xc3a377)
    for(let [x,z] of [[300,520],[645,448],[778,483],[433,360],[567,598],[200,626]]){
     for(let i=0;i<25;i++){
      let X=x+rand()*200-100,Z=z+rand()*97-48
