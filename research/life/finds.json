@@ -21400,7 +21400,7 @@
    }
   ],
   "trust": "single",
-  "site": "new",
+  "site": "present",
   "note": "Комментарий PastVu по памяти, год воспоминания приблизительный. Мороженое вспоминают два комментария."
  },
  {
@@ -21792,7 +21792,7 @@
    }
   ],
   "trust": "proven",
-  "site": "new"
+  "site": "present"
  },
  {
   "id": "life-kolonny-na-leninskoy",

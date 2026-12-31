@@ -32,6 +32,7 @@ import {yearOf} from './register'
 import {sites} from './temples'
 import {groundsAt,hillAt} from './grounds'
 import {monumentsAt,inTheWay} from './monuments20'
+import {children,treesAt} from './childhood'
 import {parkOpen,lawn,alleys,forecourt,parkTrees,gardenBeds} from './leisure'
 import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
@@ -1140,7 +1141,7 @@ export function buildScene(canvas,D){
   kalmykBazaar(period,year)
   nogaiCamp(period,year)
   cossackFair(period,year)
-  gardenBeds(period,year)
+  gardenBeds(period,year);children(period,year)
   riverbank(period,year,D)
   landings(period,year)
   historicFigure(period,year)
@@ -1158,6 +1159,7 @@ export function buildScene(canvas,D){
     for(let i=0;i<l;i+=6.5)tree(x+(X-x)*i/l+rand()*3,z+(Z-z)*i/l+rand()*3)
    }
   }
+  for(const p of treesAt(year))if(!wet(p[0],p[1]))tree(...p)
   if(parkOpen(year))for(const p of parkTrees)if(!wet(p[0],p[1]))tree(...p)
   if(place)for(const p of place.trees)tree(...p)
   add(M.meshes())
