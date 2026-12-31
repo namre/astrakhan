@@ -18,6 +18,7 @@ import {groundOf} from './monuments20'
 import {stationLots} from './landmarks20'
 import {cinemaLots} from './soviet20'
 import {postwar,roads58,shellLots} from './city1958'
+import {squareHouse} from './oblupinskaya'
 import {yearOf,heightOf,stageAt,correctedLives,homes,recordByIndex} from './register'
 export const catalogue=A.houses
 export {recordByIndex}
@@ -207,14 +208,14 @@ export function buildingsAt(year,D,roads=roadsAt(year,D)){
  const life=new Map(correctedLives.map(i=>[i,stageAt(i,year,D)]).filter(([i,s])=>s==='demolished'||s==='absent'&&yearOf(i,D).by==='correction'))
  if(life.size)out=out.flatMap(b=>!life.has(b.key)?b:life.get(b.key)==='absent'&&planMass(b.key,D)||[])
  const planned=planned42(year)||year<1975
- if(planned)out=planLots(outskirtHouses(houses42(out,year,D),year,D),year)
+ const lost=[...squareHouse(year).map(i=>lot(i,footprint(D,i),heightOf(i,D),'dated')),...lostLots(year),...goneLots(year),...stationLots(year),...cinemaLots(year)],rising=shellLots(year,D)
+ if(planned)out=planLots(outskirtHouses(houses42(out,year,D),year,D),year,()=>planned42(year)?[...groundOf(year),...lost,...rising,...postwar(year)?withYears([],year,D):[]]:[])
  // The register has dated houses for the whole city from the 1950s on.
  if(year>=1975||postwar(year))out=withYears(out,year,D)
  // planLots has already put the lost churches in.
  if(!planned){const shrines=churchLots(year);out=[...yieldTo(out,shrines),...shrines]}
  if(year<1925)out=[...out,...spaced(yieldTo(oldTownLots(year,D,roads),out),out)]
  out=yieldTo(out,groundOf(year))
- const lost=[...lostLots(year),...goneLots(year),...stationLots(year),...cinemaLots(year)],rising=shellLots(year,D)
  return lost.length+rising.length?[...yieldTo(out,[...lost,...rising]),...lost]:out
 }
 // The evidence that counts for every year on the scale, see register.js.

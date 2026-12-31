@@ -4,11 +4,12 @@
 // roads:  today's axes that run in a street of the plan. Widths and paving are guesses.
 // houses: today's small houses inside a hatched block. Their years are unknown or by 1942.
 // lots:   the hatching says "built up", not where a house stood. These rows are assumed.
+//         In the White Town those that fell on streets and gardens are left out.
 // plants: buildings that the plan draws one by one inside its lettered compounds.
 // tanks, pits, rail, span, piers: drawn on the plan. Heights are guesses everywhere.
 // The plan names sources of 1912-1935 and air photographs, so a detail may be older.
 import C from './city1942.json'
-import {churchesAt,footprints} from './whitetown'
+import {churchesAt,footprints,misplaced42} from './whitetown'
 import {yieldTo} from './satellite'
 import {inside,lineDistance} from './fortifications'
 const {PI,cos,sin,hypot,atan2,ceil}=Math
@@ -45,6 +46,7 @@ function build(D){
  let x=0,z=0,a=0
  for(let i=0;i<C.lots.length;i+=4){
   x+=C.lots[i];z+=C.lots[i+1];a+=C.lots[i+2]
+  if(misplaced42(x,z))continue
   const s=C.lots[i+3],l=Math.floor(s/10)/2,d=s%10/2,u=cos(a*PI/180),v=sin(a*PI/180),n=i/4
   const ring=[[-l,-d],[l,-d],[l,d],[-l,d]].flatMap(([p,q])=>[x+p*u-q*v,z+p*v+q*u])
   // One house in seven has a second floor. The share is a guess.
