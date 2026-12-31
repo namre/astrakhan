@@ -20,7 +20,7 @@ const split=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
 // Supply the same wall runs to the 2D plan and the mesh builder. Openings
 // remove actual wall fabric. The original ground plan is not a clipping mask.
 export function defensesAt(y){
- const wood=y<1582,full=fortified(y)
+ const wood=y<1589,full=fortified(y)
  const outer=y>=1722&&y<=1744?[earthWest,earthEast]:[]
  const yardHere=y>=1631&&y<1825
  const enclosure=[],curtain=[],towers=[]
@@ -108,7 +108,7 @@ export function watersAt(year,D){
 export function lanes(y,D){
  if(y>=1817)return D.r
  let roads=[[4,false,[-151,152,-8,140,60,121,121,68,200,36]],[4,false,[77,-15,94,76,93,125,108,193]]]
- if(y>=1582)roads.push([10,false,[225,41,435,62,549,75,672,84,846,102,1000,90,1107,62]],[8,false,[244,-112,225,41,212,162,267,304]])
+ if(y>=1589)roads.push([10,false,[225,41,435,62,549,75,672,84,846,102,1000,90,1107,62]],[8,false,[244,-112,225,41,212,162,267,304]])
  if(y>=1636)roads.push([8,false,[246,-60,450,-69,715,-58,942,-30,1107,62]],[8,false,[255,165,475,185,701,171,905,142,1060,110]],[7,false,[432,-234,441,-67,467,68,474,284]],[7,false,[857,-146,872,97,905,142]],[7,false,[696,-194,700,-60,697,60,701,171]],[6,false,[267,304,350,55,333,-206]])
  if(y>=1631)roads.push([6,false,[4,-63,36,-8,94,76]])
  // Outside the walls: from the eastern gate, and from the south-western one to the Volga.
@@ -140,7 +140,7 @@ export function oldLots(y,roads){
  for(let j=0;j<20;j++)for(let i=0;i<48;i++){
   const n=i*263+j*317,x=258+i*18+3*Math.sin(n),z=-196+j*25+Math.cos(n*25)*4
   if(!inside(x,z,belt)||lineDistance(x,z,belt)<20||paths.some(a=>lineDistance(x,z,a)<14))continue
-  if(y===1582&&(x>505||z< -70||z>183)||y<1582||Math.sin(n*.059)>(y<1670?.65:.94))continue
+  if(y===1589&&(x>505||z< -70||z>183)||y<1589||Math.sin(n*.059)>(y<1670?.65:.94))continue
   lots.push([x,z,n])
  }
  return lots
