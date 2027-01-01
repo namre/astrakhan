@@ -227,6 +227,9 @@ export const stories=[
  ['volga55',1955,'17-я пристань','Кино','Летний кинотеатр «Волга»',-742,303,5,'Парк у 17-й пристани','Место по снимку, условно',
  'Кино здесь смотрели под открытым небом. Летом 1955 года шла «Дама с камелиями» с Гретой Гарбо. В Голливуде её сняли в 1936-м, до Астрахани она добиралась почти двадцать лет.',
  ['volga-55'],null],
+ ['lakecafe',1963,'Лебединое озеро','Город','Кафе «Мороженое» над водой',-636,488,5,'Лебединое озеро','Место по снимкам, условно',
+ 'В 1960-х мороженое на Лебедином озере ели прямо над водой: терраса кафе стояла на сваях. Вывеска читалась и с улицы, и с другого берега. Сейчас на этом берегу смотровая площадка.',
+ ['lakecafe-60','lakecafe-63','lakecafe-66'],null],
  ['turn75',1975,'Татищева','Фотографии','Трамвай встал на повороте',1441,-1310,3,'Улица Татищева у Анри Барбюса','Место по снимку, условно',
  'Трамвай с прицепом встал на повороте, и пассажиры вышли прямо на соседние рельсы. Трамваи ходили здесь до февраля 2007 года.',
  ['electric-curve','electric-centre'],null],
@@ -278,4 +281,4 @@ export const stories=[
 ].map(([id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend])=>({id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend}))
 // Not played as a scene: air raids and hospitals, and the places that the city of the
 // year shows by itself. A game is its own scene.
-export const still=new Set(['slony','pisemsky','maidan','nochleg','likhachev','plotiki','gigiena','talysh','coins','falconry','alchiki','arcade','chunki','skates','nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75','leninsq','tram58','laundry58','train58','yard62','luch','lotos','rybak','parkgate','soda','tu124','prizyv','victory','nature','town83','berth75','anchors','bank80','post87','school11','school46','school10','school59','pioneers','turn75','volga55'])
+export const still=new Set(['slony','pisemsky','maidan','nochleg','likhachev','plotiki','gigiena','talysh','coins','falconry','alchiki','arcade','chunki','skates','nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75','leninsq','tram58','laundry58','train58','yard62','luch','lotos','rybak','parkgate','soda','tu124','prizyv','victory','nature','town83','berth75','anchors','bank80','post87','school11','school46','school10','school59','pioneers','turn75','volga55','lakecafe'])
