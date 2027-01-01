@@ -45,6 +45,9 @@ for(let s of stories){
  for(const id of [...s.refs,s.pic].filter(Boolean))assert(ids.has(id),id)
  assert(still.has(s.id)&&s.id!=='nansen'||script.includes(' '+s.id+':['),s.id)
 }
+// A story, a scene line and a card speak about the city. What the model guesses goes to README.md.
+for(const t of [...stories.flatMap(s=>[s.title,s.text]),...events.flatMap(e=>[e.title,e.summary]),...json('src/monuments20.json').map(m=>m.fact),...json('register/facts.json').houses.map(h=>h.fact),
+ ...[...read('src/placeHistory.js').matchAll(/ (?:text|before|after):'([^']*)'/g)].map(m=>m[1])])assert(t&&!/в модели|условн|обратите внимание|без крыши|точность около/i.test(t),t)
 for(const e of events){
  assert(/^https?:/.test(e.url))
  const s=stories.find(t=>t.id===e.id)
