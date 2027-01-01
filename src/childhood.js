@@ -13,6 +13,7 @@ import {embankmentGrounds,cyclists,post} from './embankment'
 export {bankLine,berth,post} from './embankment'
 import {schools,schoolGrounds} from './schools'
 export {pioneers} from './schools'
+import {turnGrounds} from './crossing'
 const {PI,sin,cos,atan2,hypot,round,min}=Math,pastvu='https://pastvu.com/p/'
 const glass=0x2d3b45,white=0xf0ece0,cream=0xe6dcc6,iron=0x3c4347,tin=0x858b89,stone=0xb9b0a0,dark=0x34302c,red=0xa8362f
 const wood=0xc9964f,pale=0xead5a4,deep=0x8f6233,blue=0x74a99f,roofing=0x6b5348,plank=0x8a7863
@@ -233,7 +234,7 @@ export const childhoodGrounds=[
  {id:'stadion',from:rybak.from,to:rybak.to,x:stadion.x,z:stadion.z,make:pier},
  {id:'yard62',from:yard.from,to:yard.to,x:yard.x,z:yard.z,make:sandpit},
  {id:'soda',from:soda.from,to:soda.to,x:soda.x,z:soda.z,make:machines},
- ...savushkinaGrounds,...embankmentGrounds,...schoolGrounds
+ ...savushkinaGrounds,...embankmentGrounds,...schoolGrounds,...turnGrounds
 ]
 // Children of the photographs: three girls with a ball and a boy in the yard, a queue at
 // the machines. They stand still, [x, z, yaw, scale, id, pose].

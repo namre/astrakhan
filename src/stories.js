@@ -224,6 +224,9 @@ export const stories=[
  ['victory',1975,'Савушкина','События','9 мая 1975 года на бульваре',1343,-2150,2,'Бульвар Победы у улицы Савушкина','Место по точке съёмки, условно',
  'К тридцатилетию Победы бульвар между Савушкина и Волгой получил имя. У начала положили камень с датой, на него принесли красные цветы, а за ним разбили большую клумбу.',
  ['boulevard-75','boulevard-name'],null],
+ ['turn75',1975,'Татищева','Фотографии','Трамвай встал на повороте',1441,-1310,3,'Улица Татищева у Анри Барбюса','Место рассчитано по снимку и карте, до нескольких метров',
+ 'Светлый трамвай с прицепом остановился на повороте с Татищева. У его бампера кто-то согнулся, люди вышли и стоят прямо на соседних рельсах. За ним ждёт второй, из трёх вагонов: в последнем пассажиры ещё сидят у окон. Что случилось, подпись не говорит. Снимали из окна или с крыши дома на Барбюса, 30, он цел. Снимок датируют 1965–1975 годами. Трамваи ходили здесь до февраля 2007 года.',
+ ['electric-curve','electric-centre'],null],
  ['nature',1977,'Савушкина','Город','Дом природы',1283,-1660,12,'Улица Савушкина, 36','Здание, вид по снимку 1976–1980 годов',
  'Стеклянный «Дом природы» занимал первый этаж девятиэтажки. Внутри был небольшой музей природы. Теперь на его месте супермаркет, но дом и остановку маршруток напротив по-прежнему зовут «Домом природы».',
  ['nature-photo','savushkina-names'],null],
@@ -272,4 +275,4 @@ export const stories=[
 ].map(([id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend])=>({id,y,place,tag,title,x,z,h,where,precision,text,refs,pic,legend}))
 // Not played as a scene: air raids and hospitals, and the places that the city of the
 // year shows by itself. A game is its own scene.
-export const still=new Set(['slony','pisemsky','maidan','nochleg','likhachev','plotiki','gigiena','talysh','coins','falconry','alchiki','arcade','chunki','skates','nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75','leninsq','tram58','laundry58','train58','yard62','luch','lotos','rybak','parkgate','soda','tu124','prizyv','victory','nature','town83','berth75','anchors','bank80','post87','school11','school46','school10','school59','pioneers'])
+export const still=new Set(['slony','pisemsky','maidan','nochleg','likhachev','plotiki','gigiena','talysh','coins','falconry','alchiki','arcade','chunki','skates','nansen','enemyplan','smoke','ferry','hospital','canalbomb','arkadia','modern','oktyabr','arkadia75','leninsq','tram58','laundry58','train58','yard62','luch','lotos','rybak','parkgate','soda','tu124','prizyv','victory','nature','town83','berth75','anchors','bank80','post87','school11','school46','school10','school59','pioneers','turn75'])

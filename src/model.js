@@ -26,13 +26,14 @@ import {kosa} from './kosa'
 import {cossackFair,kalmykBazaar,nogaiCamp} from './bazaar'
 import {realSchool} from './streetViews'
 import {station} from './rail'
-import {network,layTrack,exclusion,near} from './railway'
+import {network,layTrack,exclusion,near,standingCar} from './railway'
 import {occupied} from './satellite'
 import {yearOf} from './register'
 import {sites} from './temples'
 import {groundsAt,hillAt} from './grounds'
 import {monumentsAt,inTheWay} from './monuments20'
 import {children,treesAt} from './childhood'
+import {meeting} from './turn'
 import {parkOpen,lawn,alleys,forecourt,parkTrees,gardenBeds} from './leisure'
 import {bridgesAt,floorAt,passages} from './bridges'
 import {bridgeSites} from './bridgeForms'
@@ -1147,6 +1148,7 @@ export function buildScene(canvas,D){
   nogaiCamp(period,year)
   cossackFair(period,year)
   gardenBeds(period,year);children(period,year)
+  meeting(period,year,lines.find(l=>l.row.turn),standingCar)
   riverbank(period,year,D)
   landings(period,year)
   historicFigure(period,year)

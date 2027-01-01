@@ -738,6 +738,18 @@ if(part(4)){
   const near=buildingsAt(y,D).filter(b=>[2532,376,925,1474,1471].includes(b.key)&&childhoodAt(y).some(c=>c.later?.includes(b.key)));assert(!near.length,'a school twice '+y)
   if(y>=1950)assert(!buildingsAt(y,D).some(b=>b.key<=-596&&b.key>=-606),'houses under the kremlin wall '+y)
  }
+ // The stopped trams of 1970-1975 at Barbyusa: five cars nose to tail on their own rails,
+ // the moving line ends well before them, the house of the photographer is there.
+ {
+  const {network}=load('railway'),{standing,crowdAt,turnAt}=load('turn')
+  for(const y of [1970,1975]){
+   const lines=network(y),bend=lines.filter(l=>l.row.turn),cars=standing.map(c=>bend[0].pose(c.at).motor)
+   assert(bend.length===1&&bend[0].row.staticOnly);for(let i=1;i<cars.length;i++)assert(Math.hypot(cars[i].x-cars[i-1].x,cars[i].z-cars[i-1].z)>9.8,'trams in each other '+y)
+   for(const l of lines)if(!l.row.staticOnly)for(const p of l.parts)for(const c of cars)assert(Math.hypot(p.X-c.x,p.Z-c.z)>25,'a moving tram meets the stopped ones '+y)
+   assert(buildingsAt(y,D).some(b=>b.key===271));for(const p of crowdAt(bend[0].along))for(const c of cars){const u=(p.x-c.x)*Math.cos(c.a)-(p.z-c.z)*Math.sin(c.a),v=(p.x-c.x)*Math.sin(c.a)+(p.z-c.z)*Math.cos(c.a);assert(Math.abs(u)>4.95||Math.abs(v)>1.4,'a passenger inside a tram')}
+  }
+  assert(!turnAt(1969)&&!turnAt(1976)&&!network(1985).some(l=>l.row.turn))
+ }
  // A model stands in for the house of the map, never next to it.
  for(const y of [1975,1977,1985])assert(!buildingsAt(y,D).some(b=>b.key===2135||b.key===2919),'Savushkina '+y)
  assert(buildingsAt(2003,D).some(b=>b.key===2135)&&buildingsAt(2011,D).some(b=>b.key===2919))

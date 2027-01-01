@@ -3,6 +3,7 @@ import {tram} from './transit'
 import {suspension} from './wire'
 import {tracksAt,corridors,doubleTrack,anchors,late} from './layers'
 import {tableAt,LEVEL} from './bridges'
+import {turnAt,turnPath,turnAnchors} from './turn'
 import routes from './fleet.json'
 
 export const fleet=routes.map(a=>({...a,...(a.shared?{path:routes.find(b=>b.id===a.shared).path,anchors:routes.find(b=>b.id===a.shared).anchors}:{})}))
@@ -86,7 +87,13 @@ export function lineFor(row){
  const rowKey=row.id
  return {row,decks,parts,length,wrap,along,pose,loop,margin:kinds[rowKey][0]*.5+.72+(kinds[rowKey][4]||0)}
 }
+// The line of the station joined Tatishcheva at the corner of Barbyusa. It is laid where the
+// scene of turn.js stands, the moving cars keep off it.
+const bendLine=y=>lineFor({path:turnPath,anchors:turnAnchors,year:y,id:'ktm2',turn:true,double:true,staticOnly:true,wire:'bellSpan',lights:false,sections:[]})
 export function network(y,ride){
+ return !ride&&turnAt(y)?[...linesOf(y),bendLine(y)]:linesOf(y,ride)
+}
+function linesOf(y,ride){
  const rows=fleet.filter(a=>a.year===y)
  if(y===2003){
   // The Tatishcheva branch joins A here. Reuse the same curve as in 1965.
@@ -105,6 +112,7 @@ export function network(y,ride){
  if(rows.length&&y!==1903)return rows.filter(a=>!a.shared).map(lineFor)
  return tracksAt(y).map((path,i)=>{
   const area=corridors(y)[i],twin=doubleTrack(area)
+  if(area==='tatishcheva'&&turnAt(y))path=path.slice(0,-2)
   const row={path,year:y,id:typeAt(y),double:twin,area,wire:y===1900?'earlyArm':y<1930?'earlySpan':area==='center'?'streetSpan':y<1990?'bellSpan':'concreteSpan',lights:area==='pobedy',sections:[]}
   if(y===2007&&area==='pobedy')Object.assign(row,{paint:0x4286b3,number:'136',route:'3'})
   if(y===2007&&area!=='pobedy')row.id='608k'
@@ -253,6 +261,11 @@ export function train(k,line,d,dir,detail,key=line.row.id){
   k.rod([motor.x-half*cos(motor.a),motor.y+.411,motor.z+half*sin(motor.a)],
     [trailer.x+half*cos(trailer.a),trailer.y+.411,trailer.z-half*sin(trailer.a)],.11,0x282728)
  }
+}
+// One car that does not move.
+export function standingCar(k,line,d,props){
+ const p=line.pose(d).motor
+ k.push(p.x,p.y,p.z,p.a,1,p.pitch);tram(k,line.row.year,0,true,line.row.id,{...line.row,number:'',trailerNumber:'',turn:p.turn,separate:true,...props});k.pop()
 }
 export function service(k,line,t,field,camera,ride){
  const {row,wrap,length,margin,parts,loop}=line
