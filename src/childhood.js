@@ -14,6 +14,8 @@ export {bankLine,berth,post} from './embankment'
 import {schools,schoolGrounds} from './schools'
 export {pioneers} from './schools'
 import {turnGrounds} from './crossing'
+import {cafe,cafeGrounds,guests} from './lakecafe'
+export {cafe,cafeAt,guests} from './lakecafe'
 import {volga,volgaAt,volgaGrounds,volgaTrees,audience} from './volgacinema'
 export {volga,volgaAt,volgaTrees,audience} from './volgacinema'
 const {PI,sin,cos,atan2,hypot,round,min}=Math,pastvu='https://pastvu.com/p/'
@@ -236,17 +238,17 @@ export const childhoodGrounds=[
  {id:'stadion',from:rybak.from,to:rybak.to,x:stadion.x,z:stadion.z,make:pier},
  {id:'yard62',from:yard.from,to:yard.to,x:yard.x,z:yard.z,make:sandpit},
  {id:'soda',from:soda.from,to:soda.to,x:soda.x,z:soda.z,make:machines},
- ...savushkinaGrounds,...embankmentGrounds,...schoolGrounds,...turnGrounds,...volgaGrounds
+ ...savushkinaGrounds,...embankmentGrounds,...schoolGrounds,...turnGrounds,...volgaGrounds,...cafeGrounds
 ]
 // Children of the photographs: three girls with a ball and a boy in the yard, a queue at
 // the machines. They stand still, [x, z, yaw, scale, id, pose].
 const yardKids=[[2.7,.6,2.4,.76,61],[3.4,.9,2.2,.74,64],[3.1,1.5,2,.7,67],[-1,2.6,-.6,.6,70],[8.4,1.8,3,.72,60]]
 const sodaKids=[[-1.6,1.3,-1.6,1,31],[-1.1,1.6,-1.8,.5,34],[.6,1.9,-1.2,.72,37],[1.4,1.2,-1.6,.96,40],[2.3,1.5,-2,.94,30]]
 export function children(k,year){
- for(const [p,kids,x,z,a] of [[yard,yardKids,yard.x,yard.z,.4],[soda,sodaKids,soda.x,soda.z,soda.a],[post,cyclists,post.x,post.z,post.a],[volga,audience,volga.x,volga.z,volga.a]]){
+ for(const [p,kids,x,z,a] of [[yard,yardKids,yard.x,yard.z,.4],[soda,sodaKids,soda.x,soda.z,soda.a],[post,cyclists,post.x,post.z,post.a],[volga,audience,volga.x,volga.z,volga.a],[cafe,guests,cafe.x,cafe.z,cafe.a]]){
   if(year<p.from||year>=p.to)continue
   k.push(x,0,z,-a)
-  for(const [u,v,yaw,size,id] of kids){k.push(u,.02,v,-yaw,size);person(k,id,year,id*.7,null,'stand',true);k.pop()}
+  for(const [u,v,yaw,size,id,y=0,pose='stand'] of kids){k.push(u,y+.02,v,-yaw,size);person(k,id,year,id*.7,null,pose,true);k.pop()}
   if(p===yard)k.egg(3.1,1,.75,.24,.24,.24,0xc0553f)
   k.pop()
  }

@@ -766,6 +766,14 @@ if(part(4)){
    for(const [w,,a] of roadsAt(y,D))for(let i=2;i<a.length;i+=2)for(const [x,z] of [...yard,...volgaTrees])assert(lineDistance(x,z,[[a[i-2],a[i-1]],[a[i],a[i+1]]])>w/2,'road in «Волга» '+y)
   }
  }
+ // The cafe over Swan lake, 1960-1966: its back on the bank, the bow of the terrace over the water.
+ {const {cafe,cafeAt,guests}=load('childhood'),{lakeShore}=load('grounds'),at=(u,v)=>[cafe.x+u*Math.cos(cafe.a)-v*Math.sin(cafe.a),cafe.z+u*Math.sin(cafe.a)+v*Math.cos(cafe.a)],lake=p=>inside(...p,lakeShore)
+  assert(cafeAt(1963)&&!cafeAt(1959)&&!cafeAt(1967)&&guests.length>20&&guests.length<50)
+  assert([[-7,-9],[0,-9],[7,-9]].every(p=>lake(at(...p)))&&[[-13,6.5],[0,8],[13,6.5]].every(p=>!lake(at(...p))),'the cafe is off the shore')
+  const ring=[[-13,0],[13,0],[13,6.5],[-13,6.5]].map(p=>at(...p))
+  for(const b of buildingsAt(1963,D))assert(!pairs(b.a).some(v=>inside(...v,ring))&&!ring.some(v=>inside(...v,pairs(b.a))),'house '+b.key+' in the cafe')
+  for(const [w,,a] of roadsAt(1963,D))for(let i=2;i<a.length;i+=2)for(const [x,z] of ring)assert(lineDistance(x,z,[[a[i-2],a[i-1]],[a[i],a[i+1]]])>w/2,'road in the cafe')
+ }
  // The concrete slope follows the water's edge, its foot is in the river; the stand is by
  // the road, the boats lie where the restaurant and then the anchors came.
  {const {bankLine,berth,post}=load('childhood'),wet=waterAt(1985,D);assert(bankLine.every(([x,z])=>wet(x-12,z)&&!wet(x+12,z))&&!wet(post.x,post.z)&&berth.to===rybak.from&&Math.hypot(berth.x-847.1,berth.z+2288.1)<10)
